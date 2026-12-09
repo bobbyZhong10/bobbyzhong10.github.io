@@ -7,18 +7,18 @@ description: "Teaching experience of Yunzhou (Bobby) Zhong."
 
 # Teaching
 
-<section class="content-card" markdown="1">
+<section class="page-section" markdown="1">
 ## Teaching Assistant
 
-<div class="teaching-entry">
-  <div class="teaching-entry__title">Financial Analysis with Python and AI Tools</div>
-  <div class="teaching-entry__context">Business Analytics Summer School · International Business School Suzhou, Xi’an Jiaotong-Liverpool University</div>
-  <div class="teaching-entry__meta">Summers 2023 and 2024</div>
-</div>
-
-<div class="teaching-entry">
-  <div class="teaching-entry__title">Business Analytics Basics</div>
-  <div class="teaching-entry__context">Business Analytics Summer School · International Business School Suzhou, Xi’an Jiaotong-Liverpool University</div>
-  <div class="teaching-entry__meta">Summers 2023 and 2024</div>
+<div class="teaching-entry-list">
+  <div class="teaching-group__heading">Xi’an Jiaotong-Liverpool University (XJTLU)</div>
+  <div class="teaching-entry">
+    <div class="teaching-entry__title">Business Analytics Summer School: Financial Analysis with Python and AI Tools</div>
+    <div class="teaching-entry__meta">2023, 2024</div>
+  </div>
+  <div class="teaching-entry">
+    <div class="teaching-entry__title">Business Analytics Summer School: Business Analytics Basics</div>
+    <div class="teaching-entry__meta">2023, 2024</div>
+  </div>
 </div>
 </section>

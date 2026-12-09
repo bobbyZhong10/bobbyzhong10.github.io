@@ -7,29 +7,37 @@ description: "Honors, awards, academic service, and professional memberships of 
 
 # Awards and Service
 
-<section class="content-card" markdown="1">
-## Honors and Awards
+<section class="page-section" markdown="1">
+## Awards, Grants and Scholarships
 
 <div class="award-list">
+  <div class="award-group__heading">Awards</div>
   <div class="award-entry">
-    <div class="award-entry__title">GAPSA Professional Student Travel Grant</div>
-    <div class="award-entry__context">Graduate and Professional Student Assembly, University of Pennsylvania</div>
-    <div class="award-entry__meta">2025 and 2026</div>
+    <div class="award-entry__title">XJTLU Best Student Final Year Project (Thesis) Award (ranked 1st of 893)</div>
+    <div class="award-entry__meta">2025</div>
+  </div>
+  <div class="award-group__heading">Grants</div>
+  <div class="award-entry">
+    <div class="award-entry__title">GAPSA Professional Student Travel Grant, University of Pennsylvania</div>
+    <div class="award-entry__meta">2026</div>
   </div>
   <div class="award-entry">
-    <div class="award-entry__title">XJTLU Best Student Final Year Project (Thesis) Award (1/893)</div>
-    <div class="award-entry__context">Xi’an Jiaotong-Liverpool University</div>
+    <div class="award-entry__title">GAPSA Professional Student Travel Grant, University of Pennsylvania</div>
     <div class="award-entry__meta">2025</div>
+  </div>
+  <div class="award-group__heading">Scholarships</div>
+  <div class="award-entry">
+    <div class="award-entry__title">Best Practice Scholarship, National First-Class Undergraduate Program</div>
+    <div class="award-entry__meta">2024</div>
   </div>
   <div class="award-entry">
     <div class="award-entry__title">Best Practice Scholarship, National First-Class Undergraduate Program</div>
-    <div class="award-entry__context">Xi’an Jiaotong-Liverpool University</div>
-    <div class="award-entry__meta">2022 and 2024</div>
+    <div class="award-entry__meta">2022</div>
   </div>
 </div>
 </section>
 
-<section class="content-card" markdown="1">
+<section class="page-section" markdown="1">
 ## Academic Service
 
 <div class="service-review-list">
@@ -46,7 +54,7 @@ description: "Honors, awards, academic service, and professional memberships of 
 
 </section>
 
-<section class="content-card" markdown="1">
+<section class="page-section" markdown="1">
 ## Professional Memberships
 
 - Institute for Operations Research and the Management Sciences (INFORMS)

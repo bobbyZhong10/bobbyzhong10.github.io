@@ -53,7 +53,7 @@ Each page uses YAML front matter for its permalink, title, and layout settings. 
 
 ## Common Modification Points
 
-- Edit page text and cards in the corresponding file under `_pages/`.
+- Edit page text in the corresponding file under `_pages/`. Pages have no cards: sections are plain `<section class="page-section" markdown="1">` wrappers set apart by space.
 - For a paper whose authors are listed alphabetically, add `{% include alphabetical-order-marker.html %}` immediately after its author list in `_pages/research-projects.md`. Keep the `† Authors listed in alphabetical order.` legend in the same publication section.
 - Add, remove, or reorder top navigation items in `_data/navigation.yml`.
 - Update name, institution, avatar, profile links, or SEO metadata in `_config.yml`.
@@ -129,6 +129,14 @@ python3 -m http.server 4000 --bind 127.0.0.1 --directory _site
 ```
 
 Preview the site at `http://localhost:4000/`. Rebuild after changing Jekyll pages, includes, configuration, or SCSS. Static note files are also recopied during the build.
+
+After a layout or style change, build a baseline from the previous state and the new state into two directories, then compare them:
+
+```bash
+python3 scripts/check_site_layout.py --site NEW_BUILD_DIR --baseline OLD_BUILD_DIR
+```
+
+It fails if any main page's visible words changed (so settled copy cannot drift during markup edits), and it checks the shared header, the home page structure, the Research page structure, and the Notes page. It prints `OK (<n> checks)` when everything passes.
 
 ## Deployment and Safety Rules
 

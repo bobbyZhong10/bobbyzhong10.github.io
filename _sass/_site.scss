@@ -4,40 +4,72 @@
    in assets/css/main.scss. All colours come from the tokens below.
    ========================================================================== */
 
+// The header's name, links and theme toggle stack at or below this width. One row
+// needs about 810px of content width in Libre Franklin (800 in the Mac fallback).
+// Wider faces or text zoom can need more; then the links wrap onto a second line,
+// right-aligned, rather than running under the toggle.
+$nav-stack-max: 920px;
+
 /* Tokens
    ========================================================================== */
 
 :root {
-  --bg: #f4f5f7;
-  --panel: #fff;
+  --bg: #ffffff;
+  --panel: #ffffff;
   --panel-border: #e2e6ec;
   --hairline: #eceff3;
   --rule: #d8dce2;
-  --ink: #16191d;
-  --ink-2: #4a5058;
-  --muted: #5d646e;
+  --ink: #1f2633;
+  --ink-2: #3a4252;
+  --muted: #5f6776;
   --navy: #011f5b;
+  --band: #011f5b;
   --crimson: #990000;
   --radius: 12px;
   --panel-shadow: 0 1px 2px rgba(16, 25, 40, 0.05);
-  --masthead-bg: rgba(244, 245, 247, 0.78);
-  --link-rule: rgba(1, 31, 91, 0.28);
+  --link-rule: rgba(1, 31, 91, 0.4);
+  // Body text, links and link hover. In light mode they reuse ink and navy; dark mode
+  // sets them apart (see below).
+  --text: #1f2633;
+  --link: #011f5b;
+  --link-hover: #011f5b;
 }
 
+// Dark mode keeps the light page's hierarchy but drops the blue (Bobby, option A): it is
+// carried by brightness alone. Headings near white, body text a softer grey, dates and labels
+// grey, links in the text colour with a neutral underline, the soft red for the few
+// highlights, and a deep Penn navy for the band. --navy is the accent token, so here it is
+// near white.
 html[data-theme="dark"] {
-  --bg: #11151d;
-  --panel: #1c2027;
-  --panel-border: #2f353f;
-  --hairline: #282d35;
-  --rule: #333944;
-  --ink: #e8eaee;
-  --ink-2: #c3c9d1;
-  --muted: #9aa2ac;
-  --navy: #9cb9ea;
+  --bg: #111318;
+  --panel: #1a1d23;
+  --panel-border: #2c3139;
+  --hairline: #24282f;
+  --rule: #31363f;
+  --ink: #eceef1;
+  --text: #c9ced6;
+  --ink-2: #b3b9c2;
+  --muted: #9097a1;
+  --navy: #eceef1;
+  --band: #0e2353;
   --crimson: #e08f8f;
   --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --masthead-bg: rgba(22, 25, 30, 0.78);
-  --link-rule: rgba(156, 185, 234, 0.32);
+  --link: #c9ced6;
+  --link-hover: #eceef1;
+  --link-rule: rgba(201, 206, 214, 0.35);
+}
+
+// Dark mode: dates and the Topics/Methods labels step down to grey, below the headings.
+html[data-theme="dark"] .academic-entry__meta,
+html[data-theme="dark"] .award-entry__meta,
+html[data-theme="dark"] .teaching-entry__meta {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+html[data-theme="dark"] .research-interests dt {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 /* Base
@@ -57,16 +89,21 @@ html[data-theme="dark"] {
 }
 
 body,
-.greedy-nav,
-.page,
-.masthead__inner-wrap,
-.page__content,
-.home-hero,
 button,
 input,
 select,
 textarea {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Libre Franklin", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+// Minimal Mistakes sets its own font stack on h1–h6; headings take the body face instead.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: inherit;
 }
 
 body {
@@ -74,39 +111,43 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  margin: 0;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--text);
   font-size: 16.5px;
-  line-height: 1.72;
+  line-height: 1.66;
   -webkit-font-smoothing: antialiased;
 }
 
-#main {
+// One container for every page: the header, the home hero, the content and the footer
+// all line up on its left edge, and the content fills its width.
+.site-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+// Minimal Mistakes styles #main as a centred, padded container that fades in;
+// .site-wrap does the layout now, so those rules are reset here.
+#main.site-main {
   flex: 1 0 auto;
   width: 100%;
-  max-width: 1100px;
-  padding: 0 32px;
-}
-
-#main .page {
-  float: none;
-  width: 100%;
-  max-width: 100%;
+  max-width: none;
   margin: 0;
   padding: 0;
-}
-
-#main,
-.page,
-.page__inner-wrap,
-.page__content {
   animation: none;
 }
 
-.page__content,
-.page__content p,
-.page__content li {
-  color: var(--ink);
+// The space under the last section keeps the footer from reading as one more entry.
+.page-body {
+  max-width: none;
+  padding-bottom: 80px;
+}
+
+.page-body,
+.page-body p,
+.page-body li {
+  color: var(--text);
 }
 
 a {
@@ -118,127 +159,154 @@ a:hover {
   color: var(--navy);
 }
 
-.page__content a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button) {
-  border-radius: 3px;
-  text-decoration: none;
-  box-shadow: inset 0 -1px 0 var(--link-rule);
-  transition: color 0.15s ease, box-shadow 0.15s ease;
+// Text links: a thin underline in a pale navy that turns solid on hover. Buttons and
+// block links that look after themselves are left out.
+.page-body a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
-.page__content a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button):focus-visible {
-  background-color: color-mix(in srgb, var(--navy) 9%, transparent);
-}
-
-.page__content a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button):hover {
-  color: var(--navy);
-  box-shadow: inset 0 -2px 0 var(--navy);
-  background: none;
+.page-body a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button):hover {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
 }
 
 a:focus-visible,
 button:focus-visible {
+  border-radius: 2px;
   outline: 2px solid var(--navy);
   outline-offset: 3px;
 }
 
+// A light box with a navy edge, so it shows on the white pages and on the home page's band.
 .skip-to-content {
   position: absolute;
   top: -100px;
   left: 0.75rem;
   z-index: 1000;
   padding: 0.5rem 0.85rem;
+  border: 2px solid var(--navy);
   border-radius: 6px;
-  background: var(--navy);
-  color: var(--panel) !important;
+  background: var(--bg);
+  color: var(--navy) !important;
   font-size: 0.88rem;
   font-weight: 600;
   text-decoration: none;
-  transition: top 0.2s ease, box-shadow 0.2s ease;
+  transition: top 0.2s ease;
 }
 
 .skip-to-content:focus,
 .skip-to-content:focus-visible {
   top: 0.5rem;
-  box-shadow: 0 6px 18px rgba(1, 31, 91, 0.28);
 }
 
-/* Masthead
+/* Header
    ========================================================================== */
 
-.masthead {
-  background: var(--masthead-bg);
-  border-bottom: 1px solid var(--rule);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  backdrop-filter: saturate(140%) blur(10px);
-  animation: none;
+// One row: the name on the left, the links and the theme toggle on the right.
+// It scrolls away with the page. On the home page it sits on the navy band.
+.site-header {
+  position: static;
+  background: var(--bg);
 }
 
-.masthead__inner-wrap {
-  max-width: 1100px;
-  padding: 0 32px;
-}
-
-.greedy-nav {
+.site-header__inner {
   display: flex;
   align-items: center;
-  gap: 20px;
-  min-height: 54px;
-  background: transparent;
+  gap: 8px 22px;
+  padding-top: 22px;
+  padding-bottom: 6px;
 }
 
-.greedy-nav .visible-links {
-  display: flex;
-  flex: 1 1 auto;
-  gap: 22px;
-  min-width: 0;
-  padding: 0;
-  overflow-x: auto;
+.site-header__name {
+  flex: 0 0 auto;
+  margin-right: auto;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
-  scrollbar-width: none;
 }
 
-.greedy-nav .visible-links::-webkit-scrollbar {
-  display: none;
+.site-header__name:hover {
+  color: var(--ink);
 }
 
-.greedy-nav .visible-links li a {
+.site-header__nav {
+  min-width: 0;
+}
+
+.site-header__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 22px;
   margin: 0;
-  padding: 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.site-header__links li {
+  margin: 0;
+}
+
+.site-header__links a {
+  position: relative;
+  display: inline-block;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 }
 
-.greedy-nav .visible-links li a::before {
-  display: none;
+.site-header__links a:hover {
+  color: var(--ink);
 }
 
-.greedy-nav .visible-links li a:focus-visible {
-  border-radius: 3px;
+// A red bar under the link: it grows from the left on hover and stays on the current page.
+.site-header__links a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
 }
 
-.greedy-nav .visible-links .masthead__menu-item--active a {
+.site-header__links a:hover::after,
+.site-header__links a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.site-header__links a[aria-current="page"] {
   color: var(--ink);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--crimson);
 }
 
-.greedy-nav .theme-toggle-btn {
-  position: static;
-  right: auto;
+.theme-toggle {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
+  margin: 0 -9px 0 0;
   padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--panel);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 #theme-toggle-icon {
@@ -248,94 +316,185 @@ button:focus-visible {
   border: 1.5px solid var(--muted);
   border-radius: 50%;
   background: linear-gradient(90deg, transparent 50%, var(--muted) 50%);
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 html[data-theme="dark"] #theme-toggle-icon {
   transform: rotate(180deg);
 }
 
-/* Home hero
+// The header and the hero share the band colour. When the header ends on a half pixel
+// the two edges leave a faint seam, so the header paints 1px of band over it.
+.site-header--band {
+  position: relative;
+  z-index: 1;
+  background: var(--band);
+  box-shadow: 0 1px 0 var(--band);
+}
+
+.site-header--band .site-header__name,
+.site-header--band .site-header__name:hover,
+.site-header--band .site-header__links a:hover,
+.site-header--band .site-header__links a[aria-current="page"] {
+  color: #fff;
+}
+
+.site-header--band .site-header__links a {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.site-header--band #theme-toggle-icon {
+  border-color: rgba(255, 255, 255, 0.82);
+  background: linear-gradient(90deg, transparent 50%, rgba(255, 255, 255, 0.82) 50%);
+}
+
+.site-header--band .site-header__links a::after {
+  background: #fff;
+}
+
+.site-header--band a:focus-visible,
+.site-header--band button:focus-visible {
+  outline-color: #fff;
+}
+
+// Narrow: the name and the toggle share the first row; the links wrap underneath.
+@media (max-width: $nav-stack-max) {
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .site-header__name {
+    grid-area: 1 / 1;
+    margin-right: 0;
+  }
+
+  .theme-toggle {
+    grid-area: 1 / 2;
+  }
+
+  .site-header__nav {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  // 8px between the rows keeps the current-page bar clear of the second row.
+  .site-header__links {
+    justify-content: flex-start;
+    gap: 8px 18px;
+  }
+}
+
+/* Home
    ========================================================================== */
 
+// The hero continues the header's navy band: photo on the left, name and icons beside it.
 .home-hero {
-  margin: 0;
-  padding: 60px 0 40px;
+  background: var(--band);
+  color: #fff;
 }
 
 .home-hero__inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   gap: 48px;
+  padding-top: 54px;
+  padding-bottom: 68px;
 }
 
-.home-hero__content {
-  flex: 1 1 420px;
+.home-hero__photo {
+  display: block;
+  flex: 0 0 auto;
+  width: 240px;
+  height: 240px;
+  border: 0;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.home-hero__text {
   min-width: 0;
-  padding-left: 24px;
-  border-left: 3px solid var(--navy);
-}
-
-.home-hero__meta {
-  margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.4;
 }
 
 .home-hero__name {
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
-  color: var(--ink);
-  font-size: clamp(31px, 3.6vw, 38px);
+  color: #fff;
+  font-size: 50px;
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.14;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
-.home-hero__avatar {
+.home-hero__affiliation {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+// Typewriter headings (_includes/scripts.html): a hidden copy of the text keeps the
+// heading's size while the visible copy, laid over it, types out.
+[data-typewriter] {
   position: relative;
-  isolation: isolate;
-  flex: 0 0 auto;
-  order: 2;
-  padding: 0 12px 12px 0;
 }
 
-.home-hero__avatar::after {
-  content: "";
+.tw-ghost {
+  visibility: hidden;
+}
+
+.tw-live {
   position: absolute;
+  top: 0;
   right: 0;
-  bottom: 0;
-  z-index: 0;
-  width: 168px;
-  height: 168px;
-  border: 1px solid var(--navy);
-  border-radius: 6px;
-  opacity: 0.4;
+  left: 0;
 }
 
-.home-hero__avatar img {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 168px;
-  height: 168px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  object-fit: cover;
+// The negative right margin keeps the caret from taking width, so it never wraps onto a
+// line of its own when the heading's box is exactly as wide as its text.
+.is-typing .tw-live::after {
+  content: "";
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-right: -0.14em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+// Text for screen readers only.
+.sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  clip: rect(0, 0, 0, 0);
 }
 
 .home-hero__links {
   display: flex;
-  flex: 0 0 auto;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 11px;
-  margin: 26px 0 0;
+  gap: 10px;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
+}
+
+.home-hero__links li {
+  margin: 0;
 }
 
 .home-hero__links a {
@@ -343,37 +502,43 @@ html[data-theme="dark"] #theme-toggle-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
-  background: var(--panel);
-  color: var(--navy);
-  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: #fff;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.home-hero__links a:hover {
-  border-color: var(--navy);
+.home-hero__links a:hover,
+.home-hero__links a:focus-visible {
+  border-color: #fff;
+  background: #fff;
+  color: var(--band);
+}
+
+.home-hero__links a:focus-visible {
+  outline-color: #fff;
 }
 
 // Inline SVG icons drawn on the same 1em box the icon fonts used.
 .hero-icon {
   display: block;
   width: auto;
-  height: 16px;
+  height: 17px;
   fill: currentColor;
 }
 
 .home-hero__links a[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
-  top: calc(100% + 7px);
+  top: calc(100% + 8px);
   left: 50%;
   z-index: 3;
   padding: 3px 7px;
   border-radius: 4px;
-  background: var(--ink);
-  color: var(--bg);
+  background: #fff;
+  color: var(--band);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -389,145 +554,168 @@ html[data-theme="dark"] #theme-toggle-icon {
   opacity: 1;
 }
 
-/* Panels
+// About: the first two paragraphs, set justified with hyphenation so the word gaps
+// stay even; only words of 7+ letters split, with at least 3 letters on each side.
+.home-about {
+  padding-top: 56px;
+}
+
+.home-about p,
+.home-apply p {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+  text-align: justify;
+}
+
+// 18px keeps the wide column near 100 characters a line.
+.home-about p {
+  margin: 0 0 1em;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+// The PhD application: its own block on the band colour, after the about text.
+.home-apply {
+  margin: 44px 0 0;
+  padding: 28px 32px 14px;
+  border-radius: 12px;
+  background: var(--band);
+  color: #fff;
+}
+
+.page-body .home-apply h2 {
+  display: block;
+  margin: 0 0 10px;
+  padding: 0;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.page-body .home-apply h2::after {
+  display: none;
+}
+
+.page-body .home-apply p {
+  margin: 0 0 14px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+// Same selector shape as the generic link rule in Base, so these win by coming later.
+.page-body .home-apply a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button) {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+}
+
+.page-body .home-apply a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button):hover {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+@media (max-width: 720px) {
+  .home-hero__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding-top: 30px;
+    padding-bottom: 44px;
+  }
+
+  .home-hero__photo {
+    width: 148px;
+    height: 148px;
+  }
+
+  .home-hero__name {
+    font-size: 38px;
+  }
+
+  .home-about {
+    padding-top: 40px;
+  }
+
+  .home-about p,
+  .home-apply p {
+    text-align: left;
+  }
+
+  .home-about p {
+    font-size: 17px;
+  }
+
+  .home-apply {
+    padding: 22px 22px 8px;
+  }
+}
+
+/* Page sections
    ========================================================================== */
 
-.home-intro-card,
-.phd-callout,
-.content-card,
+// Content wrappers carry no chrome: sections are set apart by space alone.
+.page-section {
+  margin: 0;
+  padding: 0;
+}
+
+.page-section p {
+  margin: 0 0 1em;
+}
+
+// The MIS Quarterly quote card on the Research page is commented out; these rules
+// keep it presentable if it comes back.
 .research-quote-card {
+  overflow: hidden;
   margin: 26px 0 0;
   padding: 24px 28px 20px;
   border: 1px solid var(--panel-border);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: var(--panel-shadow);
-}
-
-.content-card:first-of-type {
-  margin-top: 0.9rem;
-}
-
-.page-home .home-intro-card,
-.page-research-projects .research-quote-card,
-.page-education .content-card:first-of-type {
-  margin-top: 0.95rem;
-}
-
-.home-intro-card p,
-.content-card p,
-.phd-callout p {
-  margin: 20px 0 0;
-  line-height: 1.72;
-}
-
-.home-intro-card p:first-child,
-.content-card p:first-child,
-.phd-callout p:first-child {
-  margin-top: 0;
-}
-
-.content-card ul,
-.content-card ol {
-  margin: 0.55rem 0 0;
-}
-
-.phd-callout {
-  padding: 22px 26px 22px 24px;
-  border-left: 3px solid var(--crimson);
-}
-
-// The dot sits on the first line, so it stays put when the badge wraps on phones.
-.phd-callout__badge {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0 0 9px;
-  padding: 0;
-  color: var(--crimson);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.5;
-}
-
-.phd-callout__badge::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: calc(0.75em - 3.5px);
-  border-radius: 999px;
-  background: var(--crimson);
-}
-
-.phd-callout p {
-  font-size: 16px;
-  line-height: 1.7;
-}
-
-.phd-callout strong {
-  font-weight: 600;
 }
 
 /* Headings
    ========================================================================== */
 
-.page__content h1 {
-  display: inline-block;
-  margin: 52px 0 0;
-  padding-bottom: 8px;
-  border-bottom: 3px solid var(--navy);
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.page__content h2 {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 12px;
-  padding: 0 0 12px;
+.page-body h1 {
+  display: block;
+  margin: 76px 0 22px;
+  padding: 0;
   border: 0;
   color: var(--ink);
-  font-size: 22px;
+  font-size: 38px;
   font-weight: 600;
-  letter-spacing: -0.014em;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
 }
 
-.page__content h2::after {
-  content: "";
+.page-body h2 {
   display: block;
-  flex: 1 1 auto;
-  height: 1px;
-  margin-top: 0.45rem;
-  border-radius: 999px;
-  background: var(--ink);
-}
-
-.content-card > h2::after,
-.content-card > h3::after {
-  display: none;
-}
-
-.page__content h3,
-.page-research-projects .research-section > h3 {
-  display: block;
-  margin: 18px 0 2px;
-  color: var(--ink);
-  font-size: 19px;
+  margin: 60px 0 18px;
+  padding: 0;
+  border: 0;
+  color: var(--navy);
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.page-body h3 {
+  margin: 36px 0 12px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 /* Research
    ========================================================================== */
-
-.research-quote-card {
-  overflow: hidden;
-}
 
 .research-quote-card blockquote {
   position: relative;
@@ -564,95 +752,57 @@ html[data-theme="dark"] #theme-toggle-icon {
   text-align: right;
 }
 
-.page-research-projects .content-card--research-focus > h2 {
-  margin-bottom: 0.9rem;
-}
-
-.page-research-projects .content-card--research-focus ul {
-  display: block;
-  padding-left: 0;
-}
-
-.page-research-projects .content-card--research-focus li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 28px;
+// Topics and Methods: a small label column on the left.
+.research-interests {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 6px 16px;
   margin: 0;
-  padding: 15px 0;
-  border-top: 1px solid var(--hairline);
 }
 
-.page-research-projects .content-card--research-focus strong {
-  flex: 0 0 120px;
+.research-interests dt {
   margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  color: var(--navy);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.75;
 }
 
-.page-research-projects .research-record {
-  margin-top: 26px;
+.research-interests dd {
+  margin: 0;
 }
 
-.page-research-projects .research-record > h2 {
-  margin-bottom: 0.15rem;
-  padding-bottom: 0.72rem;
-  font-size: 1.28rem;
-}
-
-.page-research-projects .research-section {
-  padding: 0;
-}
-
-// Gap between sections: the last entry's 14px bottom padding + this margin.
-.page-research-projects .research-section + .research-section > h3 {
-  margin-top: 20px;
-}
-
-.page-research-projects .content-card .research-entry-list {
+.research-entry-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.page-research-projects .content-card .research-entry {
-  position: relative;
-  margin: 0;
-  padding: 14px 0 14px 24px;
-  border-top: 1px solid var(--hairline);
+.research-entry {
+  margin: 0 0 24px;
+  padding: 0;
 }
 
-.page-research-projects .content-card .research-entry::before {
-  content: "";
-  position: absolute;
-  top: 24px;
-  left: 0;
-  width: 12px;
-  height: 2px;
-  background: var(--navy);
-  opacity: 0.55;
+.research-entry:last-child {
+  margin-bottom: 0;
 }
 
 .research-entry__title {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.5;
+  color: var(--ink);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.42;
 }
 
 .research-entry__title em {
   font-style: normal;
 }
 
-.research-entry__authors,
-.research-entry__meta {
-  line-height: 1.58;
-}
-
 .research-entry__authors {
-  margin-top: 6px;
-  color: var(--ink);
-  font-size: 14px;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 // Descriptive text inside an author line (e.g. "Undergraduate Thesis · Supervised by").
@@ -661,14 +811,19 @@ html[data-theme="dark"] #theme-toggle-icon {
 }
 
 .research-entry__meta {
-  margin-top: 5px;
+  margin-top: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-.research-entry__authors strong,
-.research-entry__meta strong {
+.research-entry__authors strong {
   color: var(--ink);
+  font-weight: 600;
+}
+
+.research-entry__meta strong {
+  color: var(--crimson);
   font-weight: 600;
 }
 
@@ -683,51 +838,66 @@ html[data-theme="dark"] #theme-toggle-icon {
   font-weight: 600;
 }
 
-.content-card .publication-note-legend {
-  display: block;
-  margin: 5px 0 0;
-  padding: 0;
-  color: var(--muted);
+// Working Papers heading row: the heading on the left and the † note on the right,
+// as in the CV, so the note is seen before the papers it explains.
+.research-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 24px;
+  margin: 60px 0 18px;
+}
+
+.page-body .research-section__head h2 {
+  margin: 0;
+}
+
+.page-body .publication-note-legend {
+  margin: 0;
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.5;
 }
 
-.content-card .publication-note-legend--projects {
-  width: fit-content;
+.publication-note-legend__marker {
+  margin-right: 0.2em;
 }
 
 .research-entry__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 4px 18px;
+  margin-top: 4px;
 }
 
+// The Abstract toggle and the HTML links read as text links, not buttons.
 .research-entry__button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
+  gap: 5px;
   margin: 0;
-  padding: 0 11px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--panel);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--navy);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  text-decoration: none !important;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  text-decoration: underline;
+  text-decoration-color: var(--link-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
-  transition: border-color 0.15s ease;
+  transition: text-decoration-color 0.15s ease;
 }
 
 .research-entry__button:hover {
-  border-color: var(--navy);
   color: var(--navy);
+  text-decoration-color: currentColor;
 }
 
 // Chevron on the Abstract toggle; flips when the abstract is open.
@@ -735,7 +905,7 @@ html[data-theme="dark"] #theme-toggle-icon {
   content: "";
   width: 5px;
   height: 5px;
-  margin: -3px 1px 0 2px;
+  margin: -3px 1px 0 1px;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg);
@@ -747,15 +917,13 @@ html[data-theme="dark"] #theme-toggle-icon {
   transform: rotate(-135deg);
 }
 
-// 58em keeps lines to about 120 characters.
 .research-entry__abstract {
-  max-width: 58em;
-  margin-top: 12px;
-  padding: 2px 0 2px 14px;
-  border-left: 2px solid var(--rule);
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
   color: var(--ink-2);
-  font-size: 14.5px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.66;
   text-align: justify;
   // Hyphenation keeps justified lines from opening wide gaps between words;
   // only words of 7+ letters split, with at least 3 letters on each side.
@@ -775,43 +943,102 @@ html[data-theme="dark"] #theme-toggle-icon {
 }
 
 // Abstracts start collapsed once JS is running; without JS they stay readable
-// and the toggle, which would do nothing, is hidden.
+// and the toggle, which would do nothing, is hidden. Opening and closing animate the
+// height: the abstract is a one-row grid whose row grows from 0fr to 1fr.
+.js .research-entry__abstract {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.25s ease 0.05s, visibility 0s;
+}
+
 .js .research-entry__abstract:not(.is-open) {
-  display: none;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.2s ease, visibility 0s linear 0.3s;
+}
+
+.js .research-entry__abstract > p {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .no-js .research-entry__button[data-abstract-toggle] {
   display: none;
 }
 
+@media (max-width: 720px) {
+  .page-body h1 {
+    margin-top: 48px;
+    font-size: 30px;
+  }
+
+  .page-body h2 {
+    margin-top: 48px;
+    font-size: 19px;
+  }
+
+  .research-interests {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .research-interests dd {
+    margin-bottom: 10px;
+  }
+
+  .research-entry__abstract {
+    text-align: left;
+  }
+
+  .research-section__head {
+    margin-top: 48px;
+  }
+}
+
 /* Education, awards, teaching
    ========================================================================== */
 
 .award-list,
-.academic-entry-list {
-  margin-top: 0.08rem;
+.academic-entry-list,
+.teaching-entry-list {
+  margin: 0;
 }
 
+// Title and context on the left, the dates on the right where the eye can run down them.
 .academic-entry,
 .award-entry,
 .teaching-entry {
-  padding: 14px 0;
-  border-top: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 32px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
 }
 
-.academic-entry:first-child,
-.award-entry:first-child,
-.teaching-entry:first-child {
-  padding-top: 4px;
-  border-top: 0;
+.academic-entry:last-child,
+.award-entry:last-child,
+.teaching-entry:last-child {
+  margin-bottom: 0;
 }
 
 .academic-entry__title,
 .award-entry__title,
 .teaching-entry__title {
-  font-size: 16px;
+  grid-column: 1;
+  color: var(--ink);
+  font-size: 16.5px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 24px;
+}
+
+// In dark mode, links in entry titles (school and course names) stay title-bright.
+html[data-theme="dark"] .page-body .academic-entry__title a:not(.btn):not(.cv-button) {
+  color: var(--ink);
 }
 
 .academic-entry__qualifier {
@@ -822,124 +1049,185 @@ html[data-theme="dark"] #theme-toggle-icon {
 .academic-entry__context,
 .award-entry__context,
 .teaching-entry__context {
-  margin-top: 5px;
-  color: var(--ink-2);
-  font-size: 14.5px;
-}
-
-.academic-entry__meta,
-.award-entry__meta,
-.teaching-entry__meta {
+  grid-column: 1;
   margin-top: 3px;
-  color: var(--navy);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
-.academic-entry__context,
+// Line height matches the title's, so the dates sit on the title's line.
 .academic-entry__meta,
-.award-entry__context,
 .award-entry__meta,
-.teaching-entry__context,
 .teaching-entry__meta {
-  line-height: 1.58;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  white-space: nowrap;
+  // Right-aligned, so places and dates end on one edge across entries.
+  justify-self: end;
+  text-align: right;
 }
 
-.academic-entry__meta,
-.award-entry__meta {
-  font-feature-settings: "tnum" 1;
+// Schools follow the CV: the school and its city on the first line, the degree and
+// its dates on the second.
+.academic-entry--school {
+  margin-bottom: 24px;
 }
+
+.academic-entry--school .academic-entry__meta {
+  grid-row: auto;
+}
+
+.academic-entry--school .academic-entry__place {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.academic-entry--school .academic-entry__context {
+  margin-top: 2px;
+  line-height: 24px;
+}
+
+
+// Awards, Grants and Scholarships: group labels like the reviewer headings, one line
+// per award with its year on the right.
+.award-group__heading,
+.teaching-group__heading {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.award-group__heading:not(:first-child) {
+  margin-top: 26px;
+}
+
+// Teaching follows the CV the same way: the school as a group label, one line per course.
+.award-list .award-entry,
+.teaching-entry-list .teaching-entry {
+  margin-bottom: 8px;
+}
+
+.award-list .award-entry__title,
+.teaching-entry-list .teaching-entry__title {
+  font-weight: 400;
+}
+
 .service-review-list__heading {
-  margin: 4px 0 6px;
-  color: var(--ink);
-  font-size: 16px;
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 15px;
   font-weight: 600;
 }
 
 .service-review-list__heading:not(:first-child) {
-  margin-top: 20px;
+  margin-top: 26px;
 }
 
-// Reviewer rows match the Professional Memberships list below them.
+// Reviewer rows have no dates; they read like the Professional Memberships list.
 .service-review-list .academic-entry {
-  padding: 9px 0;
+  display: block;
+  margin: 0;
+  padding: 4px 0;
   line-height: 1.55;
 }
 
-.page-awards-services .content-card ul {
+.page-awards-services .page-section ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.page-awards-services .content-card li {
+.page-awards-services .page-section li {
   margin: 0;
-  padding: 9px 0;
-  border-top: 1px solid var(--hairline);
+  padding: 4px 0;
   line-height: 1.55;
 }
 
-.page-awards-services .content-card li:first-child {
-  border-top: 0;
+@media (max-width: 720px) {
+  .academic-entry,
+  .award-entry,
+  .teaching-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .academic-entry__meta,
+  .award-entry__meta,
+  .teaching-entry__meta {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 2px;
+    line-height: 1.55;
+    white-space: normal;
+    justify-self: start;
+    text-align: left;
+  }
 }
 
 /* CV
    ========================================================================== */
 
-.content-card--cv {
-  padding: 22px 28px;
+.cv {
+  margin: 0;
 }
 
 .cv-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
+  gap: 0.5rem 1rem;
   margin: 0;
 }
 
 .cv-button {
   display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  height: 42px;
-  padding: 0 18px;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
-  background: var(--panel);
+  align-items: baseline;
+  gap: 0.3em;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--navy);
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none !important;
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: var(--link-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.15s ease;
 }
 
 .cv-button:hover {
-  border-color: var(--navy);
+  color: var(--navy);
+  text-decoration-color: currentColor;
 }
 
 .cv-button__icon {
   font-size: 0.82em;
   font-weight: 700;
   line-height: 1;
-  transform: translateY(-0.04em);
 }
 
 .cv-updated {
   color: var(--muted);
   font-size: 14px;
-  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
 }
 
+// The preview keeps a hairline: without it the white PDF page has no edge.
 .cv-preview {
   overflow: hidden;
   margin-top: 16px;
   border: 1px solid var(--panel-border);
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--panel);
 }
 
@@ -956,97 +1244,93 @@ html[data-theme="dark"] #theme-toggle-icon {
    ========================================================================== */
 
 // A column with a gap rather than sibling margins: the talks map include ends
-// with <script> tags, which would break a .notes-collection + .notes-collection rule.
+// with <script> tags, which would break a .notes-section + .notes-section rule.
+// The top margin matches the space other pages leave between the title and the first section.
 .notes-collections {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  margin-top: 26px;
+  gap: 56px;
+  margin: 60px 0 0;
 }
 
-.notes-collection {
-  overflow: hidden;
-  border: 1px solid var(--panel-border);
-  border-top: 3px solid var(--navy);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--panel-shadow);
-}
-
-.notes-collection__header {
-  padding: 28px 32px 26px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.notes-collection h2 {
-  display: block;
+.notes-section,
+.notes-section__header,
+.notes-section__body {
   margin: 0;
   padding: 0;
-  font-size: 25px;
-  letter-spacing: -0.022em;
-  line-height: 1.23;
+  border: 0;
+  background: none;
 }
 
-.notes-collection h2::after {
-  display: none;
+// The gap above already spaces the sections, so their headings drop the page margin.
+.page-body .notes-section h2 {
+  margin: 0 0 10px;
 }
 
-.notes-intro {
-  line-height: 1.75;
+.page-body .notes-intro {
+  margin: 0;
+  line-height: 1.66;
 }
 
-.notes-collection__body {
-  padding: 22px 32px 28px;
+.notes-section__body,
+.talks-map-card__body {
+  margin-top: 20px;
 }
 
 .notes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px 40px;
 }
 
+// Each collection is one link: title, subtitle and "Open the notes".
 .notes-link {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  overflow: hidden;
-  min-height: 0;
-  padding: 22px 24px;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background: var(--panel);
-  text-decoration: none !important;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .notes-link:hover {
-  border-color: var(--navy);
   color: var(--ink);
 }
 
 .notes-link__title {
-  margin-top: 0.05rem;
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: -0.016em;
-  line-height: 1.28;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  transition: color 0.15s ease;
+}
+
+.notes-link:hover .notes-link__title {
+  color: var(--navy);
 }
 
 .notes-link__subtitle {
-  margin-top: 8px;
+  margin-top: 4px;
   color: var(--muted);
   font-size: 14.5px;
   line-height: 1.55;
 }
 
 .notes-link__action {
-  margin-top: auto;
-  padding-top: 16px;
+  margin-top: 8px;
   color: var(--navy);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--link-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.notes-link:hover .notes-link__action {
+  text-decoration-color: currentColor;
 }
 
 /* Talks map (Notes page; _includes/talks-map.html, assets/js/talks-map.js)
@@ -1171,10 +1455,14 @@ html[data-theme="dark"] #theme-toggle-icon {
   justify-content: center;
 }
 
+// The map keeps a hairline and rounded corners: without them it has no edge on the page.
 .talks-map {
   position: relative;
-  z-index: 0; // keeps Leaflet's own z-indexes below the sticky masthead
+  z-index: 0; // keeps Leaflet's own z-indexes inside the map
+  overflow: hidden;
   height: 440px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
   // The basemap's sea colour (CARTO Positron; Dark Matter below), so any space past
   // the tiles' top edge reads as sea.
   background: #d4dadc;
@@ -1240,15 +1528,11 @@ html[data-theme="dark"] .talks-map {
   border-top-color: var(--ink);
 }
 
-// The site's link underline (.page__content a:not(...)) would land on Leaflet's
+// The site's link underline (.page-body a:not(...)) would land on Leaflet's
 // zoom buttons and the popup close button, so repeat that selector to opt out.
-.page__content .talks-map a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button) {
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.page__content .talks-map a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button):hover {
-  box-shadow: none;
+.page-body .talks-map a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button),
+.page-body .talks-map a:not(.btn):not(.cv-button):not(.notes-link):not(.research-entry__button):hover {
+  text-decoration: none;
 }
 
 .talks-map .leaflet-bar {
@@ -1389,6 +1673,126 @@ html[data-theme="dark"] .talks-map {
   line-height: 1.4;
 }
 
+/* Motion
+   ========================================================================== */
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Minimal Mistakes fades every <header> on theme change; the site header switches with the page.
+.site-header {
+  transition: none;
+}
+
+// Switching theme cross-fades the colours for 0.3s. The toggle script adds this class to
+// <html> for that moment only (not under reduced motion), so it never slows other effects.
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, text-decoration-color 0.3s ease, fill 0.3s ease !important;
+}
+
+// The home page entrance: the photo rises into place while the name types itself out;
+// the school and the icons fade in as the name finishes. (.js: only when the script runs.)
+.home-hero__photo {
+  animation: site-rise 0.6s ease both;
+}
+
+.js .home-hero__affiliation,
+.js .home-hero__links {
+  animation: site-rise 0.5s ease 1.2s both;
+}
+
+// Inner pages: the page title rises a few pixels into place, once, as the page opens.
+@keyframes site-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-inner .page-body h1 {
+  animation: site-title-in 0.45s ease both;
+}
+
+// Profile icons lift a little under the pointer.
+.home-hero__links a {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.home-hero__links a:hover {
+  transform: translateY(-2px);
+}
+
+// Pointing at one paper dims the others, so the eye stays on it.
+@media (hover: hover) {
+  .research-entry {
+    transition: opacity 0.2s ease;
+  }
+
+  .research-entry-list:hover .research-entry {
+    opacity: 0.55;
+  }
+
+  .research-entry-list .research-entry:hover {
+    opacity: 1;
+  }
+}
+
+// The ↗ after "HTML" and "Open CV (PDF)" nudges up and to the right on hover.
+.research-entry__button span[aria-hidden="true"],
+.cv-button__icon {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.research-entry__button:hover span[aria-hidden="true"],
+.cv-button:hover .cv-button__icon {
+  transform: translate(1.5px, -1.5px);
+}
+
+// The arrow in "Open the notes →" nudges forward on hover.
+.notes-link__action span {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.notes-link:hover .notes-link__action span {
+  transform: translateX(3px);
+}
+
+/* Print
+   ========================================================================== */
+
+@media print {
+  .site-header,
+  .skip-to-content,
+  .theme-toggle {
+    display: none !important;
+  }
+
+  .home-hero,
+  .home-apply {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* Footer
    ========================================================================== */
 
@@ -1403,10 +1807,9 @@ html[data-theme="dark"] .visitor-counter img {
   box-shadow: 0 0 0 1px var(--rule);
 }
 
-.site-copyright {
+.site-footer {
   flex: 0 0 auto;
-  width: fit-content;
-  margin: 18px auto 28px;
+  padding: 18px 0 28px;
   color: var(--muted);
   font-size: 12.5px;
   letter-spacing: 0.01em;
@@ -1416,124 +1819,14 @@ html[data-theme="dark"] .visitor-counter img {
 /* Responsive
    ========================================================================== */
 
-@media (min-width: 768px) and (max-width: 1100px) {
-  .page-home .home-intro-card,
-  .page-research-projects .research-quote-card,
-  .page-education .content-card:first-of-type {
-    padding-top: 1.2rem;
-  }
-}
-
-@media (min-width: 1440px) {
-  #main,
-  .masthead__inner-wrap {
-    max-width: 1200px;
-  }
-
-  .page-home .home-intro-card,
-  .page-research-projects .research-quote-card,
-  .page-education .content-card:first-of-type {
-    padding-top: 1.32rem;
+@media (max-width: 720px) {
+  .site-wrap {
+    padding-right: 22px;
+    padding-left: 22px;
   }
 }
 
 @media (max-width: 700px) {
-  #main,
-  .masthead__inner-wrap {
-    padding-right: 20px;
-    padding-left: 20px;
-  }
-
-  .masthead__inner-wrap {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .greedy-nav {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 32px;
-    align-items: start;
-    gap: 8px 12px;
-    min-height: 0;
-  }
-
-  .greedy-nav .visible-links {
-    grid-area: 1 / 1;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    overflow: visible;
-    white-space: normal;
-  }
-
-  .greedy-nav .visible-links li a {
-    padding: 2px 0;
-    font-size: 13px;
-  }
-
-  .greedy-nav .theme-toggle-btn {
-    grid-area: 1 / 2;
-    align-self: start;
-  }
-
-  .home-hero {
-    padding: 30px 0 24px;
-  }
-
-  .home-hero__inner {
-    flex-direction: column-reverse;
-    gap: 22px;
-  }
-
-  .home-hero__content {
-    flex: 0 0 auto;
-    width: 100%;
-    padding-left: 18px;
-  }
-
-  .home-hero__meta {
-    font-size: 14px;
-    white-space: nowrap;
-  }
-
-  .home-hero__name {
-    font-size: clamp(21px, 7vw, 27px);
-    letter-spacing: -0.035em;
-    white-space: nowrap;
-  }
-
-  .home-hero__links {
-    gap: 8px;
-  }
-
-  .home-hero__links a {
-    width: 39px;
-    height: 39px;
-  }
-
-  .home-hero__avatar {
-    padding: 0 8px 8px 0;
-  }
-
-  .home-hero__avatar img,
-  .home-hero__avatar::after {
-    width: 116px;
-    height: 116px;
-  }
-
-  .page__content h1 {
-    margin-top: 30px;
-    font-size: 24px;
-  }
-
-  .page__content h2 {
-    font-size: 19px;
-  }
-
-  .page__content h3,
-  .page-research-projects .research-section > h3 {
-    font-size: 16.5px;
-  }
-
   .research-quote-card {
     padding: 20px 22px 18px;
   }
@@ -1548,23 +1841,9 @@ html[data-theme="dark"] .visitor-counter img {
     font-size: 15px;
   }
 
-  .research-entry__abstract {
-    text-align: left;
-  }
-
   .cv-preview iframe {
     height: 70vh;
     min-height: 500px;
-  }
-
-  .notes-collection__header,
-  .notes-collection__body {
-    padding-right: 22px;
-    padding-left: 22px;
-  }
-
-  .notes-collection h2 {
-    font-size: 21px;
   }
 
   // Tall enough for a popup with a photo to open without scrolling.
@@ -1574,24 +1853,50 @@ html[data-theme="dark"] .visitor-counter img {
 }
 
 @media (max-width: 37.5em) {
-  .greedy-nav .theme-toggle-btn {
-    min-width: 2.1rem;
-  }
-
   .notes-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-hero__photo,
+  .js .home-hero__affiliation,
+  .js .home-hero__links,
+  .page-inner .page-body h1,
+  .is-typing .tw-live::after {
+    animation: none;
+  }
+
+  .js .research-entry__abstract,
+  .js .research-entry__abstract:not(.is-open),
+  .research-entry__button span[aria-hidden="true"],
+  .cv-button__icon {
+    transition: none;
+  }
+
+  .research-entry__button:hover span[aria-hidden="true"],
+  .cv-button:hover .cv-button__icon {
+    transform: none;
+  }
+
+  .home-hero__links a:hover,
+  .notes-link:hover .notes-link__action span {
+    transform: none;
+  }
+
+  .research-entry-list:hover .research-entry {
+    opacity: 1;
+  }
+
+  .site-header__links a::after,
+  .research-entry,
   .skip-to-content,
-  .page__content a,
-  .theme-toggle-btn,
+  .page-body a,
   #theme-toggle-icon,
   .home-hero__links a,
   .home-hero__links a[data-tooltip]::after,
   .cv-button,
-  .notes-link,
+  .notes-link__title,
   .talks-map-pin,
   .talks-map-popup__step,
   .talks-map-hint,

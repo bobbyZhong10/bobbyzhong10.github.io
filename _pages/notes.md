@@ -11,13 +11,13 @@ talks_map: true
 <section class="notes-collections" aria-label="Note collections">
   {% include talks-map.html %}
 
-  <section class="notes-collection" aria-labelledby="research-notes-heading">
-    <div class="notes-collection__header">
+  <section class="notes-section" aria-labelledby="research-notes-heading">
+    <div class="notes-section__header">
       <h2 id="research-notes-heading">Research Notes: Methods &amp; Applications</h2>
       <p class="notes-intro">These are study notes I keep while learning the theory and empirical methods used in information systems research. They bring together material scattered across textbooks, course notes, and seminar readings, organized by topic. I prepared them with substantial help from AI tools; any errors are my own.</p>
     </div>
 
-    <div class="notes-collection__body">
+    <div class="notes-section__body">
       <div class="notes-grid">
         <a class="notes-link" href="/notes/is-economics-methods/">
           <strong class="notes-link__title">Foundations of Information Systems Economics</strong>

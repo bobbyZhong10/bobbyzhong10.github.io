@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap');
 
 /*
  * Structural Econometrics 讲义 v8 — 共享样式表
@@ -901,3 +902,72 @@ html[data-theme="dark"] .takeaway-box,html[data-theme="dark"] .flow-item.highlig
 
 .notes-nav-toggle{display:none}
 @media(max-width:860px){.sidebar .notes-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:18px 0 0;padding:9px 11px;border:1px solid var(--notes-border);border-radius:7px;background:var(--notes-panel);font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Hiragino Sans GB","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--notes-navy);cursor:pointer}.sidebar .notes-nav-toggle::after{content:"+";font-size:17px;font-weight:400}.sidebar:not(.is-collapsed) .notes-nav-toggle::after{content:"−"}.sidebar.is-collapsed .toc-section-label,.sidebar.is-collapsed .toc,.sidebar.is-collapsed .file-nav{display:none}.sidebar.is-collapsed{padding-bottom:0}}
+
+/* ==========================================================================
+   Site redesign, Dec. 2026: the notes follow the main site.
+   Libre Franklin, a white page, Penn navy for headings and links, no cards,
+   shadows or decorative rules. Overrides the site layer above it.
+   ========================================================================== */
+:root{--notes-bg:#fff;--notes-panel:#fff;--notes-border:#e2e6ec;--notes-rule:#e2e6ec;--notes-ink:#1f2633;--notes-ink-2:#3a4252;--notes-muted:#5f6776;--notes-navy:#011f5b;--notes-crimson:#990000;--notes-tint:#f3f5f9;--notes-tint-border:#e2e6ec;--notes-shadow:none;--notes-bar:#fff;--notes-font:"Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC",sans-serif}
+html[data-theme="dark"]{--notes-bg:#111318;--notes-panel:#1a1d23;--notes-border:#2c3139;--notes-rule:#2c3139;--notes-ink:#d3d7dd;--notes-ink-2:#b3b9c2;--notes-muted:#9097a1;--notes-navy:#eceef1;--notes-crimson:#e08f8f;--notes-tint:#181c24;--notes-tint-border:#2c3139;--notes-shadow:none;--notes-bar:#111318}
+/* Dark mode, as on the main site: headings brighter than the text, the navy blocks in deep Penn navy. */
+html[data-theme="dark"] .main-content h1,html[data-theme="dark"] .page-header h1,html[data-theme="dark"] .cover-header h1,html[data-theme="dark"] .chapter-card .ch-title,html[data-theme="dark"] .main-content h3{color:#eceef1}
+html[data-theme="dark"] .takeaway-box,html[data-theme="dark"] .flow-item.highlight{background:#0e2353!important;color:#e9edf5!important}
+/* Dark mode drops the blue, as on the main site: chapter numbers and section labels step down to grey. */
+html[data-theme="dark"] .chapter-card .ch-no,html[data-theme="dark"] .sidebar .toc-section-label,html[data-theme="dark"] .sidebar .nav-label{color:var(--notes-muted)}
+html[data-theme="dark"] .intuition-box .box-title{color:#eceef1}
+
+/* Type: Libre Franklin everywhere except the formulas. */
+body,.sidebar,.main-content,button,input,select,.main-content h1,.main-content h2,.main-content h3,.main-content h4,.main-content h5,.main-content h6,.page-header h1,.page-header .subtitle,.page-header .meta,.cover-header h1{font-family:var(--notes-font)!important}
+
+/* Top bar: like the main site's header. It stays sticky here because the chapters are long. */
+.notes-topbar{border-bottom:1px solid var(--notes-rule);background:var(--notes-bar);-webkit-backdrop-filter:none;backdrop-filter:none}
+.notes-home{font-size:16px;font-weight:600;color:var(--notes-ink)}
+.notes-home:hover{color:var(--notes-navy)}
+.notes-topbar__right{font-size:14.5px}
+.notes-topbar__right a{color:var(--notes-muted)}
+.notes-topbar__right a:hover{color:var(--notes-ink)}
+.notes-theme-toggle{border:0!important;background:transparent!important}
+
+/* Cover pages: no cards, headings in the main site's scale. */
+.cover-wrapper{max-width:1000px;padding:72px 40px 80px}
+.cover-header h1{display:block;padding:0;border:0;font-size:38px;font-weight:600;letter-spacing:-.025em;line-height:1.12;color:var(--notes-ink)}
+.cover-header .cover-sub{margin-top:12px;font-size:18px;color:var(--notes-ink-2)}
+.cover-intro{margin:24px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:16.5px;line-height:1.7;color:var(--notes-ink)}
+.cover-wrapper .part-label{display:block;margin:56px 0 18px;font-size:20px;font-weight:600;letter-spacing:-.012em;color:var(--notes-navy)}
+.cover-wrapper .part-label::after{display:none}
+.cover-wrapper .part-label:first-of-type{margin-top:48px}
+.chapter-grid{gap:26px 40px;margin-top:0}
+.cover-intro+.chapter-grid{margin-top:44px}
+.chapter-card{min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;transition:none}
+.chapter-card:hover{border:0;box-shadow:none;transform:none}
+.chapter-card:hover .ch-title{color:var(--notes-navy)}
+.chapter-card .ch-no{font-family:var(--notes-font);font-size:13px;font-weight:600;letter-spacing:0;color:var(--notes-navy)}
+.chapter-card .ch-title{margin-top:4px;font-size:17px;line-height:1.35;transition:color .15s ease}
+.chapter-card .ch-desc{margin-top:6px;font-size:14.5px;line-height:1.55;color:var(--notes-muted)}
+.cover-footer{margin-top:72px;padding-top:0;border-top:0}
+
+/* Chapter pages: plain headings, navy section titles, no trailing rules. */
+.page-header h1{display:block;padding:0;border:0;font-size:36px;letter-spacing:-.025em;line-height:1.15}
+.main-content h2{display:block;margin:52px 0 14px;padding:0;font-size:22px;color:var(--notes-navy)}
+.main-content h2::after{display:none}
+.main-content h3{font-size:18px}
+.notes-introduction .page-header{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.notes-introduction .page-header h1::before{content:"Start here";font-family:var(--notes-font);font-size:13px;letter-spacing:0;color:var(--notes-navy)}
+
+/* Sidebar: sentence-case labels without rules. */
+.sidebar .toc-section-label,.sidebar .nav-label,.toc-section-label,.nav-label{font-size:13px;letter-spacing:0!important;text-transform:none!important;color:var(--notes-navy)}
+.toc-section-label::after,.nav-label::after{display:none}
+.sidebar .notes-nav-toggle{font-family:var(--notes-font)}
+
+/* Boxes keep a hairline, since they carry formulas, warnings and examples, but lose
+   shadows and the coloured edge bars. A warning shows its colour in its title instead. */
+.formula-box,.info-box,.example-box,.worked-example,.figure,.code-tabs,.table-scroll>table,.warn-box,.intuition-box{box-shadow:none;border:1px solid var(--notes-border);border-radius:10px}
+.warn-box .box-title{color:var(--notes-crimson)}
+.formula-title,.worked-step,.box-title,.example-title,.worked-title{text-transform:none!important;letter-spacing:0!important}
+
+/* The variable-colour legend: a plain hairline box with a sentence-case label. */
+.global-legend{border:1px solid var(--notes-border)!important;border-radius:10px}
+.global-legend .legend-label{text-transform:none!important;letter-spacing:0!important;font-weight:600;color:var(--notes-navy)}
+/* Phones: a one-line top bar, and running text set ragged-right as on the main site. */
+@media(max-width:720px){.cover-wrapper{padding:44px 22px 64px}.cover-header h1,.page-header h1{font-size:30px}.cover-intro,.cover-intro p,.main-content p{text-align:left}.notes-topbar{gap:12px}.notes-home,.notes-topbar__right a{white-space:nowrap}.notes-home{font-size:14.5px}.notes-topbar__right{gap:12px;font-size:14px}}

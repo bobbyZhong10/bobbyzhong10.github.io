@@ -1,23 +1,25 @@
-<div class="masthead">
-  <div class="masthead__inner-wrap">
-    <div class="masthead__menu">
-      <nav id="site-nav-static" class="greedy-nav" aria-label="Primary navigation">
-        <ul class="visible-links">
-          {%- for link in site.data.navigation.main -%}
-            {%- if link.url contains '://' -%}
-              {%- assign url = link.url -%}
-            {%- else -%}
-              {%- assign url = link.url | relative_url -%}
-            {%- endif -%}
-            <li class="masthead__menu-item{% if page.url == link.url %} masthead__menu-item--active{% endif %}">
-              <a href="{{ url }}"{% if page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a>
-            </li>
-          {%- endfor -%}
-        </ul>
-        <button id="theme-toggle" class="theme-toggle-btn masthead-theme-toggle" type="button" aria-label="Toggle color theme">
-          <span id="theme-toggle-icon" aria-hidden="true"></span>
-        </button>
-      </nav>
-    </div>
+{% comment %}
+  Site header: the name on the left, then the links and the theme toggle. On the home
+  page it sits on the navy band that continues into the hero (_includes/home-hero.html).
+{% endcomment %}
+{%- assign header_url = page.url | replace: "index.html", "" -%}
+<header class="site-header{% if header_url == "/" %} site-header--band{% endif %}">
+  <div class="site-wrap site-header__inner">
+    <a class="site-header__name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    <nav class="site-header__nav" aria-label="Primary navigation">
+      <ul class="site-header__links">
+        {%- for link in site.data.navigation.main -%}
+          {%- if link.url contains '://' -%}
+            {%- assign url = link.url -%}
+          {%- else -%}
+            {%- assign url = link.url | relative_url -%}
+          {%- endif %}
+        <li><a href="{{ url }}"{% if page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+      <span id="theme-toggle-icon" aria-hidden="true"></span>
+    </button>
   </div>
-</div>
+</header>

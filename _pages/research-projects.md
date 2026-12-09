@@ -15,20 +15,18 @@ description: "Research by Yunzhou (Bobby) Zhong on digital platforms, two-sided 
 </section>
 -->
 
-<section class="content-card content-card--research-focus" markdown="1">
-## Research Interests
-
-- **Topics:** Digital Platforms, Two-Sided Markets, Economics of AI, Human–AI Interaction, Online Word of Mouth
-- **Methods:** Econometrics, Text Analysis, Natural/Field Experiments, Online Experiments, Machine Learning
-</section>
-
-<div class="content-card research-record">
-
-<h2 id="research-projects">Research Projects</h2>
-<p class="publication-note-legend publication-note-legend--projects"><span class="publication-note-legend__marker" aria-hidden="true">†</span><span>Authors listed in alphabetical order</span></p>
+<dl class="research-interests">
+  <dt>Topics:</dt>
+  <dd>{{ site.data.research.topics | join: ", " }}</dd>
+  <dt>Methods:</dt>
+  <dd>Econometrics, Text Analysis, Natural/Field Experiments, Online Experiments, Machine Learning</dd>
+</dl>
 
 <section class="research-section" markdown="1">
-### Working Papers
+<div class="research-section__head">
+  <h2 id="working-papers">Working Papers</h2>
+  <p class="publication-note-legend"><span class="publication-note-legend__marker" aria-hidden="true">†</span><span>Authors listed in alphabetical order</span></p>
+</div>
 
 <ul class="research-entry-list">
   <li class="research-entry">
@@ -58,7 +56,7 @@ description: "Research by Yunzhou (Bobby) Zhong on digital platforms, two-sided 
 </section>
 
 <section class="research-section" markdown="1">
-### Work in Progress
+## Work in Progress
 
 <ul class="research-entry-list">
   <li class="research-entry">
@@ -70,7 +68,23 @@ description: "Research by Yunzhou (Bobby) Zhong on digital platforms, two-sided 
 </section>
 
 <section class="research-section" markdown="1">
-### Peer-Reviewed Conference Proceedings
+## Presentations
+
+{% comment %}Generated from _data/talks.yml, which also feeds the map on the Notes page. Edit talks there.{% endcomment %}
+<ul class="research-entry-list research-entry-list--presentations">
+{%- for paper in site.data.talks.papers %}
+  <li class="research-entry">
+    <div class="research-entry__title"><em>{{ paper.title }}</em></div>
+    {%- for talk in paper.talks %}
+    <div class="research-entry__meta">{{ talk.venue }} · {{ talk.city }} · {{ talk.date }}{% if talk.scheduled %} (scheduled){% endif %}</div>
+    {%- endfor %}
+  </li>
+{%- endfor %}
+</ul>
+</section>
+
+<section class="research-section" markdown="1">
+## Peer-Reviewed Conference Proceedings
 
 <ul class="research-entry-list">
   <li class="research-entry">
@@ -101,31 +115,13 @@ description: "Research by Yunzhou (Bobby) Zhong on digital platforms, two-sided 
 </section>
 
 <section class="research-section" markdown="1">
-### Presentations
-
-{% comment %}Generated from _data/talks.yml, which also feeds the map on the Notes page. Edit talks there.{% endcomment %}
-<ul class="research-entry-list research-entry-list--presentations">
-{%- for paper in site.data.talks.papers %}
-  <li class="research-entry">
-    <div class="research-entry__title"><em>{{ paper.title }}</em></div>
-    {%- for talk in paper.talks %}
-    <div class="research-entry__meta">{{ talk.venue }} · {{ talk.city }} · {{ talk.date }}{% if talk.scheduled %} (scheduled){% endif %}</div>
-    {%- endfor %}
-  </li>
-{%- endfor %}
-</ul>
-</section>
-
-<section class="research-section" markdown="1">
-### Thesis
+## Thesis
 
 <ul class="research-entry-list">
   <li class="research-entry">
     <div class="research-entry__title"><em>Social Interaction and Volatility Clustering in Chinese Market</em></div>
     <div class="research-entry__authors"><strong>Yunzhou Zhong</strong><span class="research-entry__detail"> · Undergraduate Thesis · Supervised by </span><a href="https://scholar.xjtlu.edu.cn/en/persons/XuezhongHe/">Prof. Xuezhong (Tony) He</a></div>
-    <div class="research-entry__meta"><strong>XJTLU Best Student Final Year Project (Thesis) Award (1/893)</strong></div>
+    <div class="research-entry__meta"><strong>XJTLU Best Student Final Year Project (Thesis) Award (ranked 1st of 893)</strong></div>
   </li>
 </ul>
 </section>
-
-</div>

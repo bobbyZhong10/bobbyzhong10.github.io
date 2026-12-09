@@ -25,9 +25,80 @@
     }
     setTheme(current, false);
 
+    // A short cross-fade of colours while the theme flips (skipped under reduced motion).
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fadeTimer;
     btn.addEventListener('click', function() {
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      if (!calm) {
+        root.classList.add('theme-transition');
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(function() { root.classList.remove('theme-transition'); }, 350);
+      }
       setTheme(next, true);
+    });
+  })();
+</script>
+
+<script>
+  // Typewriter for [data-typewriter] headings on the home page: "load" types when the page
+  // opens, "view" types the first time the heading scrolls into view. The text stays in the
+  // HTML; while it types, a hidden copy holds its space so nothing below moves, and screen
+  // readers get the whole text from a visually hidden span. Skipped under reduced motion.
+  (function() {
+    var targets = document.querySelectorAll('[data-typewriter]');
+    if (!targets.length) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    function prepare(el) {
+      var text = el.textContent;
+      el.textContent = '';
+      var ghost = document.createElement('span');
+      ghost.className = 'tw-ghost';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.textContent = text;
+      var live = document.createElement('span');
+      live.className = 'tw-live';
+      live.setAttribute('aria-hidden', 'true');
+      var full = document.createElement('span');
+      full.className = 'sr-only';
+      full.textContent = text;
+      el.appendChild(ghost);
+      el.appendChild(live);
+      el.appendChild(full);
+      el.classList.add('is-typing');
+      return { el: el, text: text, live: live };
+    }
+
+    function type(job, delay) {
+      var shown = 0;
+      var speed = job.text.length > 30 ? 38 : 70;
+      function step() {
+        shown += 1;
+        job.live.textContent = job.text.slice(0, shown);
+        if (shown < job.text.length) {
+          setTimeout(step, speed);
+        } else {
+          setTimeout(function() { job.el.classList.remove('is-typing'); }, 900);
+        }
+      }
+      setTimeout(step, delay);
+    }
+
+    Array.prototype.forEach.call(targets, function(el) {
+      var mode = el.getAttribute('data-typewriter');
+      if (mode === 'view' && !('IntersectionObserver' in window)) return;
+      var job = prepare(el);
+      if (mode === 'view') {
+        var observer = new IntersectionObserver(function(entries) {
+          if (!entries[0].isIntersecting) return;
+          observer.disconnect();
+          type(job, 150);
+        }, { threshold: 0.6 });
+        observer.observe(el);
+      } else {
+        type(job, 250);
+      }
     });
   })();
 </script>

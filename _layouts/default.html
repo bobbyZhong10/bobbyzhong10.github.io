@@ -13,18 +13,16 @@
 
     {% include masthead.html %}
 
-    <div id="main" role="main">
+    <div id="main" role="main" class="site-main">
       {% if current_url == "/" %}
         {% include home-hero.html %}
       {% endif %}
-      <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
-        {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
-        <div class="page__inner-wrap">
-          <section class="page__content" itemprop="text">
-            {{ content }}
-          </section>
-        </div>
-      </article>
+      <div class="site-wrap">
+        <article class="page-body" itemscope itemtype="http://schema.org/CreativeWork">
+          {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
+          {{ content }}
+        </article>
+      </div>
     </div>
 
     {% comment %} Like analytics, the counter loads only on the live site, so local previews don't add hits. {% endcomment %}
@@ -34,7 +32,9 @@
       </div>
     {% endif %}
 
-    <footer class="site-copyright" role="contentinfo">© 2025–{{ site.time | date: '%Y' }} Yunzhou (Bobby) Zhong</footer>
+    <footer class="site-footer" role="contentinfo">
+      <div class="site-wrap">© 2025–{{ site.time | date: '%Y' }} Yunzhou (Bobby) Zhong</div>
+    </footer>
 
     {% include scripts.html %}
 
