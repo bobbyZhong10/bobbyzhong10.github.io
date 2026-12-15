@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <title>08 CCP Estimation and Unobserved Heterogeneity | From Choices to Counterfactuals</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+</head>
+<body>
+<div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
+<div class="page-wrapper">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <nav class="sidebar">
+    <div class="sidebar-title">From Choices to Counterfactuals: Structural Estimation for Digital Platform Research</div>
+    <div class="sidebar-subtitle">Chapter 08 · CCP Estimation and Unobserved Heterogeneity</div>
+
+    <div class="toc-section-label">Contents</div>
+    <div class="toc">
+      <a href="#why-ccp">8.1 Can We Skip the Fixed Point?</a>
+      <a href="#hotz-miller">8.2 The Inversion and the Value Representation</a>
+      <a href="#finite-dependence">8.3 Finite Dependence</a>
+      <a href="#ccp-estimators">8.4 CCP Estimators Checked Against NFXP</a>
+      <a href="#unobserved-heterogeneity">8.5 Unobserved Heterogeneity</a>
+      <a href="#estimation-menu">8.6 A Summary Table of Estimation Methods</a>
+      <a href="#misconceptions">8.7 Common Pitfalls</a>
+      <a href="#summary">8.8 Chapter Summary</a>
+      <a href="#readings">Further Reading</a>
+    </div>
+
+    <div class="file-nav">
+      <div class="nav-label">Chapters</div>
+      <a href="01_overview_roadmap.html">01 Overview & Decision Framework</a>
+      <a href="02_why_structural.html">02 Why Structural Models</a>
+      <a href="03_rum_logit.html">03 RUM and Logit</a>
+      <a href="04_gev_mixed_logit.html">04 Nested and Mixed Logit</a>
+      <a href="05_simulation_estimation.html">05 Simulation and Numerical Estimation</a>
+      <a href="06_endogeneity_blp.html">06 Endogeneity and BLP</a>
+      <a href="07_dynamic_choice.html">07 Dynamic Discrete Choice: The Model and NFXP</a>
+      <a href="08_ccp_heterogeneity.html" class="current">08 CCP Estimation and Unobserved Heterogeneity</a>
+      <a href="09_dynamic_demand.html">09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</a>
+      <a href="10_games.html">10 Strategic Interaction: From Entry Games to Dynamic Games</a>
+      <a href="11_applications.html">11 Platform Research Applications</a>
+      <a href="12_workflow_reference.html">12 Workflow, Validation, and Reference</a>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <h1>CCP Estimation and Unobserved Heterogeneity</h1>
+      <div class="subtitle">CCP Estimation and Unobserved Heterogeneity</div>
+      <div class="meta">From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · Chapter 08</div>
+    </header>
+
+    <div class="global-legend">
+      <span class="legend-label">Variable colors</span>
+      <span><span class="dot dot-observed"></span>Observed in data</span>
+      <span><span class="dot dot-estimated"></span>Parameters to estimate</span>
+      <span><span class="dot dot-researcher"></span>Set by the researcher</span>
+    </div>
+
+    <p><a href="07_dynamic_choice.html">Chapter 7</a> used NFXP and MPEC to estimate the replacement cost $RC$ and the maintenance-cost slope $\theta_{11}$ on the bus data of Rust (1987). The two methods share one feature: for every trial value of the parameters, they need the fixed point of the integrated value function, $\bar V = \Gamma(\bar V)$. NFXP solves it over and over in an inner loop; MPEC writes it as a constraint that has to hold only at the optimum. This chapter takes a different road. The data already contain the replacement frequency at each mileage bin, that is, the conditional choice probabilities (CCPs); if future values can be read directly off these probabilities, the fixed point need not be solved at all, or need be solved less often. The chapter first explains why this road is open and what inputs it needs (<a href="#why-ccp">Section 8.1</a> to <a href="#finite-dependence">Section 8.3</a>), then checks several CCP estimators against Chapter 7's NFXP on the same Rust data (<a href="#ccp-estimators">Section 8.4</a>), and then uses simulated data to deal with type differences between buses that cannot be seen (<a href="#unobserved-heterogeneity">Section 8.5</a>). The through-line is still Chapter 7's: the choice probabilities of a dynamic model are still logit. Chapter 7 first reduced the dynamic problem to a familiar logit and then added the forward-looking structure back piece by piece; this chapter goes one step further and writes the term that contains future values in terms of choice probabilities as well, so that estimation falls back to a logit once more, only with an extra correction term in utility that the data have already computed.</p>
+
+    <!-- ============================================ -->
+    <h2 id="why-ccp">8.1 Can We Skip the Fixed Point?</h2>
+
+    <p>First, what this chapter does not set out to argue: NFXP is not slow. The run in <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a> already showed that, with an inner loop that starts with successive approximation and then switches to Newton-Kantorovich, solving the fixed point once is cheap on Rust's problem. This chapter's script recomputes Chapter 7's second-stage estimate, and BFGS goes from the starting point to the optimum with only 13 calls to the inner solver in all. In a problem with one mileage state, one decision-maker and no unobserved types, the fixed point is not the bottleneck. That is also what Chapter 7 meant when it said that whether NFXP is slow depends on the inner solver and on the number of state bins.</p>
+
+    <p>The reasons to get around the fixed point arrive once the problem grows. The cost of the fixed point grows with the shape of the problem, and the three cases below are exactly what the rest of this book takes up:</p>
+
+    <ol>
+      <li><strong>More states.</strong> Each added state variable multiplies the number of bins by the number of values that variable takes. Every Newton-Kantorovich step solves a linear system whose order is the number of bins, at a cost that grows with the cube of the order, and going from one state dimension to two can take the number of bins from a few dozen to a few thousand; each step of successive approximation also performs a matrix-vector product over the whole state space, and the number of steps grows as $\beta$ approaches one.</li>
+      <li><strong>Unobserved types.</strong> <a href="#unobserved-heterogeneity">Section 8.5</a> lets each bus belong to one of several unseen types, each with its own value function. Every new parameter value requires solving the fixed point once for each type, and every round of the EM algorithm that estimates the types starts all these solves over again.</li>
+      <li><strong>Several players.</strong> In the games of <a href="10_games.html">Chapter 10</a>, the fixed point becomes an equilibrium: each player's best choice depends on how the rivals choose. One set of parameters can correspond to more than one equilibrium, and the inner solver cannot by itself say at which equilibrium the likelihood should be evaluated: either all the equilibria are found and a further assumption is made, or, as in Chapter 10, the likelihood or the choice probabilities in the data decide.</li>
+    </ol>
+
+    <p>CCP methods come at the problem from the other end. The solution of the fixed point ultimately shows up as choice probabilities at each state, and these probabilities can be estimated directly from the data: at a given mileage bin, the share of bus-months in which the engine is replaced is an estimate of that bin's replacement probability. <a href="07_dynamic_choice.html#bellman">Section 7.3</a> showed that the choice probabilities of a dynamic model are still logit, only with utility replaced by $v_d(x)$, which contains future values. Conversely, as long as the future values in $v_d(x)$ can be written in terms of choice probabilities, estimation comes back to a logit: each new parameter value means recomputing only this logit, not re-solving the fixed point. The first stage is estimated once, and the same probabilities serve however the parameters are searched. That is also where the cost lies: the choice probabilities have to be estimated first, and how well the first stage is estimated carries all the way through to the parameters. <a href="#hotz-miller">Section 8.2</a> gives the two tools that turn choice probabilities into values, and <a href="#finite-dependence">Section 8.3</a> shows that in Rust's model next period's choice probabilities are all that is needed. In one sentence: the point of getting around the fixed point is not speed, but keeping estimation feasible when there are many states, many types or many players.</p>
+
+    <!-- ============================================ -->
+    <h2 id="hotz-miller">8.2 The Inversion and the Value Representation</h2>
+
+    <h3>Recovering value differences from choice probabilities</h3>
+
+    <p>Start with a naive idea: the logit of <a href="07_dynamic_choice.html#bellman">Section 7.3</a> turns value differences into choice probabilities, so can we go the other way and read value differences off the choice probabilities? Proposition 1 of Hotz and Miller (1993) says that this step goes through under very general conditions. Their setting is as follows: there are finitely many choices; the per-period utility of choice $d$ is additive, equal to a part that depends only on the history plus a shock $\varepsilon_d$; and the shocks have a joint density given the history (the part that depends only on the history is defined as the conditional mean of utility, so the shocks have conditional mean zero by construction, not by an added assumption). The conclusion of Proposition 1 is that, for each history, the map from the vector of value differences to the vector of choice probabilities is invertible in the value differences. Their problem has a finite horizon, but this step uses only the distribution of the current shocks, so it applies just as well to stationary infinite-horizon models. In this book's model the history is the mileage bin $x$, and once the shock distribution is given, the value differences at each bin are uniquely determined by that bin's choice probabilities. The proposition requires neither that the shocks follow an extreme-value distribution nor that they be independent and identically distributed; with the i.i.d. Type I extreme value of <a href="07_dynamic_choice.html#bellman">Section 7.3</a>, the inverse map has a closed form. Taking maintenance (the choice with $d$ equal to zero) as the baseline,</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The Hotz-Miller inversion</div>
+      <div class="formula-math">$$v_d(x) - v_0(x) = \ln P(d\mid x) - \ln P(0\mid x)$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$v_d(x)-v_0(x)$</td><td>Difference in choice-specific values, an object internal to the model</td></tr>
+          <tr><td class="var-observed">$P(d\mid x)$</td><td>Conditional choice probability, estimable directly from data (the first stage)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>In the logit case the derivation takes two lines. Take logs of the choice probability of <a href="07_dynamic_choice.html#bellman">Section 7.3</a> to get $\ln P(d\mid x) = v_d(x) - \ln\sum_j \exp\big(v_j(x)\big)$; write this once for choice $d$ and once for maintenance and subtract, and the term $\ln\sum_j \exp\big(v_j(x)\big)$ common to both cancels exactly, leaving the inversion above.</p>
+
+    <p>This identity carries real weight: once the choice probabilities for each state are estimated from data (a nonparametric or flexible parametric method suffices for the first stage), the value differences are in hand at once, with no fixed point to solve. Check it against the numbers in <a href="07_dynamic_choice.html#worked-t2">Section 7.4</a>: the identity holds exactly for the unrounded choice probabilities, and $\ln\!\big(P(\text{replace})/P(\text{keep})\big)$ equals precisely $v_{\text{replace}} - v_{\text{keep}} = -12.43-(-8.08) = -4.35$ (if the replacement probability is first rounded to the displayed $0.0127$ and the calculation is done on a calculator, the third decimal place comes out slightly different, a difference due only to rounding). The second stage of CCP takes these inverted value differences to build a likelihood or moment conditions and estimate the utility parameters.</p>
+
+    <h3>Writing future values as functions of choice probabilities too</h3>
+
+    <p>To connect value differences with the parameters, the difficulty lies in the future. In $v_d(x) = u(x,d;\theta) + \beta \sum_{x'} f(x'\mid x,d)\,\bar V(x')$ from <a href="07_dynamic_choice.html#bellman">Section 7.3</a>, $u$ is a known function of the parameters; the trouble is the integrated value function $\bar V$. The second idea of Hotz and Miller (1993) is to write $\bar V$, too, in terms of choice probabilities. $\bar V(x)$ is the average of “first pick the choice with the highest value, then see what the chosen option is worth”: $\bar V(x) = \sum_d P(d\mid x)\big[v_d(x) + \mathbb{E}(\varepsilon_d \mid d \text{ chosen}, x)\big]$. The shock of the chosen option tends to be large, and its conditional expectation has a closed form under Type I extreme value: under this book's zero-mean convention (<a href="07_dynamic_choice.html#bellman">Section 7.3</a>) it is $-\ln P(d\mid x)$, and under the standard Type I extreme-value distribution it is $\gamma - \ln P(d\mid x)$, which is the form Hotz and Miller (1993) write in their logit example. This term is called the <strong>correction term</strong>: the less often a choice is made, the more likely its shock is to be large once it is made. A quick check: each $v_d(x) - \ln P(d\mid x)$ equals the logsum $\ln\sum_j \exp\big(v_j(x)\big)$, so the probability-weighted average is the logsum as well, which is exactly the $\bar V(x)$ of <a href="07_dynamic_choice.html#bellman">Section 7.3</a>. Expand $v_d$ and substitute, and $\bar V$ appears on both sides of the equation, but this time linearly; stacked by bin into a vector, it can be solved in one go:</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The CCP value representation: matrix inversion</div>
+      <div class="formula-math">$$\big(I - \beta F^P\big)\,\bar V = \sum_{d} P_d \circ \big(u_d - \ln P_d\big), \qquad F^P = \sum_d \operatorname{diag}(P_d)\, F_d$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$\bar V$</td><td>Integrated value function, a column vector stacked by mileage bin</td></tr>
+          <tr><td class="var-observed">$P_d$</td><td>Conditional choice probabilities of choice $d$, stacked by bin into a vector and estimated from data in the first stage; the vector of replacement probabilities is written $P_{\text{replace}}$, and the vector of maintenance probabilities $P_{\text{keep}}$ equals one minus it</td></tr>
+          <tr><td class="var-estimated">$u_d$</td><td>Per-period utility vector, whose $x$-th element is $u(x,d;\theta)$: $-c(x;\theta_1)$ for maintenance and $-RC$ for replacement</td></tr>
+          <tr><td class="var-estimated">$F_d$</td><td>Mileage transition matrix under choice $d$, whose $(x,x')$ element is $f(x'\mid x,d)$; after a replacement the bus starts again from bin zero, so every row of $F_{\text{replace}}$ equals the first row of $F_{\text{keep}}$</td></tr>
+          <tr><td>$F^P$</td><td>Transition matrix weighted by choice probabilities: row $x$ is the next-period mileage distribution after choosing at $x$ according to $P(d\mid x)$</td></tr>
+          <tr><td>$-\ln P_d$</td><td>Correction term: the conditional expectation of the shock when choice $d$ is chosen (zero-mean convention)</td></tr>
+          <tr><td>$\circ$</td><td>Element-by-element product; $\ln P_d$ is also an element-by-element logarithm</td></tr>
+          <tr><td>$I$</td><td>Identity matrix, of order equal to the number of bins</td></tr>
+          <tr><td class="var-researcher">$\beta$</td><td>Discount factor</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>The sum on the right is “current utility plus the expected shock of the chosen option”; multiplying it by the inverse of $I - \beta F^P$ amounts to discounting it period by period along the mileage path that the choice probabilities prescribe and adding it up, which is why this approach is called matrix inversion. If the choice probabilities are exactly the model's own probabilities at $\theta$, the $\bar V$ obtained is the solution of Chapter 7's fixed point, only reached by solving one linear system instead of by iteration; with any other probabilities, what is obtained is the value of choosing according to those probabilities forever. Aguirregabiria and Mira (2002) call this step policy valuation, and the NPL of <a href="#ccp-estimators">Section 8.4</a> uses it again. With $\bar V$ in hand, the value difference follows from the definition in <a href="07_dynamic_choice.html#bellman">Section 7.3</a>:</p>
+
+    <div class="table-scroll">$$v_{\text{replace}}(x) - v_{\text{keep}}(x) = -RC + c(x;\theta_1) + \beta\Big[\big(F_{\text{replace}}\bar V\big)(x) - \big(F_{\text{keep}}\bar V\big)(x)\Big]$$</div>
+
+    <p>Here $(F_d\bar V)(x)$ is the expected value next period when the bus is at $x$ and $d$ is chosen. The script turns choice probabilities into value differences in the five steps below, and the order of the steps is the order of the statements in the function.</p>
+
+    <div class="worked-example">
+      <div class="worked-title">From choice probabilities to value differences: matrix inversion in five steps</div>
+
+      <div class="worked-step">Step 1: Check the inputs</div>
+      <p>The inputs are the replacement probabilities $P_{\text{replace}}$ at each bin, the parameters $\theta = (RC, \theta_{11})$, the mileage transition probabilities $\theta_3$, and $\beta$. Every replacement probability must lie strictly between zero and one, or $\ln P$ is undefined; on a zero or a one the script stops with an error rather than quietly truncating. The output is the probability vector that passed the check.</p>
+
+      <div class="worked-step">Step 2: Build the transition matrices and utility vectors</div>
+      <p>From $\theta_3$, build $F_{\text{keep}}$ (a bus that would jump past the top bin stays in the top bin), then copy its first row into every row to get $F_{\text{replace}}$; from $\theta$, compute $u_{\text{keep}} = -c(x;\theta_1)$ and $u_{\text{replace}} = -RC$. The output is two matrices and two utility vectors.</p>
+
+      <div class="worked-step">Step 3: Weight by the choice probabilities</div>
+      <p>Compute $F^P = \operatorname{diag}(P_{\text{keep}})F_{\text{keep}} + \operatorname{diag}(P_{\text{replace}})F_{\text{replace}}$ and the right-hand side $b = P_{\text{keep}}\circ(u_{\text{keep}} - \ln P_{\text{keep}}) + P_{\text{replace}}\circ(u_{\text{replace}} - \ln P_{\text{replace}})$. The output is $F^P$ and $b$.</p>
+
+      <div class="worked-step">Step 4: Solve the linear system</div>
+      <p>Solve $(I - \beta F^P)\,\bar V = b$ directly by LU decomposition, without forming the inverse matrix; it is solved once, with no iteration. The output is $\bar V$.</p>
+
+      <div class="worked-step">Step 5: Compute the value differences</div>
+      <p style="margin-bottom:0">From $\bar V$, compute $v_{\text{replace}}(x) - v_{\text{keep}}(x)$ at each bin by the formula above, the same formula as the line of <code>_choice_terms</code> that computes the value difference in the excerpt of <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>. The output is one value difference per bin, which <a href="#ccp-estimators">Section 8.4</a> plugs into a logit to estimate $\theta$.</p>
+    </div>
+
+    <p>The first four steps are <code>value_from_ccp</code> in the script <code>ch08_ccp_heterogeneity.py</code> (<code>p</code> is the mileage transition probability $\theta_3$, and <code>pr</code> the replacement probability), and the fifth step is <code>vdiff_hotz_miller</code>, which first calls <code>value_from_ccp</code> and then hands the result to <code>_vdiff_from_value</code>. Omitted lines are marked <code># ...</code>.</p>
+
+    <pre><code>def value_from_ccp(p_replace, theta, p, beta=BETA, n=N_STATES):
+# ...
+    pr = _check_ccp(p_replace)
+    F_keep, F_replace = choice_matrices(p, n)
+    u_keep, u_replace = flow_utility(theta, n)
+    FP = (1.0 - pr)[:, None] * F_keep + pr[:, None] * F_replace
+    b = (1.0 - pr) * (u_keep - np.log1p(-pr)) + pr * (u_replace - np.log(pr))
+    return np.linalg.solve(np.eye(n) - beta * FP, b)
+
+
+def _vdiff_from_value(Vbar, theta, p, beta=BETA, n=N_STATES):
+# ...
+    RC, theta11 = theta
+    EV = transition_matrix(_p3(p), n) @ Vbar
+    return -RC + COST_SCALE * theta11 * np.arange(n) + beta * (EV[0] - EV)
+
+
+def vdiff_hotz_miller(p_replace, theta, p, beta=BETA, n=N_STATES):
+# ...
+    return _vdiff_from_value(value_from_ccp(p_replace, theta, p, beta, n), theta, p, beta, n)</code></pre>
+
+    <p>The last line of <code>_vdiff_from_value</code> writes the expected value after a replacement as the value of the maintenance transition at bin zero. This is the same as the formula above written with $F_{\text{replace}}$, because every row of $F_{\text{replace}}$ is the first row of $F_{\text{keep}}$.</p>
+
+    <p>Next, check this representation against the two-period example of <a href="07_dynamic_choice.html#worked-t2">Section 7.4</a>. <span class="demo-badge">illustrative data</span>That example stipulates that only maintenance is possible in the second period, so the second-period maintenance probability is one, the correction term $-\ln P(\text{keep}\mid x_2)$ is zero, and the representation gives $\bar V_2(x_2) = -c(x_2)$, which is exactly the terminal-value table in the first step of <a href="07_dynamic_choice.html#worked-t2">Section 7.4</a>: the hand calculation is itself the special case with a zero correction term. To see the correction term at work, change the example in one place: allow replacement in the second period as well, with everything else unchanged. The second period is the last, so its choice is just a static logit. The table below computes $\bar V_2$ at each second-period bin once directly as the logsum and once by the CCP representation $\sum_d P_d(u_d - \ln P_d)$, and the two columns agree to the sixth decimal place.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>$x_2$</th><th>Replacement probability $P(\text{replace}\mid x_2)$</th><th>Correction term $-\sum_d P_d \ln P_d$</th><th>$\bar V_2$: logsum</th><th>$\bar V_2$: CCP representation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td>0.000045</td><td>0.000499</td><td>0.000045</td><td>0.000045</td></tr>
+        <tr><td>1</td><td>0.000553</td><td>0.004699</td><td>−2.499447</td><td>−2.499447</td></tr>
+        <tr><td>2</td><td>0.017986</td><td>0.090095</td><td>−5.981850</td><td>−5.981850</td></tr>
+        <tr><td>3</td><td>0.622459</td><td>0.662847</td><td>−9.525923</td><td>−9.525923</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>With each column of $\bar V_2$ plugged back into the first period, the two methods give the same $v_{\text{keep}} = -7.894766$ and $v_{\text{replace}} = -12.426426$, and the first-period replacement probability is 0.010648, lower than the 0.0127 when only maintenance is possible: if the engine can still be replaced in the second period, the decision-maker is more willing to wait in the first.</p>
+
+    <p>Check it on Rust's model as well. Take the second-stage estimate recomputed by this chapter's script (equal to the second-stage estimate in <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a> of Chapter 7 to the digits printed), first solve for the model's own choice probabilities from the fixed point, then feed these probabilities into the matrix inversion: the integrated value function obtained differs from the fixed-point solution by at most $2.93 \times 10^{-10}$, and the value differences differ by at most $2.96 \times 10^{-12}$, both in units of utility, which are the units of $RC$. The error in the integrated value function is two orders of magnitude larger than in the value differences, and the reason lies in the matrix $I - \beta F^P$. At $\beta = 0.9999$ its condition number in the spectral norm is about $1.50 \times 10^{4}$, but the ill-conditioning lies in a single direction: each row of $F^P$ sums to one, so the matrix, acting on a vector that is the same constant at every bin, leaves only one ten-thousandth of that constant; conversely, when the system is solved, errors in this direction are amplified about $10^{4}$ times, and this is exactly the direction in which <a href="07_dynamic_choice.html#nfxp-algorithm">Section 7.5</a> said successive approximation is slowest. A constant added to every bin cancels in the value differences, and the choice probabilities look only at value differences: each unit of residual in the linear system moves the value differences by at most 42.57. Euler's constant also falls only in this direction: under the standard Type I extreme-value convention, the same constant is added to $\bar V$ at every bin, and the value differences do not change.</p>
+
+    <p>In short, the inversion matches value differences one to one with choice probabilities at each bin, and matrix inversion then writes the whole future as a function of choice probabilities: once the first-stage choice probabilities are given, the value differences are an explicit function of the parameters, and estimating $\theta$ requires no further iteration.</p>
+
+    <!-- ============================================ -->
+    <h2 id="finite-dependence">8.3 Finite Dependence</h2>
+
+    <p>Matrix inversion saves the iteration, but every trial parameter value still requires solving a system whose order is the number of bins, and it uses the choice probabilities at every bin, including the high-mileage bins that few buses ever reach. In Rust's model there is a cheaper way, and the key is a property of replacement: once a new engine goes in, mileage starts accumulating again from bin zero, and the next-period mileage distribution does not depend on how far the bus had run before the replacement (<a href="07_dynamic_choice.html#rust-setup">Section 7.2</a>). Arcidiacono and Miller (2011) use exactly this example: if Zurcher replaces in the next period, the state in the period after that does not depend on whether he replaced in this period. Below, the value difference is derived step by step, with time written as in the script: in this period, at mileage $x$, choice $d$ is made; next period the bus reaches $x'$; everything after next period is expressed through next period's choice probabilities.</p>
+
+    <ol>
+      <li><strong>Write down the choice-specific value.</strong> From <a href="07_dynamic_choice.html#bellman">Section 7.3</a>, $v_d(x) = u(x,d;\theta) + \beta\sum_{x'} f(x'\mid x,d)\,\bar V(x')$.</li>
+      <li><strong>Express next period's integrated value function through replacement.</strong> <a href="#hotz-miller">Section 8.2</a> verified that $\bar V(x') = v_d(x') - \ln P(d\mid x')$ for every choice; taking $d$ to be replacement gives $\bar V(x') = v_{\text{replace}}(x') - \ln P(\text{replace}\mid x')$.</li>
+      <li><strong>Use the reset property.</strong> $v_{\text{replace}}(x') = -RC + \beta\sum_{x''} f(x''\mid x',\text{replace})\,\bar V(x'')$, and the post-replacement mileage distribution $f(\cdot\mid x',\text{replace})$ is the same for every $x'$: start at bin zero and jump from there. So $v_{\text{replace}}(x')$ is a single number, written $w$, that does not depend on $x'$.</li>
+      <li><strong>Substitute back into step 1.</strong> $v_d(x) = u(x,d;\theta) + \beta w - \beta\sum_{x'} f(x'\mid x,d)\ln P(\text{replace}\mid x')$. The constant $\beta w$ is the same for both choices and drops out on differencing, so $w$ itself need not be known.</li>
+      <li><strong>Difference and substitute the transitions.</strong> Under maintenance the bus is at $x+j$ next period, under replacement at $j$, where $j$ is the number of bins jumped this month, with probability $\theta_{3j}$. Subtracting the two expressions gives the formula below.</li>
+    </ol>
+
+    <div class="formula-box">
+      <div class="formula-title">Finite dependence: the value difference from next period's replacement probabilities alone</div>
+      <div class="formula-math">$$v_{\text{replace}}(x) - v_{\text{keep}}(x) = -RC + c(x;\theta_1) + \beta\sum_{j=0}^{2}\theta_{3j}\Big[\ln P(\text{replace}\mid x+j) - \ln P(\text{replace}\mid j)\Big]$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$RC$</td><td>Replacement cost (to be estimated)</td></tr>
+          <tr><td class="var-estimated">$c(x;\theta_1)$</td><td>Maintenance cost, linear, as in <a href="07_dynamic_choice.html#nfxp-algorithm">Section 7.5</a> (to be estimated)</td></tr>
+          <tr><td class="var-estimated">$\theta_{3j}$</td><td>Probability of jumping $j$ bins in a month: $\theta_{30}$ and $\theta_{31}$ as in <a href="07_dynamic_choice.html#nfxp-algorithm">Section 7.5</a>, and the probability of jumping two bins is the remainder, written $\theta_{32}$ (estimated in the first stage)</td></tr>
+          <tr><td class="var-observed">$P(\text{replace}\mid x+j)$</td><td>Replacement probability at the bin reached next period after maintenance, estimated in the first stage; when $x+j$ exceeds the top bin, the top bin is used</td></tr>
+          <tr><td class="var-observed">$P(\text{replace}\mid j)$</td><td>Replacement probability at the bin reached next period after replacement, that is, the replacement probabilities at the three lowest bins</td></tr>
+          <tr><td class="var-researcher">$\beta$</td><td>Discount factor</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>Read the formula back into the story: replacing or not today makes a difference only through where the bus lands next period, and what a bin is worth next period can be measured by “the probability of replacing there next period.” By step 2, the integrated value function at a bin equals the common $w$ minus the log of that bin's replacement probability: the lower the replacement probability, the more it pays to keep maintaining there, and the more that bin is worth. Plug into the logit of <a href="07_dynamic_choice.html#bellman">Section 7.3</a>: the parameters appear only in $-RC + c(x;\theta_1)$, and the term multiplied by $\beta$ is computed from the data, a known offset. Estimating $\theta$ is estimating a binary logit with an offset, that is, the myopic model of <a href="07_dynamic_choice.html#bellman">Section 7.3</a> plus one correction term. Equation (3.13) of Arcidiacono and Miller (2011) is the general form of this formula, and the paper goes on to say that all that is needed is the mapping from choice probabilities to values for the one renewal choice (here, replacement), which under logit is $-\ln P(\text{replace}\mid x')$.</p>
+
+    <p>The script's <code>vdiff_finite_dependence</code> computes this formula term by term: <code>p</code> is $(\theta_{30}, \theta_{31}, \theta_{32})$, <code>ln_r</code> is the log of the replacement probability at each bin, and <code>np.minimum</code> caps any $x+j$ beyond the top bin at the top bin.</p>
+
+    <pre><code>def vdiff_finite_dependence(p_replace, theta, p, beta=BETA, n=N_STATES):
+# ...
+    pr = _check_ccp(p_replace)
+    p = _p3(p)
+    RC, theta11 = theta
+    states = np.arange(n)
+    ln_r = np.log(pr)
+    cont = sum(p[j] * (ln_r[np.minimum(states + j, n - 1)] - ln_r[j]) for j in range(3))
+    return -RC + COST_SCALE * theta11 * states + beta * cont</code></pre>
+
+    <p><span class="demo-badge">illustrative data</span>First check against the two-period example of <a href="#hotz-miller">Section 8.2</a> in which replacement is also allowed in the second period: the finite-dependence formula uses only the second-period replacement probabilities and gives a first-period value difference of −4.531661, in agreement with backward induction.</p>
+
+    <p>Then check on Rust's model: take this chapter's recomputed second-stage estimate $(RC, \theta_{11}) = (9.755691, 2.627645)$ and use the model's own choice probabilities; the value differences from the finite-dependence formula and from the fixed point differ by at most $4.62 \times 10^{-13}$.</p>
+
+    <p>In plain words: if the action sequences that follow different initial decisions are chosen carefully so that they converge to the same state distribution after a few periods, then the future values after the convergence cancel as a whole when differenced, and estimation needs only the choice probabilities of the few periods before the convergence rather than chasing an entire infinitely long chain of values. With bus engines, both sequences replace in the next period and converge after one period (Figure 8.1). Arcidiacono and Miller (2011) call this property <strong>finite dependence</strong>. The formal statement is: if there exist a sequence of choices starting from choice $d$ and a sequence of choices starting from choice $d'$ such that, after $\rho$ periods, the probability of every state is the same under the two sequences, the pair of choices is said to exhibit $\rho$-period dependence; neither sequence need be optimal. In Rust's model, the pair of choices formed by maintenance and replacement exhibits one-period dependence at every mileage.</p>
+
+    <div class="figure">
+    <svg viewBox="0 0 700 300" role="img" aria-label="Finite-dependence diagram: maintaining today and replacing today are two action sequences; once both replace in the next period, the mileage distribution in the period after is the same, and the two sequences converge there">
+      <defs>
+        <marker id="fdarrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-axis)"></path></marker>
+        <marker id="fdarrow1" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-1)"></path></marker>
+      </defs>
+      <text x="80" y="28" text-anchor="middle" class="mut lbl-s">This period</text>
+      <text x="300" y="28" text-anchor="middle" class="mut lbl-s">Next period</text>
+      <text x="580" y="28" text-anchor="middle" class="mut lbl-s">Period after next</text>
+
+      <rect x="20" y="126" width="120" height="48" rx="8" class="bx"></rect>
+      <text x="80" y="155" text-anchor="middle" class="ink lbl">Mileage x</text>
+
+      <line x1="140" y1="140" x2="214" y2="82" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#fdarrow)"></line>
+      <line x1="140" y1="160" x2="214" y2="218" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#fdarrow)"></line>
+      <text x="150" y="96" class="mut lbl-s">Maintain</text>
+      <text x="150" y="214" class="mut lbl-s">Replace</text>
+
+      <rect x="218" y="50" width="164" height="54" rx="8" style="fill:var(--fig-2-soft);stroke:var(--fig-2);stroke-width:1.6"></rect>
+      <text x="300" y="73" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Mileage x + j</text>
+      <text x="300" y="92" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">depends on today's mileage</text>
+      <rect x="218" y="196" width="164" height="54" rx="8" style="fill:var(--fig-2-soft);stroke:var(--fig-2);stroke-width:1.6"></rect>
+      <text x="300" y="219" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Mileage j</text>
+      <text x="300" y="238" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">restarts from bin zero</text>
+
+      <line x1="382" y1="77" x2="486" y2="138" style="stroke:var(--fig-1);stroke-width:1.8" marker-end="url(#fdarrow1)"></line>
+      <line x1="382" y1="223" x2="486" y2="162" style="stroke:var(--fig-1);stroke-width:1.8" marker-end="url(#fdarrow1)"></line>
+      <text x="400" y="84" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Replace next period</text>
+      <text x="400" y="234" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Replace next period</text>
+
+      <rect x="490" y="118" width="180" height="64" rx="10" style="fill:var(--fig-1-soft);stroke:var(--fig-1);stroke-width:1.8"></rect>
+      <text x="580" y="144" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Same mileage distribution</text>
+      <text x="580" y="164" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">later values cancel on differencing</text>
+
+      <text x="20" y="284" class="lbl-s" style="fill:var(--fig-axis)">The value difference needs replacement probabilities at only two next-period positions: P(replace | x + j) and P(replace | j).</text>
+    </svg>
+    <div class="figcaption"><span class="fig-label">Figure 8.1</span>A diagram of finite dependence. Maintaining this period and replacing this period are two action sequences, which land at $x+j$ and $j$ next period. As long as both sequences replace next period, the mileage distribution in the period after is the same, the values from there on are the same for both sequences, and they cancel as a whole on differencing; the value difference is left with only this period's utility difference plus the difference between the logs of the replacement probabilities at the two next-period positions.</div>
+    </div>
+
+    <details>
+      <summary>Going deeper: the general definition of finite dependence and its generalization</summary>
+      <div class="detail-content">
+        <p>The definition in Arcidiacono and Miller (2011) is stated for a pair of choices at a given state, not as a property of the whole model; Arcidiacono and Miller (2019) say explicitly that, within one model, finite dependence can hold for some pairs of choices and some states and fail for others. The two sequences in the definition are required only to reach the same state distribution after $\rho$ periods; with the decisions after that also taken to be the same, the terms of the value difference beyond $\rho$ periods cancel, leaving only the utilities and choice probabilities of the first $\rho$ periods. The two most common special cases are, first, the renewal choice of this section: once it is made, the state resets, regardless of the path before it; and second, the terminal choice: once it is made, there are no further decisions, a class the paper credits to Hotz and Miller (1993).</p>
+        <p>Arcidiacono and Miller (2019) generalize the sequences to sequences of decision weights: in each period the weights on the choices sum to one, but an individual weight can be negative or greater than one, and the paths need not be optimal either. Under this generalization they give a way to determine systematically whether finite dependence holds when the number of states is finite (possibly large).</p>
+      </div>
+    </details>
+
+    <p>The finite-dependence formula has only one input: next period's replacement probabilities. But where it needs them matters. The maintenance branch uses the probabilities at $x+j$; the replacement branch, whatever today's bin, uses the probabilities at the three lowest bins, where, by the model itself, replacement is extremely rare in the first few months after a new engine goes in. Both representations are exact at the model's own choice probabilities; the difference arises when the choice probabilities contain errors. By the result of Aguirregabiria and Mira (2002), at the model's own choice probabilities the first derivative of the value computed by matrix inversion with respect to the choice probabilities is zero, so small errors in the choice probabilities bring only second-order bias; finite dependence uses $\ln P$ directly, and errors enter at first order. The script adds to the logit of the model's replacement probabilities a small perturbation that grows linearly across bins: the matrix-inversion value differences are off by at most 0.001056 and the finite-dependence value differences by at most 0.04502, both in units of utility; halve the perturbation, and the matrix-inversion bias shrinks to about a quarter (ratio 3.97), while the finite-dependence bias shrinks to a half (ratio 2.00). <a href="#ccp-estimators">Section 8.4</a> will show that on Rust's data the finite-dependence estimator runs into trouble precisely on the replacement probabilities at the lowest few bins.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      Replacement resets mileage, so the two paths of replacing or not today converge once both replace next period, and the future after the convergence cancels as a whole in the value difference. The value difference then needs only next period's replacement probabilities, and estimation becomes a binary logit with a known offset. The price is that these probabilities enter directly in logs, and half of them sit at the lowest few bins, so first-stage errors there pass to the parameters at first order.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="ccp-estimators">8.4 CCP Estimators Checked Against NFXP</h2>
+
+    <p><a href="#hotz-miller">Section 8.2</a> and <a href="#finite-dependence">Section 8.3</a> wrote value differences as functions of choice probabilities. This section turns the two representations into estimators and checks them line by line against NFXP's second stage on the Rust data of <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>.</p>
+
+    <h3>Two-step estimation: the first stage and a logit with an offset</h3>
+
+    <p>The first stage estimates the replacement probability $\hat P(\text{replace}\mid x)$ at each bin, and the rules for both approaches were written down before any CCP estimate was computed. Flexible logit: the log odds of replacement are a polynomial in the mileage bin (the bin is first divided by the top bin number); the degree is raised from one, with a likelihood-ratio test at each added degree, stopping at the first one that is not significant at the 5% level; the $p$-value is 0.0157 for quadratic against cubic and 0.982 for cubic against quartic, so the cubic is chosen, with four parameters in all. Pooled frequencies: starting from bin zero, bins are merged one by one into the current cell, a cell is closed once it holds at least one replacement and one maintenance, an incomplete cell at the top is merged into the cell below, and each bin takes the frequency of its cell, for 38 cells in all; the lowest cell extends all the way to bin 24, with only 2 replacements in 4,834 bus-months.</p>
+
+    <p>The second stage holds these probabilities fixed and estimates only $\theta$. With the probabilities fixed, the value difference under either representation is a linear function of $\theta$: the part that varies with $\theta$ is a constructed regressor $z(x)$ times $\theta$, and the rest is a known offset $o(x)$. Plugged into the logit of <a href="07_dynamic_choice.html#bellman">Section 7.3</a>, this is a binary logit with an offset:</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The two-step pseudo-likelihood: a logit with an offset</div>
+      <div class="formula-math">$$\begin{aligned} v_{\text{replace}}(x) - v_{\text{keep}}(x) &amp;= z(x)'\theta + o(x) \\ P_\theta(\text{replace}\mid x) &amp;= \Lambda\big(z(x)'\theta + o(x)\big) \\ \hat\theta &amp;= \arg\max_{\theta} \sum_{i,t} \ln P_\theta(d_{it}\mid x_{it}) \end{aligned}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$\theta = (RC, \theta_{11})$</td><td>The only parameters searched in the second stage</td></tr>
+          <tr><td class="var-observed">$z(x)$</td><td>Constructed regressors, the coefficients of $RC$ and $\theta_{11}$ in the value difference; under finite dependence only the two current-period terms, under matrix inversion also the future replacement and maintenance costs discounted according to $\hat P$</td></tr>
+          <tr><td class="var-observed">$o(x)$</td><td>Offset: the part of the value difference that does not vary with $\theta$, made up entirely of correction terms $-\ln\hat P$; under finite dependence it is the term multiplied by $\beta$ in the formula of <a href="#finite-dependence">Section 8.3</a></td></tr>
+          <tr><td>$\Lambda$</td><td>The logistic function, that is, the S-shaped curve of the binary logit in <a href="07_dynamic_choice.html#bellman">Section 7.3</a></td></tr>
+          <tr><td class="var-observed">$d_{it}$, $x_{it}$</td><td>Whether bus $i$ replaces in month $t$, and its mileage bin that month</td></tr>
+          <tr><td class="var-observed">$\hat P$</td><td>First-stage replacement probabilities, held fixed in the second stage</td></tr>
+          <tr><td class="var-researcher">$\beta$</td><td>Discount factor</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="worked-example">
+      <div class="worked-title">Two-step estimation in five steps</div>
+
+      <div class="worked-step">Step 1: Estimate the mileage transition</div>
+      <p>$\theta_3$ is taken as the frequencies of the three classes of monthly increment, as in the second stage of <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>, and is shared by every row in this section. The output is $(\theta_{30}, \theta_{31}, \theta_{32})$.</p>
+
+      <div class="worked-step">Step 2: The first stage</div>
+      <p>Estimate $\hat P(\text{replace}\mid x)$ at each bin by flexible logit or pooled frequencies, and check that each lies strictly between zero and one. The output is the replacement probability at each bin.</p>
+
+      <div class="worked-step">Step 3: Construct the regressors and the offset</div>
+      <p>Compute the value-difference formula of <a href="#hotz-miller">Section 8.2</a> or <a href="#finite-dependence">Section 8.3</a> three times: with both parameters at zero, which gives the offset $o(x)$; and with only $RC$ set to one and with only $\theta_{11}$ set to one, each minus the offset, which give the two columns of $z(x)$. Under matrix inversion each computation solves one linear system. The output is $z(x)$ and $o(x)$.</p>
+
+      <div class="worked-step">Step 4: The logit with an offset</div>
+      <p>With $z(x)$ as regressors and $o(x)$ as the offset, maximize the pseudo-likelihood by Newton's method, without solving the fixed point. The output is $\hat\theta$ and BHHH standard errors that treat the first stage as known.</p>
+
+      <div class="worked-step">Step 5: The exact likelihood for the comparison</div>
+      <p style="margin-bottom:0">Solve the fixed point once at $\hat\theta$ and compute the partial likelihood $\ell^2$ of <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>, for the comparison only; it is not counted as part of the estimator. The output is $\ell^2(\hat\theta)$.</p>
+    </div>
+
+    <h3>Forward simulation</h3>
+
+    <p>Matrix inversion has to solve a linear system, and finite dependence needs the model to have a reset choice like replacement; the more general road is to simulate the future directly, an idea that comes from Hotz, Miller, Sanders and Smith (1994). From each bin and each initial choice, draw paths forward using the first-stage replacement probabilities and the mileage transition; along each path, add up the discounted current utility and the correction term $-\ln\hat P$ of the chosen option, and average; the difference between the averages for the two initial choices is the value difference. Because values are linear in $\theta$, each path accumulates the discounted number of replacements, the maintenance costs and the correction terms separately, so one simulation serves every $\theta$, and the second step is still a logit with an offset. The script draws 1,000 paths for each bin and each initial choice, and truncates each path $H$ periods after the initial choice, with no terminal value.</p>
+
+    <p>$H$ is not chosen by powers of $\beta$: with $\beta = 0.9999$, $\beta^{456}$ is still close to one at period 456, and distant values have not been discounted away. The truncation error shrinks through replacement: once the two paths have each replaced, both accumulate mileage from bin zero again, their mileage distributions gradually converge, and the difference in future values at the truncation point fades with them. Looking only at “both paths have replaced within $H$ periods” is not enough: the two paths replace in different months, so at the truncation point they are still at different mileages. The script therefore computes exactly, at the NFXP estimate and with the logit first stage, the bias that truncation introduces into the value differences, and takes the smallest $H$ for which the bias at every bin is no more than 0.001, which gives 456 months; this rule does not look at any CCP estimate.</p>
+
+    <h3>Nested pseudo-likelihood (NPL)</h3>
+
+    <p>The matrix-inversion two-step estimate can be carried further. The nested pseudo-likelihood (NPL) of Aguirregabiria and Mira (2002) starts from the first-stage choice probabilities and alternates between two things: given the current choice probabilities, estimate $\theta$ by the logit with an offset; then use this $\theta$ and the current probabilities for one policy valuation (the linear system of <a href="#hotz-miller">Section 8.2</a>), and plug the value differences into the logit to get new choice probabilities. It stops when the largest change in the choice probabilities is no more than $10^{-12}$. In the numbering of their working-paper version, Lemma 4 says that one iteration yields a Hotz-Miller estimator; Lemma 2 says that if NPL converges, the limit satisfies the first-order conditions of the likelihood, the choice probabilities are also the model's fixed point at that parameter, and under the identification assumption (their Assumption 4) the limit is the maximum likelihood estimate. Lemma 2 itself does not guarantee convergence; Remark 1 of Kasahara and Shimotsu (2012) supplies the local half: in single-agent models NPL is always locally stable at its estimate, so it converges from a start close enough, while from a distant start there is still no guarantee. NPL does not solve the Bellman equation, but NPL is itself an outer fixed-point iteration on the choice probabilities, with one policy valuation (three linear systems) and one Newton-method logit in each round.</p>
+
+    <h3>Standard errors</h3>
+
+    <p>Two-step estimation with CCPs has one thing to watch: the first-stage choice probabilities are estimated and carry sampling error, and the second-stage standard errors ought to include this error. Every row in this section uses a bus-level bootstrap: draw 104 buses with replacement from the 104 buses, each with all its bus-months, re-estimate everything on each resample, from the mileage transition and the first stage through to the estimator, repeat 199 times, and take the standard deviation. If the first stage is instead held at the full-sample estimate and only the second step is re-estimated, the standard errors of the matrix-inversion two-step estimates become smaller: with re-estimation they are 1.036 times ($RC$) and 1.216 times ($\theta_{11}$) those with the first stage fixed, and with the frequency first stage 1.086 and 1.121 times. The direction agrees with “leaving out the first stage is overoptimistic,” and the size is small, in line with the zero first derivative noted in <a href="#finite-dependence">Section 8.3</a>; these ratios are results on this chapter's data, not a law. Under finite dependence first-stage errors enter at first order, and with the first stage fixed the standard error of $\theta_{11}$ actually becomes more than ten times larger (ratio 0.0923), for reasons given when we read the table.</p>
+
+    <p>The BHHH standard errors listed separately in the table are the outer product of the scores of each row's second step, and the CCP rows treat the first stage as known. On this chapter's data the four kinds of standard error for the same NFXP estimate do not agree: BHHH gives (1.2266, 0.6173), the inverse of the negative Hessian (0.9015, 0.4716), the sandwich clustered by bus (0.6830, 0.4220), and the bus-level bootstrap (0.7016, 0.4276). When the model is correctly specified, the four estimate the same quantity asymptotically; here BHHH is 1.75 times the bootstrap ($RC$) and 1.44 times ($\theta_{11}$). This chapter does not judge which one is right; the table compares bootstrap with bootstrap and lists BHHH alongside.</p>
+
+    <h3>Checking against NFXP</h3>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Estimator</th><th>$RC$ (SE)</th><th>$\theta_{11}$ (SE)</th><th>BHHH SE</th><th>Exact partial likelihood $\ell^2$</th><th>Difference from NFXP (BHHH SE)</th><th>Difference from NFXP (bootstrap SE)</th><th>Fixed-point solves</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>NFXP second stage (benchmark)</td><td>9.755691 (0.7016)</td><td>2.627645 (0.4276)</td><td>1.2266&nbsp;/&nbsp;0.6173</td><td>−300.248239</td><td>0.000&nbsp;/&nbsp;0.000</td><td>0.000&nbsp;/&nbsp;0.000</td><td>13</td></tr>
+        <tr><td>Two-step matrix inversion, logit first stage</td><td>9.613191 (0.6924)</td><td>2.434139 (0.4958)</td><td>1.3213&nbsp;/&nbsp;0.6578</td><td>−300.483625</td><td>−0.116&nbsp;/&nbsp;−0.313</td><td>−0.203&nbsp;/&nbsp;−0.453</td><td>0</td></tr>
+        <tr><td>Two-step matrix inversion, frequency first stage</td><td>9.642003 (0.7062)</td><td>2.370212 (0.4238)</td><td>1.2466&nbsp;/&nbsp;0.6108</td><td>−300.846424</td><td>−0.093&nbsp;/&nbsp;−0.417</td><td>−0.162&nbsp;/&nbsp;−0.602</td><td>0</td></tr>
+        <tr><td>Two-step finite dependence, logit first stage</td><td>17.346322 (3.4626)</td><td>2.575368 (0.9233)</td><td>0.5095&nbsp;/&nbsp;10.8291</td><td>−436.844415</td><td>+6.189&nbsp;/&nbsp;−0.085</td><td>+10.820&nbsp;/&nbsp;−0.122</td><td>0</td></tr>
+        <tr><td>Forward simulation, logit first stage</td><td>9.750168 (0.6960)</td><td>2.431727 (0.4944)</td><td>1.3647&nbsp;/&nbsp;0.6566</td><td>−300.770370</td><td>−0.005&nbsp;/&nbsp;−0.317</td><td>−0.008&nbsp;/&nbsp;−0.458</td><td>0</td></tr>
+        <tr><td>Forward simulation: standard deviation across six seeds</td><td>0.1735</td><td>0.0825</td><td>—</td><td>—</td><td>0.141&nbsp;/&nbsp;0.134</td><td>0.247&nbsp;/&nbsp;0.193</td><td>—</td></tr>
+        <tr><td>NPL first iteration (logit start)</td><td>9.613191 (0.6924)</td><td>2.434139 (0.4958)</td><td>1.3213&nbsp;/&nbsp;0.6578</td><td>−300.483625</td><td>−0.116&nbsp;/&nbsp;−0.313</td><td>−0.203&nbsp;/&nbsp;−0.453</td><td>0</td></tr>
+        <tr><td>NPL converged (round 14)</td><td>9.755691 (0.7007)</td><td>2.627645 (0.4289)</td><td>1.2266&nbsp;/&nbsp;0.6173</td><td>−300.248239</td><td>−0.000&nbsp;/&nbsp;−0.000</td><td>−0.000&nbsp;/&nbsp;−0.000</td><td>0</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Parentheses give bus-level bootstrap standard errors ($B = 199$). In the NFXP row one resample was dropped because the optimizer's gradient was slightly above the acceptance threshold, leaving 198; NPL converged to NFXP on all 199 resamples, differing by at most $2.23 \times 10^{-6}$ on the resamples where both NPL and NFXP have results, so the parentheses in the NPL-converged row are NFXP's bootstrap standard errors over all resamples. The NFXP entry of the BHHH column is as in <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>. “Difference from NFXP” is this row's estimate minus the NFXP estimate, divided by NFXP's standard error, with $RC$ to the left of the slash and $\theta_{11}$ to the right; the seed row gives the standard deviation of the estimates across six seeds and that standard deviation as a multiple of NFXP's standard error. The exact partial likelihood is $\ell^2$ computed by solving the fixed point once at this row's estimate; the count of fixed-point solves includes only the estimator's own solves. All rows use the same sample (8,156 bus-months).</p>
+
+    <p>Look first at the two matrix-inversion rows. Under both first stages, the two-step estimates differ from NFXP by less than half of NFXP's BHHH standard error, and by less than one bootstrap standard error; measured by the paired bootstrap (the standard deviation of the difference between this row and NFXP on the same resamples), the difference in the logit-first-stage row is −0.401 times ($RC$) and −0.665 times ($\theta_{11}$). The gap comes entirely from the first stage: replace it with the model's own replacement probabilities at the NFXP estimate, and the two-step estimate returns to NFXP, identical to the tenth decimal place. The logit is a smooth curve and the pooled frequencies are piecewise constant; both only approximate the model's probabilities, and the approximation error passes to $\theta$ through the correction terms. Extrapolation beyond the data is not the cause: among the next-period terms used, those that fall above the highest bin in the sample account for only 0.000163.</p>
+
+    <p>The finite-dependence row looks worst, and the causes can be traced one by one. $RC = 17.346322$, 6.189 BHHH standard errors above NFXP. In the formula of <a href="#finite-dependence">Section 8.3</a>, the reference term of the replacement branch, $-\beta\sum_j \theta_{3j}\ln \hat P(\text{replace}\mid j)$, is the same for every bus-month and perfectly collinear with $-RC$, so any error in the reference term is absorbed entirely by $RC$. At the three lowest bins the sample contains not a single replacement, so the logit can only extrapolate there: $\ln\hat P$ is −17.735, −16.948 and −16.191, while the model at the NFXP estimate gives −9.756, −9.546 and −9.341; the shift in $RC$ implied by the collinearity is 7.596, and the actual gap in the table is 7.591. Replace just these three bins with the model's values, and $RC$ returns to 9.756054. This extrapolation happens inside the sample range, and the share above the highest bin cannot see it. With pooled frequencies instead, finite dependence gives $RC = 7.990350$, off to the other side.</p>
+
+    <p>$\theta_{11} = 2.575368$ is only −0.085 BHHH standard errors from NFXP and looks very good, but it cannot be taken at face value. Under finite dependence $\theta_{11}$ enters the value difference only through current maintenance cost, and its regressor is at most 0.0890, against 0.771 under matrix inversion; at this row's estimate, across bus-months, the variance of the offset is 0.982 of the variance of the utility index. With the model's own probabilities, the curvature of the pseudo-likelihood in the $\theta_{11}$ direction is 0.141, against 27.1 under matrix inversion, a gap of two orders of magnitude; finite dependence then gives $RC = 9.442529$ and $\theta_{11} = -4.559214$, with even the sign reversed. The trouble is neither a small sample nor a $\beta$ close to one: with correct probabilities finite dependence is still consistent, only very inefficient, because future maintenance costs do not go through $\theta_{11}$ but sit in the offset computed from the data. The curvatures of both pseudo-likelihoods grow in proportion to the sample size and their ratio does not change, so the efficiency loss is asymptotic: it remains however large the sample. This row's $\theta_{11}$ also swings with the first stage: with pooled frequencies it is 5.701576. With the first stage fixed, the standard deviation of $\theta_{11}$ across resamples is 10.0; with the first stage re-estimated as well, the variation that comes from the first stage almost exactly offsets the spread with it fixed (correlation −0.996), leaving only 0.9233, and this is where the ratio 0.0923 comes from. So 0.9233 measures the spread around a center that moves with the first stage, not the uncertainty in $\theta_{11}$.</p>
+
+    <p>The forward-simulation row has $RC = 9.750168$, only −0.005 BHHH standard errors from NFXP, but this closeness is the luck of one draw: the six seeds give values of $RC$ between 9.26 and 9.75, with a standard deviation of 0.1735, more than thirty times this gap. Forward simulation and the two-step matrix inversion with a logit first stage estimate the same quantity, and $\theta_{11} = 2.431727$ is also almost that row's value. The bootstrap in the table uses the same seed on every resample and measures only sampling error; for simulation error, see the seed row.</p>
+
+    <p>NPL's first iteration agrees digit for digit with the two-step matrix inversion with a logit first stage. It stops after 14 rounds, with an estimate identical to NFXP to the tenth decimal place, and its final choice probabilities differ from the model's probabilities at the NFXP estimate by at most $2.46 \times 10^{-13}$. The 14 rounds solve 42 linear systems in all and take 41 Newton steps, without solving the Bellman equation once. On this data set NPL converged to the maximum likelihood estimate. The timings indicate only orders of magnitude, from one run on this machine: the two-step estimates each take less than a thousandth of a second, NFXP's second stage about two hundredths of a second, NPL from start to finish about a hundredth of a second, and forward simulation a little over a second.</p>
+
+    <p>The core of the second step in the script is below: <code>offset_design</code> is the third step, <code>offset_logit</code> is the fourth step (including the BHHH standard errors), <code>_vfn</code> selects the representation of the value difference, and <code>ccp_two_step</code> strings these functions together; omitted lines are marked <code># ...</code>.</p>
+
+    <pre><code>def offset_design(vdiff_fn, p_replace, p, beta=BETA, n=N_STATES):
+# ...
+    offset = vdiff_fn(p_replace, (0.0, 0.0), p, beta, n)
+    Z = np.column_stack([vdiff_fn(p_replace, (1.0, 0.0), p, beta, n) - offset,
+                         vdiff_fn(p_replace, (0.0, 1.0), p, beta, n) - offset])
+    return Z, offset
+
+
+def offset_logit(data, Z, offset, start=OFFSET_LOGIT_START):
+# ...
+    n_obs, n_rep = _counts(data, Z.shape[0])
+    theta, ll, cov, it, step_se = _logit_newton(Z, n_obs, n_rep, offset, start, "offset logit")
+    lam = expit(Z @ theta + offset)
+    w = n_rep * (1.0 - lam) ** 2 + (n_obs - n_rep) * lam ** 2   # sum of squared scores by x
+    bhhh = (Z * w[:, None]).T @ Z
+# ...
+def _vfn(representation):
+    if representation == "hm":
+        return vdiff_hotz_miller
+    if representation == "fd":
+        return vdiff_finite_dependence
+# ...
+def ccp_two_step(data, p, fs, representation="hm", beta=BETA, exact_ll=True):
+# ...
+    t0 = time.perf_counter()
+    Z, offset = offset_design(_vfn(representation), fs.p_replace, p, beta)
+    fit = offset_logit(data, Z, offset)
+    seconds = time.perf_counter() - t0
+    RC, theta11 = (float(v) for v in fit["theta"])
+    ll_exact = ll_partial_exact((RC, theta11), p, data, beta) if exact_ll else float("nan")</code></pre>
+
+    <p>The full script is <code>ch08_ccp_heterogeneity.py</code>. This section's table and all its estimates and diagnostic numbers are computed by the script's <code>estimate</code> command, and forward simulation and NPL call the same <code>offset_logit</code>.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      With the same data and the same mileage transition, the matrix-inversion two-step estimates are less than half a BHHH standard error from NFXP, and the gap comes entirely from the first stage; NPL, starting from the two-step estimate, converges to NFXP on this data set without ever solving the Bellman equation. Finite dependence is the least work, but it stakes $RC$ on the three lowest bins, where no replacement was ever seen, and identifies $\theta_{11}$ almost only from current cost, so neither number in that row can be taken at face value. Forward simulation has to be read together with the spread across seeds. On this data set the standard error depends on how it is computed, so compare only standard errors of the same kind.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="unobserved-heterogeneity">8.5 Unobserved Heterogeneity</h2>
+
+    <p>One more step toward reality and we must face unobserved heterogeneity: decision-makers may differ innately in preferences or costs, and the researcher cannot see these differences. A choice that recurs may do so because past choices changed the state (state dependence), or because the decision-maker has always leaned toward that choice (persistent preferences); <a href="07_dynamic_choice.html#when-dynamic">Section 7.1</a> pointed out that the two readings can predict opposite counterfactuals, and telling them apart requires the same individual's choices over time in a panel, as well as a proper treatment of initial conditions. Arcidiacono and Miller (2011) combine CCP estimation with the EM algorithm, allowing discrete unobserved types and alternating between “weighting the types by their posterior probabilities” and “estimating each type's parameters given the weights.” Below, on simulated bus data, we measure which way, and by how much, the estimates are biased when type differences are ignored.</p>
+
+    <p><span class="demo-badge">illustrative data</span>In the simulation design only the replacement cost varies across buses: a low-cost type with $RC = 6$, making up 0.6; a high-cost type with $RC = 12$, making up 0.4; both types share $\theta_{11} = 2.5$. By the model, the low-cost type replaces its engine once every 49.7 months on average and the high-cost type once every 99.2 months, and under the stationary distribution the average mileage bins of the two types are 20.1 and 35.1. Each panel has 500 buses over 120 months, observed from the middle of the buses' lives, with each bus's first-period mileage drawn from the stationary distribution of its type. Estimation gives each type its own pair $(RC, \theta_{11})$, one parameter more than the truth; the cost of this freedom is reckoned later.</p>
+
+    <p>First, what happens if heterogeneity is ignored. Treat all buses as a single type and estimate by the NFXP second stage of <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>: 98 of the 100 panels give an estimate. The mean of $\theta_{11}$ is 1.225 (standard deviation across panels 0.070), less than half the true value; the mean of $RC$ is 5.775 (standard deviation 0.103), close to the low-cost type's 6 rather than between the two types (the single-type model's $RC$ has no single true value; the two types weighted by their shares give 8.4). The cause is dynamic selection: low-cost buses are replaced as soon as their mileage is a little high, so the buses that reach high mileage are mostly high-cost ones; pooled together, the log odds of replacement rise with mileage more slowly than for either type on its own, which the single-type model can only read as a small slope of maintenance cost. Persistent differences between types are thus read as a weak effect of mileage on choice. The direction is the opposite of the subscription example in <a href="07_dynamic_choice.html#when-dynamic">Section 7.1</a>, where persistent preferences were read as strong state dependence; the mechanism is the same: those who remain in the sample are increasingly of the kind that is slow to act. Arcidiacono and Miller (2011) report a bias in the same direction in their bus-engine simulations, also due to dynamic selection.</p>
+
+    <p>Writing the types into the likelihood gives a finite mixture: each bus belongs to one of two types, the type does not change over time, and the researcher can only take the expectation over types.</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The two-type finite-mixture likelihood and posterior type probabilities</div>
+      <div class="formula-math">$$\ell^{\text{mix}} = \sum_{i}\ln\sum_{s}\omega_s(x_{i1})\prod_{t}P_{\theta_s}(d_{it}\mid x_{it}), \qquad q_{is} = \frac{\omega_s(x_{i1})\prod_{t}P_{\theta_s}(d_{it}\mid x_{it})}{\sum_{s'}\omega_{s'}(x_{i1})\prod_{t}P_{\theta_{s'}}(d_{it}\mid x_{it})}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-researcher">$s$</td><td>Type; the researcher sets two types, numbered in increasing order of $RC$</td></tr>
+          <tr><td class="var-estimated">$\theta_s = (RC_s, \theta_{11,s})$</td><td>Replacement cost and maintenance-cost slope of type $s$</td></tr>
+          <tr><td class="var-estimated">$\omega_s(x_{i1})$</td><td>Prior probability that bus $i$ belongs to type $s$, which may vary with the first-period mileage $x_{i1}$; when it does not, it is the type share $\omega_s$</td></tr>
+          <tr><td>$P_{\theta_s}(d\mid x)$</td><td>Choice probability of type $s$ at mileage $x$, given by the model at $\theta_s$</td></tr>
+          <tr><td class="var-observed">$d_{it}$, $x_{it}$</td><td>Whether bus $i$ replaces in month $t$, and its mileage bin that month</td></tr>
+          <tr><td>$q_{is}$</td><td>Posterior type probability: the probability that bus $i$ belongs to type $s$ once all its choices have been seen</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>The mileage transition is the same for both types and is a common factor of the likelihood, so it is left out of $\ell^{\text{mix}}$. The EM algorithm splits the problem: if the types were known, each type's parameters could be estimated separately; since they are not, $q_{is}$ serves as the weights. Arcidiacono and Miller (2011) combine EM with CCP in their bus-engine example in four steps, and this chapter's script <code>em_ccp</code> is organized by these four steps, taking each round in the order below.</p>
+
+    <div class="worked-example">
+      <div class="worked-title">EM with CCP updates: the four steps of each round</div>
+
+      <div class="worked-step">Step 1: The E step</div>
+      <p>Using the current parameters, the type priors and each type's choice probabilities, compute each bus's $q_{is}$ by the formula above (equation (2.17) of the paper), and record $\ell^{\text{mix}}$ at the current parameters.</p>
+
+      <div class="worked-step">Step 2: Update the type priors</div>
+      <p>The type shares are the sample averages of $q_{is}$ (equation (2.18) of the paper); if the first-period state enters the prior, it is also updated in this step, in one of three ways given below.</p>
+
+      <div class="worked-step">Step 3: Update the choice probabilities from the model</div>
+      <p>Replace each type's choice probabilities with those the model gives at the current parameters and the current probabilities, that is, one policy valuation as in the NPL of <a href="#ccp-estimators">Section 8.4</a>, which the paper calls Step 3A, equations (2.21)–(2.22). The paper's other option, updating by posterior-weighted replacement frequencies (equation (2.19)), is not used in this chapter.</p>
+
+      <div class="worked-step">Step 4: The M step</div>
+      <p>With the choice probabilities from the third step held fixed and $q_{is}$ as the weights, estimate a logit with an offset once for each type (equation (2.20) of the paper), with the offset and the regressors constructed by the matrix inversion of <a href="#hotz-miller">Section 8.2</a>.</p>
+
+      <p style="margin-bottom:0">The third and fourth steps are repeated within a round until the largest change in the choice probabilities is no more than $10^{-12}$. The algorithm stops when $\ell^{\text{mix}}$ changes by no more than $10^{-15}$ per bus-month between consecutive rounds and the parameters by no more than $10^{-11}$, with at most 40,000 rounds; each panel is run from five starting points, and the run with the highest likelihood is taken as the estimate.</p>
+    </div>
+
+    <p>There are two differences from the paper's algorithm. First, the fourth step uses matrix inversion instead of finite dependence: finite dependence is the paper's computation-saving road, but <a href="#ccp-estimators">Section 8.4</a> has already shown that under finite dependence $\theta_{11}$ is identified almost only from current cost, and moreover the fixed point of the third and fourth steps under finite dependence does not satisfy the likelihood's first-order conditions. Second, the third and fourth steps are repeated within a round, whereas the paper does them once; the two ways have the same fixed point, and as long as the repetition stops at the maximum of the weighted likelihood, each round is an exact EM step for the two-type likelihood, $\ell^{\text{mix}}$ cannot decrease, and the recorded paths show not a single decrease either. So what this section runs is EM for the two-type likelihood, organized by the paper's four steps, not the paper's finite-dependence estimator. If the iteration converges, the limit satisfies the first-order conditions of the likelihood; convergence is not guaranteed, and a point that satisfies the first-order conditions need not be the global maximum, which is why several starting points are used as a check.</p>
+
+    <p>The corresponding code in the script is below: the loop in <code>em_m_step_type</code> is the fourth step plus the third (the probabilities on entering the loop are already the result of the third step, and the third step does not use the posteriors, so fourth-then-third and third-then-fourth compute the same sequence of numbers), and the loop in <code>_em_run</code> is one full round; omitted lines are marked <code># ...</code>.</p>
+
+    <pre><code>    for k in range(1, EM_INNER_KMAX + 1):
+        Z, o = hm_design(pr, F_keep, beta)
+        theta, _, _, it, _ = _logit_newton(Z, n_obs_w, n_rep_w, o, theta, "EM M-step (offset logit)")
+        newton += it
+        new = _check_ccp(expit(Z @ theta + o))
+        change = float(np.max(np.abs(new - pr)))
+        pr = new
+        if change &lt;= EM_INNER_TOL:
+            return {"theta": theta, "p_replace": pr, "passes": k, "newton": newton,
+                    "last_change": change}
+# ...
+    for it in range(1, EM_KMAX + 1):
+        # Step 1: posterior type probabilities at the current parameters (and the
+        # log-likelihood there)
+        lp = None if ab is None else _logit_log_prior(ab, z)
+        q, ll, _ = em_e_step(panel, ccp, share, first, lp)
+        ll_path.append(ll)
+        par_path.append(_em_params(theta, share))
+        # Step 2: type shares; "cells": type-specific first-state probabilities (the
+        # posterior-weighted frequencies of the first states, Arcidiacono and Miller's eq. 5.5);
+        # "logit": (a, b) by the posterior-weighted logit of type 2 on (1, z(x_1)), by bin
+        share_new = q.mean(axis=0)
+        first_new = (q.T @ panel.onehot_first) / q.sum(axis=0)[:, None] if mode == "cells" else None
+# ...
+        # Steps 3 and 4: CCP update from the model and weighted pseudo-likelihood, repeated
+        n_obs_w, n_rep_w = q.T @ panel.C_obs, q.T @ panel.C_rep
+        theta_new, ccp_new = [], []
+        for s in range(2):
+            r = em_m_step_type(theta[s], ccp[s], n_obs_w[s], n_rep_w[s], F_keep, beta)
+            theta_new.append(r["theta"])
+            ccp_new.append(r["p_replace"])
+            passes += r["passes"]
+            newton += r["newton"]
+        change = max(float(np.max(np.abs(np.array(theta_new) - np.array(theta)))),
+                     float(np.max(np.abs(share_new - share))),
+                     0.0 if first is None else float(np.max(np.abs(first_new - first))),
+                     0.0 if ab is None else float(np.max(np.abs(ab_new - ab))))
+        theta, share, first, ab, ccp = theta_new, share_new, first_new, ab_new, np.array(ccp_new)
+        if (it &gt;= 2 and abs(ll_path[-1] - ll_path[-2]) / n_obs &lt;= EM_TOL_LL_PER_OBS
+                and change &lt;= EM_TOL_THETA):
+            converged, reason = True, "stopping rule met"
+            break</code></pre>
+    <h3>Initial conditions</h3>
+
+    <p>The panel starts in the middle of the buses' lives, so first-period mileage already carries information about the type: by design, a bus at bin zero in the first period belongs to the high-cost type with probability 0.251, and the higher the mileage, the larger this probability. How the prior $\omega_s(x_{i1})$ is written is the initial conditions problem. Three ways of writing it are compared below; they differ only in the first and second steps:</p>
+
+    <ol>
+      <li><strong>Ignoring the first state.</strong> $\omega_s$ does not vary with $x_{i1}$, which amounts to assuming that the type is independent of the first-period state; Arcidiacono and Miller (2011) write it this way when the first-period state is exogenous.</li>
+      <li><strong>Free by cell.</strong> Each type has a free probability at each mileage bin that occurs, and the second step is equation (5.5) of Arcidiacono and Miller (2011): average the posteriors separately at each value of the first-period state.</li>
+      <li><strong>First-state logit.</strong> $\omega_2(x_{i1}) = \Lambda(\alpha_0 + \alpha_1 x_{i1})$, and the second step updates the two coefficients by a posterior-weighted logit. The bus-engine simulations of Arcidiacono and Miller (2011) set the initial type probabilities as a flexible function of the first observed state; a two-parameter logit is the simplest choice, and in this design it is only an approximation, since the true log odds are convex in mileage.</li>
+    </ol>
+
+    <p>The last two set the type distribution conditional on the first-period state; for the general idea, see Wooldridge (2005): the distribution of the unobserved effect is specified conditional on the initial condition. He discusses general nonlinear panels, not finite types. The short-panel design, the first-state logit and the tightened stopping rule were all decided after seeing the first round of results; the new designs use fresh random seeds that had not been used before, the assertions were written before the runs, and the first round's results on truncated panels and the counts under the old rule are kept in the results file for reference.</p>
+
+    <p><span class="demo-badge">illustrative data</span>On panels of 500 buses × 120 months, ignoring the first state is nearly harmless: the bias of $RC_2$ is +0.08, less than half the Monte Carlo standard error (see the table below), because 120 months of choices are enough to recognize the type of most buses. Switch to 1,000 buses × 60 months, with the same number of bus-months and the same asymptotic standard deviation of $RC_2$ with known types, 0.698, and ignoring the first state loses the high-cost type: across 50 panels, the median of the higher $RC$ is only 6.61, and in 47 panels it is below 9, the midpoint of the two types' true values; the estimate turns into two types with similar values of $RC$, and for the type with the higher $RC$, the median $\theta_{11}$ is only 1.38. More buses do not help: on one panel of 20,000 buses × 60 months, ignoring the first state gives $RC$ of 5.85 and 6.52 and $\theta_{11}$ of 3.74 and 1.30, with the latter type making up about eighty percent; all five starting points stop at this estimate, and the log-likelihood is 171.1 higher than at the true parameters. The trouble is not in the optimization: the misspecified likelihood itself prefers the wrong point.</p>
+
+    <p>The first-state logit brings the high-cost type back: across the 50 panels of 1,000 × 60, the median of the higher $RC$ is 11.94, and only 1 panel is below 9; on the large panel it gives $RC$ of 6.06 and 11.81 and $\theta_{11}$ of 2.48 and 2.41, with a low-cost share of 0.616. On the 500 × 120 panels, the first-state logit lowers the across-panel standard deviation of $RC_2$ from 1.82 to 1.35, a reduction of about a quarter, but it still leaves a bias of +0.36, more than twice the Monte Carlo standard error and larger than the +0.08 when the first state is ignored. What the first-state logit buys is that the high-cost type is found on both long and short panels, with a smaller spread; the bias has not been removed.</p>
+
+    <p>Free by cell was run only on 500 × 120, and the problem lies in small cells: on the default panel, 500 buses are spread over 74 mileage bins that occur, fewer than seven buses per cell on average, and a cell's probability is the average of the posteriors of the few buses in it, which in turn serves as those buses' prior. In this panel, 24 of the 74 cells have their type probability pushed to nearly zero or nearly one, while under the first-state logit no cell does. Across 100 panels $RC_2$ is 1.09 too high, on average 1.015 higher (standard error 0.134) than the estimate that ignores the first state on the same panel; only 62 panels have all five starting points stopping at the estimate, and in the remaining panels the starting points stop at different points.</p>
+
+    <h3>Panel length</h3>
+
+    <p>The shorter the panel, the fewer choices each bus leaves behind, and the harder the types are to recognize. <span class="demo-badge">illustrative data</span>Even with known types, on a panel of 500 buses × 20 months the high-cost type has only about 40 replacements on average, and the asymptotic standard deviation of $RC_2$ is 1.71 (0.698 at 120 months): what a short panel lacks first is information. Proposition 1 of Kasahara and Shimotsu (2009) is a sufficient condition for nonparametric identification: under their Assumption 1, the panel has at least three periods, there is a covariate value at which the two types' choice probabilities differ, and the joint probability of the first-period choice and state is positive for each type at some value and differs across types (otherwise at least four periods are needed; see their Remark 2(ii)). The bus model does not satisfy their Assumption 1(c) (mileage rises by only zero to two bins a month, so not every value can be reached at any time), and this chapter's model is parametric, so the proposition shows only what variation the panel must contain; it says neither that three months suffice nor that a shorter panel is not identified.</p>
+
+    <h3>Simulation results</h3>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Estimator</th><th>$RC_1$</th><th>$RC_2$</th><th>$\theta_{11,1}$</th><th>$\theta_{11,2}$</th><th>Low-cost share</th><th>RMSE: $RC_2$ / $\theta_{11,2}$</th><th>Starts agree</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>True values (simulation design)</td><td>6</td><td>12</td><td>2.5</td><td>2.5</td><td>0.6</td><td>—</td><td>—</td></tr>
+        <tr><td>Single type (ignoring heterogeneity)</td><td colspan="2">5.775 (0.103)</td><td colspan="2">1.225 (0.070)</td><td>—</td><td>n/a&nbsp;/&nbsp;1.277</td><td>—</td></tr>
+        <tr><td>Two-type EM: ignoring the first state</td><td>5.972 (0.155)</td><td>12.076 (1.821)</td><td>2.467 (0.234)</td><td>2.471 (0.404)</td><td>0.603 (0.052)</td><td>1.814&nbsp;/&nbsp;0.403</td><td>100</td></tr>
+        <tr><td>Two-type EM: first state free by cell</td><td>6.014 (0.153)</td><td>13.090 (1.796)</td><td>2.471 (0.223)</td><td>2.716 (0.386)</td><td>0.619 (0.046)</td><td>2.094&nbsp;/&nbsp;0.440</td><td>62</td></tr>
+        <tr><td>Two-type EM: first-state logit</td><td>6.000 (0.154)</td><td>12.356 (1.352)</td><td>2.467 (0.205)</td><td>2.564 (0.313)</td><td>0.611 (0.039)</td><td>1.391&nbsp;/&nbsp;0.318</td><td>100</td></tr>
+        <tr><td>Types known (infeasible benchmark)</td><td>5.991 (0.148)</td><td>11.984 (0.561)</td><td>2.487 (0.182)</td><td>2.491 (0.171)</td><td>0.601 (0.021)</td><td>0.558&nbsp;/&nbsp;0.170</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><span class="demo-badge">illustrative data</span>Each cell is the mean of the estimates on simulated panels of 500 buses × 120 months, with the standard deviation across panels in parentheses: each of the three EMs uses 100 panels, the single-type row 98 and the known-types row 97 (on the other panels the optimizer stopped outside the acceptance threshold); the Monte Carlo standard error of a mean is the standard deviation divided by $\sqrt{100}$. The single-type model's $RC$ and $\theta_{11}$ each span two columns. The last column, “Starts agree,” counts the panels on which all five starting points stop at the estimate (each parameter within $10^{-4}$).</p>
+
+    <p>All three EMs have $RC_1$ and $\theta_{11,1}$ close to the truth; the differences lie in the high-cost type. Taking the asymptotic standard deviation of $RC_2$ with known types, 0.698, as the yardstick (the 0.561 in the table is smaller than this yardstick; the mean BHHH standard error on the same panels is 0.699), the standard deviation of the EM that ignores the first state is about two and a half times the yardstick, and that of the first-state logit about twice; the extra spread comes from having to infer the types from the choices. Giving each type its own $\theta_{11}$ also has a cost: the truth has a single $\theta_{11}$, so with known types the asymptotic standard deviation of $RC_2$ rises from 0.467 to 0.698, and under the two-type likelihood (with the first-period probabilities treated as known) from 0.62 to 1.12.</p>
+
+    <div class="figure">
+    <svg viewBox="0 0 700 320" role="img" aria-label="Loop diagram of EM with CCP updates: first compute the posterior type probabilities, then update the type priors, then within each type repeat the model-based update of the choice probabilities and the weighted logit; if the stopping rule is not met, return to the first step">
+      <defs>
+        <marker id="emarrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-axis)"></path></marker>
+        <marker id="emarrow1" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-1)"></path></marker>
+      </defs>
+
+      <rect x="20" y="52" width="200" height="66" rx="8" class="bx"></rect>
+      <text x="120" y="79" text-anchor="middle" class="ink lbl-s" style="font-weight:700">① E step</text>
+      <text x="120" y="100" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">posterior type probability q, per bus</text>
+
+      <line x1="220" y1="85" x2="246" y2="85" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#emarrow)"></line>
+
+      <rect x="250" y="52" width="210" height="66" rx="8" class="bx"></rect>
+      <text x="355" y="79" text-anchor="middle" class="ink lbl-s" style="font-weight:700">② Update type priors</text>
+      <text x="355" y="100" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">shares; first-state cells or logit</text>
+
+      <line x1="460" y1="85" x2="486" y2="85" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#emarrow)"></line>
+
+      <rect x="490" y="20" width="190" height="214" rx="10" style="fill:var(--fig-1-soft);stroke:var(--fig-1);stroke-width:1.6"></rect>
+      <text x="585" y="40" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Once for each type</text>
+
+      <rect x="505" y="52" width="160" height="56" rx="8" class="bx"></rect>
+      <text x="585" y="75" text-anchor="middle" class="ink lbl-s" style="font-weight:700">③ CCP from the model</text>
+      <text x="585" y="95" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">one policy valuation</text>
+
+      <rect x="505" y="150" width="160" height="56" rx="8" class="bx"></rect>
+      <text x="585" y="173" text-anchor="middle" class="ink lbl-s" style="font-weight:700">④ Weighted logit</text>
+      <text x="585" y="193" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">offset by matrix inversion</text>
+
+      <line x1="560" y1="108" x2="560" y2="146" style="stroke:var(--fig-1);stroke-width:1.6" marker-end="url(#emarrow1)"></line>
+      <line x1="610" y1="150" x2="610" y2="112" style="stroke:var(--fig-1);stroke-width:1.6" marker-end="url(#emarrow1)"></line>
+      <text x="585" y="133" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1)">repeat</text>
+      <text x="585" y="224" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">until CCP stops changing</text>
+
+      <path d="M585,234 L585,268 L120,268 L120,122" style="fill:none;stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#emarrow)"></path>
+      <text x="350" y="260" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">Stopping rule not met: back to ① for another round</text>
+
+      <text x="20" y="300" class="lbl-s" style="fill:var(--fig-axis)">Stop when the stopping rule is met (likelihood and parameters stop changing); run from each start and keep the highest likelihood.</text>
+    </svg>
+    <div class="figcaption"><span class="fig-label">Figure 8.2</span>One round of EM with CCP updates: the first step computes the posterior type probabilities and the second updates the type priors, and the three ways of writing the initial conditions differ only in these two steps; the third and fourth steps are repeated within each type until the choice probabilities stop changing, and if the stopping rule is not met, the algorithm returns to the first step.</div>
+    </div>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      Ignore the types, and persistent differences between types are read as weak state dependence: this section's single-type model estimates $\theta_{11}$ at less than half its true value. The two-type EM follows the four steps of Arcidiacono and Miller (2011), with matrix inversion in the fourth step, and the recorded likelihood does not fall from round to round; but convergence guarantees only the first-order conditions, so the result must be checked from several starting points. The first-period state carries information about the type: ignoring the first state is nearly harmless in long panels and loses the high-cost type in short ones; the two-parameter logit recovers the high-cost type and narrows the spread but still leaves a bias; one free probability per cell is hampered by small cells.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="estimation-menu">8.6 A Summary Table of Estimation Methods</h2>
+
+    <p>The table below sets the estimation methods of Chapter 7 and of this chapter side by side: the first two rows are Chapter 7's and the rest are this chapter's. Keep three things in mind when reading it. “Computational cost” describes how the cost grows as states multiply, not this chapter's timings: on Rust's problem, even forward simulation, the slowest method in <a href="#ccp-estimators">Section 8.4</a>, ran in only a little over a second. “Solves a fixed point?” refers only to the Bellman equation: NPL and the EM of <a href="#unobserved-heterogeneity">Section 8.5</a> do not solve it, but both run an outer fixed-point iteration on the choice probabilities. In the column “Reliance on distributional assumptions,” the first stage of the CCP rows can do without a distributional assumption, while the second-stage correction term $-\ln P$ comes from Type I extreme value.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Core approach</th><th>Computational cost</th><th>Solves a fixed point?</th><th>Reliance on distributional assumptions</th><th>Representative reference</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>NFXP</strong></td>
+          <td>Outer MLE searches $\theta$, inner layer solves a fixed point at every step</td>
+          <td>High (naive inner iteration) / medium (Newton-Kantorovich)</td>
+          <td>Yes, solved at every step</td>
+          <td>High (the likelihood depends entirely on Type I extreme value)</td>
+          <td>Rust (1987)</td>
+        </tr>
+        <tr>
+          <td><strong>MPEC</strong></td>
+          <td>Hands the fixed-point equation to the optimizer as a constraint</td>
+          <td>Medium</td>
+          <td>Satisfied only at the optimum</td>
+          <td>High</td>
+          <td>Su &amp; Judd (2012)</td>
+        </tr>
+        <tr>
+          <td><strong>CCP: two-step matrix inversion</strong></td>
+          <td>Inverts value differences from observed choice probabilities, no fixed point</td>
+          <td>Low</td>
+          <td>No</td>
+          <td>Medium at the first stage (can be nonparametric) / high at the second stage (the closed form of the inversion and the correction term $-\ln P$ come from the extreme-value distribution)</td>
+          <td>Hotz &amp; Miller (1993)</td>
+        </tr>
+        <tr>
+          <td><strong>Finite-dependence CCP</strong></td>
+          <td>Writes the value difference with next period's replacement probabilities only, then estimates a logit with an offset</td>
+          <td>Lowest</td>
+          <td>No</td>
+          <td>High at the second stage (the value mapping takes the logit $-\ln P$)</td>
+          <td>Arcidiacono &amp; Miller (2011)</td>
+        </tr>
+        <tr>
+          <td><strong>Forward simulation</strong></td>
+          <td>Draws paths forward with the first-stage probabilities and uses path averages in place of matrix inversion</td>
+          <td>Medium (grows with the number of states, paths and truncation periods)</td>
+          <td>No</td>
+          <td>High at the second stage (the correction term takes the logit $-\ln P$)</td>
+          <td>Hotz, Miller, Sanders &amp; Smith (1994)</td>
+        </tr>
+        <tr>
+          <td><strong>NPL</strong></td>
+          <td>Starts from the two-step estimate and alternates a logit with an offset and one policy valuation, updating the choice probabilities</td>
+          <td>Medium-low</td>
+          <td>Solves no Bellman equation in any round; at convergence the choice probabilities satisfy the model's fixed point</td>
+          <td>High (at convergence it is the maximum likelihood estimator, as with NFXP)</td>
+          <td>Aguirregabiria &amp; Mira (2002)</td>
+        </tr>
+        <tr>
+          <td><strong>CCP + unobserved types</strong></td>
+          <td>CCP combined with EM, accommodating discrete unobserved heterogeneity</td>
+          <td>Medium</td>
+          <td>No</td>
+          <td>High (each type's likelihood is logit, and the number of types is assumed finite)</td>
+          <td>Arcidiacono &amp; Miller (2011)</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>One thing the table does not list separately is how first-stage errors pass to the parameters, and that is exactly where the rows of <a href="#ccp-estimators">Section 8.4</a> differ. By the result of Aguirregabiria and Mira (2002), the first derivative of the matrix-inversion value with respect to the probabilities is zero at the model's own choice probabilities, so small errors bring only second-order bias; finite dependence uses $\ln \hat P$ directly, so errors enter at first order, and they are concentrated at the lowest few bins; forward simulation estimates the same quantity as matrix inversion, with simulation error on top; NPL, if it converges, converges to a point that under the identification assumption is the maximum likelihood estimate and no longer depends on the first stage, and on this chapter's data it converged to NFXP.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      The through-line of these methods is “whether a fixed point must be solved at every step,” and, when it is not solved, how first-stage errors pass to the second stage. NFXP solves it at every step, MPEC requires it to hold only at the optimum, and CCP relies on $v_d - v_0 = \ln(P_d/P_0)$ to reduce dynamic estimation to a string of logits with correction terms: matrix inversion lets small first-stage errors enter the value differences only at second order, finite dependence lets them enter at first order, forward simulation adds simulation error on top, and NPL, if it converges, no longer depends on the first stage. Logit is already a familiar tool, so between CCP and dynamic estimation lies nothing more than a first-stage choice probability.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="misconceptions">8.7 Common Pitfalls</h2>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Pitfall</th><th>Why it's wrong</th><th>What to do instead</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>“Persistent choices mean strong preferences”</td>
+          <td>Switching costs (genuine state dependence) and stable unobserved preferences (spurious state dependence) look the same in the data</td>
+          <td>Separate the two with a panel plus initial conditions; use an estimator that accommodates unobserved types (Arcidiacono &amp; Miller 2011)</td>
+        </tr>
+        <tr>
+          <td>“Any rough first-stage CCP will do”</td>
+          <td>First-stage errors pass through the correction terms to the structural parameters, and in this chapter the gap between the two-step matrix inversion and NFXP comes entirely from the first stage. But “without correction the standard errors are understated” is not a law: with the first stage re-estimated as well, the matrix-inversion standard errors are 1.036 to 1.216 times those with the first stage fixed, while for finite dependence's $\theta_{11}$ the ratio is only 0.0923 (<a href="#ccp-estimators">Section 8.4</a>)</td>
+          <td>Use a sufficiently flexible but stable estimate at the first stage; at the second, correct the standard errors for the first-stage sampling error</td>
+        </tr>
+        <tr>
+          <td>“CCP and NFXP must give the same numbers”</td>
+          <td>The two-step matrix-inversion estimate equals NFXP only when the first-stage probabilities equal the model's probabilities, and finite dependence differs even then. On this chapter's data, the two-step matrix-inversion estimate differs from NFXP by −0.116 and −0.313 BHHH standard errors, with the gap coming entirely from the first stage; finite dependence's $RC$ is off by 6.189; forward simulation's $RC$ lying close to NFXP is just the luck of one draw</td>
+          <td>Read the two-step estimate as an approximation to NFXP and report the difference between the two; iterate to NPL when you can. Remark 1 of Kasahara and Shimotsu (2012) points out that in single-agent models NPL is always locally stable at its estimate, and on this chapter's data it converges to NFXP in 14 rounds (<a href="#ccp-estimators">Section 8.4</a>)</td>
+        </tr>
+        <tr>
+          <td>“First-stage extrapolation beyond the data range doesn't matter”</td>
+          <td>Extrapolation does not happen only above the highest bin in the sample. Finite dependence uses the replacement probabilities at the three lowest bins, where there is not a single replacement, and $\ln\hat P$ at the lowest bin is extrapolated to −17.735, against the model's −9.756; this gap is collinear with $RC$ and pushes $RC$ to 17.346322</td>
+          <td>Count, cell by cell, how many choices there are at the positions the estimator uses, rather than looking only at the range of states; switch to another first stage and see how much the estimate moves: with pooled frequencies, finite dependence's $RC$ jumps to 7.990350 (<a href="#ccp-estimators">Section 8.4</a>)</td>
+        </tr>
+        <tr>
+          <td>“EM has converged, so it has found the truth”</td>
+          <td><span class="demo-badge">illustrative data</span>Convergence guarantees only the first-order conditions, and different starting points can stop at different places. Under misspecification, agreement across starting points does not show correctness either: ignoring the first state, on a panel of 20,000 buses × 60 months all five starting points stop at a point that loses the high-cost type, with a log-likelihood 171.1 higher than at the true parameters. A short panel lacks information first: with known types, the asymptotic standard deviation of $RC_2$ is 1.71 at 20 months and 0.698 at 120 months</td>
+          <td><span class="demo-badge">illustrative data</span>Use several starting points and report how many agree; when the panel starts in mid-life, write the first-period state into the type prior. In long panels ignoring the first state is nearly harmless (500 buses × 120 months, bias of $RC_2$ +0.08); in short panels it is not: across 50 panels of 1,000 buses × 60 months, ignoring the first state leaves the higher $RC$ below 9, the midpoint of the two types' true values, in 47 panels, and the first-state logit in only 1 (<a href="#unobserved-heterogeneity">Section 8.5</a>)</td>
+        </tr>
+        <tr>
+          <td>“Finite dependence holds everywhere”</td>
+          <td>Finite dependence is a property of a pair of choices at a given state; Arcidiacono and Miller (2019) say that it can hold for some pairs of choices and some states and fail for others. Even where it holds, it may throw away most of the information: with the model's own probabilities, the curvature of the finite-dependence pseudo-likelihood in the $\theta_{11}$ direction is 0.141, against 27.1 under matrix inversion</td>
+          <td>First determine which pairs of choices and which states have finite dependence; where it holds, also compare with matrix inversion on the same data and see whether the parameters are identified from current utility or from the offset (<a href="#finite-dependence">Section 8.3</a>, <a href="#ccp-estimators">Section 8.4</a>)</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="summary">8.8 Chapter Summary</h2>
+
+    <p>This chapter replaced the fixed point that Chapter 7 solves at every step with the choice probabilities in the data. The inversion and the matrix inversion of <a href="#hotz-miller">Section 8.2</a> write value differences as functions of choice probabilities, and <a href="#finite-dependence">Section 8.3</a> uses the reset property of replacement to need only next period's replacement probabilities. Checked on Rust's data: the matrix-inversion two-step estimates are less than half a BHHH standard error from NFXP, with the gap coming entirely from the first stage; NPL, starting from the two-step estimate, converges to NFXP in 14 rounds; finite dependence stakes $RC$ on the three lowest bins, where there are no replacements, and identifies $\theta_{11}$ almost only from current cost, so this row does not match, and the causes have all been found; forward simulation has to be read together with the spread across seeds. <a href="#unobserved-heterogeneity">Section 8.5</a> added two types of bus on simulated data: ignore the types, and $\theta_{11}$ is estimated at less than half its true value; for the two-type EM, ignoring the first-period state is nearly harmless in long panels, while in short panels the first-period state has to be written into the type prior for the high-cost type to be found; the two-parameter first-state logit still leaves a bias, and one free probability per cell is hampered by small cells.</p>
+
+    <p>Two requirements run through the whole chapter. Reporting a CCP estimate means stating how the first stage was estimated and when its rules were fixed, which representation of the value difference is used, at what order first-stage errors enter, and, when comparing with other estimators, comparing only standard errors of the same kind; reporting an estimate with types means stating how many starting points agree and how the first-period state is handled. Chapters 7 and 8 both fix the discount factor at $\beta = 0.9999$. Whether $\beta$ can be estimated from choice data, and what becomes of price responses when consumers plan for the future, are the questions <a href="09_dynamic_demand.html">Chapter 9</a> sets out to answer.</p>
+
+    <!-- ============================================ -->
+    <h2 id="readings">Further Reading</h2>
+
+    <h4>CCP estimation and unobserved heterogeneity</h4>
+    <ul>
+      <li>Hotz, V. J., &amp; Miller, R. A. (1993). Conditional choice probabilities and the estimation of dynamic models. <em>Review of Economic Studies</em>, <em>60</em>(3), 497–529. <a href="https://doi.org/10.2307/2298122">https://doi.org/10.2307/2298122</a> (the origin of the CCP inversion)</li>
+      <li>Aguirregabiria, V., &amp; Mira, P. (2002). Swapping the nested fixed point algorithm: A class of estimators for discrete Markov decision models. <em>Econometrica</em>, <em>70</em>(4), 1519–1543. <a href="https://doi.org/10.1111/1468-0262.00340">https://doi.org/10.1111/1468-0262.00340</a> (NPL)</li>
+      <li>Arcidiacono, P., &amp; Miller, R. A. (2011). Conditional choice probability estimation of dynamic discrete choice models with unobserved heterogeneity. <em>Econometrica</em>, <em>79</em>(6), 1823–1867. <a href="https://doi.org/10.3982/ECTA7743">https://doi.org/10.3982/ECTA7743</a> (CCP with unobserved heterogeneity)</li>
+      <li>Hotz, V. J., Miller, R. A., Sanders, S., &amp; Smith, J. (1994). A simulation estimator for dynamic models of discrete choice. <em>Review of Economic Studies</em>, <em>61</em>(2), 265–289. <a href="https://doi.org/10.2307/2297981">https://doi.org/10.2307/2297981</a> (simulates the future along the first-stage choice probabilities instead of solving for the value function; cited in Sections 8.4 and 8.6)</li>
+      <li>Arcidiacono, P., &amp; Miller, R. A. (2019). Nonstationary dynamic models with finite dependence. <em>Quantitative Economics</em>, <em>10</em>(3), 853–890. <a href="https://doi.org/10.3982/QE626">https://doi.org/10.3982/QE626</a> (the general definition of finite dependence, and a way to determine whether it holds when the number of states is finite; cited in Sections 8.3 and 8.7)</li>
+      <li>Kasahara, H., &amp; Shimotsu, K. (2012). Sequential estimation of structural models with a fixed point constraint. <em>Econometrica</em>, <em>80</em>(5), 2303–2319. <a href="https://doi.org/10.3982/ECTA8291">https://doi.org/10.3982/ECTA8291</a> (conditions for the local convergence of NPL; Remark 1: in single-agent models NPL is always locally stable at its estimate; cited in Sections 8.4 and 8.7)</li>
+    </ul>
+
+    <h4>Initial conditions and the identification of types</h4>
+    <ul>
+      <li>Wooldridge, J. M. (2005). Simple solutions to the initial conditions problem in dynamic, nonlinear panel data models with unobserved heterogeneity. <em>Journal of Applied Econometrics</em>, <em>20</em>(1), 39–54. <a href="https://doi.org/10.1002/jae.770">https://doi.org/10.1002/jae.770</a> (specifies the distribution of the unobserved effect conditional on the initial condition; it discusses general nonlinear panels, not finite types; cited in Section 8.5)</li>
+      <li>Kasahara, H., &amp; Shimotsu, K. (2009). Nonparametric identification of finite mixture models of dynamic discrete choices. <em>Econometrica</em>, <em>77</em>(1), 135–175. <a href="https://doi.org/10.3982/ECTA6763">https://doi.org/10.3982/ECTA6763</a> (Proposition 1: sufficient conditions for nonparametric identification, on panel length, covariate variation and the first-period distribution; cited in Section 8.5)</li>
+    </ul>
+
+    <h4>The benchmark for the comparison: Chapter 7's methods</h4>
+    <ul>
+      <li>Rust, J. (1987). Optimal replacement of GMC bus engines: An empirical model of Harold Zurcher. <em>Econometrica</em>, <em>55</em>(5), 999–1033. <a href="https://doi.org/10.2307/1911259">https://doi.org/10.2307/1911259</a> (the bus-engine data and NFXP, the benchmark for this chapter's comparison; cited in the chapter opening and in Section 8.6)</li>
+      <li>Su, C.-L., &amp; Judd, K. L. (2012). Constrained optimization approaches to estimation of structural models. <em>Econometrica</em>, <em>80</em>(5), 2213–2230. <a href="https://doi.org/10.3982/ECTA7925">https://doi.org/10.3982/ECTA7925</a> (MPEC; cited in Section 8.6)</li>
+    </ul>
+
+    <footer class="page-footer">
+      From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · 08 CCP Estimation and Unobserved Heterogeneity
+    </footer>
+
+  </main>
+</div>
+
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/auto-render.min.js"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+</body>
+</html>

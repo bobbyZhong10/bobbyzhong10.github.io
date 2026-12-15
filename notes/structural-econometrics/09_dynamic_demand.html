@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <title>09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand | From Choices to Counterfactuals</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+</head>
+<body>
+<div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
+<div class="page-wrapper">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <nav class="sidebar">
+    <div class="sidebar-title">From Choices to Counterfactuals: Structural Estimation for Digital Platform Research</div>
+    <div class="sidebar-subtitle">Chapter 09 · Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</div>
+
+    <div class="toc-section-label">Contents</div>
+    <div class="toc">
+      <a href="#promo-puzzle">9.1 Sales Double in a Promotion Week: Is the Price Elasticity Really That Large?</a>
+      <a href="#beta-identification">9.2 The Identification Problem for β</a>
+      <a href="#beta-exclusion">9.3 Identifying β: Inventory as an Exclusion Restriction</a>
+      <a href="#durable-goods">9.4 Durable Goods and Adoption Timing</a>
+      <a href="#storable-goods">9.5 Storable Goods: Why Static Elasticities Overstate the Long-Run Response</a>
+      <a href="#platform-applications">9.6 Platform Applications</a>
+      <a href="#misconceptions">9.7 Common Pitfalls</a>
+      <a href="#summary">9.8 Chapter Summary</a>
+      <a href="#readings">Further Reading</a>
+    </div>
+
+    <div class="file-nav">
+      <div class="nav-label">Chapters</div>
+      <a href="01_overview_roadmap.html">01 Overview & Decision Framework</a>
+      <a href="02_why_structural.html">02 Why Structural Models</a>
+      <a href="03_rum_logit.html">03 RUM and Logit</a>
+      <a href="04_gev_mixed_logit.html">04 Nested and Mixed Logit</a>
+      <a href="05_simulation_estimation.html">05 Simulation and Numerical Estimation</a>
+      <a href="06_endogeneity_blp.html">06 Endogeneity and BLP</a>
+      <a href="07_dynamic_choice.html">07 Dynamic Discrete Choice: The Model and NFXP</a>
+      <a href="08_ccp_heterogeneity.html">08 CCP Estimation and Unobserved Heterogeneity</a>
+      <a href="09_dynamic_demand.html" class="current">09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</a>
+      <a href="10_games.html">10 Strategic Interaction: From Entry Games to Dynamic Games</a>
+      <a href="11_applications.html">11 Platform Research Applications</a>
+      <a href="12_workflow_reference.html">12 Workflow, Validation, and Reference</a>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <h1>Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</h1>
+      <div class="subtitle">Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</div>
+      <div class="meta">From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · Chapter 09</div>
+    </header>
+
+    <div class="global-legend">
+      <span class="legend-label">Variable colors</span>
+      <span><span class="dot dot-observed"></span>Observed in data</span>
+      <span><span class="dot dot-estimated"></span>Parameters to estimate</span>
+      <span><span class="dot dot-researcher"></span>Set by the researcher</span>
+    </div>
+
+    <p>The previous two chapters estimated the same model. <a href="07_dynamic_choice.html">Chapter 07</a> used NFXP and MPEC to estimate the replacement cost and the maintenance cost on Rust's bus-engine data (the model is in <a href="07_dynamic_choice.html#rust-setup">Section 7.2</a>), and <a href="08_ccp_heterogeneity.html">Chapter 08</a> estimated it again with the conditional choice probability approach. Both chapters treated the discount factor $\beta$ as known, fixing it, as Rust did, at a value very close to one, and estimated only the utility parameters. This chapter takes up $\beta$ itself and asks two questions. The first is whether choice data can identify $\beta$: <a href="#beta-identification">Section 9.2</a> explains why in general they cannot, and <a href="#beta-exclusion">Section 9.3</a> pins $\beta$ down in a stockpiling model by using inventory as an exclusion restriction. The second is what happens to measured price responses when consumers plan for the future: <a href="#durable-goods">Section 9.4</a> covers the timing of durable-goods adoption, and <a href="#storable-goods">Section 9.5</a> covers storable goods, showing why a statically estimated price elasticity overstates the long-run response. <a href="#promo-puzzle">Section 9.1</a> first sets out the second question with a promotion-week example, <a href="#platform-applications">Section 9.6</a> carries these ideas over to platform settings, and the chapter closes with common pitfalls and a summary.</p>
+
+
+    <!-- ============================================ -->
+    <h2 id="promo-puzzle">9.1 Sales Double in a Promotion Week: Is the Price Elasticity Really That Large?</h2>
+
+    <p>Picture a household-goods store on an e-commerce platform. Its liquid laundry detergent normally sells a roughly steady quantity each week; one week it goes on sale, and that week's sales double. Put the prices and quantities of the sale week and the ordinary weeks together, and the price elasticity you compute is startlingly large; follow that elasticity through, and a small permanent cut in the regular price seems bound to send sales soaring. The inference has a hole: detergent keeps, and you can buy several bottles at once. Of the extra bottles sold in the sale week, some went to customers who would have used them anyway and simply bought the next few weeks' supply early; with more stock at home, they buy less, or nothing, over the following weeks. The part bought early is not an increase in demand; only the timing of purchases has moved.</p>
+
+    <p>So the sale week's sales mix two responses. One is a genuine increase in consumption: the price is lower, some people use more, and people who would not have bought start buying. The other is stockpiling: total consumption stays the same, and purchases bunch up in the cheap week. A static demand model looks only at the current price and current purchases and counts both responses as a response to price, so the "elasticity" it sees is too large. How much too large depends on how consumers reckon: how soon they expect the next promotion, how much it costs them to keep stock at home, and how much weight they put on the next few weeks' consumption. The last of these is the discount factor $\beta$, so in this chapter "how large is the measured price response" and "can $\beta$ be identified" are two linked questions.</p>
+
+    <p>Let us run through it with this chapter's stockpiling model (written out in <a href="#beta-exclusion">Section 9.3</a>)<span class="demo-badge">illustrative data</span>. The promotion in the model is milder, and sales do not double. Start from the inventory distribution of regular-price weeks, put one week on sale, and return to the regular price the next week: in the sale week each household buys 1.23 packages on average, against 0.83 without the sale; the following week it buys only 0.76 packages, against 0.85 without the sale, and for the seven weeks after that it keeps buying slightly less than without the sale. Adding up the sale week and the eight weeks that follow, each household buys only 0.17 packages more, less than half of the 0.40 extra packages bought in the sale week. Most of what the sale week sold extra is offset by lower purchases over the following eight weeks. Computing an elasticity from the sale week alone mistakes this shifted buying for growth in demand. <a href="#storable-goods">Section 9.5</a> uses the same model to set the statically estimated elasticity side by side with the long-run response to a permanent price cut.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      The jump in sales during a sale week mixes increased consumption with early stockpiling. A static model counts both increased consumption and early stockpiling as price response, so the elasticity it measures is too large; how much too large depends on consumers' expectations of future promotions, the cost of holding inventory, and the discount factor $\beta$.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="beta-identification">9.2 The Identification Problem for β</h2>
+
+    <p>Return first to the bus-engine model of <a href="07_dynamic_choice.html#rust-setup">Section 7.2</a>. The discount factor $\beta$, like the replacement cost $RC$, is part of the model. The most natural thought is this: if $RC$ can be estimated, then hand $\beta$ to maximum likelihood as well and let the data speak. But Rust did no such thing; he pinned $\beta$ firmly at 0.9999 and simply did not estimate it. He did so not to save computation but because identification simply does not allow it. What this section sets out to explain in full is exactly why $\beta$ cannot be estimated, the most typical identification problem in dynamic models.</p>
+
+    <div class="intuition-box">
+      <div class="box-title">Intuition: two Zurchers who look exactly alike</div>
+      Picture two maintenance superintendents, both fonder than their peers of replacing engines early, but for different reasons. The first is unusually patient (large $\beta$) and puts special weight on the long-run payoff that "replacing early dodges high future maintenance cost." The second finds replacement genuinely cheap in his shop (small $RC$), so it already pays off in the current period. The trouble is that the data record only the one action, "replace or not," and the two men's actions look exactly the same. From behavior alone you cannot tell whether someone replaces early "because he is patient" or "because replacement is cheap." It is like seeing only a total expenditure and being unable to guess whether the unit price was high or the quantity large.
+    </div>
+
+    <p>In the language of identification: $\beta$ and the replacement cost $RC$ are nearly collinear; raising $RC$ and lowering $\beta$ both postpone replacement, and no variation in the data pries $\beta$ apart from $RC$. Rust (1987) offered a very direct piece of evidence: changing $\beta$ from 0.9999 to 0.98 or 0.999999 leaves the likelihood value and the estimates of $(RC, \theta_{11})$ almost unmoved, and when $\beta$ is estimated as a free parameter, the information matrix is nearly singular. Proposition 2 of Magnac and Thesmar (2002) puts it beyond doubt: fix $\beta$, the distribution of the shocks, and the current utility and next-period value of the reference choice together, and only one set of the remaining utilities is consistent with the choice probabilities; fix a different set of these values, and another set of utilities is equally consistent with the same data, so choice data cannot distinguish different values of $\beta$.</p>
+
+    <p>Walking through the three identification questions makes $\beta$'s predicament plain at a glance. What exactly are we trying to estimate? $\beta$, that is, how much the decision-maker cares about the future. Which variation lets us pick it out on its own? We need a very particular kind: some state variable that influences the decision only through future payoffs while not touching current-period payoffs at all. Such an "only through future payoffs, never entering current payoffs" specification is called an <strong>exclusion restriction</strong>, and a state variable that satisfies it becomes the lever for identifying $\beta$; it manufactures a disturbance that "stirs the future without disturbing the present," which is exactly what pries apart "how patient" and "how expensive in the current period." The ideal experiment looks roughly like this: find a variable that changes how fast future mileage grows while not touching current maintenance cost in the slightest, so that the behavioral change it induces can only work through the future.</p>
+
+    <p>How tightly such a variable can pin down $\beta$ depends on which quantity the exclusion restriction is written on. Proposition 4 of Magnac and Thesmar (2002) writes the restriction on the "current value" of some choice $d$, that is, the difference in expected value between two sequences, "choose $d$ now and the reference choice next period" and "choose the reference choice in both periods"; this difference itself contains $\beta$. Under their rank condition, equal current values in two states give a linear equation in $\beta$ alone, and $\beta$ is uniquely determined. Applied work usually has a different restriction in mind: the state variable changes only expectations about the future and does not enter primitive utility, that is, the per-period utility $u$ itself. Abbring and Daljord (2020) prove that this restriction yields a moment condition in $\beta$ alone; the values of $\beta$ that solve it form a discrete set, of which only finitely many remain once values close to 1 are removed, but the set is not necessarily a singleton. When what they call one-period finite dependence holds (finite dependence is covered in <a href="08_ccp_heterogeneity.html#finite-dependence">Section 8.3</a>), the moment condition is linear in $\beta$ and $\beta$ takes only one value. They also point out that applied work often miscites Magnac and Thesmar's result as a conclusion under this kind of restriction. In the stockpiling example of <a href="#beta-exclusion">Section 9.3</a> the moment condition is also linear in $\beta$ and $\beta$ has a unique solution; that section explains why.</p>
+
+    <p>Conversely, when does identification fail? As long as no state variable satisfying the exclusion restriction can be found, $\beta$ stays tangled up with $RC$, and the likelihood is nearly flat in $\beta$: pick any $\beta$, pair it with a correspondingly adjusted $RC$, and the data fit almost equally well, so the point estimate has nowhere to settle. In practice such excluded variables are often nowhere to be found however hard you look, and even when one is found it does not necessarily pin $\beta$ down to a single value; many papers simply fix $\beta$.</p>
+
+    <div class="warn-box">
+      <div class="box-title">Pitfall: reporting an "estimated β" without an identification argument</div>
+      <p style="margin-bottom:0">If a paper claims to have estimated the discount factor but cannot say which "affects the future, not current payoffs" variable is identifying it, then the point estimate is a castle in the air, and the reader has no way to judge which slice of data variation it rests on. The safe default is to fix $\beta$, run a sensitivity analysis over a few reasonable values, and make clear whether the main conclusion moves with $\beta$. To be clear, though, the inability to point-estimate $\beta$ does not mean the data know nothing about discounting: Table IX of Rust (1987) uses a likelihood-ratio test to compare $\beta=0$ with $\beta=0.9999$; for the pooled sample the statistic is 12.782, and under a $\chi^2$ distribution with one degree of freedom its tail probability is 0.00035, cleanly <strong>rejecting the myopic model</strong>. The original table prints this cell as 0.0035, an order of magnitude away from the $\chi^2$ tail probability, while the marginal significance levels printed in the table's other two columns agree with the $\chi^2$ distribution (Chapter 07 recomputes them with this book's script in <a href="07_dynamic_choice.html#rust-replication">Section 7.6</a>). This rejection was obtained under a linear cost function: in a footnote to his discussion of this test, Rust notes that once the form of the cost function is relaxed, the likelihood gap between $\beta=0$ and $\beta=0.9999$ disappears. Given the functional form, the data can establish that "this person is by no means fully myopic" but cannot determine "just how patient he is"; once the functional form is relaxed, not even myopia can be rejected, consistent with Proposition 2 of Magnac and Thesmar (2002).</p>
+    </div>
+
+    <p>Fixing $\beta$ is the first gate dynamic identification must pass; there is a second, equally easy to overlook: the absolute level of utility must also be pinned down by a normalization. Choice probabilities recognize only differences in utility, so in each state a baseline action must be chosen and its per-period utility set to zero, giving the other actions a reference. This step is indispensable and is done every day in static models too, most commonly by normalizing the outside option's utility to zero. What genuinely calls for a second thought is whether that static "outside-option utility = 0" carries over unchanged to a dynamic model. The answer is not to be taken for granted. A static setup is independent across periods, and the normalization cancels within the current period without a trace; in a dynamic setup, the zeroed-out utility propagates forward through the value function, so it is no longer an inconsequential bookkeeping convention but a specification with real consequences, and a different choice of normalization can change the counterfactual conclusions.</p>
+
+    <p>Here two kinds of normalization must be told apart. Rust's $c(0)=0$ belongs to the harmless kind: it merely takes the zero-mileage-bin maintenance cost as a baseline, a location normalization within a single state in a single period; it cancels out and that is the end of it, leaving the future untouched. The kind to watch out for is another: pressing some action's per-period utility to zero uniformly across all states. This remains harmless in a static model ($T=1$), an important exception; but once there are multiple periods, that action's per-period utility accumulates through the value function into each state's future value, and forcing it to zero quietly rewrites those future values, so counterfactuals that depend on them are duly skewed. Magnac and Thesmar (2002) already pointed out that per-period utility is identified at most up to "first fixing $\beta$, then fixing a normalization"; Kalouptsidi, Scott, and Souza-Rodrigues (2021) go further and point out that it is exactly this kind of cross-state utility normalization that renders some counterfactuals unidentified. The safe practice is to bring every normalization in a dynamic model into the open and think through which way it pushes the conclusions, rather than importing the old static habit wholesale.</p>
+
+    <!-- ============================================ -->
+    <h2 id="beta-exclusion">9.3 Identifying β: Inventory as an Exclusion Restriction</h2>
+
+    <p><a href="#beta-identification">Section 9.2</a> left two questions open: where to find a variable that moves the future without moving the present, and, once one is found, how tightly it pins down $\beta$. Ching and Osborne (2020) find one in storable goods: the storage cost depends on how many packages are kept at home, not on the exact amount of inventory, so as long as the number of packages does not change, the amount of inventory does not change current payoffs; it changes only when the household next has to buy. Under the paper's assumptions X1 to X3 and A1 to A3 and rank condition R1, Ching and Osborne prove that all the parameters, the discount factor included, are point identified (the paper's Theorem 1), and they also acknowledge that this kind of restriction does not by itself guarantee point identification. This section's model takes the simplest form of the idea: inventory is counted in whole packages, holding up to three packages incurs no storage cost, and within this free range one package more or less in inventory does not change current utility. The model is a simplified version built for this book, not the paper's model.</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The stockpiling model: states, actions, and per-period utility</div>
+      <div class="formula-math">$$u(q,i,s) = -\alpha\,p_s\,q + \gamma\,\mathbf{1}\{i+q \ge 1\} - \eta\,\big(i+q-\bar m\big)^{+}$$</div>
+      <div class="formula-math">$$u(q,i,s) = -\alpha\,p_s\,q + \gamma \qquad \text{whenever } 1 \le i+q \le \bar m$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-observed">$i$</td><td>Inventory at the start of the week, in packages, from 0 to 4 packages</td></tr>
+          <tr><td class="var-observed">$s$, $p_s$</td><td>The price state and the price of one package: regular price 4.00 dollars, promotional price 2.50 dollars, switching according to a known Markov chain that does not depend on the household's choices</td></tr>
+          <tr><td class="var-observed">$q$</td><td>Packages bought this week: zero, one, or two, with two not allowed when inventory is 4 packages; whenever the stock $i+q$ is not zero, one package is consumed, and next week's inventory is one package lower</td></tr>
+          <tr><td class="var-estimated">$\alpha$</td><td>Price coefficient, a single one shared by the two price states</td></tr>
+          <tr><td class="var-estimated">$\gamma$</td><td>The utility of having something to use in a week, that is, the cost of running out</td></tr>
+          <tr><td class="var-estimated">$\eta$</td><td>Storage cost of each additional package once the stock exceeds $\bar m$; $(z)^{+}$ is the larger of $z$ and zero</td></tr>
+          <tr><td class="var-researcher">$\bar m$</td><td>Upper limit of free storage, set at 3 packages</td></tr>
+          <tr><td class="var-estimated">$\beta$</td><td>Weekly discount factor, the object this section estimates</td></tr>
+          <tr><td>$\varepsilon_q$</td><td>Shock added to $u$, i.i.d. Type I extreme value with mean zero (<a href="07_dynamic_choice.html#bellman">Section 7.3</a>)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>The second line of the box is the exclusion restriction: when the stock after buying lies between 1 package and $\bar m$ packages, inventory $i$ does not appear in current utility. The true values used in the simulation<span class="demo-badge">illustrative data</span> are $\alpha = 0.5$, $\gamma = 2.5$, $\eta = 0.1$, $\beta = 0.95$, with one period being one week; 0.95 is only a value chosen for illustration.</p>
+
+    <p>To see why inventory can pry $\beta$ loose, look at the log odds of "buy one package" against "do not buy" at inventories of 1 and 2 packages. At both inventories the current utilities of the two choices differ only by the price, $\alpha p_s$, so a fully myopic consumer has the same log odds at both inventories. The only thing that differs between the two inventories is next week's starting point: with one more package at home, not buying this week still leaves something to use next week. Any change in the log odds with inventory can only come from reckoning about the future, and it equals $\beta$ times a quantity built from choice probabilities alone (the derivation is in the folded block below). At the model's true values, in a regular-price week the log odds at an inventory of 1 package exceed those at 2 packages by 0.35; this difference is the signal that identifies $\beta$<span class="demo-badge">illustrative data</span>.</p>
+
+    <p><a href="#beta-identification">Section 9.2</a> described how far an exclusion restriction on primitive utility can go; this section adds the formal statement of Abbring and Daljord (2020). The paper's setting is stationary and infinite-horizon, with the utility of the reference choice $K$ equal to zero. If the exclusion restriction $u_k(\tilde x_1) = u_l(\tilde x_2)$ holds for known choices $k \ne K$ and $l$ and known states $\tilde x_1$ and $\tilde x_2$ ($k \ne l$ or $\tilde x_1 \ne \tilde x_2$), and either the left-hand side of the implied moment condition is nonzero or a generalized rank condition holds, then the identified set $B$ (the discount factors consistent with the data) is a closed discrete subset of $[0,1)$ (the paper's Theorem 1), and for any $b &lt; 1$, $B \cap [0,b]$ contains only finitely many points (Corollary 1). In plain terms, one exclusion restriction squeezes the candidate values of $\beta$ into a string of isolated points, only finitely many of them away from 1, but not necessarily only one: in the paper's Example 1, the same data are consistent with both 0.34 and 0.95. The paper also restates Proposition 2 of Magnac and Thesmar (2002), calling its statement a version of that proposition (the original is a two-period model): when the shock distribution is known and the utility of the reference choice is zero, for any given $\beta \in [0,1)$ there is exactly one set of primitive utilities that explains the data exactly.</p>
+
+    <details>
+      <summary>Derivation sketch: the inversion, the exclusion restriction, and this example's linear moment condition</summary>
+      <div class="detail-content">
+        <p>The first step is the inversion, which corresponds to the restatement above. Write the state as $x = (i, s)$, with $u_q(x)$ standing for $u(q,i,s)$ in the formula box. Take not buying as the reference and set its utility $u_0(x)$ to zero. By <a href="08_ccp_heterogeneity.html#hotz-miller">Section 8.2</a>, every choice satisfies $\bar V(x) = v_q(x) - \ln P(q\mid x)$; for not buying, $v_0 = \beta F_0 \bar V$, so</p>
+        <div class="table-scroll">$$\big(I - \beta F_0\big)\,\bar V = -\ln P_0, \qquad u_q = \bar V + \ln P_q - \beta F_q \bar V$$</div>
+        <p>where $q$ is the number of packages bought (not zero), $F_q$ is the transition matrix under buying $q$ packages, and $P_q$ and $u_q$ are arranged as vectors over states. For any given $\beta$, the right-hand side yields a set of utilities. In the second step, in Abbring and Daljord's setting, the exclusion restriction requires two of the inverted utilities to be equal, which gives one equation in $\beta$ alone; $\bar V$ is the solution of a system of linear equations, $\beta$ enters nonlinearly, and the roots are isolated points, possibly more than one. If after the first period both sequences choose only the reference action and reach the same state distribution after $\rho$ periods (for the general definition, see finite dependence in <a href="08_ccp_heterogeneity.html#finite-dependence">Section 8.3</a>), the values from then on cancel in the difference, the equation becomes a polynomial in $\beta$ of degree $\rho$, and the identified set has at most $\rho$ points (the paper's Theorem 2); when $\rho$ is one there is only one.</p>
+        <p>The third step is this example. Here the utility of not buying contains the unknown $\gamma$ and $\eta$ and varies with inventory, which does not fit the setting in which the reference choice has zero utility; the paper's equation (12), carried over as it stands, does not hold even at the true values. For this model the book derives a separate moment condition, using two restrictions. The first restriction: at inventories of 1 and 2 packages, the current-utility difference between buying one package and not buying is $-\alpha p_s$ in both cases. The second restriction: not buying at inventory $i$ and buying one package at inventory $i-1$ ($i$ equal to 1 or 2) involve the same consumption and the same storage, so their utilities differ only by the price, $u_0(i,s') - u_1(i-1,s') = \alpha p_{s'}$. "Buy one package this week and none next week" and "buy none this week and one package next week" leave the same stock after two weeks; applying $\bar V(x) = v_q(x) - \ln P(q\mid x)$ at the two states next week, using the two restrictions, and writing $L(i,s) = \ln\big[P_1(i,s)/P_0(i,s)\big]$ and $D(i,s') = \ln P_1(i-1,s') - \ln P_0(i,s')$, where $P_q(i,s)$ is $P(q\mid i,s)$, gives</p>
+        <div class="table-scroll">$$L(i,s) = -\alpha p_s + \beta\,\mathbb{E}_{s'\mid s}\big[\alpha p_{s'} + D(i,s')\big], \qquad i \in \{1, 2\}$$</div>
+        <p>The two terms containing $\alpha$ are the same at both inventory levels; subtracting one equation from the other gives</p>
+        <div class="table-scroll">$$L(1,s) - L(2,s) = \beta\,\mathbb{E}_{s'\mid s}\big[D(1,s') - D(2,s')\big]$$</div>
+        <p>The equation is linear in $\beta$; when the coefficient on $\beta$ on the right-hand side is nonzero, it has only one root. The paths in this example each contain two actions, not the single-action dependence of Theorem 2; the moment condition rests on the same reasoning as Theorem 2 but is not a special case of Theorem 2. The idea of exploiting adjacent inventory levels is close to Ching and Osborne (2020); the expression is derived in this book. Each of the two price states gives one equation, so $\beta$ is overidentified.</p>
+      </div>
+    </details>
+
+    <p><span class="demo-badge">illustrative data</span>The script <code>ch09_dynamic_demand.py</code> simulates a panel at the true values: 1,000 households over 104 weeks, 104,000 household-weeks in all. $\beta$ takes 39 points from 0.80 to 0.99 in steps of 0.005. Fix $\beta$ at one point and maximize the log-likelihood over the remaining parameters; how this maximum varies with $\beta$ is the profile log-likelihood. Two versions are computed at each point. The unrestricted model sets only the utility of not buying to zero and gives every other combination of state and number of packages bought its own free utility; it needs no optimization and is computed in one pass by the first step of the folded block. The restricted model is the stockpiling model of the formula box, maximized over $(\alpha, \gamma, \eta)$ with one sweep from each end of the grid, keeping the higher value.</p>
+
+    <div class="figure">
+<svg viewBox="0 0 700 340" role="img" aria-label="Profile log-likelihood of the discount factor β (log-likelihood minus its own maximum): the unrestricted model reaches the saturated likelihood at every β, a horizontal line at 0; the restricted model peaks near the true value; the dashed line is the 95% likelihood-ratio bound −1.92">
+  <line class="gr dash" x1="72" y1="42.3" x2="318" y2="42.3"></line><text x="66" y="46.3" text-anchor="end" class="mut lbl-s">0</text><line class="gr dash" x1="72" y1="156.2" x2="318" y2="156.2"></line><text x="66" y="160.2" text-anchor="end" class="mut lbl-s">−500</text><line class="gr dash" x1="72" y1="270.0" x2="318" y2="270.0"></line><text x="66" y="274.0" text-anchor="end" class="mut lbl-s">−1000</text>
+  <text x="72.0" y="286" text-anchor="middle" class="mut lbl-s">0.800</text><text x="136.7" y="286" text-anchor="middle" class="mut lbl-s">0.850</text><text x="201.5" y="286" text-anchor="middle" class="mut lbl-s">0.900</text><text x="266.2" y="286" text-anchor="middle" class="mut lbl-s">0.950</text>
+  <line class="gr" x1="266.2" y1="34" x2="266.2" y2="270"></line>
+  <text x="262.2" y="248" text-anchor="end" class="mut lbl-s">true value 0.95</text>
+  <line class="ax" x1="72" y1="270" x2="318" y2="270"></line>
+  <line class="ax" x1="72" y1="28" x2="72" y2="270"></line>
+  <polyline data-series="unrestricted" points="72.0,42.3 78.5,42.3 84.9,42.3 91.4,42.3 97.9,42.3 104.4,42.3 110.8,42.3 117.3,42.3 123.8,42.3 130.3,42.3 136.7,42.3 143.2,42.3 149.7,42.3 156.2,42.3 162.6,42.3 169.1,42.3 175.6,42.3 182.1,42.3 188.5,42.3 195.0,42.3 201.5,42.3 207.9,42.3 214.4,42.3 220.9,42.3 227.4,42.3 233.8,42.3 240.3,42.3 246.8,42.3 253.3,42.3 259.7,42.3 266.2,42.3 272.7,42.3 279.2,42.3 285.6,42.3 292.1,42.3 298.6,42.3 305.1,42.3 311.5,42.3 318.0,42.3" style="fill:none;stroke:var(--fig-2);stroke-width:2.5;stroke-dasharray:7 4"></polyline>
+  <polyline data-series="restricted" points="72.0,250.2 78.5,243.4 84.9,236.4 91.4,229.3 97.9,221.9 104.4,214.4 110.8,206.7 117.3,198.9 123.8,190.9 130.3,182.8 136.7,174.5 143.2,166.1 149.7,157.6 156.2,149.0 162.6,140.4 169.1,131.7 175.6,123.1 182.1,114.5 188.5,106.1 195.0,97.8 201.5,89.8 207.9,82.1 214.4,74.7 220.9,67.9 227.4,61.6 233.8,56.1 240.3,51.3 246.8,47.4 253.3,44.5 259.7,42.8 266.2,42.3 272.7,43.2 279.2,45.6 285.6,49.4 292.1,54.9 298.6,62.1 305.1,70.9 311.5,81.5 318.0,93.6" style="fill:none;stroke:var(--fig-1);stroke-width:2.5"></polyline>
+  <text x="195" y="20" text-anchor="middle" class="ink lbl">Whole grid</text>
+  <text x="78" y="58.3" class="lbl-s" style="fill:var(--fig-2);font-weight:700">Unrestricted: saturated</text>
+  <text x="78" y="72.3" class="lbl-s" style="fill:var(--fig-2);font-weight:700">likelihood at every β</text>
+  <text x="140.3" y="196.8" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Restricted</text>
+  <text x="195" y="306" text-anchor="middle" class="ink lbl">β (weekly discount factor)</text>
+  <line class="gr dash" x1="410" y1="47.9" x2="618" y2="47.9"></line><text x="404" y="51.9" text-anchor="end" class="mut lbl-s">0</text><line class="gr dash" x1="410" y1="103.4" x2="618" y2="103.4"></line><text x="404" y="107.4" text-anchor="end" class="mut lbl-s">−2</text><line class="gr dash" x1="410" y1="158.9" x2="618" y2="158.9"></line><text x="404" y="162.9" text-anchor="end" class="mut lbl-s">−4</text><line class="gr dash" x1="410" y1="214.5" x2="618" y2="214.5"></line><text x="404" y="218.5" text-anchor="end" class="mut lbl-s">−6</text><line class="gr dash" x1="410" y1="270.0" x2="618" y2="270.0"></line><text x="404" y="274.0" text-anchor="end" class="mut lbl-s">−8</text>
+  <text x="417.2" y="286" text-anchor="middle" class="mut lbl-s">0.940</text><text x="469.2" y="286" text-anchor="middle" class="mut lbl-s">0.945</text><text x="521.2" y="286" text-anchor="middle" class="mut lbl-s">0.950</text><text x="573.2" y="286" text-anchor="middle" class="mut lbl-s">0.955</text>
+  <line class="gr" x1="521.2" y1="34" x2="521.2" y2="270"></line>
+  <line class="ax" x1="410" y1="270" x2="618" y2="270"></line>
+  <line class="ax" x1="410" y1="28" x2="410" y2="270"></line>
+  <line class="ax dash" x1="410" y1="101.2" x2="618" y2="101.2"></line>
+  <text x="623" y="105.2" class="mut lbl-s">95% LR bound</text>
+  <text x="623" y="118.2" class="mut lbl-s">−1.92</text>
+  <polyline data-series="unrestricted" points="410.0,47.9 415.2,47.9 420.4,47.9 425.6,47.9 430.8,47.9 436.0,47.9 441.2,47.9 446.4,47.9 451.6,47.9 456.8,47.9 462.0,47.9 467.2,47.9 472.4,47.9 477.6,47.9 482.8,47.9 488.0,47.9 493.2,47.9 498.4,47.9 503.6,47.9 508.8,47.9 514.0,47.9 519.2,47.9 524.4,47.9 529.6,47.9 534.8,47.9 540.0,47.9 545.2,47.9 550.4,47.9 555.6,47.9 560.8,47.9 566.0,47.9 571.2,47.9 576.4,47.9 581.6,47.9 586.8,47.9 592.0,47.9 597.2,47.9 602.4,47.9 607.6,47.9 612.8,47.9 618.0,47.9" style="fill:none;stroke:var(--fig-2);stroke-width:2.5;stroke-dasharray:7 4"></polyline>
+  <polyline data-series="restricted" points="426.4,270.0 430.8,248.8 436.0,225.0 441.2,202.6 446.4,181.6 451.6,162.2 456.8,144.2 462.0,127.7 467.2,112.7 472.4,99.3 477.6,87.3 482.8,76.9 488.0,68.1 493.2,60.9 498.4,55.2 503.6,51.1 508.8,48.7 514.0,47.9 519.2,48.7 524.4,51.2 529.6,55.3 534.8,61.1 540.0,68.6 545.2,77.9 550.4,88.8 555.6,101.4 560.8,115.8 566.0,132.0 571.2,149.9 576.4,169.6 581.6,191.0 586.8,214.3 592.0,239.4 597.2,266.3 597.9,270.0" style="fill:none;stroke:var(--fig-1);stroke-width:2.5"></polyline>
+  <text x="514" y="20" text-anchor="middle" class="ink lbl">Zoom near the peak</text>
+  <text x="589.6" y="195.0" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Restricted</text>
+  <line x1="471.6" y1="101.2" x2="471.6" y2="270" class="ax" style="stroke-width:1"></line>
+  <text x="468.6" y="264" text-anchor="end" class="ink lbl-s">0.9452</text>
+  <line x1="555.5" y1="101.2" x2="555.5" y2="270" class="ax" style="stroke-width:1"></line>
+  <text x="558.5" y="264" text-anchor="start" class="ink lbl-s">0.9533</text>
+  <text x="514" y="306" text-anchor="middle" class="ink lbl">β (weekly discount factor)</text>
+  <text x="16" y="152" text-anchor="middle" transform="rotate(-90 16 152)" class="ink lbl">log-likelihood − maximum</text>
+</svg>
+    <div class="figcaption"><span class="fig-label">Figure 9.1</span>Profile log-likelihood of the discount factor $\beta$ (<span class="demo-badge">illustrative data</span>). The horizontal axis is $\beta$, and the vertical axis is the log-likelihood minus its own maximum; the left panel shows the whole grid, and the right panel zooms in near the peak. The thick colored dashed line is the unrestricted model, which reaches the saturated likelihood at every $\beta$ and is a horizontal line at zero; the solid line is the restricted model. The thin gray dashed line in the right panel is the 95% likelihood-ratio bound, lying below the maximum by half the critical value of 3.84; the stretch of the solid line above the bound, from 0.9452 to 0.9533, is the likelihood-ratio interval.</div>
+    </div>
+
+    <p>Start with the unrestricted line. At all 39 values of $\beta$ on the grid, the profile log-likelihood equals the saturated log-likelihood of −106,550.64 (the log-likelihood obtained by taking the purchase frequencies in each state directly as the choice probabilities, which no model can exceed), with a largest deviation of $6.4 \times 10^{-10}$, mere rounding error. The unrestricted profile is perfectly flat by construction: for any given $\beta$, the inversion finds a set of utilities that reproduces the sample's purchase frequencies exactly, so the data cannot distinguish different values of $\beta$.</p>
+
+    <p>Now the restricted line. The curve has a single peak, and the maximum on the grid is at 0.950; estimating $\beta$ jointly with $(\alpha, \gamma, \eta)$ gives $\hat\beta = 0.9493$, with a standard error of 0.0021 from the information matrix; the 95% likelihood-ratio interval runs from 0.9452 to 0.9533, less than one hundredth wide, and covers the true value 0.95. The likelihood-ratio statistics at the two ends of the grid are 1,826 (at 0.80) and 451 (at 0.99).</p>
+
+    <p>The single peak comes from the structure of this example, not from the exclusion restriction itself. Within the free range, the two paths "buy one package this week and none next week" and "buy none this week and one package next week" have the same consumption and storage and leave the same stock after two weeks, so the difference in log odds between inventories of 1 and 2 packages is $\beta$ times a quantity built from choice probabilities alone (the last equation of the folded block); the equation is linear in $\beta$, and with a nonzero coefficient it has only one root. At the model's true values, the coefficients in the two price states are 0.37 and 0.36.</p>
+
+    <p><span class="demo-badge">illustrative data</span>The sharpness of the peak is a separate matter. Using this moment condition alone, on the same panel the regular-price weeks give 0.947 and the promotion weeks give 0.966, with standard errors from a bootstrap over households of 0.055 and 0.098, and a test that the two solutions are equal does not reject. In the 100 simulations below, the standard deviations of the two moment estimates are 0.053 and 0.098, 25 and 47 times the likelihood estimate's standard deviation of 0.0021. To see why the likelihood's peak is so much narrower, the table below tries several designs: the script computes the population standard deviation of $\hat\beta$ from the expected information matrix at the true values, with each row's data generated by that row's design.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Design</th><th>Population standard deviation of $\hat\beta$</th><th>Relative to the main design</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Main design: free up to three packages, one price coefficient</td><td>0.00205</td><td>1.00</td></tr>
+        <tr><td>Free up to three packages; the costs at four and at five packages each unrestricted</td><td>0.00217</td><td>1.06</td></tr>
+        <tr><td>Free range shrunk to two packages</td><td>0.00380</td><td>1.85</td></tr>
+        <tr><td>Free range shrunk to one package</td><td>0.0161</td><td>7.84</td></tr>
+        <tr><td>No free range: a cost of $\eta$ per package from the first package on</td><td>0.0170</td><td>8.27</td></tr>
+        <tr><td>No free range, $\eta$ known</td><td>0.00184</td><td>0.895</td></tr>
+        <tr><td>Free up to three packages, one price coefficient per price state</td><td>0.0450</td><td>21.9</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The numbers in the table are standard deviations of $\hat\beta$ under the large-sample approximation, computed for 104,000 household-weeks rather than by simulation; the main design's 0.00205 is in line with the sample standard error of 0.0021. How the cost above the free range is written hardly matters (0.00217). The free range has to be wide enough: shrinking it to two packages and to one package raises the standard deviation to 0.00380 and 0.0161; with no free range it is 0.0170, 8.27 times the main design. Without a free range the moment condition still holds and $\beta$ is still a single point, but the peak is much wider: every level of inventory enters current utility through the unknown $\eta$, the estimates of $\beta$ and $\eta$ have a correlation of 0.994, and the data can hardly tell "storage is expensive" from "impatience"; with $\eta$ known, the standard deviation comes back to 0.00184. The two price states also have to share one price coefficient: in the main design the price state enters current utility only through $-\alpha p_s q$; with the same free range but one price coefficient for each price state, the standard deviation is 0.0450, the same order of magnitude as with the moment condition alone.</p>
+
+    <p>So among the variations tried in the table, the peak in this example owes its sharpness to two things, the free range and the shared price coefficient, and lacking either one blunts it; the exclusion restriction by itself delivers only Abbring and Daljord's conclusion, a discrete identified set; it yields a single value only under further conditions, and it does not guarantee a sharp likelihood peak.</p>
+
+    <p><span class="demo-badge">illustrative data</span>The script generates another 100 panels at the true values, each with 1,000 households over 104 weeks, and on each panel runs the joint estimation from the same starting point and computes the likelihood-ratio interval.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Design</th><th>Replications</th><th>Mean of $\hat\beta$</th><th>Standard deviation</th><th>Bias</th><th>Times the interval covers the true value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Main design, true value $\beta = 0.95$</td><td>100</td><td>0.9498</td><td>0.0021</td><td>−0.0002</td><td>94</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The bias of −0.0002 is smaller in absolute value than three times the Monte Carlo standard error (three times is 0.00063), so no bias can be detected; the standard deviation of 0.0021 is in line with the three standard errors on the sample (information matrix 0.00206, outer product of gradients 0.00204, bootstrap over households 0.00202). The interval covers the true value in 94 of the 100 replications, in line with the nominal 95%; 100 replications cannot resolve any finer difference. In every replication the profile has only one peak on the grid, but the grid covers only 0.80 to 0.99; that $\beta$ is a single point has to be argued from the linear moment condition. One more thing must be disclosed: when the script was first run, the line search required the log-likelihood to rise strictly at every step, and only 79 of the 100 replications were judged to have converged; the rule was then relaxed to allow decreases of the size of rounding error, and on a second run all 100 converged. In the first run, the mean, the standard deviation and the coverage count over all 100 replications agree with the table to the digits printed, so the numbers in the table do not depend on this rule.</p>
+
+    <p>The horizontal line in Figure 9.1 is computed by the script's <code>mt_utilities</code>; below is the body of the function, taken line by line from the script. It takes the frequency choice probabilities, the discount factor, and the transition matrices <code>F</code> arranged by number of packages bought, solves a system of linear equations for $\bar V$, and then computes the utilities one number of packages at a time. The profile loop calls <code>mt_utilities</code> once at each $\beta$ and recomputes the likelihood with the utilities it returns.</p>
+
+    <pre><code>p = np.asarray(ccp_hat, dtype=float)
+n = F.shape[1]
+feas = feasible((n // 2) - 1)
+if p.shape != feas.shape or not np.all(p[feas] &gt; 0) or not np.all(np.isfinite(p[feas])):
+    raise ValueError("mt_utilities needs strictly positive choice probabilities on "
+                     "every feasible cell")
+lp = np.full(p.shape, -np.inf)
+lp[feas] = np.log(p[feas])
+V = np.linalg.solve(np.eye(n) - beta * F[0], -lp[:, 0])
+u = np.full(p.shape, -np.inf)
+u[:, 0] = 0.0
+for q in range(1, Q_MAX + 1):
+    ok = feas[:, q]
+    u[ok, q] = (V + lp[:, q] - beta * (F[q] @ V))[ok]
+return u</code></pre>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      With no restriction on utilities, the profile likelihood of $\beta$ equals the saturated likelihood everywhere. This chapter's stockpiling model keeps inventory out of current utility within the free storage range; the profile has a single peak, and the likelihood-ratio interval from 0.9452 to 0.9533 covers the true value. That $\beta$ is a single point rests on this model's moment condition being linear in $\beta$; that the peak is so sharp rests on the free range together with the shared price coefficient. The exclusion restriction by itself gives only a discrete identified set; it does not guarantee a single value, still less a sharp peak.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="durable-goods">9.4 Durable Goods and Adoption Timing</h2>
+
+    <p>For storable goods the question is whether to buy early or late; for durable goods it is whether to buy at all, and when. Cameras, phones, televisions and the like are bought once and used for many periods, and once new models come out, prices tend to keep falling and quality to keep rising. In every period consumers can buy now or wait a little longer: by waiting they can later buy a better model at a lower price, at the cost of going without the new product while they wait. Once they have bought, they stay out of this market for a fairly long time. The BLP model of <a href="06_endogeneity_blp.html">Chapter 06</a> (<a href="06_endogeneity_blp.html#blp-model">Section 6.4</a>) treats each period's market shares as one static choice: those who did not buy chose the outside option and choose afresh next period. Applied to durable goods, the static formulation mixes up two responses: a low share when the price is high may mean that consumers find it too expensive, or that they are waiting for the price to fall; and those who have already bought no longer appear among next period's potential buyers, so the population that remains responds to price differently from the population at the start.</p>
+
+    <p>Once waiting is written into the model, the skeleton is the replacement problem of <a href="07_dynamic_choice.html">Chapter 07</a> (<a href="07_dynamic_choice.html#rust-setup">Section 7.2</a>). Each month Zurcher chooses between maintaining and replacing, and the state is the engine's mileage; each period the durable-goods consumer chooses between "keep using the product in hand" and "switch to a model on sale," and the state is the flow utility from the product in hand. The difference lies in the environment: Zurcher's replacement cost does not change, whereas the models on sale, their prices and their qualities change every period for the consumer, who must also forecast which models will come out. Gowrisankaran and Rysman (2012) write this problem as the Bellman equation below. Denote by $\phi_0$ the flow utility of the product the consumer holds; $\Omega$ is the current industry state, which includes the number of models on sale, each model's price disutility and mean flow utility, and other factors that affect future models, and which evolves according to a Markov process that absorbs the firms' optimal behavior. The shocks are Type I extreme value; under this book's mean-zero convention (<a href="07_dynamic_choice.html#bellman">Section 7.3</a>), the integrated value function satisfies</p>
+
+    <div class="table-scroll">$$\begin{aligned} \bar V(\phi_0,\Omega) &= \ln\Big[\exp\big(\phi_0 + \beta\,\mathbb{E}[\bar V(\phi_0,\Omega')\mid\Omega]\big) + \exp\big(\delta(\Omega)\big)\Big], \\ \delta(\Omega) &= \ln\sum_{j}\exp\big(\phi_j - \tilde p_j + \beta\,\mathbb{E}[\bar V(\phi_j,\Omega')\mid\Omega]\big) \end{aligned}$$</div>
+
+    <p>The first term in the brackets is not buying: keep enjoying $\phi_0$ and carry the same product into the next period. The second term takes the log of the sum of the purchase values of all models on sale, which the original paper calls the logit inclusive value, denoted $\delta(\Omega)$; buying model $j$, the consumer bears in the current period the disutility from its price, $\tilde p_j$, and from then on the flow utility in hand becomes $\phi_j$. $\tilde p_j$ is measured in units of utility and already includes the price coefficient; it is not the price in dollars $p_s$ of <a href="#beta-exclusion">Section 9.3</a>. Three pieces of notation have been changed for this book: the original's flow utility $f$, price disutility $P_j$ and value function $V$ are written here as $\phi$, $\tilde p_j$ and $\bar V$, because $f$ and $P$ are already used in Chapters 07 and 08 for transitions and choice probabilities. $\delta$ follows the original and denotes the inclusive value of all models on sale, not the mean utility $\delta_j$ of a single product in <a href="06_endogeneity_blp.html#blp-model">Section 6.4</a>.</p>
+
+    <p>The difficulty lies in $\Omega$. With several models on sale, each with its own price and quality, plus the factors that foreshadow future models, $\Omega$ is high-dimensional, and solving the Bellman equation on $\Omega$ is a different order of magnitude from solving it on Rust's one-dimensional mileage. Gowrisankaran and Rysman (2012) observe that $\Omega$ in the equation above enters the value function only through the current $\delta(\Omega)$ and forecasts of future $\delta$, and so they add an assumption:</p>
+
+    <div class="formula-box">
+      <div class="formula-title">Inclusive value sufficiency (IVS), Assumption 1 of Gowrisankaran and Rysman (2012)</div>
+      <div class="formula-math">$$\begin{gathered} \text{If } \delta(\Omega) = \delta(\tilde\Omega), \text{ then} \\ g_\delta\big(\delta(\Omega')\mid\Omega\big) = g_\delta\big(\delta(\tilde\Omega')\mid\tilde\Omega\big) \text{ for all } \Omega, \tilde\Omega. \end{gathered}$$</div>
+      <div class="formula-math">$$\bar V(\phi_0,\delta) = \ln\Big[\exp\big(\phi_0 + \beta\,\mathbb{E}[\bar V(\phi_0,\delta')\mid\delta]\big) + \exp(\delta)\Big]$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$\Omega,\ \tilde\Omega$</td><td>Any two industry states; $\Omega'$ and $\tilde\Omega'$ are their respective next-period states</td></tr>
+          <tr><td class="var-estimated">$\delta(\Omega)$</td><td>The logit inclusive value of all models on sale in industry state $\Omega$, that is, the log of the sum of purchase values in the previous equation</td></tr>
+          <tr><td class="var-estimated">$g_\delta$</td><td>The distribution of next period's $\delta$ conditional on the current state</td></tr>
+          <tr><td class="var-estimated">$\phi_0$</td><td>The flow utility of the product the consumer holds; in the second line the state is reduced to $(\phi_0,\delta)$</td></tr>
+          <tr><td>$\tilde p_j$</td><td>The disutility from the price of model $j$, in units of utility, entering the definition of $\delta$</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>In plain words, the first line says that any two industry states with the same inclusive value give the same distribution of next period's inclusive value. The sentence just before the assumption in the original says it more directly: consumers predict future $\delta$ using only the current $\delta$, not the whole industry state. With IVS, states with the same $\delta$ have the same expected value (Proposition 1 in the original's Appendix A), the state changes from $(\phi_0,\Omega)$ to $(\phi_0,\delta)$, and the Bellman equation reduces to the second line of the box. The high-dimensional industry state is compressed into a single number $\delta$, and together with $\phi_0$ the state has only two dimensions, which the original calls a tractable two-dimensional state space. The value of waiting is also written into the second line: if consumers expect $\delta$ to rise (prices falling, quality rising), $\mathbb{E}[\bar V(\phi_0,\delta')\mid\delta]$ in the not-buying term rises with it, and buying today becomes relatively less attractive. A static model has no such term and can only read this waiting as consumers placing a low value on the product. In most of the paper's specifications $\delta$ further follows a first-order autoregression, and the paper says that IVS together with this autoregression is key to its method: consumers' forecasts are described by a low-dimensional process, and dynamic demand can be estimated without solving for the supply side at the same time.</p>
+
+    <p>The cost of IVS is stated plainly in the original itself: the assumption is restrictive. A high $\delta$ in some period may come from a market with many models, all at high prices, or from a market with a single model at a very low price; these two markets need not have the same future, yet IVS has consumers make the same forecast for both. The original offers two readings: one takes IVS as a literal assumption about how the industry evolves; the other takes IVS as an assumption about how consumers perceive the market, and such consumers may simply be boundedly rational. Applied to your own problem, the question is which reading holds up. For example, if new models are released on a predictable schedule, a forecast that looks only at the current $\delta$ throws away the information in the release schedule.</p>
+
+    <p>This section covers only the structure of the model; it runs no code and does not go into the estimation steps of Gowrisankaran and Rysman (2012). On platforms, the adoption of new features and new devices is the same kind of waiting problem; the subsection "Adoption timing for new features and new devices" in <a href="#platform-applications">Section 9.6</a> discusses which variables belong in the state.</p>
+
+    <!-- ============================================ -->
+    <h2 id="storable-goods">9.5 Storable Goods: Why Static Elasticities Overstate the Long-Run Response</h2>
+
+    <p>On the storable-goods side, Hendel and Nevo (2006) estimate a dynamic demand model with inventory from weekly scanner data on laundry detergent, with the analysis restricted to liquid laundry detergent: the data come from nine supermarkets in two submarkets of a large city in the US Midwest, and follow the same households for two years. On the same data they compare the short-run elasticities of a static model with the long-run elasticities of the dynamic model (which correspond to permanent price changes). The introduction reports that the static model overstates own-price elasticities by about 30%; brand by brand and size by size, the ratio of static to dynamic own-price elasticities in the paper's Table VIII ranges from 0.84 to 1.44, so the overstatement does not hold everywhere. The bias in cross-price elasticities runs the other way, with the static model understating them, and the introduction reports ratios as low as 0.2; for substitution to the outside option of not buying, the introduction reports that the static model overstates it by 200%. These numbers come from one category, one city and one set of households, and the paper does not extend these conclusions to other categories.</p>
+
+    <p>This chapter's stockpiling model<span class="demo-badge">illustrative data</span> can make the same comparison more cleanly: the true values are known, and the long-run response can be computed directly from the solved model. The model is written out in <a href="#beta-exclusion">Section 9.3</a>; only two of its features matter here: each household consumes at most one package a week, and the price switches between two levels, the regular price of 4.00 dollars and the promotional price of 2.50 dollars, according to a Markov chain. First play a researcher who ignores inventory: on the simulated panel of 1,000 households over 104 weeks, run a Poisson pseudo-likelihood regression of the number of packages bought each week on the log price; the slope is the price elasticity at the regular price. The data contain only two price levels, so this elasticity is identified entirely by the 37.5% price cut at the promotional level; and because there are only two levels, a constant elasticity is just one way of joining two points, and the value of the elasticity at the regular price depends on the functional form. The long-run response is computed exactly from the solved model, not by simulation: lower the regular price permanently by 1% or 5%, keeping the promotional price and the frequency of promotions unchanged, re-solve, and compare weekly purchases in the new stationary distribution, where purchases equal consumption.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Price change</th><th>Price step</th><th>Elasticity of purchases</th><th>Elasticity of consumption</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Static estimate: promotion weeks against regular weeks</td><td>4.00 → 2.50 dollars, a 37.5% cut</td><td>−0.8085 (0.0107)</td><td>—</td><td>Simulated panel, inventory ignored</td></tr>
+        <tr><td>One-week promotion: the promotion week</td><td>The same step, lasting one week</td><td>−0.8447</td><td>−0.1307</td><td>Solved model, exact computation</td></tr>
+        <tr><td>Regular price permanently cut by 1%: long run</td><td>4.00 → 3.96 dollars</td><td>−0.2220</td><td>Same as purchases</td><td>Solved model, exact computation</td></tr>
+        <tr><td>Regular price permanently cut by 5%: long run</td><td>4.00 → 3.80 dollars</td><td>−0.2058</td><td>Same as purchases</td><td>Solved model, exact computation</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>All elasticities in the table are computed at the regular price as log-arc elasticities: the log change in purchases or consumption divided by the log change in price. The figure in parentheses in the first row is the standard error clustered by household; over 100 simulated panels, the mean of the static estimate is −0.8102, and the probability limit computed from the solved model is −0.8103, so the gap between the first row and the last two rows is not sampling error.</p>
+
+    <p>The static elasticity of −0.8085 is 3.642 times the long-run elasticity of −0.2220 under a 1% permanent cut and 3.929 times the long-run elasticity of −0.2058 under a 5% permanent cut. The two kinds of elasticity answer different questions and involve different price steps: the static estimate measures purchases in the promotion week, while the long-run elasticity measures weekly consumption after the regular price is permanently lowered. A multiple this large is a feature of this chapter's design, not a general magnitude: in the model each household consumes at most one package a week, so a permanent price cut can raise consumption only by reducing stockouts. The direction of the bias agrees with what Hendel and Nevo (2006) report; the size of the multiple cannot be compared with the paper's numbers.</p>
+
+    <p>The second row shows what the static estimate measures. The arc elasticity of purchases in the promotion week is −0.8447, close to the static estimate; the arc elasticity of consumption in the same week is only −0.1307. In quantities, average purchases per household in the promotion week rise from 0.8255 to 1.2279 packages, while consumption rises only from 0.9059 to 0.9633 packages; most of the extra purchases go into inventory. In each of the 26 weeks after the promotion, purchases are below the path without the promotion, with the largest gap in the week right after. Over the promotion week and the 26 weeks that follow, each household buys 0.1547 packages more and also consumes 0.1547 packages more, and inventory returns to the path without the promotion; of the 0.4023 extra packages bought in the promotion week, only the cumulative 0.1547 corresponds to increased consumption, and the rest is purchases brought forward from later weeks. The static estimate counts the whole jump in promotion-week purchases as a price response, and what it measures is precisely this buying ahead.</p>
+
+    <p>Both permanent price cuts are counterfactuals, so the support and the grid have to be accounted for. The counterfactual regular prices of 3.96 dollars and 3.80 dollars never occur in the simulated data, but they lie between the two observed prices of 2.50 dollars and 4.00 dollars. The share of weeks with inventory at the cap of 4 packages is 0.0082 before the price cut, 0.0083 after the 1% cut, and 0.0088 after the 5% cut. Raising the cap to 6 packages with utility unchanged and solving again moves the long-run elasticity of the 1% cut from −0.22198 to −0.22101 and that of the 5% cut from −0.20579 to −0.20490, both changes smaller than 0.001; the setting of the cap barely affects the long-run elasticities.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      A static model measures the elasticity from the jump in promotion-week purchases, and what it picks up is mostly a shift in the timing of purchases. In this chapter's simulation the static elasticity is more than three times the long-run elasticity, a multiple that comes from this chapter's design; Hendel and Nevo (2006) report a bias in the same direction in liquid laundry detergent data. Answering questions about permanent price changes calls for a dynamic model that can separate purchases from consumption, and for stating whether the counterfactual price lies within the observed range.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="platform-applications">9.6 Platform Applications</h2>
+
+    <p>The consumers of <a href="#durable-goods">Section 9.4</a> wait for lower prices and better models; the consumers of <a href="#storable-goods">Section 9.5</a> stock up early in the cheap week. Decisions on platforms often involve both kinds of reckoning, plus one more: a state that accumulates bit by bit with use. In the one-week promotion of Section 9.5, most of the extra purchases were offset by lower purchases over the following weeks; in the subscription setting below, by contrast, a temporary discount moves subscription tenure forward by one notch, and the effect may persist. Whether a promotion's effect reverts or persists depends on whether the state it pushes is inventory, which is gone once used, or subscription tenure, which keeps building up.</p>
+
+    <p>A bus engine looks worlds apart from a digital platform, yet the skeleton is one and the same: a state that evolves slowly with choices, a forward-looking decision-maker, and a value function that stitches the present to the future. The three settings below carry Rust's framework over to platform research, focusing on how the method maps across and inventing no empirical numbers.</p>
+
+    <h3>Subscription switching and churn</h3>
+
+    <p>Whether to renew each month is a dynamic decision by nature. Write the switching cost into the state: which platform the user was on last period and how long the subscription has run are both state variables, and only when the user actually switches away from the current platform is the one-time switching cost paid (transferring data, re-registering, getting used to a new interface from scratch). Current-period utility is then expected use value minus price, minus the switching cost that surfaces only at the moment of switching. Set up this way, the model can immediately answer a question that a static model cannot: splitting a promotion into a short-run and a long-run piece. A temporary discount cuts the current price directly and pulls back users who would otherwise have left; yet it also quietly changes the state: the user's subscription tenure advances one notch, and the longer the tenure, the more usage habits and data have settled in and the deeper the lock-in. So even after the discount lapses and the price springs back, this cohort's later retention rate has already risen. A static model sees only the current-period price elasticity, not this long-run effect propagating quietly along the state.</p>
+
+    <p>Estimating this subscription-switching model requires an individual-level monthly panel: which platform each user is on, how much they paid, and how platform attributes change over time. The state must hold at least the current platform and the subscription tenure. So when is a static approximation good enough? If switching costs are small enough to ignore and users do not anticipate future price changes, then each period's decision is approximately independent and a static model suffices. But once lock-in effects become pronounced, or users reckon with future price and content changes, a dynamic model becomes unavoidable.</p>
+
+    <h3>Adoption timing for new features and new devices</h3>
+
+    <p>At the heart of durable-goods adoption is a waiting option. Each period the user weighs "adopt now" against "wait a bit longer": as long as they still expect the price to fall or the quality to rise, waiting itself has value, and adoption is pushed back again and again. To capture this option, price expectations must enter the model: pack the current price together with its law of motion into the state, let the user form a sense of future prices from it, and weigh "adopt now and lock in the current price" against "keep waiting and bet on a lower price or better quality." The observed distribution of adoption timing, paired with the true path of prices and quality over time, is precisely the data foundation for estimating models of this kind; the discount factor still needs a separate exclusion restriction, as in <a href="#beta-identification">Section 9.2</a>, or else has to be fixed and followed by a sensitivity analysis. The state usually holds whether adoption has already occurred, the current price, and the expected trajectory of price or quality; once there are many models on sale, compress them into a single inclusive value $\delta$, as in <a href="#durable-goods">Section 9.4</a>. So when is a static approximation good enough? When the good is neither durable nor storable and is used up in the period it is bought (the storable goods of <a href="#storable-goods">Section 9.5</a> do not qualify), or when the user faces no anticipable future change at all and thus has nothing to wait for.</p>
+
+    <h3>Learning in membership upgrades</h3>
+
+    <p>The third kind of setting adds one more layer of uncertainty. Users are often unsure whether a premium membership is worth it and can only learn by using: each period's use updates their beliefs about quality, so that early trial rewrites the later information set. The state in such a model must include a belief variable, usually a posterior over quality (its mean and uncertainty, say), updated by Bayes' rule as observed experience comes in. A forward-looking user knows that "continuing to use buys still more information," so the current-period decision carries an information value inside it. Learning models are pickier about data: they need a panel long enough to reveal the dynamics of use and upgrading, ideally with variation that identifies the speed of learning. They are also the hardest to handle, and only when uncertainty and learning are squarely the bullseye of the research question is it worth bringing them out.</p>
+
+    <div class="warn-box">
+      <div class="box-title">Pitfall: substituting static-plus-dummy for a dynamic model</div>
+      <p style="margin-bottom:0">Slotting a switching-cost dummy into a static model can indeed soak up the persistence of choices, but it cannot make the decision-maker respond to the future, so it cannot compute a promotion's long-run lock-in effect, nor forward-looking behavior such as "swallowing a current price increase because you expect future increases or new content." Only when the counterfactual genuinely involves forward-looking motives, when static and dynamic give genuinely different answers, and when the panel is long enough, spanning years, to estimate the utilities and state transitions, is the cost of a full dynamic model worth paying; the discount factor, though, is not identified by panel length: it needs an exclusion restriction of its own, and otherwise it is fixed and examined through sensitivity analysis (<a href="#beta-identification">Section 9.2</a>). Conversely, if the research question does not touch these forward-looking effects, then all the more reason to weigh, before starting, what identifies the discount factor and whether the conditional independence assumption is credible. Whether a method is worth it turns on whether the problem truly needs it, not on how complex it is in itself.</p>
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="misconceptions">9.7 Common Pitfalls</h2>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Pitfall</th><th>Why it's wrong</th><th>What to do instead</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"Estimate and report β as a parameter without stating the source of identification"</td>
+          <td>$\beta$ is nearly collinear with the replacement cost and is nonparametrically unidentified in the standard setup; a seemingly precise point estimate is most likely imposed by functional form</td>
+          <td>Fix $\beta$ and run a sensitivity analysis; to estimate it, you must supply an excluded variable that affects the future but not current payoffs, and state how much of the estimate's precision comes from the parametric form (<a href="#beta-identification">Section 9.2</a>, <a href="#beta-exclusion">Section 9.3</a>)</td>
+        </tr>
+        <tr>
+          <td>"With an exclusion restriction, β is point identified"</td>
+          <td>Abbring and Daljord (2020) prove that an exclusion restriction on primitive utility yields a moment condition in $\beta$ alone, and the values of $\beta$ that solve it form a discrete set; once values close to 1 are removed, only finitely many remain, not necessarily only one, and only an additional condition such as one-period finite dependence guarantees a single value. Proposition 4 of Magnac and Thesmar (2002) gives a unique solution under a rank condition, but it concerns a restriction on current values and cannot be carried over to primitive utility</td>
+          <td>State which quantity the exclusion restriction is placed on, and find all solutions of the moment condition or plot the profile likelihood of $\beta$; the profile in this chapter's stockpiling example has a single peak because of this model's structure (the moment condition is linear in $\beta$), not because of a general property of exclusion restrictions (<a href="#beta-exclusion">Section 9.3</a>)</td>
+        </tr>
+        <tr>
+          <td>"The sales jump in a promotion week is the price elasticity"</td>
+          <td>Much of the jump is early stockpiling: most of what is bought extra in the promotion week goes into inventory, and consumption rises only a little. In this chapter's simulation, the elasticity estimated statically from the price cut at the promotional level (4.00 → 2.50 dollars, a 37.5% cut) is −0.8085, while the long-run elasticities of a permanent 1% cut in the regular price (to 3.96 dollars) and a permanent 5% cut (to 3.80 dollars) are only −0.2220 and −0.2058</td>
+          <td>Use a dynamic model with inventory to separate purchases from consumption; when answering questions about permanent price changes, report the long-run elasticity, and state for each elasticity the price step it corresponds to (<a href="#storable-goods">Section 9.5</a>)</td>
+        </tr>
+        <tr>
+          <td>"Durable goods can be estimated with a static logit"</td>
+          <td>A durable good is bought once and used for many periods; consumers can wait for price cuts and for new models, and those who have bought do not come back to the market. The static formulation reads every low share at a high price as the product being too expensive; it cannot read waiting, and it cannot see that the potential buyers who remain already differ from the population at the start</td>
+          <td>Write waiting into the Bellman equation, with the flow utility of the product in hand and the industry state in the state; when the industry state is too high-dimensional, the inclusive value sufficiency of Gowrisankaran and Rysman (2012) can compress it into a single number, stating at the same time whether this assumption holds up in your own problem (<a href="#durable-goods">Section 9.4</a>)</td>
+        </tr>
+        <tr>
+          <td>"A counterfactual price outside the observed range is just as credible"</td>
+          <td>Responses outside the observed range come entirely from functional form and parameter extrapolation, and the data have never tested them. The simulated data in this chapter have only two price levels, and the static elasticity at the regular price already changes with the functional form; once the demand curve recomputed in Chapter 07 leaves the support of the data, it too rests on the functional form and the cap on the bins (<a href="07_dynamic_choice.html#counterfactuals">Section 7.8</a>)</td>
+          <td>Report whether the counterfactual price lies between observed prices and how often the state reaches the cap of the grid, then raise the cap and solve again: the two counterfactual prices of <a href="#storable-goods">Section 9.5</a> lie between 2.50 and 4.00 dollars, and raising the inventory cap from 4 to 6 packages changes the long-run elasticities by less than 0.001</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="summary">9.8 Chapter Summary</h2>
+
+    <p>This chapter took up the discount factor $\beta$ that the previous two chapters held fixed and answered two questions. The first is whether $\beta$ can be identified from choice data. Proposition 2 of Magnac and Thesmar (2002) shows that without restrictions any $\beta$ can be paired with a set of utilities that fits the same data; with the exclusion restriction written on primitive utility, Abbring and Daljord (2020) prove that the solutions for $\beta$ form a discrete set, not necessarily a single value. The stockpiling model of <a href="#beta-exclusion">Section 9.3</a> estimated $\beta$ by using inventory as the exclusion restriction, and showed where its unique solution comes from. The second question is what happens to price responses when consumers plan for the future. Consumers of durable goods wait, and <a href="#durable-goods">Section 9.4</a> used the inclusive value sufficiency of Gowrisankaran and Rysman (2012) to compress the high-dimensional industry state into a single number; consumers of storable goods stockpile, and in the simulation of <a href="#storable-goods">Section 9.5</a> the static elasticity is more than three times the long-run elasticity, a bias in the same direction as Hendel and Nevo (2006) report, with the size of the multiple coming from this chapter's design.</p>
+
+    <p>Two requirements run through the whole chapter. Reporting an estimated $\beta$ means stating which quantity the exclusion restriction is written on and how many solutions the moment condition has; reporting a price elasticity means stating which price step it corresponds to, and whether it measures purchases in a promotion week or consumption after a permanent price change. The decision-makers of Chapters 07 to 09 all face environments that other people's choices do not affect: the mileage transitions Zurcher faces and the price process consumers face are both given Markov processes. When firms on platforms set prices, enter and exit, however, their payoffs depend on what rivals do, and the price process itself is determined by everyone's strategies. <a href="10_games.html">Chapter 10</a> discusses strategic interaction: when one participant's payoffs depend on the choices of other participants, the model has to be written as a game, and estimation has to change with it.</p>
+
+    <!-- ============================================ -->
+    <h2 id="readings">Further Reading</h2>
+
+    <h4>Identifying the discount factor</h4>
+    <ul>
+      <li>Rust, J. (1987). Optimal replacement of GMC bus engines: An empirical model of Harold Zurcher. <em>Econometrica</em>, <em>55</em>(5), 999–1033. <a href="https://doi.org/10.2307/1911259">https://doi.org/10.2307/1911259</a> ($\beta$ fixed; the likelihood-ratio test in Table IX rejects the myopic model; cited in Section 9.2)</li>
+      <li>Magnac, T., &amp; Thesmar, D. (2002). Identifying dynamic discrete decision processes. <em>Econometrica</em>, <em>70</em>(2), 801–816. <a href="https://doi.org/10.1111/1468-0262.00306">https://doi.org/10.1111/1468-0262.00306</a> (Proposition 2: the discount factor is nonparametrically unidentified; Proposition 4: an exclusion restriction on current values; cited in Sections 9.2 and 9.3)</li>
+      <li>Abbring, J. H., &amp; Daljord, Ø. (2020). Identifying the discount factor in dynamic discrete choice models. <em>Quantitative Economics</em>, <em>11</em>(2), 471–501. <a href="https://doi.org/10.3982/QE1352">https://doi.org/10.3982/QE1352</a> (an exclusion restriction on primitive utility yields only a discrete identified set and in general does not point identify; cited in Sections 9.2 and 9.3)</li>
+      <li>Ching, A. T., &amp; Osborne, M. (2020). Identification and estimation of forward-looking behavior: The case of consumer stockpiling. <em>Marketing Science</em>, <em>39</em>(4), 707–726. <a href="https://doi.org/10.1287/mksc.2019.1193">https://doi.org/10.1287/mksc.2019.1193</a> (storage cost counted by the number of packages, so that inventory does not enter current payoffs while that number is unchanged, used to identify the discount factor; cited in Section 9.3)</li>
+      <li>Kalouptsidi, M., Scott, P. T., &amp; Souza-Rodrigues, E. (2021). Identification of counterfactuals in dynamic discrete choice models. <em>Quantitative Economics</em>, <em>12</em>(2), 351–403. <a href="https://doi.org/10.3982/QE1253">https://doi.org/10.3982/QE1253</a> (cross-state utility normalizations render some counterfactuals unidentified; cited in Section 9.2)</li>
+    </ul>
+
+    <h4>Dynamic demand with forward-looking consumers</h4>
+    <ul>
+      <li>Hendel, I., &amp; Nevo, A. (2006). Measuring the implications of sales and consumer inventory behavior. <em>Econometrica</em>, <em>74</em>(6), 1637–1673. <a href="https://doi.org/10.1111/j.1468-0262.2006.00721.x">https://doi.org/10.1111/j.1468-0262.2006.00721.x</a> (inventory behavior in liquid laundry detergent data, and a comparison of static short-run and dynamic long-run elasticities; cited in Section 9.5)</li>
+      <li>Gowrisankaran, G., &amp; Rysman, M. (2012). Dynamics of consumer demand for new durable goods. <em>Journal of Political Economy</em>, <em>120</em>(6), 1173–1219. <a href="https://doi.org/10.1086/669540">https://doi.org/10.1086/669540</a> (the waiting decision for durable goods and inclusive value sufficiency; cited in Section 9.4)</li>
+    </ul>
+
+    <footer class="page-footer">
+      From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · 09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand
+    </footer>
+
+  </main>
+</div>
+
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/auto-render.min.js"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+</body>
+</html>

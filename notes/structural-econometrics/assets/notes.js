@@ -29,9 +29,12 @@ var CHAPTER_ORDER = [
   { file: '04_gev_mixed_logit.html',      label: '04 Nested and Mixed Logit' },
   { file: '05_simulation_estimation.html',label: '05 Simulation and Numerical Estimation' },
   { file: '06_endogeneity_blp.html',      label: '06 Endogeneity and BLP' },
-  { file: '07_dynamic_choice.html',       label: '07 Dynamic Discrete Choice' },
-  { file: '08_applications.html',         label: '08 Platform Research Applications' },
-  { file: '09_workflow_reference.html',   label: '09 Workflow, Validation, and Reference' }
+  { file: '07_dynamic_choice.html',       label: '07 Dynamic Discrete Choice: The Model and NFXP' },
+  { file: '08_ccp_heterogeneity.html',    label: '08 CCP Estimation and Unobserved Heterogeneity' },
+  { file: '09_dynamic_demand.html',       label: '09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand' },
+  { file: '10_games.html',                label: '10 Strategic Interaction: From Entry Games to Dynamic Games' },
+  { file: '11_applications.html',         label: '11 Platform Research Applications' },
+  { file: '12_workflow_reference.html',   label: '12 Workflow, Validation, and Reference' }
 ];
 
 function effectiveTheme() {

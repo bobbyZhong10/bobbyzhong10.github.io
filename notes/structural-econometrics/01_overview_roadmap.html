@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>01 Overview & Decision Framework | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20260822">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -40,9 +40,12 @@
       <a href="04_gev_mixed_logit.html">04 Nested and Mixed Logit</a>
       <a href="05_simulation_estimation.html">05 Simulation and Numerical Estimation</a>
       <a href="06_endogeneity_blp.html">06 Endogeneity and BLP</a>
-      <a href="07_dynamic_choice.html">07 Dynamic Discrete Choice</a>
-      <a href="08_applications.html">08 Platform Research Applications</a>
-      <a href="09_workflow_reference.html">09 Workflow, Validation, and Reference</a>
+      <a href="07_dynamic_choice.html">07 Dynamic Discrete Choice: The Model and NFXP</a>
+      <a href="08_ccp_heterogeneity.html">08 CCP Estimation and Unobserved Heterogeneity</a>
+      <a href="09_dynamic_demand.html">09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</a>
+      <a href="10_games.html">10 Strategic Interaction: From Entry Games to Dynamic Games</a>
+      <a href="11_applications.html">11 Platform Research Applications</a>
+      <a href="12_workflow_reference.html">12 Workflow, Validation, and Reference</a>
     </div>
   </nav>
 
@@ -73,7 +76,7 @@
 
     <p>The second kind is exactly where structural models take over. A structural model is not "a fancier regression"; it is a toolkit for making grounded, replicable predictions about environments you have never observed. The way it works: first estimate the primitives of user preferences, the parts that stay fixed even when policy changes, then use them to recompute choices and welfare under any new scenario. When the modeling effort is worth it and when a cheaper method will do is a judgment Chapter 02 weighs at length; Section 1.3 here gives you a first pass.</p>
 
-    <p>Who is this series written for? For you, if you already command the basic tools of regression and causal inference (OLS, instrumental variables, panel fixed effects, difference-in-differences), and it assumes no prior exposure to structural estimation. The technical throughline of the book is the discrete choice model, which in mathematical terms comes down to a single integral: a choice probability is an integral. When a closed form exists you compute it directly; when it does not you approximate it by simulation. The estimation methods of Chapters 03 through 07 unfold in that order along this thread. Two methodological principles run throughout: first, before you estimate anything, write the model down as a plain statement about the data-generating process (DGP); second, decide whether the question needs a structural method before you get into technical detail. From estimating preference parameters to simulating a scenario that has not yet launched is exactly the full chain the book's title, From Choices to Counterfactuals, points to.</p>
+    <p>Who is this series written for? For you, if you already command the basic tools of regression and causal inference (OLS, instrumental variables, panel fixed effects, difference-in-differences), and it assumes no prior exposure to structural estimation. The technical throughline of the book is the discrete choice model, which in mathematical terms comes down to a single integral: a choice probability is an integral. When a closed form exists you compute it directly; when it does not you approximate it by simulation. The estimation methods of Chapters 03 through 10 unfold in that order along this thread. Two methodological principles run throughout: first, before you estimate anything, write the model down as a plain statement about the data-generating process (DGP); second, decide whether the question needs a structural method before you get into technical detail. From estimating preference parameters to simulating a scenario that has not yet launched is exactly the full chain the book's title, From Choices to Counterfactuals, points to.</p>
 
     <h3 id="running-case">The streaming example that runs through the book</h3>
 
@@ -136,26 +139,26 @@
       <rect x="450" y="80" width="270" height="150" rx="8" class="bx"></rect>
       <text x="468" y="122" class="ink lbl" style="font-weight:700;font-size:12px">Bertrand-Nash pricing · static entry</text>
       <text x="468" y="150" class="mut lbl-s" style="font-size:10px">Seller pricing response; platform competition</text>
-      <text x="468" y="210" class="lbl-s" style="fill:var(--fig-2);font-weight:700">Ch. 06 supply side (framework only)</text>
+      <text x="468" y="210" class="lbl-s" style="fill:var(--fig-2);font-weight:700">Ch. 06 supply side · Ch. 10 entry games</text>
 
       <!-- bottom-left: dynamic x single-agent (backbone) -->
       <rect x="160" y="254" width="270" height="150" rx="8" style="fill:var(--fig-1-soft);stroke:var(--fig-1);stroke-width:1.8"></rect>
       <text x="178" y="296" class="ink lbl" style="font-weight:700">Dynamic discrete choice (Rust · CCP)</text>
       <text x="178" y="324" class="mut lbl-s" style="font-size:10px">Retention, switching costs, adoption timing</text>
-      <text x="178" y="384" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Chapter 07 · series backbone</text>
+      <text x="178" y="384" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Chapters 07–09 · series backbone</text>
 
       <!-- bottom-right: dynamic x strategic interaction -->
       <rect x="450" y="254" width="270" height="150" rx="8" class="bx"></rect>
       <text x="468" y="296" class="ink lbl" style="font-weight:700">Dynamic games</text>
       <text x="468" y="324" class="mut lbl-s">Dynamic platform competition, entry/exit</text>
-      <text x="468" y="384" class="lbl-s mut" style="font-weight:700">Beyond this series; see Further Reading</text>
+      <text x="468" y="384" class="lbl-s mut" style="font-weight:700">Chapter 10</text>
     </svg>
-    <div class="figcaption"><span class="fig-label">Figure 1.1</span>The model map for structural discrete choice. The horizontal axis is the decision structure (single-agent to strategic interaction); the vertical axis is the time dimension (static to dynamic). The series' backbone is the single-agent column on the left, running from the static logit family and BLP all the way to dynamic discrete choice. Every step to the right means solving one more equilibrium, and every step down means one more layer of intertemporal optimization, so the cost of identification and computation rises accordingly. The dynamic games in the bottom-right quadrant (such as the Ericson-Pakes framework and Aguirregabiria-Mira-style estimation) fall outside the series.</div>
+    <div class="figcaption"><span class="fig-label">Figure 1.1</span>The model map for structural discrete choice. The horizontal axis is the decision structure (single-agent to strategic interaction); the vertical axis is the time dimension (static to dynamic). The series' backbone is the single-agent column on the left, running from the static logit family and BLP all the way to dynamic discrete choice. Every step to the right means solving one more equilibrium, and every step down means one more layer of intertemporal optimization, so the cost of identification and computation rises accordingly. Strategic interaction in the right column is covered by Chapter 10, from static entry games all the way to the dynamic games of the bottom-right quadrant; the Bertrand-Nash pricing of the top-right quadrant is given separately, at the framework level, on the supply side in Chapter 06.</div>
     </div>
 
-    <p>With the map in place, let us run a few real questions through it and see where each one lands. Subscription pricing usually sits in the top-left: the user compares each tier's price and features in the current period, picks a tier or simply does not subscribe, and it is settled in one shot, with no later state to worry about; that is a static single-agent choice, and the tools of Chapters 03 through 06 apply directly. Change the question to "after the platform cuts its commission, will sellers raise their prices in turn," and it lands in the top-right: each seller's optimal price depends on how rivals price, so it can only be solved jointly in a Bertrand-Nash equilibrium, which is exactly the supply-side structure Chapter 06 provides. Now take subscriber retention and churn, which sits in the bottom-left: canceling this month means giving up the playlist you painstakingly built and the interface you are used to, so the user weighs the future payoff before deciding, and this period's choice changes the future state; this is precisely the object of the dynamic discrete choice of Chapter 07. Finally, the line "two ride-hailing platforms each dynamically pour in subsidies to fight over the same pool of drivers" touches both the dynamic and the interaction axes, lands in the bottom-right, and falls outside this series.</p>
+    <p>With the map in place, let us run a few real questions through it and see where each one lands. Subscription pricing usually sits in the top-left: the user compares each tier's price and features in the current period, picks a tier or simply does not subscribe, and it is settled in one shot, with no later state to worry about; that is a static single-agent choice, and the tools of Chapters 03 through 06 apply directly. Change the question to "after the platform cuts its commission, will sellers raise their prices in turn," and it lands in the top-right: each seller's optimal price depends on how rivals price, so it can only be solved jointly in a Bertrand-Nash equilibrium, which is exactly the supply-side structure Chapter 06 provides. Now take subscriber retention and churn, which sits in the bottom-left: canceling this month means giving up the playlist you painstakingly built and the interface you are used to, so the user weighs the future payoff before deciding, and this period's choice changes the future state; this is precisely the object of the dynamic discrete choice of Chapter 07. Finally, the line "two ride-hailing platforms each dynamically pour in subsidies to fight over the same pool of drivers" touches both the dynamic and the interaction axes, lands in the bottom-right, and is exactly the object the dynamic games of Chapter 10 handle.</p>
 
-    <p>The backbone of this series is the <strong>left column</strong> of the map, that is, single-agent discrete choice, running from the static logit family and BLP all the way to dynamic discrete choice. The strategic interaction in the right column is touched only where necessary: Chapter 06 introduces Bertrand-Nash pricing equilibrium in passing through the supply side of BLP, and Chapter 08 discusses two-sided markets at the framework level, but full strategic estimation such as entry games and dynamic games is out of scope. Auctions are a self-contained methodology of their own and are likewise not covered. For each of these two directions we list one or two recognized introductory surveys in Further Reading, for readers who need to go deeper.</p>
+    <p>The backbone of this series is the <strong>left column</strong> of the map, that is, single-agent discrete choice, running from the static logit family and BLP all the way to dynamic discrete choice (Chapters 03 through 09). The strategic interaction in the right column is covered by Chapter 10: it first shows, in an entry game between two firms, that there can be more than one equilibrium, and then estimates static entry games and dynamic entry-exit games under incomplete information; for the full picture of dynamic games in empirical industrial organization, see the survey by Aguirregabiria, Collard-Wexler, and Ryan (2021). In addition, Chapter 06 introduces Bertrand-Nash pricing equilibrium through the supply side of BLP, and Chapter 11 discusses two-sided markets at the framework level. Three directions lie outside the map and are not developed specifically in this series; for each, Further Reading gives one entry point: for the econometric methods of matching models, see Chiappori and Salanié (2016); for empirical models of consumer search and consideration sets, see Honka, Hortaçsu, and Wildenbeest (2019); auctions are a self-contained methodology of their own: see Athey and Haile (2007).</p>
 
     <div class="info-box">
       <div class="box-title">Why start with the single agent</div>
@@ -204,7 +207,7 @@
       <line x1="430" y1="169" x2="486" y2="169" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#d12)"></line>
       <text x="458" y="161" text-anchor="middle" class="mut lbl-s">No</text>
       <rect x="486" y="150" width="196" height="44" rx="8" style="fill:var(--fig-1-soft);stroke:var(--fig-1);stroke-width:1.8"></rect>
-      <text x="584" y="170" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Full structural model (03–07)</text>
+      <text x="584" y="170" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Full structural model (03–10)</text>
       <text x="584" y="185" text-anchor="middle" class="mut lbl-s">Mechanism decomposition / welfare</text>
     </svg>
     <div class="figcaption"><span class="fig-label">Figure 1.2</span>Whether to bring in a structural model takes two steps to decide. First write down the counterfactual, then ask whether it is covered by variation in the data: not covered means an ex-ante evaluation, and only a full structural model can extrapolate to it; covered, then ask whether only a total effect is needed, and if so use the more robust design-based approach, and if not (you also need mechanism decomposition or welfare) a full structural model is still required. The two branches that lead to a full structural model correspond to the three legitimate reasons: ex-ante evaluation, mechanism decomposition, and welfare.</div>
@@ -276,9 +279,9 @@
       <line x1="360" y1="46" x2="360" y2="74" style="stroke:var(--fig-axis);stroke-width:1.4"></line>
       <line x1="92" y1="74" x2="632" y2="74" style="stroke:var(--fig-axis);stroke-width:1.4"></line>
       <line x1="92" y1="74" x2="92" y2="111" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#d13)"></line><line x1="272" y1="74" x2="272" y2="111" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#d13)"></line><line x1="452" y1="74" x2="452" y2="111" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#d13)"></line><line x1="632" y1="74" x2="632" y2="111" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#d13)"></line>
-      <rect x="12" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="92" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Individual choices</text><text x="92" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">One-shot → logit · 03–04</text><text x="92" y="169" text-anchor="middle" class="mut lbl-s">Panel+state → dynamic · 07</text><rect x="192" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="272" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Aggregate shares</text><text x="272" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">BLP</text><text x="272" y="169" text-anchor="middle" class="mut lbl-s">Share inversion + IV · 06</text><rect x="372" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="452" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Rankings / ratings</text><text x="452" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">exploded / ordered</text><text x="452" y="169" text-anchor="middle" class="mut lbl-s">Rank &amp; rating gaps · 04</text><rect x="552" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="632" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Session click-stream</text><text x="632" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Joint exposure + choice</text><text x="632" y="169" text-anchor="middle" class="mut lbl-s">Model exposure process · 08</text>
+      <rect x="12" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="92" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Individual choices</text><text x="92" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">One-shot → logit · 03–04</text><text x="92" y="169" text-anchor="middle" class="mut lbl-s">Panel+state → dynamic · 07–09</text><rect x="192" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="272" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Aggregate shares</text><text x="272" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">BLP</text><text x="272" y="169" text-anchor="middle" class="mut lbl-s">Share inversion + IV · 06</text><rect x="372" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="452" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Rankings / ratings</text><text x="452" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">exploded / ordered</text><text x="452" y="169" text-anchor="middle" class="mut lbl-s">Rank &amp; rating gaps · 04</text><rect x="552" y="112" width="160" height="66" rx="8" class="bx"></rect><text x="632" y="134" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Session click-stream</text><text x="632" y="152" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Joint exposure + choice</text><text x="632" y="169" text-anchor="middle" class="mut lbl-s">Model exposure process · 11</text>
     </svg>
-    <div class="figcaption"><span class="fig-label">Figure 1.3</span>The first gate in model selection is the data form, not which model is strongest. Individual choice-by-choice data: a one-shot decision takes the logit family (Chapters 03–04), while panel data with state dependence takes dynamic discrete choice (Chapter 07). With only aggregate shares, individual information is smoothed away in aggregation, and the entrance is BLP's share inversion (Chapter 06). With rankings or ratings, the extra information uses exploded and ordered models (Chapter 04). With only session click-stream, even the choice set is uncertain, and you have to model the exposure process along with it (Chapter 08).</div>
+    <div class="figcaption"><span class="fig-label">Figure 1.3</span>The first gate in model selection is the data form, not which model is strongest. Individual choice-by-choice data: a one-shot decision takes the logit family (Chapters 03–04), while panel data with state dependence takes dynamic discrete choice (Chapter 07). With only aggregate shares, individual information is smoothed away in aggregation, and the entrance is BLP's share inversion (Chapter 06). With rankings or ratings, the extra information uses exploded and ordered models (Chapter 04). With only session click-stream, even the choice set is uncertain, and you have to model the exposure process along with it (Chapter 11).</div>
     </div>
 
     <p><strong>Individual choice data</strong> is the most painless starting point. The variation you hold here is: which option each user actually chose within their own set, while each option's attributes, such as price, ads, and rating, are all observed too. The same attribute runs high and low across options and across users, and its correspondence with "who ends up chosen" identifies the attribute's marginal utility, that is, the preference parameter $\beta$. If different users also face different choice sets or attributes, the data can even go a step further and identify whether preferences vary from person to person. This corresponds to the logit family: with homogeneous preferences use MNL, and when you want to relax the substitution pattern or admit heterogeneity, nested and mixed logit come in (Chapters 03–04).</p>
@@ -287,7 +290,7 @@
 
     <p><strong>Ranking or rating data</strong> carries more information than a single pick. The user reveals not just the single most favored option but a rank order or a score. This extra rank difference and rating difference give a finer comparison of utilities and can identify preferences more precisely. It corresponds to exploded logit and ordered models (the variants section of Chapter 04).</p>
 
-    <p><strong>Session click-stream</strong> is the thorniest, and the difficulty is that even the choice set itself is uncertain. A no-click can mean the user looked and did not like it, or that it was never shown at all. If you treat the whole page of products as the user's choice set, you mistake "never seen" for "seen and not chosen," and so systematically overstate the disutility of lower-ranked products, which means misidentifying preferences. The way out is to build the exposure process explicitly into the model, letting exposure and choice be determined jointly; this is the core of what the two-stage ranking model of Chapter 08 handles.</p>
+    <p><strong>Session click-stream</strong> is the thorniest, and the difficulty is that even the choice set itself is uncertain. A no-click can mean the user looked and did not like it, or that it was never shown at all. If you treat the whole page of products as the user's choice set, you mistake "never seen" for "seen and not chosen," and so systematically overstate the disutility of lower-ranked products, which means misidentifying preferences. The way out is to build the exposure process explicitly into the model, letting exposure and choice be determined jointly; this is the core of what the two-stage ranking model of Chapter 11 handles.</p>
 
     <p>The data requirements, computational cost, and corresponding chapter for these four data forms are summarized in the table below; individual choice is further split into one-shot and panel-plus-state-dependence as two rows, so the table has five rows in all.</p>
 
@@ -309,7 +312,7 @@
           <td>Dynamic discrete choice (Rust / CCP)</td>
           <td>Panel trajectories, state transitions, exogenous shocks</td>
           <td>High (solve Bellman or CCP inversion)</td>
-          <td><a href="07_dynamic_choice.html">07</a></td>
+          <td><a href="07_dynamic_choice.html">07</a>–<a href="09_dynamic_demand.html">09</a></td>
         </tr>
         <tr>
           <td><strong>Aggregate shares</strong></td>
@@ -327,10 +330,10 @@
         </tr>
         <tr>
           <td><strong>Session click-stream</strong></td>
-          <td>Two-stage ranking choice model (Chapter 08)</td>
+          <td>Two-stage ranking choice model (Chapter 11)</td>
           <td>Exposure position, clicks, consideration-set proxy</td>
           <td>Medium to high (joint modeling of exposure and choice)</td>
-          <td><a href="08_applications.html">08</a></td>
+          <td><a href="11_applications.html">11</a></td>
         </tr>
       </tbody>
     </table>
@@ -340,7 +343,7 @@
 
     <div class="warn-box">
       <div class="box-title">The recognizable telltale of each mismatch</div>
-      <p style="margin-bottom:0">Use aggregate shares as individual data and the most glaring sign is standard errors that are abnormally small. A common wrong move is to multiply shares by market size, inflating shares into a big pile of "pseudo-individuals" and then fitting an individual logit: the sample size is artificially blown up, standard errors shrink to nearly zero, and t-values come out implausibly large. So the more oddly "significant" the result, the more you should turn back and suspect the data form was used wrong; the correct entrance is the share inversion of Chapter 06. Use session click-stream as choice data and the sign hides in the position variable: once you treat a whole page of products as the choice set, the options further down carry a low utility that is not really theirs, the position coefficient is systematically biased negative, and the more products shown per page, the more exaggerated the bias. The root is still that same line: products never shown are mistaken for seen-and-not-chosen, and the fix is to model the exposure process along with it, see Chapter 08.</p>
+      <p style="margin-bottom:0">Use aggregate shares as individual data and the most glaring sign is standard errors that are abnormally small. A common wrong move is to multiply shares by market size, inflating shares into a big pile of "pseudo-individuals" and then fitting an individual logit: the sample size is artificially blown up, standard errors shrink to nearly zero, and t-values come out implausibly large. So the more oddly "significant" the result, the more you should turn back and suspect the data form was used wrong; the correct entrance is the share inversion of Chapter 06. Use session click-stream as choice data and the sign hides in the position variable: once you treat a whole page of products as the choice set, the options further down carry a low utility that is not really theirs, the position coefficient is systematically biased negative, and the more products shown per page, the more exaggerated the bias. The root is still that same line: products never shown are mistaken for seen-and-not-chosen, and the fix is to model the exposure process along with it, see Chapter 11.</p>
     </div>
 
     <h3 id="capability-matrix">Model × capability summary table</h3>
@@ -396,7 +399,16 @@
           <td>Must be handled, including initial conditions</td>
           <td>Yes</td>
           <td>Individual panel</td>
-          <td>07</td>
+          <td>07–09</td>
+        </tr>
+        <tr class="tier2">
+          <td><strong>Discrete games (entry, dynamic entry-exit)</strong></td>
+          <td>Depends on the specification</td>
+          <td>Can be grouped by known market types</td>
+          <td>Simultaneity of rivals' actions handled through the equilibrium</td>
+          <td>Both static and dynamic</td>
+          <td>Each player's actions across many markets</td>
+          <td>10</td>
         </tr>
       </tbody>
     </table>
@@ -412,7 +424,7 @@
     <!-- ============================================ -->
     <h2 id="chapter-guide">1.5 The Chapters at a Glance</h2>
 
-    <p>Every exit of the two decision flowcharts leads to some chapter. The table below lays out the position of all nine chapters in a row: what question each answers, what its core tools are, and which representative reference it rests on. The fine descriptions defer to each chapter's own text; here you get only a coordinate frame.</p>
+    <p>Every exit of the two decision flowcharts leads to some chapter. The table below lays out the position of all twelve chapters in a row: what question each answers, what its core tools are, and which representative reference it rests on. The fine descriptions defer to each chapter's own text; here you get only a coordinate frame.</p>
 
     <div class="table-scroll">
     <table>
@@ -426,14 +438,17 @@
         <tr><td>04</td><td>Nested and Mixed Logit</td><td>How to improve the substitution pattern and heterogeneity</td><td>GEV / nested logit, random coefficients, mixed logit</td><td>McFadden (1978)</td></tr>
         <tr><td>05</td><td>Simulation and Numerical Estimation</td><td>What to do when the integral has no closed form</td><td>Monte Carlo, MSL, Halton draws, numerical optimization</td><td>McFadden (1989)</td></tr>
         <tr><td>06</td><td>Endogeneity and BLP</td><td>What to do with endogenous prices and only aggregate shares</td><td>Berry inversion, GMM, instruments, the supply side</td><td>Berry (1994); Berry, Levinsohn &amp; Pakes (1995)</td></tr>
-        <tr><td>07</td><td>Dynamic Discrete Choice</td><td>How to model forward-looking decisions and state dependence</td><td>Bellman equation, Rust model, CCP estimation</td><td>Rust (1987)</td></tr>
-        <tr><td>08</td><td>Platform Research Applications</td><td>How the tools land in platform settings</td><td>Two-sided market framework, two-stage ranking, counterfactual design</td><td>Synthesizes several applied papers, see that chapter's Further Reading</td></tr>
-        <tr><td>09</td><td>Workflow, Validation, and Reference</td><td>The full path from question to paper</td><td>Identification argument, out-of-sample validation, quick-reference tables</td><td>No single representative reference</td></tr>
+        <tr><td>07</td><td>Dynamic Discrete Choice</td><td>How to model forward-looking decisions and state dependence</td><td>Bellman equation, Rust model, NFXP and MPEC</td><td>Rust (1987)</td></tr>
+        <tr><td>08</td><td>CCP Estimation and Unobserved Heterogeneity</td><td>How to estimate a dynamic model without solving the fixed point, and how to handle unobserved types</td><td>Hotz-Miller inversion, finite dependence, two-step pseudo-likelihood and NPL, EM</td><td>Hotz &amp; Miller (1993)</td></tr>
+        <tr><td>09</td><td>Identifying the Discount Factor and Dynamic Demand</td><td>Whether choice data can identify the discount factor, and how price responses change when consumers plan for the future</td><td>Exclusion restrictions, inventory as an identification case, durable- and storable-goods models</td><td>Magnac &amp; Thesmar (2002)</td></tr>
+        <tr><td>10</td><td>Strategic Interaction: From Entry Games to Dynamic Games</td><td>How to write down and estimate the model when payoffs depend on rivals' choices</td><td>Multiple equilibria in entry games, the CCP fixed point, two-step estimation and NPL, BBL forward simulation, equilibrium selection</td><td>Aguirregabiria &amp; Mira (2007)</td></tr>
+        <tr><td>11</td><td>Platform Research Applications</td><td>How the tools land in platform settings</td><td>Two-sided market framework, two-stage ranking, counterfactual design</td><td>Synthesizes several applied papers, see that chapter's Further Reading</td></tr>
+        <tr><td>12</td><td>Workflow, Validation, and Reference</td><td>The full path from question to paper</td><td>Identification argument, out-of-sample validation, quick-reference tables</td><td>No single representative reference</td></tr>
       </tbody>
     </table>
     </div>
 
-    <p>Strung together, the nine chapters form one main line from judgment to delivery. Chapters 01 and 02 settle "whether and whether it is worth it": first this chapter's decision framework, then the full argument for policy invariance and Marschak's Maxim. Chapters 03 through 05 build the technical backbone: derive logit from random utility, switch to nested and mixed logit when the substitution pattern is unsatisfactory, and hand the integral to simulation when it has no closed form. Chapters 06 and 07 each take on a common real-world obstacle: endogenous prices with only aggregate shares, handled by BLP; forward-looking decisions with state dependence, handed to dynamic discrete choice. Chapter 08 brings these tools back to platform settings, and Chapter 09 closes on the full workflow from research question to paper.</p>
+    <p>Strung together, the twelve chapters form one main line from judgment to delivery. Chapters 01 and 02 settle "whether and whether it is worth it": first this chapter's decision framework, then the full argument for policy invariance and Marschak's Maxim. Chapters 03 through 05 build the technical backbone: derive logit from random utility, switch to nested and mixed logit when the substitution pattern is unsatisfactory, and hand the integral to simulation when it has no closed form. Chapters 06 through 10 each take on a common real-world obstacle: endogenous prices with only aggregate shares, handled by BLP (Chapter 06); forward-looking decisions with state dependence, handed to dynamic discrete choice (Chapter 07 writes down the model and estimates it with NFXP and MPEC, Chapter 08 sidesteps the fixed point with conditional choice probabilities and handles unobserved types, and Chapter 09 takes up the identification of the discount factor and dynamic demand); payoffs that depend on rivals' choices, written as a game (Chapter 10). Chapter 11 brings these tools back to platform settings, and Chapter 12 closes on the full workflow from research question to paper.</p>
 
     <!-- ============================================ -->
     <h2 id="conventions">1.6 Notation and Conventions</h2>
@@ -464,7 +479,7 @@
 
     <h3>A compact table of core notation</h3>
 
-    <p>The dozen or so symbols below recur throughout, so we standardize them here. The complete notation table is in <a href="09_workflow_reference.html">Chapter 09</a>.</p>
+    <p>The dozen or so symbols below recur throughout, so we standardize them here. The complete notation table is in <a href="12_workflow_reference.html">Chapter 12</a>.</p>
 
     <div class="table-scroll">
     <table>
@@ -540,7 +555,7 @@
     <!-- ============================================ -->
     <h2 id="summary">1.8 Chapter Summary</h2>
 
-    <p>With that, the framework of this chapter is fully in place. You now hold two decision paths: to judge whether you need a structural model, look at whether the counterfactual is covered by variation in the data and whether one of the three legitimate reasons holds; to judge which model to use, see which leaf of the decision tree the data form lands on, then weigh the trade-offs with the capability table. The model map draws the boundary of this series, single-agent discrete choice is the backbone, and strategic interaction and auctions serve only as pointers for extension. The notation and color conventions are standardized in Section 1.6 and used directly by later chapters. Carrying this framework, Chapter 02 starts from the most fundamental question of all: what exactly is "structure," and what kind of question is worth the cost of modeling it.</p>
+    <p>With that, the framework of this chapter is fully in place. You now hold two decision paths: to judge whether you need a structural model, look at whether the counterfactual is covered by variation in the data and whether one of the three legitimate reasons holds; to judge which model to use, see which leaf of the decision tree the data form lands on, then weigh the trade-offs with the capability table. The model map draws the boundary of this series, single-agent discrete choice is the backbone, strategic interaction is covered by Chapter 10, and matching, search, and auctions serve only as pointers for extension. The notation and color conventions are standardized in Section 1.6 and used directly by later chapters. Carrying this framework, Chapter 02 starts from the most fundamental question of all: what exactly is "structure," and what kind of question is worth the cost of modeling it.</p>
 
     <!-- ============================================ -->
     <h2 id="readings">Further Reading</h2>
@@ -560,18 +575,23 @@
       <li>Berry, S. T. (1994). Estimating discrete-choice models of product differentiation. <em>RAND Journal of Economics</em>, <em>25</em>(2), 242–262. <a href="https://doi.org/10.2307/2555829">https://doi.org/10.2307/2555829</a> (the original reference for the share inversion, developed in Chapter 06)</li>
       <li>Berry, S., Levinsohn, J., &amp; Pakes, A. (1995). Automobile prices in market equilibrium. <em>Econometrica</em>, <em>63</em>(4), 841–890. <a href="https://doi.org/10.2307/2171802">https://doi.org/10.2307/2171802</a> (the original BLP reference, developed in Chapter 06)</li>
       <li>Rust, J. (1987). Optimal replacement of GMC bus engines: An empirical model of Harold Zurcher. <em>Econometrica</em>, <em>55</em>(5), 999–1033. <a href="https://doi.org/10.2307/1911259">https://doi.org/10.2307/1911259</a> (the foundational reference for dynamic discrete choice, developed in Chapter 07)</li>
+      <li>Hotz, V. J., &amp; Miller, R. A. (1993). Conditional choice probabilities and the estimation of dynamic models. <em>Review of Economic Studies</em>, <em>60</em>(3), 497–529. <a href="https://doi.org/10.2307/2298122">https://doi.org/10.2307/2298122</a> (the origin of the CCP inversion, developed in Chapter 08)</li>
+      <li>Magnac, T., &amp; Thesmar, D. (2002). Identifying dynamic discrete decision processes. <em>Econometrica</em>, <em>70</em>(2), 801–816. <a href="https://doi.org/10.1111/1468-0262.00306">https://doi.org/10.1111/1468-0262.00306</a> (the result that the discount factor is nonparametrically unidentified, developed in Chapter 09)</li>
+      <li>Aguirregabiria, V., &amp; Mira, P. (2007). Sequential estimation of dynamic discrete games. <em>Econometrica</em>, <em>75</em>(1), 1–53. <a href="https://doi.org/10.1111/j.1468-0262.2007.00731.x">https://doi.org/10.1111/j.1468-0262.2007.00731.x</a> (two-step pseudo-likelihood and NPL for dynamic games, developed in Chapter 10)</li>
     </ul>
 
     <h4>Introductory surveys for the dynamic direction</h4>
     <ul>
       <li>Aguirregabiria, V., &amp; Mira, P. (2010). Dynamic discrete choice structural models: A survey. <em>Journal of Econometrics</em>, <em>156</em>(1), 38–67. <a href="https://doi.org/10.1016/j.jeconom.2009.09.007">https://doi.org/10.1016/j.jeconom.2009.09.007</a> (a systematic survey of dynamic discrete choice)</li>
       <li>Arcidiacono, P., &amp; Ellickson, P. B. (2011). Practical methods for estimation of dynamic discrete choice models. <em>Annual Review of Economics</em>, <em>3</em>(1), 363–394. <a href="https://doi.org/10.1146/annurev-economics-111809-125038">https://doi.org/10.1146/annurev-economics-111809-125038</a> (a hands-on guide to dynamic estimation)</li>
+      <li>Aguirregabiria, V., Collard-Wexler, A., &amp; Ryan, S. P. (2021). Dynamic games in empirical industrial organization. In K. Ho, A. Hortaçsu, &amp; A. Lizzeri (Eds.), <em>Handbook of industrial organization</em> (Vol. 4, pp. 225–343). North-Holland. <a href="https://doi.org/10.1016/bs.hesind.2021.11.004">https://doi.org/10.1016/bs.hesind.2021.11.004</a> (a survey of the dynamic games direction, for reading on from Chapter 10)</li>
     </ul>
 
     <h4>Pointers beyond the map</h4>
     <ul>
       <li>Athey, S., &amp; Haile, P. A. (2007). Nonparametric approaches to auctions. In J. J. Heckman &amp; E. E. Leamer (Eds.), <em>Handbook of econometrics</em> (Vol. 6A, pp. 3847–3965). North-Holland. <a href="https://doi.org/10.1016/S1573-4412(07)06060-6">https://doi.org/10.1016/S1573-4412(07)06060-6</a> (an introduction to the auctions direction, not covered in this series)</li>
-      <li>Aguirregabiria, V., Collard-Wexler, A., &amp; Ryan, S. P. (2021). Dynamic games in empirical industrial organization. In K. Ho, A. Hortaçsu, &amp; A. Lizzeri (Eds.), <em>Handbook of industrial organization</em> (Vol. 4, pp. 225–343). North-Holland. <a href="https://doi.org/10.1016/bs.hesind.2021.11.004">https://doi.org/10.1016/bs.hesind.2021.11.004</a> (an introduction to the dynamic games direction, not covered in this series)</li>
+      <li>Chiappori, P.-A., &amp; Salanié, B. (2016). The econometrics of matching models. <em>Journal of Economic Literature</em>, <em>54</em>(3), 832–861. <a href="https://doi.org/10.1257/jel.20140917">https://doi.org/10.1257/jel.20140917</a> (a survey of the econometric methods for matching models, not developed specifically in this series)</li>
+      <li>Honka, E., Hortaçsu, A., &amp; Wildenbeest, M. (2019). Empirical search and consideration sets. In <em>Handbook of the economics of marketing</em> (Vol. 1, pp. 193–257). North-Holland. <a href="https://doi.org/10.1016/bs.hem.2019.05.002">https://doi.org/10.1016/bs.hem.2019.05.002</a> (a survey of empirical work on consumer search and consideration sets, not developed specifically in this series)</li>
     </ul>
 
     <footer class="page-footer">
@@ -583,6 +603,6 @@
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20260822"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
 </body>
 </html>

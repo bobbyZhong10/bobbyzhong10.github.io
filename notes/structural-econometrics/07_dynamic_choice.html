@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <title>07 Dynamic Discrete Choice | From Choices to Counterfactuals</title>
+  <title>07 Dynamic Discrete Choice: The Model and NFXP | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20260822">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -15,7 +15,7 @@
   <!-- ==================== SIDEBAR ==================== -->
   <nav class="sidebar">
     <div class="sidebar-title">From Choices to Counterfactuals: Structural Estimation for Digital Platform Research</div>
-    <div class="sidebar-subtitle">Chapter 07 · Dynamic Discrete Choice</div>
+    <div class="sidebar-subtitle">Chapter 07 · Dynamic Discrete Choice: The Model and NFXP</div>
 
     <div class="toc-section-label">Contents</div>
     <div class="toc">
@@ -24,10 +24,10 @@
       <a href="#bellman">7.3 From Myopic to Forward-Looking: The Bellman Equation</a>
       <a href="#myopic-bridge" class="level-3">The myopic model is just binary logit</a>
       <a href="#worked-t2">7.4 Worked Example: A Two-Period Model</a>
-      <a href="#estimation-menu">7.5 A Menu of Estimation Methods</a>
-      <a href="#beta-identification">7.6 The Identification Problem for β</a>
-      <a href="#counterfactuals">7.7 Counterfactuals</a>
-      <a href="#platform-applications">7.8 Platform Applications</a>
+      <a href="#nfxp-algorithm">7.5 The NFXP Algorithm</a>
+      <a href="#rust-replication">7.6 A Real Run on Rust's Data</a>
+      <a href="#mpec">7.7 MPEC: The Fixed Point as a Constraint</a>
+      <a href="#counterfactuals">7.8 Counterfactuals</a>
       <a href="#misconceptions">7.9 Common Pitfalls</a>
       <a href="#summary">7.10 Chapter Summary</a>
       <a href="#readings">Further Reading</a>
@@ -41,9 +41,12 @@
       <a href="04_gev_mixed_logit.html">04 Nested and Mixed Logit</a>
       <a href="05_simulation_estimation.html">05 Simulation and Numerical Estimation</a>
       <a href="06_endogeneity_blp.html">06 Endogeneity and BLP</a>
-      <a href="07_dynamic_choice.html" class="current">07 Dynamic Discrete Choice</a>
-      <a href="08_applications.html">08 Platform Research Applications</a>
-      <a href="09_workflow_reference.html">09 Workflow, Validation, and Reference</a>
+      <a href="07_dynamic_choice.html" class="current">07 Dynamic Discrete Choice: The Model and NFXP</a>
+      <a href="08_ccp_heterogeneity.html">08 CCP Estimation and Unobserved Heterogeneity</a>
+      <a href="09_dynamic_demand.html">09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</a>
+      <a href="10_games.html">10 Strategic Interaction: From Entry Games to Dynamic Games</a>
+      <a href="11_applications.html">11 Platform Research Applications</a>
+      <a href="12_workflow_reference.html">12 Workflow, Validation, and Reference</a>
     </div>
   </nav>
 
@@ -51,8 +54,8 @@
   <main class="main-content">
 
     <header class="page-header">
-      <h1>Dynamic Discrete Choice</h1>
-      <div class="subtitle">Dynamic Discrete Choice: Rust, Bellman, and CCP Methods</div>
+      <h1>Dynamic Discrete Choice: The Model and NFXP</h1>
+      <div class="subtitle">Dynamic Discrete Choice: The Model and NFXP</div>
       <div class="meta">From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · Chapter 07</div>
     </header>
 
@@ -63,7 +66,7 @@
       <span><span class="dot dot-researcher"></span>Set by the researcher</span>
     </div>
 
-    <p>In the first five chapters every choice was one-shot: the decision-maker stands at a point in time, puts the current-period utility of each option on the scale, picks the highest one, and that is that; tomorrow has nothing to do with today. But a large class of real decisions does not work this way. When you hesitate over whether to upgrade to a new device right now, what runs through your head is usually more than "is the new model any good"; there is also "maybe I should wait and see whether it gets cheaper or more useful." That one act of waiting ties today to tomorrow: waiting itself becomes a valuable option, and a static model has no place for it at all. What this chapter takes seriously is precisely the family of questions captured by "how much is waiting worth?" Put more fully: when a decision-maker plans for the future, how do we write down the choice model, how do we estimate its parameters, and how do we use it for counterfactuals? The example that runs through the chapter is Harold Zurcher's decision about when to replace the engines in a fleet of buses, which distills the tension between "repair now or replace now" into an optimal-stopping problem that can be solved completely. One more thread will keep us company throughout: the choice probability of a dynamic model is still the logit of Chapter 03, only with current-period utility replaced by a choice-specific value that carries the future inside it. The strategy is therefore an economical one: first reduce the dynamic problem to the familiar logit, then add the forward-looking structure back one piece at a time.</p>
+    <p>In the first five chapters every choice was one-shot: the decision-maker stands at a point in time, puts the current-period utility of each option on the scale, picks the highest one, and that is that; tomorrow has nothing to do with today. But a large class of real decisions does not work this way. When you hesitate over whether to upgrade to a new device right now, what runs through your head is usually more than "is the new model any good"; there is also "maybe I should wait and see whether it gets cheaper or more useful." That one act of waiting ties today to tomorrow: waiting itself becomes a valuable option, and a static model has no place for it at all. What this chapter takes seriously is precisely the family of questions captured by "how much is waiting worth?" Put more fully: when a decision-maker plans for the future, how do we write down the choice model, how do we estimate its parameters, and how do we use it for counterfactuals? The example that runs through the chapter is Harold Zurcher's decision about when to replace the engines in a fleet of buses, which distills the tension between "repair now or replace now" into an optimal-stopping problem that can be solved completely. In this chapter we actually estimate the model with NFXP and MPEC on the data Rust made public; conditional choice probability (CCP) methods and unobserved heterogeneity are in <a href="08_ccp_heterogeneity.html">Chapter 08</a>, and the identification of the discount factor $\beta$ and dynamic demand are in <a href="09_dynamic_demand.html">Chapter 09</a>. One more thread will keep us company throughout: the choice probability of a dynamic model is still the logit of Chapter 03, only with current-period utility replaced by a choice-specific value that carries the future inside it. The strategy is therefore an economical one: first reduce the dynamic problem to the familiar logit, then add the forward-looking structure back one piece at a time.</p>
 
     <!-- ============================================ -->
     <h2 id="when-dynamic">7.1 When You Must Go Dynamic</h2>
@@ -121,7 +124,7 @@
 
     <div class="warn-box">
       <div class="box-title">Pitfall: treating the lagged choice as just another control</div>
-      <p style="margin-bottom:0">A very common shortcut is to drop a lagged-choice term into a static regression to soak up persistence. But the lagged choice reflects both genuine lock-in and a correlation with stable unobserved preference; the two components merge into a single coefficient, and the switching cost cannot be identified on its own. To separate them you need a panel that captures the same user's choices across periods, and an initial-conditions specification that distinguishes preference differences predating entry from lock-in accumulated by choices after entry: the switching cost corresponds to "the extra retention that exists only because A was chosen last period," the unobserved preference to "a stable leaning toward A in every period," and in a dynamic model these are distinct parameters identified by different variation in the data.</p>
+      <p style="margin-bottom:0">A very common shortcut is to drop a lagged-choice term into a static regression to soak up persistence. But the lagged choice both reflects genuine lock-in and is correlated with stable unobserved preference; the two components merge into a single coefficient, and the switching cost cannot be identified on its own. To separate them you need a panel that captures the same user's choices across periods, and an initial-conditions specification that distinguishes preference differences predating entry from lock-in accumulated by choices after entry: the switching cost corresponds to "the extra retention that exists only because A was chosen last period," the unobserved preference to "a stable leaning toward A in every period," and in a dynamic model these are distinct parameters identified by different variation in the data.</p>
     </div>
 
     <div class="takeaway-box">
@@ -153,9 +156,24 @@
 
     <p>That the whole framework admits a closed-form solution rests entirely on one <strong>conditional independence (CI)</strong> assumption. What it requires, in a sentence: the shock $\varepsilon$ that only the decision-maker sees must be "one-shot," neither secretly steering the path of mileage nor piling up from one period to the next. Unpacked, it has two parts. First, the transition of the observed state is determined by $(x,d)$ alone and does not depend on the shock $\varepsilon$, so the distribution of $x'$ is just $f(x'\mid x,d)$, with $\varepsilon$ playing no part. Second, each period's $\varepsilon$ is drawn fresh and independently, and given $(x,d)$ it is independent of the next-period state $x'$. Together the two parts keep $\varepsilon$ from snowballing over time into an extra state that would have to be tracked on its own. And what does this buy us? Something direct: in computing the future value, we can first average out the current, unseen $\varepsilon$, leaving a function of mileage $x$ alone. Without it, the future value would have to be taken in expectation over both $x$ and an entire history of $\varepsilon$, and a closed-form solution would be out of the question.</p>
 
+    <!-- five-assumptions:begin -->
+    <div class="info-box" id="five-assumptions">
+      <div class="box-title">The five assumptions of the model</div>
+      <p>Rust's (1987) setup rests on the five assumptions below.</p>
+      <ol>
+        <li><strong>Additive separability</strong>: per-period utility is $u(x,d;\theta) + \varepsilon_d$, and the shock enters only additively. Additive separability is what allows $\varepsilon$ to be integrated out on its own.</li>
+        <li><strong>First-order Markov</strong>: given the current $(x_t, d_t)$, the distribution of next period's state does not depend on earlier states and decisions. The decision therefore needs to look only at the current state.</li>
+        <li><strong>Conditional independence</strong>: the distribution of next period's mileage is determined by $(x,d)$ alone, namely $f(x'\mid x,d)$, and does not depend on the current shock $\varepsilon$. It is this assumption together with Assumption 4 that lets the likelihood split into two parts (Section 7.5).</li>
+        <li><strong>i.i.d. Type I extreme-value shocks</strong>: $\varepsilon_d$ is drawn fresh each period, is unrelated to mileage, is independently and identically distributed across periods and options, and follows the Type I extreme-value distribution. The closed form of the expected future value and the logit shape of the choice probabilities both come from this assumption.</li>
+        <li><strong>Discrete state</strong>: mileage is divided into a finite number of bins (Rust uses 90 bins of 5,000 miles each), so the future value only needs to be computed bin by bin over finitely many bins.</li>
+      </ol>
+      <p style="margin-bottom:0">The two parts of conditional independence described in the paragraph above are split here into two assumptions: Assumption 3 is the first part (the transition does not depend on $\varepsilon$), and the "drawn fresh each period" in Assumption 4 is the second; Assumption 4 additionally specifies the distributional form of the shock.</p>
+    </div>
+    <!-- five-assumptions:end -->
+
     <div class="info-box">
       <div class="box-title">Rust's (1987) data and setup</div>
-      <p>The data are monthly odometer readings and maintenance logs for the entire Madison Metro fleet of <strong>162</strong> buses, covering <strong>December 1974 to May 1985</strong>, split into 8 groups. The empirical estimates in Section 5 of Rust's paper concentrate on groups 1 through 4, <strong>104</strong> buses in all. The state variable is cumulative mileage since the last replacement, discretized into <strong>90 bins of 5,000 miles each</strong> (covering 0 to 450,000 miles). The cost function was tried in several forms (linear, square-root, quadratic, cubic), and the <strong>linear and square-root forms fit best</strong>. The estimation method is <strong>NFXP with maximum likelihood</strong>, not GMM; $\varepsilon$ is taken Type I extreme value, so the choice probabilities take a logit form. Taking the main result for linear cost with groups 1 through 4 pooled, the replacement cost is $RC = 9.76$ and the maintenance-cost slope is $\theta_{11} = 2.63$ (both statistically significant). As for the dollar scaling of costs, Rust's paper converts it on the subsample of groups 1 through 3 (whose slope is steeper, $\theta_{11}\approx 4.83$): maintenance cost rises by about 3.75 dollars per 5,000 miles accumulated, which is not the same subsample as the pooled groups 1 through 4 estimate above.</p>
+      <p>The data are monthly odometer readings and maintenance logs for the entire Madison Metro fleet of <strong>162</strong> buses, covering <strong>December 1974 to May 1985</strong>, split into 8 groups. The empirical estimates in Section 5 of Rust's paper concentrate on groups 1 through 4, <strong>104</strong> buses in all. The state variable is cumulative mileage since the last replacement, discretized into <strong>90 bins of 5,000 miles each</strong> (covering 0 to 450,000 miles). The cost function was tried in several forms, among them linear, square-root, quadratic and cubic, and the <strong>linear and square-root forms fit best</strong>. The estimation method is <strong>NFXP with maximum likelihood</strong>, not GMM; $\varepsilon$ is taken Type I extreme value, so the choice probabilities take a logit form. Taking the main result for linear cost with groups 1 through 4 pooled, the replacement cost is $RC = 9.76$ and the maintenance-cost slope is $\theta_{11} = 2.63$ (both statistically significant). As for the dollar scaling of costs, Rust's paper converts it on the subsample of groups 1 through 3 (whose slope is steeper, $\theta_{11}\approx 4.83$): maintenance cost rises by about 3.75 dollars per 5,000 miles accumulated, which is not the same subsample as the pooled groups 1 through 4 estimate above.</p>
     </div>
 
     <!-- ============================================ -->
@@ -163,7 +181,7 @@
 
     <h3 id="myopic-bridge">The myopic model is just binary logit</h3>
 
-    <p>We tell this in two passes, and we start with the easy one. Suppose Zurcher is a thoroughgoing myopic, caring about nothing beyond the current period, that is, a discount factor $\beta=0$. Then each period he watches only the current-period utility, and the choice-specific value is simply $v_d(x)=u(x,d;\theta)$. Plugging this into the Type I extreme-value distribution, the replacement probability is</p>
+    <p>We tell this in two passes, and we start with the easy one. Suppose Zurcher is thoroughly myopic, caring about nothing beyond the current period, that is, a discount factor $\beta=0$. Then each period he watches only the current-period utility, and the choice-specific value is simply $v_d(x)=u(x,d;\theta)$. Plugging this into the Type I extreme-value distribution, the replacement probability is</p>
 
     <div class="formula-box">
       <div class="formula-title">Choice probability in the myopic model (β = 0)</div>
@@ -190,7 +208,7 @@
 
     <div class="intuition-box">
       <div class="box-title">Intuition: reckoning like a chess player</div>
-      A forward-looking decision is a lot like chess. Whether a move is good is never just about which piece it captures; it is about the position the move steers the whole board into, and the gap between an expert and a novice usually lives in that second half. Zurcher's reckoning for each option has these same two parts: how much the current period saves or spends, plus "how much the future this step delivers him into is itself worth." The discount factor $\beta$ measures how much he cares about that future position. At $\beta=0$ he minds only the present, one move at a time, back to the binary logit of the previous passage; the closer $\beta$ is to 1, the more the future game weighs in his mind against the move in front of him.
+      A forward-looking decision is a lot like chess. Whether a move is good is never just about which piece it captures; it is about the position the move steers the whole board into, and the gap between an expert and a novice usually lives in that second half. Zurcher's reckoning for each option has these same two parts: how much the current period saves or spends, plus "how much the future this step delivers him into is itself worth." The discount factor $\beta$ measures how much he cares about that future position. At $\beta=0$ he minds only the present, one move at a time, back to the binary logit of the previous passage; the closer $\beta$ is to 1, the closer the future game comes to weighing as much in his mind as the move in front of him.
     </div>
 
     <p>Translating that plain-language passage into a formula gives the Bellman equation that the <strong>value function</strong> satisfies. It says the very same thing: in the current period pick the higher-value of the two options, where each option's value is "current-period utility plus the discounted expected future value."</p>
@@ -201,7 +219,7 @@
       <div class="formula-explain">
         <table>
           <tr><td class="var-estimated">$V(x,\varepsilon)$</td><td>Lifetime value in state $(x,\varepsilon)$</td></tr>
-          <tr><td class="var-researcher">$\beta$</td><td>Discount factor, gauging how much the future counts (usually fixed by the researcher, see 7.6)</td></tr>
+          <tr><td class="var-researcher">$\beta$</td><td>Discount factor, gauging how much the future counts (usually fixed by the researcher, see <a href="09_dynamic_demand.html#beta-identification">Section 9.2 of Chapter 09</a>)</td></tr>
           <tr><td class="var-estimated">$\mathbb{E}[\,\cdot\,]$</td><td>Conditional expectation over the next-period state and shock $(x',\varepsilon')$</td></tr>
         </table>
       </div>
@@ -225,7 +243,7 @@
 
     <p>Put simply, $v_d(x)$ answers "with $d$ chosen but the current $\varepsilon$ not yet revealed, how much is this step worth," and serves to compare options; $\bar V(x)$ answers "before any choice, knowing only that you stand at mileage $x$, how much is this position worth," and serves to pass future value back. Each lives inside the other: $v_d$ uses the future $\bar V$, and $\bar V$ is obtained as the expected maximum over the current-period $v_d$'s.</p>
 
-    <p>One step remains: what exactly does that "take the expectation over $\varepsilon$, then the maximum" in the definition of $\bar V$ equal? The answer is a pretty one. As long as $\varepsilon$ follows a Type I extreme-value distribution, two clean closed forms fall out here. First, this expected maximum is exactly the logsum seen in Chapter 03, carrying only an extra Euler constant $\gamma \approx 0.5772$, which smooths the non-smooth "take the maximum" into a smooth log-sum. Second, the choice probability keeps its logit shape, only with the deterministic utility replaced by the choice-specific value $v_d$.</p>
+    <p>One step remains: in the definition of $\bar V$, what exactly does that "take the expectation over $\varepsilon$, then the maximum" equal? The answer is a pretty one. As long as $\varepsilon$ follows a Type I extreme-value distribution, two clean closed forms fall out here. First, this expected maximum is exactly the logsum seen in Chapter 03, carrying only an extra Euler constant $\gamma \approx 0.5772$, which smooths the non-smooth "take the maximum" into a smooth log-sum. Second, the choice probability keeps its logit shape, only with the deterministic utility replaced by the choice-specific value $v_d$.</p>
 
     <div class="formula-box">
       <div class="formula-title">Two closed forms under Type I extreme value</div>
@@ -253,7 +271,7 @@
     <details>
       <summary>Infinite horizon: why the fixed point must exist and be unique</summary>
       <div class="detail-content">
-        <p>The bus-engine problem has no endpoint, the decision rule is the same every period, and the value function does not depend on time. Chaining the definitions above, $\bar V$ satisfies a self-referential equation $\bar V = \Gamma(\bar V)$, where the operator $\Gamma$ first computes each $v_d$ from $\bar V$ and then takes the logsum to get a new $\bar V$. Because $\beta &lt; 1$, this operator is a <strong>contraction mapping</strong>: after $\Gamma$ acts on any two candidate value functions, the largest gap between them shrinks to at most $\beta$ times the original. The Banach fixed-point theorem therefore guarantees that $\bar V$ exists and is unique, and that iterating $\bar V \leftarrow \Gamma(\bar V)$ from any starting value converges to it. Successive approximation converges on its own; to speed things up, Rust switches to Newton-Kantorovich once the iteration nears the solution, reaching very high precision fairly quickly even with a 90-dimensional state and the computing resources of the day. This inner fixed-point solve is the heart of estimation methods like NFXP.</p>
+        <p>The bus-engine problem has no endpoint, the decision rule is the same every period, and the value function does not depend on time. Chaining the definitions above, $\bar V$ satisfies a self-referential equation $\bar V = \Gamma(\bar V)$, where the operator $\Gamma$ first uses $\bar V$ to compute each $v_d$ and then takes the logsum to get a new $\bar V$. Because $\beta &lt; 1$, this operator is a <strong>contraction mapping</strong>: after $\Gamma$ acts on any two candidate value functions, the largest gap between them shrinks to at most $\beta$ times the original. The Banach fixed-point theorem therefore guarantees that $\bar V$ exists and is unique, and that iterating $\bar V \leftarrow \Gamma(\bar V)$ from any starting value converges to it. Successive approximation converges on its own; to speed things up, Rust switches to Newton-Kantorovich once the iteration nears the solution, reaching very high precision fairly quickly even with a 90-dimensional state and the computing resources of the day. This inner fixed-point solve is the heart of estimation methods like NFXP.</p>
       </div>
     </details>
 
@@ -270,7 +288,7 @@
       <text x="362" y="300" text-anchor="middle" class="mut lbl-s">Mileage x →</text>
       <text x="20" y="160" text-anchor="middle" transform="rotate(-90 20 160)" class="mut lbl-s">Replacement probability P(replace | x)</text>
     </svg>
-    <div class="figcaption"><span class="fig-label">Figure 7.2</span>Replacement probability rises with mileage, but the forward-looking and myopic cases trace two different curves (<span class="demo-badge">illustrative data</span>, utility parameters fixed). The myopic decision-maker (β=0) compares only the current maintenance bill against the replacement cost, which is just a binary logit. The forward-looking decision-maker also sees that keeping the engine pushes toward a future of ever-more-expensive maintenance, and so leans more toward replacing at every mileage: the whole curve shifts left, triggering replacement sooner. Section 7.6 explains why choice data alone often make it hard to separate β from the cost parameters.</div>
+    <div class="figcaption"><span class="fig-label">Figure 7.2</span>Replacement probability rises with mileage, but the forward-looking and myopic cases trace two different curves (<span class="demo-badge">illustrative data</span>, utility parameters fixed). The myopic decision-maker (β=0) compares only the current maintenance bill against the replacement cost, which is just a binary logit. The forward-looking decision-maker also sees that keeping the engine pushes toward a future of ever-more-expensive maintenance, and so leans more toward replacing at every mileage: the whole curve shifts left, triggering replacement sooner. <a href="09_dynamic_demand.html#beta-identification">Section 9.2 of Chapter 09</a> explains why choice data alone often make it hard to separate β from the cost parameters.</div>
     </div>
 
     <h2 id="worked-t2">7.4 Worked Example: A Two-Period Model</h2>
@@ -372,18 +390,82 @@
     </div>
 
     <!-- ============================================ -->
-    <h2 id="estimation-menu">7.5 A Menu of Estimation Methods</h2>
+    <h2 id="nfxp-algorithm">7.5 The NFXP Algorithm</h2>
 
-    <p>The model is built; the next question is how to estimate the parameters $\theta = (RC, \theta_1)$ from data. There is really only one obstacle in the way: the choice probability $P(d\mid x)$ needs the choice-specific value $v_d$, and $v_d$ cannot get around the $\bar V$ that has to be solved by a fixed point. The assorted estimation methods in the literature all, at bottom, answer the same question: does this fixed point have to be solved at every step?</p>
+    <p>In the worked example of Section 7.4 the parameters were given, and the model only had to compute the replacement probability. Estimation runs the other way: all we have is each bus's mileage bin $x$ and decision $d$ in each month, and we want the $\theta = (RC, \theta_1)$ that best explains those decisions. The idea is still the maximum likelihood of Chapter 03: add up $\ln P(d\mid x)$ over the observations and find the $\theta$ that makes the sum largest. In the myopic model of Section 7.3, this maximum likelihood is just the estimation of a binary logit. With forward-looking behavior the difficulty arrives: $P(d\mid x)$ contains $v_d$, which uses $\bar V$, and $\bar V$ is the solution to the fixed point $\bar V = \Gamma(\bar V)$, which has no closed form and must be solved all over again every time $\theta$ takes a new value. This chapter covers only two approaches that actually solve the fixed point. The nested fixed point (NFXP) solves it once for every likelihood evaluation; the algorithm is in this section and the run on real data in Section 7.6. MPEC hands the fixed-point equation to the optimizer as a constraint; it is in Section 7.7. Whether one can get by without solving the fixed point is left to <a href="08_ccp_heterogeneity.html">Chapter 08</a>.</p>
 
-    <h3>NFXP: nested fixed point</h3>
+    <p>Rust's (1987) NFXP first splits the likelihood. The observation for month $t$ records two things: this month's decision, described by $P(d\mid x)$, and how many bins the mileage moved up since last month, described by the mileage transition $f(x'\mid x,d)$. Under conditional independence (Assumptions 3 and 4 of Section 7.2), the probabilities of the two multiply, and the log-likelihood splits into two parts that add up; each bus's first month serves only as the previous-month state for the following month and does not enter the sums. The transition parameters are denoted $\theta_3$.</p>
 
-    <p>Rust's (1987) original method is the nested fixed point (NFXP). As the name says, it nests the estimation into an outer and an inner layer. The outer layer is maximum likelihood, searching for $\theta$ in parameter space; each time the outer layer floats a candidate $\theta$, the inner layer dutifully solves the corresponding $\bar V$ fixed point, computes the choice probabilities, and hands them back to the outer likelihood. The procedure also has a separability convenience: the mileage transition $f$ appears in only one part of the likelihood, so it can be estimated separately first (the first stage), and then, with $f$ held fixed, the utility parameters $(RC,\theta_1)$ can be estimated (the second stage). NFXP's virtue is that its logic is straightforward and its statistical properties are well behaved; its weakness is speed, since every step the outer layer takes forces the inner layer to solve a high-dimensional fixed point from scratch.</p>
+    <div class="formula-box">
+      <div class="formula-title">The three likelihoods of NFXP</div>
+      <div class="formula-math">$$\ell^1(\theta_3) = \sum_{i,t} \ln f(x_{it}\mid x_{i,t-1}, d_{i,t-1};\theta_3)$$
+      $$\ell^2(\theta,\theta_3) = \sum_{i,t} \ln P(d_{it}\mid x_{it};\theta,\theta_3)$$
+      $$\ell^f(\theta,\theta_3) = \ell^1(\theta_3) + \ell^2(\theta,\theta_3)$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-observed">$x_{it}$</td><td>Mileage bin of bus $i$ in month $t$</td></tr>
+          <tr><td class="var-observed">$d_{it}$</td><td>The decision in the same bus-month: maintain or replace</td></tr>
+          <tr><td class="var-estimated">$\theta = (RC, \theta_1)$</td><td>Utility parameters: the replacement cost and the parameters of the maintenance-cost function (to be estimated); following Table IX of Rust (1987), cost is linear, $c(x;\theta_1) = 0.001\,\theta_{11}\,x$</td></tr>
+          <tr><td class="var-estimated">$\theta_3 = (\theta_{30}, \theta_{31})$</td><td>Mileage transition parameters: the probabilities of moving up zero bins and one bin in a month, with the probability of moving up two bins being the remainder (to be estimated)</td></tr>
+          <tr><td class="var-researcher">$\beta$</td><td>Discount factor, fixed by the researcher and not estimated in the three likelihoods</td></tr>
+          <tr><td>$\ell^1$</td><td>Partial likelihood of the mileage transitions; contains only $\theta_3$</td></tr>
+          <tr><td>$\ell^2$</td><td>Partial likelihood of the choices; $\theta_3$, by way of $f$, enters $v_d$ and $\bar V$, so it appears here as well</td></tr>
+          <tr><td>$\ell^f$</td><td>Full likelihood, the sum of the two parts</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>$\ell^1$ does not contain $\theta$ and needs no fixed-point solve; every evaluation of $\ell^2$ requires solving for $\bar V$ first. But $\theta_3$, by way of $f$, also enters $\ell^2$: using $\ell^1$ alone to estimate $\theta_3$ leaves out the information about $\theta_3$ in the choice data, and standard errors computed with $\theta_3$ held fixed also treat $\theta_3$ as known. So Rust (1987) proceeds in three stages: first use $\ell^1$ to estimate $\theta_3$, then hold $\theta_3$ fixed and use $\ell^2$ to estimate $\theta$, and finally re-estimate everything jointly on $\ell^f$. The steps below correspond one to one to the script <code>ch07_dynamic_nfxp.py</code>: four outer steps and three inner steps.</p>
+
+    <div class="worked-example">
+      <div class="worked-title">The two loops of NFXP: four outer steps, three inner steps</div>
+
+      <div class="worked-step">Outer step 1: use $\ell^1$ to estimate the mileage transition</div>
+      <p>Count the shares of all observations that move up zero bins, one bin and two bins. These frequencies, which maximize $\ell^1$, are $\hat\theta_3$: a closed-form solution that never touches the fixed point.</p>
+
+      <div class="worked-step">Outer step 2: with $\hat\theta_3$ fixed, search over $\theta$ to maximize $\ell^2$</div>
+      <p>Starting from $(RC, \theta_{11}) = (10, 2)$, the quasi-Newton optimizer BFGS searches over $\theta$. Each time it proposes a candidate $\theta$ it calls the inner loop once, gets back $\ell^2$ and its gradient with respect to $\theta$, and then decides where to go next. It stops when every component of the gradient of the summed log-likelihood is at most $10^{-7}$ in absolute value, and the third step uses the same rule. When BFGS does not report convergence, there is a fallback criterion: the stopping point is also accepted if the largest absolute gradient component divided by the number of observations is at most $1.23 \times 10^{-9}$. If that fails too, the search restarts from the stopping point, at most three times, and if it still fails, at most 20 BHHH Newton steps polish the point before it is judged again. The stopping rule referred to in the simulation of Section 7.6 is this fallback criterion.</p>
+
+      <div class="worked-step">Outer step 3: search jointly over $(\theta, \theta_3)$ to maximize $\ell^f$</div>
+      <p>Starting from the estimates of the first two steps, all four parameters are searched together, with the transition probabilities rewritten in coordinates that keep them positive and summing to one (softmax). The $\ell^2$ part calls the inner loop once per evaluation, as before.</p>
+
+      <div class="worked-step">Outer step 4: BHHH standard errors</div>
+      <p>At the estimates from the third step, take each observation's score vector $s_{it}$, the gradient of $\ln P(d_{it}\mid x_{it}) + \ln f(x_{it}\mid x_{i,t-1}, d_{i,t-1})$ with respect to all parameters. The covariance matrix is estimated by the inverse of $\sum_{i,t} s_{it}\, s_{it}'$, the outer-product (BHHH) method. The NFXP that Rust (1994) describes also uses the outer product of scores, except that it first sums each bus's scores over its months and then takes the outer product. The scores of the $\ell^2$ part come from the gradient of the third inner step.</p>
+
+      <p>Each time the outer loop evaluates $\ell^2$, it runs through the three inner steps below at the current parameters.</p>
+
+      <div class="worked-step">Inner step 1: successive approximation, to get near the solution first</div>
+      <p>Start from a $\bar V$ of all zeros and repeat $\bar V \leftarrow \Gamma(\bar V)$. As the derivation box in Section 7.3 said, $\Gamma$ is a contraction mapping: each application shrinks the largest gap to the fixed point to at most $\beta$ times what it was, so successive approximation converges from any starting point, and each step is just one matrix-vector product. Its weakness lies in that same factor $\beta$: Rust (1987) uses a monthly discount factor of $\beta = 0.9999$. The slowest part is the error that is the same across all states. Add to every state of $\bar V$ the same constant $a$, and $\Gamma(\bar V)$ rises across the board by exactly $\beta a$, so this part of the error shrinks by only one ten-thousandth per step. The constant part is left for a Newton step to remove: the script looks only at the range of the residual $\bar V - \Gamma(\bar V)$ across states (maximum minus minimum), and moves on to the second inner step once that range is at most 0.01.</p>
+
+      <div class="worked-step">Inner step 2: Newton-Kantorovich, to remove the remaining error</div>
+      <p>Treat finding the fixed point as finding the zero of $\bar V - \Gamma(\bar V)$, and apply Newton's method to it. Each step first solves a linear system for the correction $\delta$, then subtracts it from $\bar V$:</p>
+      <div class="formula-box" style="margin:14px 0">
+        <div class="formula-title">One Newton-Kantorovich step</div>
+        <div class="formula-math">$$\big(I - \Gamma'(\bar V)\big)\, \delta = \bar V - \Gamma(\bar V), \qquad \bar V \leftarrow \bar V - \delta$$
+        $$\Gamma'(\bar V)_{x x'} = \beta \sum_{d} P(d\mid x)\, f(x'\mid x,d)$$</div>
+        <div class="formula-explain">
+          <table>
+            <tr><td>$\bar V - \Gamma(\bar V)$</td><td>Current residual, one component per mileage bin</td></tr>
+            <tr><td>$\Gamma'(\bar V)$</td><td>Derivative matrix of $\Gamma$ at the current $\bar V$: row $x$ is the next-period mileage distribution weighted by the current choice probabilities, times $\beta$, so every row sums to $\beta$</td></tr>
+            <tr><td>$I$</td><td>Identity matrix, of order equal to the number of mileage bins</td></tr>
+            <tr><td class="var-estimated">$P(d\mid x)$</td><td>Choice probabilities computed at the current $\bar V$</td></tr>
+            <tr><td class="var-estimated">$f(x'\mid x,d)$</td><td>Mileage transition, given by the current $\theta_3$</td></tr>
+            <tr><td class="var-researcher">$\beta$</td><td>Discount factor</td></tr>
+          </table>
+        </div>
+      </div>
+      <p>A Newton step solves a system whose order is the number of bins, so it costs more than a step of successive approximation; in exchange, near the solution the error shrinks roughly quadratically with each step, and the part of the error that is the same across states disappears entirely in a single Newton step (every row of $\Gamma'$ sums to $\beta$, so the solved $\delta$ equals exactly that constant). Successive approximation first, then Newton: this is precisely the hybrid algorithm that Rust (1994) recommends. He uses the McQueen-Porteus error bounds to decide when to switch; the script looks at the range of the residual instead. Newton steps continue until $\max_x |\bar V(x) - \Gamma(\bar V)(x)|$ is at most the inner tolerance $10^{-11}$. The inner loop of Rust (1987) also uses Newton-Kantorovich iteration.</p>
+
+      <div class="worked-step">Inner step 3: compute the choice probabilities, $\ell^2$ and the gradient</div>
+      <p style="margin-bottom:0">With the solved $\bar V$, compute $v_d(x)$ by the formulas of Section 7.3 and substitute them into the logit to get $P(d\mid x)$; summing $\ln P(d_{it}\mid x_{it})$ over the observations gives $\ell^2$. The gradient is computed in the same solve (the derivation is in the folded block of this section), which takes solving one more linear system with coefficient matrix $I - \Gamma'(\bar V)$. So for each evaluation of the likelihood and gradient in the outer loop, the inner loop solves the fixed point only once.</p>
+    </div>
+
+    <p>Compressed into one line, the round the outer loop makes for each candidate $\theta$ is the following flow:</p>
 
     <div class="pipeline-bar">
       <span class="pipe-step">Given a candidate $\theta$</span>
       <span class="pipe-arrow">→</span>
-      <span class="pipe-step here">Inner layer solves the $\bar V$ fixed point</span>
+      <span class="pipe-step here">Inner loop solves the $\bar V$ fixed point</span>
       <span class="pipe-arrow">→</span>
       <span class="pipe-step">Compute choice probabilities $P(d\mid x)$</span>
       <span class="pipe-arrow">→</span>
@@ -392,117 +474,280 @@
       <span class="pipe-step">Update $\theta$, return to start</span>
     </div>
 
-    <h3>MPEC: the fixed point as a constraint</h3>
+    <div class="figure">
+    <svg viewBox="0 0 720 380" role="img" aria-label="The two loops of NFXP: the dashed frame is the outer loop, which maximizes the likelihood over the parameters; the solid frame is the inner loop, which solves for the integrated value function by successive approximation and then Newton-Kantorovich, and then computes the likelihood and gradient and hands them back to the outer loop">
+      <defs>
+        <marker id="nfxpstep" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-axis)"></path></marker>
+        <marker id="nfxpouter" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-2)"></path></marker>
+        <marker id="nfxpinner" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" style="fill:var(--fig-1)"></path></marker>
+      </defs>
+      <rect x="16" y="14" width="688" height="352" rx="14" style="fill:none;stroke:var(--fig-2);stroke-width:1.6;stroke-dasharray:6 4"></rect>
+      <text x="34" y="38" class="lbl-s" style="fill:var(--fig-2);font-weight:700">Outer loop (dashed) · maximize the likelihood over the parameters</text>
 
-    <p>Su and Judd (2012) took a different tack. If the inner fixed point is the computational bottleneck, why solve it exactly, over and over, in an inner layer? Simply write the fixed-point equation itself as a set of equality constraints and hand it, together with the parameters, to a constrained optimizer. This is MPEC (mathematical programming with equilibrium constraints): the objective is the likelihood, the constraint is $\bar V = \Gamma(\bar V)$, the optimizer searches over $\theta$ and $\bar V$ jointly, and it only requires the constraint to hold at the optimum. It spares thousands upon thousands of exact fixed-point solves and is faster than NFXP on many problems, at the cost of needing a solver that can chew through large-scale constrained optimization. Whether MPEC is genuinely faster is not settled, however: how much faster depends on both the specific implementation and the problem size, and the point has long been debated. Iskhakov, Lee, Rust, Schjerning, and Seo (2016) redid this comparison and found that once the inner fixed point is solved by Newton-Kantorovich iteration, a well-implemented NFXP is often just as fast as MPEC. How to choose between the two turns more on implementation quality and the dimension of the fixed point than on any inherent speed advantage of the method itself.</p>
+      <rect x="40" y="58" width="180" height="46" rx="8" style="fill:var(--fig-2-soft);stroke:var(--fig-2);stroke-width:1.6"></rect>
+      <text x="130" y="78" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Candidate parameters</text>
+      <text x="130" y="95" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">θ (step 2) or (θ, θ₃) (step 3)</text>
+      <rect x="280" y="58" width="170" height="46" rx="8" style="fill:var(--fig-2-soft);stroke:var(--fig-2);stroke-width:1.6"></rect>
+      <text x="365" y="78" text-anchor="middle" class="ink lbl-s" style="font-weight:700">BFGS updates parameters</text>
+      <text x="365" y="95" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">gradient sets the next step</text>
+      <rect x="510" y="58" width="170" height="46" rx="8" style="fill:var(--fig-2-soft);stroke:var(--fig-2);stroke-width:1.6"></rect>
+      <text x="595" y="78" text-anchor="middle" class="ink lbl-s" style="font-weight:700">Likelihood and gradient</text>
+      <text x="595" y="95" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">ℓ² or ℓᶠ</text>
+      <line x1="508" y1="81" x2="454" y2="81" style="stroke:var(--fig-2);stroke-width:1.5" marker-end="url(#nfxpouter)"></line>
+      <line x1="278" y1="81" x2="224" y2="81" style="stroke:var(--fig-2);stroke-width:1.5" marker-end="url(#nfxpouter)"></line>
+      <text x="251" y="122" text-anchor="middle" class="lbl-s" style="fill:var(--fig-2);font-weight:700">not converged</text>
 
-    <h3>CCP: the Hotz-Miller inversion</h3>
+      <line x1="130" y1="104" x2="130" y2="144" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#nfxpstep)"></line>
+      <line x1="608" y1="180" x2="608" y2="108" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#nfxpstep)"></line>
 
-    <p>Hotz and Miller (1993) were bolder still, solving no fixed point at all, relying instead on an inversion theorem. Under Type I extreme value, the difference in choice-specific values can be inverted directly from the observed choice probabilities. Taking maintenance ($d=0$) as the baseline,</p>
+      <rect x="40" y="146" width="640" height="158" rx="10" style="fill:var(--fig-1-soft);stroke:var(--fig-1);stroke-width:1.6"></rect>
+      <text x="58" y="168" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Inner loop (solid) · given the parameters, solve <tspan style="text-decoration:overline">V</tspan> = Γ(<tspan style="text-decoration:overline">V</tspan>)</text>
 
-    <div class="formula-box">
-      <div class="formula-title">The Hotz-Miller inversion</div>
-      <div class="formula-math">$$v_d(x) - v_0(x) = \ln P(d\mid x) - \ln P(0\mid x)$$</div>
-      <div class="formula-explain">
-        <table>
-          <tr><td class="var-estimated">$v_d(x)-v_0(x)$</td><td>Difference in choice-specific values, an object internal to the model</td></tr>
-          <tr><td class="var-observed">$P(d\mid x)$</td><td>Conditional choice probability, estimable directly from data (the first stage)</td></tr>
-        </table>
-      </div>
+      <rect x="58" y="182" width="150" height="54" rx="8" class="bx"></rect>
+      <text x="133" y="204" text-anchor="middle" class="ink lbl-s" style="font-weight:700">① Successive approx.</text>
+      <text x="133" y="223" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)"><tspan style="text-decoration:overline">V</tspan> ← Γ(<tspan style="text-decoration:overline">V</tspan>)</text>
+      <rect x="296" y="182" width="180" height="54" rx="8" class="bx"></rect>
+      <text x="386" y="204" text-anchor="middle" class="ink lbl-s" style="font-weight:700">② Newton-Kantorovich</text>
+      <text x="386" y="223" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">(I − Γ′) δ = <tspan style="text-decoration:overline">V</tspan> − Γ(<tspan style="text-decoration:overline">V</tspan>)</text>
+      <rect x="552" y="182" width="112" height="54" rx="8" class="bx"></rect>
+      <text x="608" y="204" text-anchor="middle" class="ink lbl-s" style="font-weight:700">③ Get P(d | x)</text>
+      <text x="608" y="223" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">ℓ² and gradient</text>
+
+      <line x1="208" y1="209" x2="292" y2="209" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#nfxpstep)"></line>
+      <text x="250" y="200" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">range ≤ cutoff</text>
+      <line x1="476" y1="209" x2="548" y2="209" style="stroke:var(--fig-axis);stroke-width:1.4" marker-end="url(#nfxpstep)"></line>
+      <text x="512" y="200" text-anchor="middle" class="lbl-s" style="fill:var(--fig-axis)">resid. ≤ tol.</text>
+
+      <path d="M106,238 C96,276 170,276 160,240" style="fill:none;stroke:var(--fig-1);stroke-width:1.5" marker-end="url(#nfxpinner)"></path>
+      <text x="133" y="292" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">range &gt; cutoff · iterate again</text>
+      <path d="M359,238 C349,276 423,276 413,240" style="fill:none;stroke:var(--fig-1);stroke-width:1.5" marker-end="url(#nfxpinner)"></path>
+      <text x="386" y="292" text-anchor="middle" class="lbl-s" style="fill:var(--fig-1);font-weight:700">residual &gt; tolerance · one more step</text>
+
+      <text x="34" y="330" class="lbl-s" style="fill:var(--fig-axis)">Outer step 1 estimates θ₃ from frequencies, without the inner loop; steps 2 and 3 run it in full for every ℓ².</text>
+      <text x="34" y="350" class="lbl-s" style="fill:var(--fig-axis)">Once the outer loop converges, step 4 computes BHHH standard errors from the per-observation scores at the estimates.</text>
+    </svg>
+    <div class="figcaption"><span class="fig-label">Figure 7.3</span>The two loops of NFXP. The dashed frame is the outer loop: BFGS proposes candidate parameters, updates them once it gets back the likelihood and gradient, and goes around again if it has not converged. The solid frame is the inner loop: successive approximation first, then Newton-Kantorovich to solve $\bar V$ to within the tolerance, after which the likelihood and gradient are computed and handed back to the outer loop.</div>
     </div>
 
-    <p>This identity carries real weight: once the choice probabilities for each state are estimated from data (a nonparametric or flexible parametric method suffices for the first stage), the value difference is in hand at once, with no fixed point to solve. Check it against the numbers in 7.4: the identity holds exactly for the un-rounded choice probabilities, and $\ln\!\big(P(\text{replace})/P(\text{keep})\big)$ equals precisely $v_{\text{replace}} - v_{\text{keep}} = -12.43-(-8.08) = -4.35$ (computing on the rounded display values $0.0127/0.9873$ with a calculator gives about $-4.353$, the difference being only rounding). The second stage of CCP takes these inverted value differences to build a likelihood or moment conditions and estimate the utility parameters.</p>
+    <p>The computational cost of NFXP can therefore be stated plainly: the number of likelihood evaluations in the outer loop, times the time the inner loop takes to solve the fixed point once. When NFXP is called "slow," what is meant is that the second factor can be large, and the second factor depends on the inner solver. With successive approximation alone, the closer $\beta$ is to one, the more steps it takes; with successive approximation followed by Newton-Kantorovich, it takes only a stretch of successive approximation plus a few linear solves. Iteration counts and timings are in the run of Section 7.6.</p>
 
-    <p>There is a further clever construction that makes CCP even lighter, called <strong>finite dependence</strong>. The idea is ingenious: if the action sequences following different initial decisions are chosen carefully so that they converge to the same state distribution after a few periods, then the more distant future values cancel in pairs when differenced, and estimation needs only the choice probabilities a few periods ahead rather than chasing an entire infinitely long chain of values. This can sharply reduce the number of future-period CCPs that must be plugged in when constructing the value differences.</p>
+    <details>
+      <summary>Derivation: the gradient of the likelihood with respect to the parameters</summary>
+      <div class="detail-content">
+        <p>Denote all parameters by $\psi = (\theta, \theta_3)$. The difficulty in differentiating $\ell^2$ with respect to $\psi$ is that $\bar V$ also changes with $\psi$, and $\bar V$ has no closed form. The way out is to differentiate the fixed-point equation itself (implicit differentiation). Differentiating both sides of $\bar V(\psi) = \Gamma(\bar V(\psi); \psi)$ with respect to $\psi$ and rearranging gives</p>
+        <div class="table-scroll">$$\big(I - \Gamma'(\bar V)\big)\,\frac{\partial \bar V}{\partial \psi} = \frac{\partial \Gamma}{\partial \psi}$$</div>
+        <p>Here $\partial\Gamma/\partial\psi$ is the partial derivative, with $\bar V$ held fixed, of $\Gamma$ with respect to the parameters, which can be written down directly; the coefficient matrix on the left has the same form as the $I - \Gamma'(\bar V)$ in a Newton-Kantorovich step and only needs to be evaluated once more at the solved $\bar V$. Having solved for $\partial \bar V/\partial\psi$, differentiating $v_d(x) = u(x,d;\theta) + \beta \sum_{x'} f(x'\mid x,d;\theta_3)\, \bar V(x')$ term by term gives the derivatives of the choice-specific values. Finally, apply the derivative of the binary logit:</p>
+        <div class="table-scroll">$$\frac{\partial \ln P(d\mid x)}{\partial \psi} = \big(d - P(\text{replace}\mid x)\big)\,\frac{\partial\,\big[v_{\text{replace}}(x) - v_{\text{keep}}(x)\big]}{\partial \psi}$$</div>
+        <p>The $d$ in this expression follows the convention of Section 7.2: it equals one for replacement and zero for maintenance. The vector computed for each observation is the part of the score vector $s_{it}$ of the fourth outer step that comes from $\ell^2$; the $\theta_3$ components also add the derivative of $\ln f(x_{it}\mid x_{i,t-1}, d_{i,t-1})$. Rust (1987) points out that Newton-Kantorovich iteration yields the analytic derivatives of the fixed point with respect to the parameters as a by-product; Theorem 3.4 of Rust (1994) writes down a derivative formula of the same form using the implicit function theorem, and says that with it the derivatives of the likelihood are a matter of direct computation. The script's <code>_choice_terms</code> implements these three steps term by term.</p>
+      </div>
+    </details>
 
-    <p>Doing two-step estimation with CCP has one thing to watch: the first-stage choice probabilities are themselves estimated and carry sampling error; when computing standard errors at the second stage, the propagation of that error must be corrected for, or the inference will be overconfident.</p>
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      NFXP is a fixed point nested inside maximum likelihood: the outer loop maximizes the likelihood just as in estimating a logit, and for every likelihood evaluation the inner loop runs successive approximation and then Newton-Kantorovich to solve $\bar V$ to within the tolerance. Estimation proceeds in three stages: the transition parameters and the utility parameters are first estimated separately, then re-estimated jointly on the full likelihood, with BHHH standard errors. Whether NFXP is slow depends on the inner solver and the number of state bins.
+    </div>
 
-    <h3>NPL and unobserved heterogeneity</h3>
+    <!-- ============================================ -->
+    <h2 id="rust-replication">7.6 A Real Run on Rust's Data</h2>
 
-    <p>The nested pseudo-likelihood (NPL) of Aguirregabiria and Mira (2002) sits right between the exactness of NFXP and the speed of CCP. Starting from an initial set of CCPs, it iterates round by round, updating values and choice probabilities and drawing a little closer to the fixed point each turn, borrowing CCP's speed without giving up the precision of approaching the full solution.</p>
+    <p>Here the algorithm of Section 7.5 meets the data Rust (1987) used. The data are the monthly records of four bus groups that Rust released publicly, 104 buses in all, with one record per bus per month giving the cumulative mileage since the last replacement and whether the engine was replaced in the previous month. Dropping each bus's first month leaves 8,156 bus-month observations, in 60 of which the engine was replaced. Following Rust (1987), mileage is binned at 5,000 miles per bin: this chapter divides the cumulative mileage since replacement by 5,000 and rounds up to get the bin, and the state $x$ equals the bin minus one; whether the engine was replaced in a given month is read from the previous-month replacement flag in the next record.</p>
 
-    <p>One more step toward reality and we must face unobserved heterogeneity: different users may simply differ in preferences or switching costs, and the researcher cannot see those differences. Arcidiacono and Miller (2011) fuse the CCP method with the EM algorithm, allowing discrete unobserved types and using expectation-maximization to alternate between "weighting the types" and "estimating parameters given a type," holding on to CCP's computational advantage while capturing the persistent heterogeneity that lingers in a panel. This step matters especially for platform data, because separating switching costs from stable preferences (the problem in 7.1) rests on it.</p>
+    <p>Below is the core of the script's inner solve and choice likelihood, with omissions marked <code># ...</code>. <code>bellman</code> is the $\Gamma$ of Section 7.3 (under the mean-zero convention, without $\gamma$) and also returns the replacement probability. The first loop of <code>solve_fixed_point</code> does successive approximation and breaks out once the range of the residual (<code>np.ptp</code>) is at most the threshold; the second loop does Newton-Kantorovich, solving one linear system per step. <code>_choice_terms</code> uses the solved $\bar V$ to compute $v_{\text{replace}} - v_{\text{keep}}$ and substitutes it into the logit to get each observation's $\ln P(d\mid x)$.</p>
+
+    <pre><code>def bellman(Vbar, u_keep, u_replace, P, beta):
+# ...
+    EV = P @ Vbar
+    v_keep = u_keep + beta * EV
+    v_replace = u_replace + beta * EV[0]
+    return np.logaddexp(v_keep, v_replace), expit(v_replace - v_keep)
+# ...
+def solve_fixed_point(theta, p, beta=BETA, n=N_STATES, method="poly", tol=1e-10,
+                      max_sa=1_000_000, max_nk=50):
+# ...
+    Vbar = np.zeros(n)
+    GV, p_replace = bellman(Vbar, u_keep, u_replace, P, beta)
+    resid = np.max(np.abs(Vbar - GV))
+    n_sa = 0
+    while resid &gt; tol:
+        if method == "poly" and np.ptp(Vbar - GV) &lt;= NK_SWITCH_SPAN:
+            break
+# ...
+        Vbar = GV
+        n_sa += 1
+        GV, p_replace = bellman(Vbar, u_keep, u_replace, P, beta)
+        resid = np.max(np.abs(Vbar - GV))
+
+    n_nk = 0
+    while resid &gt; tol:
+# ...
+        step_matrix = np.eye(n) - bellman_derivative(p_replace, P, beta)
+        Vbar = Vbar - np.linalg.solve(step_matrix, Vbar - GV)
+        n_nk += 1
+        GV, p_replace = bellman(Vbar, u_keep, u_replace, P, beta)
+        resid = np.max(np.abs(Vbar - GV))
+# ...
+def _choice_terms(theta, p, beta, n, x, d, grad, inner_tol=None):
+# ...
+    RC, theta11 = theta
+    tol = INNER_TOL if inner_tol is None else inner_tol
+    fp = solve_fixed_point(theta, p, beta=beta, n=n, method="poly", tol=tol)
+    P = transition_matrix(p, n)
+    states = np.arange(n)
+    EV = P @ fp.Vbar
+    diff = -RC + COST_SCALE * theta11 * states + beta * (EV[0] - EV)   # v_replace - v_keep
+    z = diff[x]
+    ll_i = d * log_expit(z) + (1.0 - d) * log_expit(-z)</code></pre>
+
+    <p>The full script is <code>ch07_dynamic_nfxp.py</code>; it computes the gradient, the three-stage estimation, the BHHH standard errors and every number in this section.</p>
+
+    <p>The table below sets the script's estimates from its two later stages beside Table IX of Rust (1987). The second stage holds $\theta_3$ at the first-stage frequencies and uses $\ell^2$ alone to estimate $(RC, \theta_{11})$; the third stage re-estimates jointly on $\ell^f$, and what Table IX reports is exactly the maximum of the full likelihood.</p>
 
     <div class="table-scroll">
     <table>
       <thead>
-        <tr><th>Method</th><th>Core approach</th><th>Computational cost</th><th>Solves a fixed point?</th><th>Reliance on distributional assumptions</th><th>Representative reference</th></tr>
+        <tr><th>Parameter</th><th>This chapter's script: second stage</th><th>This chapter's script: third stage</th><th>Rust (1987): Table IX</th></tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>NFXP</strong></td>
-          <td>Outer MLE searches $\theta$, inner layer solves a fixed point at every step</td>
-          <td>High (naive inner iteration) / medium (Newton-Kantorovich)</td>
-          <td>Yes, solved at every step</td>
-          <td>High (the likelihood depends entirely on Type I extreme value)</td>
-          <td>Rust (1987)</td>
+          <td>$RC$</td>
+          <td>9.75569 (1.2266)</td>
+          <td>9.75577 (1.2266)</td>
+          <td>9.7558 (1.227)</td>
         </tr>
         <tr>
-          <td><strong>MPEC</strong></td>
-          <td>Hands the fixed-point equation to the optimizer as a constraint</td>
-          <td>Medium</td>
-          <td>Satisfied only at the optimum</td>
-          <td>High</td>
-          <td>Su &amp; Judd (2012)</td>
+          <td>$\theta_{11}$</td>
+          <td>2.627645 (0.6173)</td>
+          <td>2.62755 (0.6175)</td>
+          <td>2.6275 (0.618)</td>
         </tr>
         <tr>
-          <td><strong>CCP</strong></td>
-          <td>Inverts value differences from observed choice probabilities, no fixed point</td>
-          <td>Low</td>
-          <td>No</td>
-          <td>Medium at the first stage (can be nonparametric) / high at the second stage (the inversion pins down the extreme-value distribution)</td>
-          <td>Hotz &amp; Miller (1993)</td>
+          <td>$\theta_{30}$</td>
+          <td>0.348946 (n/a)</td>
+          <td>0.34900 (0.00528)</td>
+          <td>0.3489 (0.0052)</td>
         </tr>
         <tr>
-          <td><strong>NPL</strong></td>
-          <td>Iterates from an initial CCP toward the fixed point</td>
-          <td>Medium-low</td>
-          <td>Approximate, need not be exact</td>
-          <td>Medium</td>
-          <td>Aguirregabiria &amp; Mira (2002)</td>
+          <td>$\theta_{31}$</td>
+          <td>0.63916 (n/a)</td>
+          <td>0.63911 (0.00532)</td>
+          <td>0.6394 (0.0053)</td>
         </tr>
         <tr>
-          <td><strong>CCP + unobserved types</strong></td>
-          <td>CCP combined with EM, accommodating discrete unobserved heterogeneity</td>
-          <td>Medium</td>
-          <td>No</td>
-          <td>Medium</td>
-          <td>Arcidiacono &amp; Miller (2011)</td>
+          <td>Full likelihood $\ell^f$</td>
+          <td>−6059.8436</td>
+          <td>−6059.8436</td>
+          <td>−6055.250</td>
         </tr>
+        <tr>
+          <td>Partial likelihood $\ell^2$</td>
+          <td>−300.2482</td>
+          <td>−300.2481</td>
+          <td>−300.250 (Table VIII)</td>
+        </tr>
+        <tr><td>Observations (bus-months)</td><td>8,156</td><td>8,156</td><td>8,156</td></tr>
       </tbody>
     </table>
     </div>
 
+    <p>Standard errors are in parentheses. The script's numbers show one more digit than the original table, so that one can see whether they match once rounded; the second-stage $\theta_{11}$ and $\theta_{30}$ show two more digits, to rule out errors from rounding twice. The second-stage standard errors treat $\theta_3$ as known, and that stage gives no standard errors for $\theta_{30}$ and $\theta_{31}$; these cells are marked n/a. The original-table value in the partial-likelihood row is taken from Table VIII of Rust (1987) (linear cost, $\beta = 0.9999$).</p>
+
+    <p>Comparing cell by cell at the number of digits the original table prints, what matches is the third-stage $RC$, the number of observations, and the standard errors of $RC$, $\theta_{11}$ and $\theta_{31}$. $\theta_{11}$ is 2.62755, which rounds to 2.6276 at four decimal places, while the original table prints 2.6275; the partial likelihood is −300.248 against the table's −300.250; the standard error of $\theta_{30}$ rounds to 0.0053, while the table prints 0.0052. All three differ in the last digit, and where these differences come from has not been established. The discrepancies in $\theta_{30}$, $\theta_{31}$ and the full likelihood come from the mileage-transition part.</p>
+
+    <p>The full likelihood is the sum of $\ell^1$ and $\ell^2$. $\ell^2$ differs only in the last digit, but the script's transition part $\ell^1$ is −5759.595, whereas subtracting Table VIII's partial likelihood from the table's full likelihood implies −5755.000; nearly the whole gap in the full likelihood lies here. $\ell^1$ depends only on the counts of the three kinds of monthly increment (zero, one and two bins), which the script counts as 2846, 5213 and 97; of the 8,156 increments, 2 are classified differently from the original table. This chapter rounds up, so a reading that is an exact multiple of 5,000 miles falls into the lower bin. Two readings lie on a bin boundary and, if moved, would produce the original table's counts: moving either of them up by one mile changes the counts to 2845, 5215 and 96, which are exactly the counts that, in the $\beta = 0$ column of Table IX, lie behind $\theta_{30} = 0.3488$ and $\theta_{31} = 0.6394$. Re-estimated with the same script, $\theta_{30}$ and $\theta_{31}$ reach the original table's digits and the full likelihood is −6055.249, while $\theta_{11}$, the partial likelihood and the standard error of $\theta_{30}$ still differ in the last digit. The paper does not explain how such readings are binned, so there is no way to tell which of the two it is, and this chapter does not change its binning rule to match the original table.</p>
+
+    <p>Rust (1987) does not state which covariance estimator his standard errors use. The script uses the outer product of scores (BHHH) from the fourth outer step in Section 7.5, and the standard errors of $RC$ and $\theta_{11}$ both match to the original table's digits; with the inverse of the negative Hessian instead, these two standard errors are 0.9015 and 0.4716, about a quarter smaller.</p>
+
+    <p>Re-estimating with $\beta$ fixed at 0 gives the myopic model of Section 7.3. The third stage yields $RC = 7.3055$ (0.5067) and $\theta_{11} = 70.2768$ (10.750), against the original table's 7.3055 and 70.2769, so $\theta_{11}$ differs in the last digit. The maintenance-cost slope has to be more than twenty times larger before the myopic model can explain the observed replacements. Twice the difference between the two models' full likelihoods is the likelihood-ratio statistic LR = 12.783, against the table's 12.782; the myopic model's full likelihood falls below the table's by the same amount as at $\beta = 0.9999$, so the difference in the transition part cancels in the subtraction. Under the $\chi^2$ distribution with one degree of freedom, the tail probability of LR is 0.000350, and the myopic model is rejected. Table IX of Rust (1987) prints this cell as 0.0035, an order of magnitude away from the $\chi^2$ tail probability; the marginal significance levels printed in the table's other two columns both agree with the $\chi^2$ distribution.</p>
+
+    <p>The difference between the two inner solvers can be seen by solving the fixed point once with each, at the third-stage estimates and under the same tolerance $10^{-11}$:</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Inner solver</th><th>Successive-approximation steps</th><th>Newton-Kantorovich steps</th><th>Final residual</th><th>Seconds (one run on this machine)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Successive approximation only</td><td>233,918</td><td>—</td><td>$9.78 \times 10^{-12}$</td><td>0.926</td></tr>
+        <tr><td>Successive approximation, then Newton-Kantorovich</td><td>167</td><td>3</td><td>$4.55 \times 10^{-13}$</td><td>0.00116</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Successive approximation alone takes more than two hundred thousand steps, because the part of the error that is the same across states, discussed in Section 7.5, shrinks by only one ten-thousandth per step; the hybrid solver reaches the switching threshold after 167 steps and then uses three Newton steps to bring the residual below the tolerance. The replacement probabilities computed by the two solvers differ by at most $1.68 \times 10^{-13}$. The seconds change from run to run; the step counts do not. The $\beta = 0.9999$ estimation evaluated the likelihood 55 times in all across the second and third stages, each time solving the fixed point once with the hybrid solver; MPEC's approach and timing on the same data are in Section 7.7.</p>
+
+    <p><span class="demo-badge">illustrative data</span>Whether the estimator recovers the true parameters has to be checked on data whose true values are known. The script generates 100 panels from the model, each with 500 buses and 120 months, that is, 60,000 bus-months, with $\beta$ still at 0.9999; each panel runs through all three stages from the same starting point. The table below gives statistics over the 97 replications accepted by the stopping rule (Section 7.5), 53 of which were accepted at the third stage under the fallback criterion.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th>True value</th><th>Mean of the estimates</th><th>Standard deviation of the estimates</th><th>RMSE</th><th>Mean BHHH standard error</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Replacement cost $RC$</td><td>10</td><td>10.032</td><td>0.340</td><td>0.340</td><td>0.330</td></tr>
+        <tr><td>Maintenance-cost slope $\theta_{11}$</td><td>2.5</td><td>2.509</td><td>0.158</td><td>0.158</td><td>0.149</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Both means are less than a tenth of a standard deviation away from the true values, and the mean BHHH standard error is also close to the standard deviation of the estimates across replications. Another 3 replications had their stopping points rejected by the script's stopping rule: the rule looks at the size of the raw gradient, yet these three stopping points were in fact already close to the likelihood maximum, and the farthest of them, measured by the length of one BHHH Newton step, was only $2.22 \times 10^{-6}$ standard errors away. Counting all 100 replications, the two means are 10.036 and 2.512. How many replications were accepted depends on how the stopping rule is written, and that count cannot be used to measure whether the estimator is reliable.</p>
+
     <div class="takeaway-box">
       <div class="box-title">Bottom Line</div>
-      The through-line of these methods is "whether a fixed point must be solved at every step." NFXP is exact but slow, MPEC trades constraints for speed, and CCP relies on $v_d - v_0 = \ln(p_d/p_0)$ to reduce dynamic estimation to a string of logits with correction terms. Logit is already a familiar tool, so between CCP and dynamic estimation lies nothing more than a first-stage choice probability.
+      On Rust's data, the script's $RC$ and three standard errors reach the original table's digits, $\theta_{11}$ and the partial likelihood differ only in the last digit, and the difference in the full likelihood comes almost entirely from a mileage reading that falls on a bin boundary; the myopic model is rejected by the likelihood-ratio test. With successive approximation followed by Newton-Kantorovich in the inner loop, the step count drops from more than two hundred thousand to a little over a hundred plus three Newton steps; on simulated data, NFXP recovers the true parameters.
     </div>
 
     <!-- ============================================ -->
-    <h2 id="beta-identification">7.6 The Identification Problem for β</h2>
+    <h2 id="mpec">7.7 MPEC: The Fixed Point as a Constraint</h2>
 
-    <p>The discount factor $\beta$ is equally part of the model. The most natural thought is this: if $RC$ can be estimated, then hand $\beta$ to maximum likelihood as well and let the data speak. But Rust did no such thing; he pinned $\beta$ firmly at 0.9999 and simply did not estimate it. This was not for computational convenience but because the identification conditions flatly refuse. What this section spells out is exactly this "why $\beta$ cannot be estimated," the most representative identification difficulty in the chapter.</p>
+    <p>Su and Judd (2012) took a different tack. Since the inner fixed point is the computational bottleneck, why solve it exactly, over and over, in the inner loop? Simply write the fixed-point equation itself as a set of equality constraints and hand it, together with the parameters, to a constrained optimizer. This is MPEC (mathematical programming with equilibrium constraints): the objective is the likelihood, the constraint is $\bar V = \Gamma(\bar V)$, the optimizer searches over $\theta$ and $\bar V$ jointly, and it only requires the constraint to hold at the optimum. It spares thousands upon thousands of exact fixed-point solves and is faster than NFXP on many problems, at the cost of needing a solver that can chew through large-scale constrained optimization. Whether MPEC is genuinely faster is not settled, however: how much faster depends on both the specific implementation and the problem size, and the point has long been debated. Iskhakov, Lee, Rust, Schjerning, and Seo (2016) redid this comparison and found that once the inner fixed point is solved by Newton-Kantorovich iteration, a well-implemented NFXP is often just as fast as MPEC. How to choose between the two turns more on implementation quality and the dimension of the fixed point than on any inherent speed advantage of the method itself.</p>
 
-    <div class="intuition-box">
-      <div class="box-title">Intuition: two Zurchers who look exactly alike</div>
-      Picture two maintenance superintendents, both fonder than their peers of replacing engines early, but for different reasons. The first is unusually patient (large $\beta$) and puts special weight on the long-run payoff that "replacing early dodges high future maintenance cost." The second finds replacement genuinely cheap in his shop (small $RC$), so it already pays off in the current period. The trouble is that the data record only the one action, "replace or not," and the two men's actions look exactly the same. From behavior alone you cannot tell whether someone replaces early "because he is patient" or "because replacement is cheap." It is like seeing only a total expenditure and being unable to guess whether the unit price was high or the quantity large.
+    <p>The NFXP of Section 7.6 solves the fixed point once for every likelihood evaluation; MPEC takes a different road, and the estimates should be the same, which we check below on the same data. The script's <code>estimate_mpec</code> follows the formulation of Su and Judd (2012) and rewrites the second outer step of Section 7.5 as the constrained optimization problem below.</p>
+
+    <div class="formula-box">
+      <div class="formula-title">MPEC: maximum likelihood with the Bellman equation as a constraint</div>
+      <div class="formula-math">$$\begin{aligned} &\max_{RC,\ \theta_{11},\ \bar V}\ \ell^2(\theta, \bar V) \\ &\text{s.t.}\quad \bar V = \Gamma(\bar V;\theta) \end{aligned}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$\theta = (RC, \theta_{11})$</td><td>Utility parameters, to be estimated</td></tr>
+          <tr><td class="var-estimated">$\bar V$</td><td>One component per mileage bin, handed to the optimizer to search over together with $\theta$</td></tr>
+          <tr><td class="var-estimated">$\theta_3$</td><td>Fixed at the estimate from the first outer step (the frequencies)</td></tr>
+          <tr><td class="var-researcher">$\beta$</td><td>Fixed by the researcher, $\beta = 0.9999$</td></tr>
+          <tr><td>$\ell^2(\theta, \bar V)$</td><td>Partial likelihood of the choices, computed directly from the current $\bar V$ without solving the fixed point</td></tr>
+          <tr><td>$\bar V = \Gamma(\bar V;\theta)$</td><td>The Bellman equation of Section 7.3, one equality constraint per mileage bin</td></tr>
+        </table>
+      </div>
     </div>
 
-    <p>In the language of identification: $\beta$ and the replacement cost $RC$ are nearly collinear, both push in the same direction on "whether to replace early," and no variation in the data pries them apart. Rust offered a very direct piece of evidence: moving $\beta$ from 0.98 all the way to 0.9999 and on to 0.99999 leaves the likelihood value and the other parameters almost unmoved, and the information matrix at the estimate is nearly singular. Magnac and Thesmar (2002) put it beyond doubt: given choice probabilities and state transitions, per-period utility can be identified at most up to "first fixing a $\beta$, then choosing a normalization," and $\beta$ itself is nonparametrically unidentified in the standard setup.</p>
+    <p>In the myopic model, $\ell^2$ does not depend on $\bar V$, and MPEC reduces to the binary logit of Section 7.3. The script works in three steps:</p>
+    <ol>
+      <li>Write it as a constrained problem: the inputs are $\theta_3$ and $\beta$, the decision variables are the two parameters plus the 90 components of $\bar V$, and the constraints are 90 equalities.</li>
+      <li>Hand it to the solver: SciPy's SLSQP (sequential quadratic programming), with analytic expressions for both the gradient of the objective and the Jacobian of the constraints; the block of the Jacobian with respect to $\bar V$ is exactly the $I - \Gamma'(\bar V)$ of the Newton step in Section 7.5. The level that all bins of $\bar V$ share becomes very large as $\beta$ approaches one, so the script has the optimizer search over this common level separately from each bin's difference relative to bin zero.</li>
+      <li>Search from the starting point to the stopping point: the starting point is the same as in the second stage of NFXP, $(RC, \theta_{11}) = (10, 2)$ with $\bar V$ all zeros; the search stops once the objective changes by at most $10^{-10}$ between two iterations, and outputs the estimate of $\theta$ and a $\bar V$ that satisfies the constraints.</li>
+    </ol>
+    <p>The table below sets the two approaches side by side, with the same data, the same $\theta_3$ and the same starting point.</p>
 
-    <p>Walking through the three identification questions makes $\beta$'s predicament plain at a glance. What exactly are we trying to estimate? $\beta$, that is, how much the decision-maker cares about the future. Which variation lets us pick it out on its own? We need a very particular kind: some state variable that influences the decision only through future payoffs while not touching current-period payoffs at all. Such an "only through future payoffs, never entering current payoffs" specification is called an <strong>exclusion restriction</strong>, and a state variable that satisfies it becomes the lever for identifying $\beta$; it manufactures a disturbance that "stirs the future without disturbing the present," which is exactly what pries apart "how patient" and "how expensive in the current period." The ideal experiment looks roughly like this: find a variable that changes how fast future mileage grows while not touching current maintenance cost in the slightest, so that the behavioral change it induces can only be attributed to how much the user weights the future, and $\beta$ is thereby identified. Conversely, when does it fail? As long as no such variable can be found, $\beta$ stays tangled up with $RC$, and the likelihood is nearly flat in $\beta$: pick any $\beta$, pair it with a correspondingly adjusted $RC$, and the data fit equally well, so the point estimate has nowhere to settle. In practice such exclusion variables are often nowhere to be found however hard you look, and this is the real reason most papers simply fix $\beta$.</p>
-
-    <div class="warn-box">
-      <div class="box-title">Pitfall: reporting an "estimated β" without an identification argument</div>
-      <p style="margin-bottom:0">If a paper claims to have estimated the discount factor but cannot say which "affects the future, not current payoffs" variable is identifying it, then the point estimate is a castle in the air, and the reader has no way to judge which slice of data variation it rests on. The safe default is to fix $\beta$, run a sensitivity analysis over a few reasonable values, and make clear whether the main conclusion moves with $\beta$. That said, to be precise, the inability to point-estimate $\beta$ does not mean the data know nothing about discounting: Rust used a likelihood-ratio test to compare $\beta=0$ against $\beta=0.9999$, with a statistic of 12.78 and marginal significance of 0.0035, cleanly <strong>rejecting the myopic model</strong>. The data can determine that "this person is by no means fully myopic" while unable to determine "just how patient he is."</p>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Quantity</th><th>NFXP, second stage</th><th>MPEC</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>$RC$</td><td>9.755691</td><td>9.755691</td></tr>
+        <tr><td>$\theta_{11}$</td><td>2.627645</td><td>2.627645</td></tr>
+        <tr><td>Partial likelihood $\ell^2$</td><td>−300.248239</td><td>−300.248239</td></tr>
+        <tr><td>Largest residual $\max_x |\bar V(x) - \Gamma(\bar V)(x)|$</td><td>$6.82 \times 10^{-13}$</td><td>$6.82 \times 10^{-13}$</td></tr>
+        <tr><td>Optimizer iterations</td><td>9</td><td>17</td></tr>
+        <tr><td>Seconds (one run on this machine)</td><td>0.064</td><td>0.0072</td></tr>
+      </tbody>
+    </table>
     </div>
 
-    <p>Fixing $\beta$ is the first gate dynamic identification must pass; there is a second, equally easy to overlook: the absolute level of utility must also be pinned down by a normalization. Choice probabilities recognize only differences in utility, so in each state a baseline action must be chosen and its per-period utility set to zero, giving the other actions a reference. This step is indispensable and is done every day in static models too, most commonly by normalizing the outside option's utility to zero. What genuinely calls for a second thought is whether that static "outside-option utility = 0" carries over unchanged to a dynamic model. The answer is not to be taken for granted. A static setup is independent across periods, and the normalization cancels within the current period without a trace; in a dynamic setup, the zeroed-out utility propagates forward through the value function, so it is no longer an inconsequential bookkeeping convention but a specification with real consequences, and a different choice of normalization can change the counterfactual conclusions.</p>
+    <p>The two approaches agree on $RC$, $\theta_{11}$ and the partial likelihood to the six decimal places printed. In the residual row, NFXP takes the largest residual over the inner solves of its second stage, and MPEC takes the constraint residual at its stopping point. The iteration counts cannot be compared directly: NFXP's 9 are iterations of the outer BFGS, and its second stage evaluated the likelihood 45 times, solving the fixed point each time, for a combined 7,533 steps of successive approximation and 135 Newton-Kantorovich steps in the inner loop; MPEC's 17 iterations solve no fixed point at all. In this one run on this machine, MPEC took about one ninth of the time of NFXP's second stage. That ratio comes from a single run and cannot be extended into a general conclusion.</p>
 
-    <p>Here two kinds of normalization must be told apart. Rust's $c(0)=0$ belongs to the harmless kind: it merely takes the zero-mileage-bin maintenance cost as a baseline, a location normalization within a single state in a single period, and canceling it out is just canceling it out, leaving the future untouched. The kind to watch out for is another: pressing some action's per-period utility to zero uniformly across all states. This remains harmless in a static model ($T=1$), an important exception; but once there are multiple periods, that action's per-period utility accumulates through the value function into each state's future value, and forcing it to zero quietly rewrites those future values, so counterfactuals that depend on them are duly skewed. Magnac and Thesmar (2002) already pointed out that per-period utility is identified at most up to "first fixing $\beta$, then fixing a normalization"; Kalouptsidi, Scott, and Souza-Rodrigues (2021) go further, showing that it is exactly this kind of cross-state utility normalization that renders some counterfactuals unidentified. The safe practice is to bring every normalization in a dynamic model into the open and think through which way it pushes the conclusions, rather than importing the old static habit wholesale.</p>
+    <p>The "thousands upon thousands" mentioned at the start of this section is the order of magnitude in large problems; on these 90-bin data, the second stage of NFXP solved the fixed point only 45 times.</p>
 
     <!-- ============================================ -->
-    <h2 id="counterfactuals">7.7 Counterfactuals</h2>
+    <h2 id="counterfactuals">7.8 Counterfactuals</h2>
 
     <p>Once the primitives are estimated, the dynamic model's real payoff arrives: counterfactuals. The counterfactual Rust himself ran is a model of the genre: he wanted to know what the implied demand curve for engine replacement looks like, more concretely, how the long-run annual number of replacements moves as the replacement cost $RC$ varies up and down.</p>
 
@@ -514,40 +759,48 @@
     </ol>
     <p>Stringing together the replacement counts computed under different $RC$ values gives a replacement demand curve $d(RC)$ built from the bottom up. This curve is not regressed directly from data but re-solved from the estimated preferences, state transition, and optimal decision rule. The model can therefore deliver predictions for an $RC$ that was never implemented, but whether those predictions are credible depends on whether preferences and technology stay stable under the policy change, and on whether the functional form is still appropriate beyond the support of the data.</p>
 
-    <p>It is on this curve that the dynamic and myopic models part ways. The myopic model's ($\beta=0$) demand curve is far more sensitive to replacement cost: it overstates demand when cost is low and understates it when cost is high, the whole curve steep and abrupt. The dynamic model's curve is much gentler, because forward-looking users spread a cost change across the entire future path, so their response is naturally more muted.</p>
+    <p>It is on this curve that the dynamic and myopic models part ways. In Rust's (1987) original figure, the myopic model's ($\beta=0$) demand curve is far more sensitive to replacement cost: it overstates demand when cost is low and understates it when cost is high. The dynamic model's curve is much gentler, because forward-looking users spread a cost change across the entire future path, so their response is naturally more muted.</p>
 
     <p>That the two curves meet near the true cost point is no coincidence. Both models are fit on the same data and must roughly reproduce the true replacement behavior at the observed cost level, so the real divergence hides in the cost range the data do not cover. This comparison also illustrates one thing: a reduced-form regression alone, regressing replacement counts directly on cost, cannot reliably identify the stretch of the demand curve beyond the data's support, because such an approach has no means of distinguishing dynamic from myopic.</p>
 
     <div class="info-box">
       <div class="box-title">Fit check: can the solved equilibrium reproduce the data</div>
-      <p style="margin-bottom:0">Whether a counterfactual can be trusted rests first on a bottom line: the model must be able to reproduce the world it was estimated on. Rust reports that the equilibrium distribution predicts an average mileage at replacement of <strong>287,892 miles</strong> against an actual 257,336, and an average mileage when not replaced of <strong>159,305 miles</strong> predicted against an actual 134,862, both in a reasonable range. The implied replacement hazard also squares with intuition: the dynamic setup yields a hazard that rises gently and caps at about <strong>7%</strong> at 450,000 miles, whereas the myopic setup lets the hazard shoot past 20%, plainly unreasonable. To be clear, the myopic and dynamic cases here each re-estimate their own parameters, and the myopic model has to push the maintenance-cost slope to an extreme to fit at all, which is what makes its high-mileage hazard overtake the dynamic one; this is not the same comparison as the "forward-looking replaces more everywhere" of Figure 7.2 in Section 7.3, which fixes the utility parameters and compares behavior only, so the two rest on different assumptions and do not conflict. Only when equilibrium behavior matches the data does the counterfactual stand.</p>
+      <p style="margin-bottom:0">Whether a counterfactual can be trusted rests first on a bottom line: the model must be able to reproduce the world it was estimated on. Rust reports that the equilibrium distribution predicts an average mileage at replacement of <strong>287,892 miles</strong> against an actual 257,336 miles, and an average mileage when not replaced of 159,305 miles predicted against an actual 134,862 miles, both in a reasonable range. The implied replacement hazard also squares with intuition: the dynamic setup yields a hazard that rises gently and caps at about 7% at 450,000 miles, whereas the myopic setup lets the hazard shoot past 20%, plainly unreasonable. To be clear, the myopic and dynamic cases here each re-estimate their own parameters, and the myopic model has to push the maintenance-cost slope to an extreme to fit at all, which is what makes its high-mileage hazard overtake the dynamic one; this is not the same comparison as the "forward-looking replaces more everywhere" of Figure 7.2 in Section 7.3, which fixes the utility parameters and compares behavior only, so the two rest on different assumptions and do not conflict. Only when equilibrium behavior matches the data does the counterfactual stand.</p>
     </div>
+
+    <h3 id="cf-recompute">Recomputing the demand curve with the estimates of Section 7.6</h3>
+
+    <p>Run the three steps from the start of this section with the third-stage estimates of Section 7.6, the dynamic model ($\beta = 0.9999$) and the myopic model ($\beta = 0$) each using its own estimates. First, set $RC$ to between 0.25 and 2 times each model's own estimate, leaving everything else unchanged; second, for each $RC$, re-solve the fixed point with the inner loop of Section 7.5; third, find the stationary distribution $\pi$ of the controlled process (a bus whose engine has been replaced moves on as from bin zero), and demand is $\sum_x \pi(x) P(\text{replace}\mid x)$ converted into replacements per bus per year.</p>
+
+    <div class="figure">
+<svg viewBox="0 0 700 322" role="img" aria-label="Annual replacement demand as the replacement cost varies: dynamic model (β=0.9999) and myopic model (β=0), log-log scales, with the horizontal axis showing the replacement cost as a multiple of each model&#39;s own estimate">
+  <line class="gr dash" x1="64" y1="280.0" x2="660" y2="280.0"></line><text x="56" y="284.0" text-anchor="end" class="mut lbl-s">0.002</text><line class="gr dash" x1="64" y1="230.6" x2="660" y2="230.6"></line><text x="56" y="234.6" text-anchor="end" class="mut lbl-s">0.01</text><line class="gr dash" x1="64" y1="160.0" x2="660" y2="160.0"></line><text x="56" y="164.0" text-anchor="end" class="mut lbl-s">0.1</text><line class="gr dash" x1="64" y1="89.4" x2="660" y2="89.4"></line><text x="56" y="93.4" text-anchor="end" class="mut lbl-s">1</text><line class="gr dash" x1="64" y1="40.0" x2="660" y2="40.0"></line><text x="56" y="44.0" text-anchor="end" class="mut lbl-s">5</text>
+  <line class="gr" x1="461.3" y1="40" x2="461.3" y2="280"></line>
+  <text x="64.0" y="298" text-anchor="middle" class="mut lbl-s">0.25</text><text x="262.7" y="298" text-anchor="middle" class="mut lbl-s">0.5</text><text x="461.3" y="298" text-anchor="middle" class="mut lbl-s">1</text><text x="577.5" y="298" text-anchor="middle" class="mut lbl-s">1.5</text><text x="660.0" y="298" text-anchor="middle" class="mut lbl-s">2</text>
+  <line class="ax" x1="64" y1="280" x2="660" y2="280"></line>
+  <line class="ax" x1="64" y1="34" x2="64" y2="280"></line>
+  <polyline data-series="dynamic" points="64.0,85.8 116.3,95.9 160.4,104.7 198.7,112.1 232.5,118.3 262.7,123.4 290.0,127.7 314.9,131.4 337.9,134.5 359.1,137.1 378.9,139.5 397.4,141.5 414.8,143.4 431.1,145.0 446.6,146.6 461.3,147.9 475.3,149.2 488.7,150.4 501.4,151.6 513.6,152.6 525.3,153.7 536.5,154.7 547.3,155.7 557.8,156.6 567.8,157.6 577.5,158.6 586.9,159.6 596.0,160.7" style="fill:none;stroke:var(--fig-1);stroke-width:2.5"></polyline>
+  <polyline data-series="dynamic" points="596.0,160.7 604.9,161.9 613.4,163.2 621.7,164.7 629.8,166.3 637.7,168.3 645.3,170.6 652.7,173.5 660.0,177.1" style="fill:none;stroke:var(--fig-1);stroke-width:2.5;opacity:0.35"></polyline>
+  <polyline data-series="myopic" points="64.0,67.3 116.3,75.1 160.4,82.7 198.7,90.1 232.5,97.2 262.7,103.8 290.0,110.0 314.9,115.7 337.9,121.0 359.1,125.9 378.9,130.3 397.4,134.4 414.8,138.2 431.1,141.6 446.6,144.8 461.3,147.7 475.3,150.5 488.7,153.0 501.4,155.4 513.6,157.8 525.3,160.2" style="fill:none;stroke:var(--fig-2);stroke-width:2.5;stroke-dasharray:6 4"></polyline>
+  <polyline data-series="myopic" points="525.3,160.2 536.5,162.8 547.3,165.8 557.8,169.3 567.8,173.7 577.5,178.9 586.9,185.0 596.0,192.1 604.9,200.1 613.4,208.8 621.7,218.1 629.8,228.0 637.7,238.2 645.3,248.7 652.7,259.4 660.0,270.3" style="fill:none;stroke:var(--fig-2);stroke-width:2.5;stroke-dasharray:6 4;opacity:0.35"></polyline>
+  <circle cx="461.3" cy="147.9" r="4" style="fill:var(--fig-1)"></circle>
+  <circle cx="461.3" cy="147.7" r="8" style="fill:none;stroke:var(--fig-2);stroke-width:2"></circle>
+  <line x1="596.0" y1="153.7" x2="596.0" y2="167.7" style="stroke:var(--fig-1);stroke-width:2"></line>
+  <text x="596.0" y="148.7" text-anchor="middle" class="mut lbl-s">mostly extrapolated</text>
+  <line x1="525.3" y1="153.2" x2="525.3" y2="167.2" style="stroke:var(--fig-2);stroke-width:2"></line>
+  <text x="519.3" y="180.2" text-anchor="end" class="mut lbl-s">mostly extrapolated</text>
+  <text x="268.7" y="91.8" text-anchor="start" class="lbl-s" style="fill:var(--fig-2);font-weight:700">Myopic model (β=0)</text>
+  <text x="256.7" y="145.4" text-anchor="end" class="lbl-s" style="fill:var(--fig-1);font-weight:700">Dynamic model (β=0.9999)</text>
+  <text x="467.3" y="50" class="mut lbl-s">each model&#39;s own estimate</text>
+  <text x="362" y="316" text-anchor="middle" class="ink lbl">Replacement cost / estimated RC (log scale) →</text>
+  <text x="16" y="160" text-anchor="middle" transform="rotate(-90 16 160)" class="ink lbl">Replacements per bus per year (log scale)</text>
+</svg>
+    <div class="figcaption"><span class="fig-label">Figure 7.4</span>The recomputed replacement demand curves, on log-log scales. The horizontal axis is the replacement cost as a multiple of each model's own estimate, and the vertical line marks each model's own estimate; the vertical axis is the number of replacements per bus per year under the stationary distribution. The solid line is the dynamic model and the dashed line the myopic model. Each curve is drawn fainter after the short vertical tick labeled "mostly extrapolated": from that point on, more than half of the replacements occur beyond the largest mileage bin in the data.</div>
+    </div>
+
+    <p>At the estimates, demand in the dynamic model is 0.148 replacements per bus per year, and in the myopic model 0.149. Both numbers are long-run stationary replacement rates, not sample frequencies: the sample's 8,156 bus-months contain 60 replacements, or 0.0883 per year, and the sample has not yet reached the stationary state. Halving the cost gives 0.329 for the dynamic model and 0.625 for the myopic model; raising it by half gives 0.105 and 0.0541. Measured against proportional changes in each model's own cost, the myopic model's elasticity at multiple 1 is −1.84, about twice the dynamic model's −0.872, and the dashed line is steeper there; only at multiples 0.30 and 0.35 is the dynamic model's elasticity the larger one. At multiple 1.5 the curves already rest heavily on extrapolation: 92% of the myopic model's replacements and 43% of the dynamic model's fall beyond the largest mileage bin in the data, and raising the cap on bins from 90 to 200 changes the myopic model's demand to 0.0762. Beyond the support of the data, the curves rest on the functional form and the cap on bins.</p>
 
     <p>Set this procedure beside a static counterfactual and the difference leaps out. A static counterfactual usually moves just one input on the demand side (a price, say) and reads off the new choice probabilities, and that is that. A dynamic structural counterfactual moves a primitive, and after moving it the whole model must be re-solved so the state distribution walks back to equilibrium before equilibrium behavior can be compared. Do not begrudge these extra steps: they are exactly what gives the dynamic model the standing to answer "what happens in the long run."</p>
-
-    <!-- ============================================ -->
-    <h2 id="platform-applications">7.8 Platform Applications</h2>
-
-    <p>A bus engine looks worlds apart from a digital platform, yet the skeleton is one and the same: a state that evolves slowly with choices, a forward-looking decision-maker, and a value function that stitches the present to the future. The three settings below carry Rust's framework over to platform research, focusing on how the method maps across and inventing no empirical numbers.</p>
-
-    <h3>Subscription switching and churn</h3>
-
-    <p>Whether to renew each month is a dynamic decision by nature. Write the switching cost into the state: which platform the user was on last period and how long the subscription has run are both state variables, and only when the user actually switches away from the current platform is the one-time switching cost paid (transferring data, re-registering, getting used to a new interface from scratch). Current-period utility is then expected use value minus price, minus the switching cost that surfaces only at the moment of switching. Set up this way, the model can immediately answer a question a static model is helpless before: splitting a promotion into a short-run and a long-run piece. A temporary discount cuts the current price directly and pulls back users who would otherwise have left; yet it also quietly changes the state: the user's subscription tenure advances one notch, and the longer the tenure, the more usage habits and data have settled in and the deeper the lock-in. So even after the discount lapses and the price springs back, this cohort's later retention rate has already risen. A static model sees only the current-period price elasticity, not this long-run effect propagating quietly along the state.</p>
-
-    <p>Estimating this model requires an individual-level monthly panel: which platform each user is on, how much they paid, and how platform attributes change over time. The state must hold at least the current platform and the subscription tenure. So when is a static approximation good enough? If switching costs are small enough to ignore and users do not anticipate future price changes, then each period's decision is approximately independent and a static model suffices. But once lock-in effects become pronounced, or users reckon with future price and content changes, a dynamic model becomes unavoidable.</p>
-
-    <h3>Adoption timing for new features and new devices</h3>
-
-    <p>At the heart of durable-goods adoption is a waiting option. Each period the user weighs "adopt now" against "wait a bit longer": as long as they still expect the price to fall or the quality to rise, waiting itself has value, and adoption is pushed back again and again. To capture this option, price expectations must enter the model: pack the current price together with its law of motion into the state, let the user form a sense of future prices from it, and weigh "adopt now and lock in the current price" against "keep waiting and bet on a lower price or better quality." The observed distribution of adoption timing, paired with the true path of prices and quality over time, is precisely the data foundation for identifying these dynamic parameters. The state usually holds whether adoption has already occurred, the current price, and the expected trajectory of price or quality. So when is a static approximation good enough? When the good is essentially fast-moving rather than durable, or when the user has no anticipable future change at all and thus nothing to wait for.</p>
-
-    <h3>Learning in membership upgrades</h3>
-
-    <p>The third kind of setting adds one more layer of uncertainty. Users are often unsure whether a premium membership is worth it and can only learn by using: each period's use updates their beliefs about quality, so that early trial rewrites the later information set. The state in such a model must include a belief variable, usually a posterior over quality (its mean and uncertainty, say), updated by Bayes' rule as observed experience comes in. A forward-looking user knows that "continuing to use buys still more information," so the current-period decision carries an information value inside it. Learning models are pickier about data: they need a panel long enough to reveal the dynamics of use and upgrading, ideally with variation that identifies the speed of learning. They are also the hardest to handle, and only when uncertainty and learning are squarely the bullseye of the research question is it worth bringing them out.</p>
-
-    <div class="warn-box">
-      <div class="box-title">Pitfall: substituting static-plus-dummy for a dynamic model</div>
-      <p style="margin-bottom:0">Slotting a switching-cost dummy into a static model can indeed soak up the persistence of choices, but it cannot make the decision-maker respond to the future, so it cannot compute a promotion's long-run lock-in effect, nor forward-looking behavior such as "swallowing a current price increase because you expect future increases or new content." Only when the counterfactual genuinely involves forward-looking motives, when static and dynamic give genuinely different answers, and when the panel is long enough, spanning years, to identify the dynamic parameters, is the cost of a full dynamic model worth paying. Conversely, if the research question does not touch these forward-looking effects, then all the more reason to weigh, before starting, what identifies the discount factor and whether the conditional independence assumption is credible. Whether a method is worth it turns on whether the problem truly needs it, not on how complex it is in itself.</p>
-    </div>
 
     <!-- ============================================ -->
     <h2 id="misconceptions">7.9 Common Pitfalls</h2>
@@ -564,29 +817,34 @@
           <td>Keep only the states the decision truly depends on; trade off discretization fineness against computational cost, and run a sensitivity analysis</td>
         </tr>
         <tr>
-          <td>"Estimate and report β as a parameter"</td>
-          <td>$\beta$ is nearly collinear with the replacement cost and is nonparametrically unidentified in the standard setup; a seemingly precise point estimate is most likely imposed by functional form</td>
-          <td>Fix $\beta$ and run a sensitivity analysis; to estimate it, you must supply an exclusion variable that affects the future but not current payoffs (Section 7.6)</td>
-        </tr>
-        <tr>
           <td>"The CI assumption is just a technicality"</td>
           <td>Conditional independence has testable empirical content (given current mileage and decision $(x_t, d_t)$, the next-period mileage transition should not further depend on earlier mileage or decisions, that is, first-order Markov in the chosen state; its observable implication can be checked via the extra predictive power of lagged terms). If a test signals an omitted state or serially correlated shocks, the Bellman equation, CCP, and likelihood under the current state definition are wrong; the logsum identity implied by the Type I extreme-value shock itself does not thereby vanish mathematically, but must be re-solved on an expanded state or a more general shock process</td>
           <td>Explain why CI is reasonable in the specific setting, test its observable implications where possible, and switch to a specification allowing serial correlation when necessary</td>
         </tr>
         <tr>
-          <td>"Persistent choices mean strong preferences"</td>
-          <td>Switching costs (genuine state dependence) and stable unobserved preferences (spurious state dependence) look the same in the data</td>
-          <td>Separate the two with a panel plus initial conditions; use an estimator that accommodates unobserved types (Arcidiacono &amp; Miller 2011)</td>
-        </tr>
-        <tr>
-          <td>"Any rough first-stage CCP will do"</td>
-          <td>If the first-stage choice probabilities use too crude a nonparametric estimate, the error propagates through the inversion onto the structural parameters, and without correction the standard errors are understated</td>
-          <td>Use a sufficiently flexible but stable estimate at the first stage; correct the first-stage sampling error into the standard errors at the second</td>
-        </tr>
-        <tr>
           <td>"Having a panel means you must go dynamic"</td>
           <td>Dynamic models are costly and worth it only when the problem involves forward-looking behavior, static and dynamic answers differ, and the panel is long enough</td>
           <td>First ask whether the counterfactual needs forward-looking behavior; for questions a static model or reduced form can answer, the simpler method is safer</td>
+        </tr>
+        <tr>
+          <td>"A slightly looser inner tolerance does no harm"</td>
+          <td>The outer likelihood and gradient are both computed from the inner solution $\bar V$ through the logit, so any error in $\bar V$ is carried into the likelihood and the gradient; the outer loop judges convergence by the gradient, and the floor on the gradient's error is the error the inner loop leaves behind</td>
+          <td>Make the inner tolerance tight enough that the error it carries into the gradient is far smaller than the outer criterion: in this chapter the inner residual is $10^{-11}$ and the outer gradient $10^{-7}$ (Section 7.5); the replacement probabilities from the two inner solvers differ by at most $1.68 \times 10^{-13}$ (Section 7.6)</td>
+        </tr>
+        <tr>
+          <td>"When $\beta$ is close to one, just grind it out with successive approximation"</td>
+          <td>At $\beta = 0.9999$, each step of successive approximation shrinks the part of the error that is the same across states by only one ten-thousandth; at the estimates in Section 7.6, successive approximation alone took 233,918 steps</td>
+          <td>Use the hybrid algorithm of Rust (1994), successive approximation followed by Newton-Kantorovich: under the same tolerance it takes only 167 steps plus 3 Newton steps (Section 7.6)</td>
+        </tr>
+        <tr>
+          <td>"Whether NFXP or MPEC is faster is decided by the method itself"</td>
+          <td>The two approaches seek the same maximum, and in Section 7.7 their estimates agree to the six decimal places printed; speed depends on the inner solver, implementation quality and the dimension of the fixed point, and Iskhakov et al. (2016) found that once the inner loop uses Newton-Kantorovich, NFXP is often as fast as MPEC; treating the ninefold ratio from one run as a verdict on the methods leads to the wrong choice once the implementation or the scale changes</td>
+          <td>Report the number of likelihood evaluations, the inner steps and the timings side by side on the same machine, as in the comparison table of Section 7.7 and the paragraph after it</td>
+        </tr>
+        <tr>
+          <td>"If the replication does not match, change the data processing or tweak the numbers to fit the original table"</td>
+          <td>A match produced this way hides the source of the gap, and readers have no way to judge which numbers to trust</td>
+          <td>Compare cell by cell at the original table's digits, state the cause where it has been found, and report plainly what remains unexplained: Section 7.6 traces the gap in the full likelihood to one of two candidate readings that fall on a bin boundary, does not change the binning rule on that account, and records that the source of the three last-digit differences has not been established</td>
         </tr>
       </tbody>
     </table>
@@ -597,7 +855,7 @@
 
     <p>Dynamic discrete choice extends the decision-maker's gaze from the current period all the way to the future. When today's choice connects to tomorrow through a state variable and the user folds the future in, it is time to discard the static "choose once independently each period" setup and use a value function to knead current-period utility together with the discounted future value. That the whole framework can be solved rests on two pillars: the conditional independence assumption keeps the shock from accumulating over time, and the Type I extreme-value distribution reduces the expected future value to a logsum with an Euler constant while also keeping the choice probability in its logit shape. A judgment hammered home throughout the chapter is that the static model is merely the special case of the dynamic model at $\beta=0$, and the dynamic model's choice probability does nothing more than replace deterministic utility with the choice-specific value $v_d$. The two-period worked example in 7.4 carries this chain from the setup all the way to the 1.27% replacement probability, every step of it holding up to a recomputation.</p>
 
-    <p>On the estimation side the through-line is still that same line, "must a fixed point be solved at every step": NFXP is exact but slow, MPEC treats the fixed point as a constraint to buy speed, CCP relies on $v_d - v_0 = \ln(p_d/p_0)$ to pull dynamic estimation back to a logit with correction terms, and NPL along with the unobserved-type-accommodating CCP-EM sits between the exact and the fast. The discount factor $\beta$ is usually held fixed, because it is nearly collinear with the replacement cost and nonparametrically unidentified; without borrowing an exclusion variable that affects the future but not current payoffs, it cannot be estimated on its own. Counterfactuals are the dynamic model's payoff: alter a primitive, re-solve the model, and compare equilibrium behavior to obtain the long-run and forward-looking effects a static method cannot give. Brought down to platform research, this toolkit becomes lock-in decomposition in subscription switching, the waiting option in adoption timing, and learning in membership upgrades. Chapter 08 will place this chapter's tools, together with those of earlier chapters, back into real research settings in platforms and digital markets.</p>
+    <p>The estimation in this chapter actually ran NFXP and MPEC on the data of Rust (1987). Compared at the number of digits the original table prints, $RC$ and its standard error, the number of observations, and the standard errors of $\theta_{11}$ and $\theta_{31}$ match. The estimate of $\theta_{11}$, the partial likelihood and the standard error of $\theta_{30}$ differ in the last digit, and where these differences come from has not been established; the gap in the full likelihood comes almost entirely from a mileage reading that falls on a bin boundary, and after moving either of the two candidate readings, $\theta_{30}$ and $\theta_{31}$ reach the original table's digits; the binning rule was not changed on that account. The myopic model is rejected by the likelihood-ratio test. The MPEC and NFXP estimates agree to the six decimal places printed. On simulated data, NFXP recovers the true parameters. Once the recomputed demand curves leave the support of the data, they rest on the functional form and the cap on bins. CCP methods and unobserved heterogeneity are in <a href="08_ccp_heterogeneity.html">Chapter 08</a> (which takes up the question left open in Section 7.5: can one estimate without solving the fixed point?), and the identification of $\beta$ and dynamic demand are in <a href="09_dynamic_demand.html">Chapter 09</a>.</p>
 
     <!-- ============================================ -->
     <h2 id="readings">Further Reading</h2>
@@ -605,23 +863,13 @@
     <h4>Core of this chapter: the model and the classic methods</h4>
     <ul>
       <li>Rust, J. (1987). Optimal replacement of GMC bus engines: An empirical model of Harold Zurcher. <em>Econometrica</em>, <em>55</em>(5), 999–1033. <a href="https://doi.org/10.2307/1911259">https://doi.org/10.2307/1911259</a> (the running example of this chapter; NFXP + MLE, $\beta$ fixed, the myopic model rejected)</li>
-      <li>Hotz, V. J., &amp; Miller, R. A. (1993). Conditional choice probabilities and the estimation of dynamic models. <em>Review of Economic Studies</em>, <em>60</em>(3), 497–529. <a href="https://doi.org/10.2307/2298122">https://doi.org/10.2307/2298122</a> (the origin of the CCP inversion)</li>
-      <li>Rust, J. (1994). Structural estimation of Markov decision processes. In R. F. Engle &amp; D. L. McFadden (Eds.), <em>Handbook of Econometrics</em> (Vol. 4, pp. 3081–3143). North-Holland. <a href="https://doi.org/10.1016/S1573-4412(05)80020-0">https://doi.org/10.1016/S1573-4412(05)80020-0</a> (a systematic review of the framework)</li>
+      <li>Rust, J. (1994). Structural estimation of Markov decision processes. In R. F. Engle &amp; D. L. McFadden (Eds.), <em>Handbook of Econometrics</em> (Vol. 4, pp. 3081–3143). North-Holland. <a href="https://doi.org/10.1016/S1573-4412(05)80020-0">https://doi.org/10.1016/S1573-4412(05)80020-0</a> (a systematic survey of the framework; the hybrid iteration, the outer-product matrix (BHHH) of scores summed by bus, and the implicit-function-theorem gradient (its Theorem 3.4) cited in Section 7.5 come from here)</li>
     </ul>
 
     <h4>Developments in estimation methods</h4>
     <ul>
       <li>Su, C.-L., &amp; Judd, K. L. (2012). Constrained optimization approaches to estimation of structural models. <em>Econometrica</em>, <em>80</em>(5), 2213–2230. <a href="https://doi.org/10.3982/ECTA7925">https://doi.org/10.3982/ECTA7925</a> (MPEC)</li>
       <li>Iskhakov, F., Lee, J., Rust, J., Schjerning, B., &amp; Seo, K. (2016). Comment on "Constrained optimization approaches to estimation of structural models." <em>Econometrica</em>, <em>84</em>(1), 365–370. <a href="https://doi.org/10.3982/ECTA12605">https://doi.org/10.3982/ECTA12605</a> (a comment on Su &amp; Judd: once the inner fixed point uses Newton-Kantorovich iteration, NFXP and MPEC are comparable in speed)</li>
-      <li>Aguirregabiria, V., &amp; Mira, P. (2002). Swapping the nested fixed point algorithm: A class of estimators for discrete Markov decision models. <em>Econometrica</em>, <em>70</em>(4), 1519–1543. <a href="https://doi.org/10.1111/1468-0262.00340">https://doi.org/10.1111/1468-0262.00340</a> (NPL)</li>
-      <li>Aguirregabiria, V., &amp; Mira, P. (2007). Sequential estimation of dynamic discrete games. <em>Econometrica</em>, <em>75</em>(1), 1–53. <a href="https://doi.org/10.1111/j.1468-0262.2007.00731.x">https://doi.org/10.1111/j.1468-0262.2007.00731.x</a> (extends NPL to sequential estimation of dynamic games)</li>
-      <li>Arcidiacono, P., &amp; Miller, R. A. (2011). Conditional choice probability estimation of dynamic discrete choice models with unobserved heterogeneity. <em>Econometrica</em>, <em>79</em>(6), 1823–1867. <a href="https://doi.org/10.3982/ECTA7743">https://doi.org/10.3982/ECTA7743</a> (CCP with unobserved heterogeneity)</li>
-    </ul>
-
-    <h4>Identification</h4>
-    <ul>
-      <li>Magnac, T., &amp; Thesmar, D. (2002). Identifying dynamic discrete decision processes. <em>Econometrica</em>, <em>70</em>(2), 801–816. <a href="https://doi.org/10.1111/1468-0262.00306">https://doi.org/10.1111/1468-0262.00306</a> (the formal result on nonparametric non-identification of the discount factor)</li>
-      <li>Kalouptsidi, M., Scott, P. T., &amp; Souza-Rodrigues, E. (2021). Identification of counterfactuals in dynamic discrete choice models. <em>Quantitative Economics</em>, <em>12</em>(2), 351–403. <a href="https://doi.org/10.3982/QE1253">https://doi.org/10.3982/QE1253</a> (cross-state utility normalizations render some counterfactuals unidentified; cited in Section 7.6)</li>
     </ul>
 
     <h4>Surveys</h4>
@@ -631,7 +879,7 @@
     </ul>
 
     <footer class="page-footer">
-      From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · 07 Dynamic Discrete Choice
+      From Choices to Counterfactuals: Structural Estimation for Digital Platform Research · 07 Dynamic Discrete Choice: The Model and NFXP
     </footer>
 
   </main>
@@ -639,6 +887,6 @@
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20260822"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
 </body>
 </html>

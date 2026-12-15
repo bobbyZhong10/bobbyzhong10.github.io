@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>06 Endogeneity and BLP | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20260822">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -44,9 +44,12 @@
       <a href="04_gev_mixed_logit.html">04 Nested and Mixed Logit</a>
       <a href="05_simulation_estimation.html">05 Simulation and Numerical Estimation</a>
       <a href="06_endogeneity_blp.html" class="current">06 Endogeneity and BLP</a>
-      <a href="07_dynamic_choice.html">07 Dynamic Discrete Choice</a>
-      <a href="08_applications.html">08 Platform Research Applications</a>
-      <a href="09_workflow_reference.html">09 Workflow, Validation, and Reference</a>
+      <a href="07_dynamic_choice.html">07 Dynamic Discrete Choice: The Model and NFXP</a>
+      <a href="08_ccp_heterogeneity.html">08 CCP Estimation and Unobserved Heterogeneity</a>
+      <a href="09_dynamic_demand.html">09 Forward-Looking Consumers: Identifying the Discount Factor and Dynamic Demand</a>
+      <a href="10_games.html">10 Strategic Interaction: From Entry Games to Dynamic Games</a>
+      <a href="11_applications.html">11 Platform Research Applications</a>
+      <a href="12_workflow_reference.html">12 Workflow, Validation, and Reference</a>
     </div>
   </nav>
 
@@ -91,7 +94,7 @@
       The apps that are expensive on the paid chart also tend to sell well, and this positive correlation can be unpacked into a causal diagram. An app near the top of the ranking most likely started with solid quality, that is, a high $\xi$; and precisely because that quality is solid, the firm dares to price it high and users are willing to pay. Quality therefore raises price and sales at the same time, becoming the common upstream cause of both. Price and sales appear to walk hand in hand, but in truth both are being tugged from behind by the common cause of quality; the correlation is merely the shadow it casts. To measure the effect of price on its own, you must first hold that quality hand fixed, and that is exactly the job of an instrumental variable.
     </div>
 
-    <p>Price is not the only variable on a platform that can be endogenous. Ranking position is sorted out by an algorithm according to expected click-through, and recommendation exposure is handed out by operations according to how hot an item is; both are entangled with demand shocks. Those two we leave for Chapter 08. This chapter clamps down on the most classic and most teachable case, price endogeneity. Once the logic is fully chewed through, carrying it over to ranking and exposure is nothing more than swapping the name of the endogenous variable in the middle.</p>
+    <p>Price is not the only variable on a platform that can be endogenous. Ranking position is sorted out by an algorithm according to expected click-through, and recommendation exposure is handed out by operations according to how hot an item is; both are entangled with demand shocks. Those two we leave for Chapter 11. This chapter clamps down on the most classic and most teachable case, price endogeneity. Once the logic is fully chewed through, carrying it over to ranking and exposure is nothing more than swapping the name of the endogenous variable in the middle.</p>
 
     <div class="warn-box">
       <div class="box-title">Pitfall: endogeneity cannot be eliminated by "adding a few more controls"</div>
@@ -796,7 +799,9 @@ cf_shares    = results.compute_shares(prices=new_prices)</code></pre>
     <p>If heterogeneity is itself discrete (consumers fall into $C$ unseen classes), then a latent-class logit $P(y_n) = \sum_c \pi_c P(y_n\mid\beta_c)$ is more appropriate than continuous random coefficients. The EM algorithm is especially natural here: the E step computes each consumer's posterior probability of belonging to each class, and the M step is a weighted logit MLE using those posterior probabilities as weights, the two alternating back and forth with the likelihood monotonically nondecreasing. Compared with brute-force maximization of that mixture likelihood, every EM step is a standard logit, steadier and easier to write, at the cost that it can only handle discrete heterogeneity and may stop at a local optimum. It can be seen as the discrete version of continuous mixed logit.</p>
 
     <h3>Micro moments: connecting individual data into BLP</h3>
-    <p>The original moment condition of BLP (1995) is the product-market-level $E[Z'\xi]=0$, which consumes only aggregate shares. If the researcher additionally holds individual-level information (who bought what, the buyers' demographic profiles), micro moments can be added, for example "the propensity of high-income people to buy a certain kind of product." Individual moments have far stronger identifying power for $\theta_2$ (especially the demographic interaction $\Pi$) than pure aggregate moments, and can tighten the heterogeneity parameters substantially. This route was opened up by Petrin (2002) and Berry, Levinsohn &amp; Pakes (2004), is the mainstream way of combining aggregate and micro data, and is exactly the technical interface by which Chapter 08 connects platform individual logs into structural models.</p>
+    <p>The original moment condition of BLP (1995) is the product-market-level $E[Z'\xi]=0$, which consumes only aggregate shares. If the researcher additionally holds individual-level information (who bought what, the buyers' demographic profiles), micro moments can be added, for example "the propensity of high-income people to buy a certain kind of product." Individual moments have far stronger identifying power for $\theta_2$ (especially the demographic interaction $\Pi$) than pure aggregate moments, and can tighten the heterogeneity parameters substantially. This route was opened up by Petrin (2002) and Berry, Levinsohn &amp; Pakes (2004), is the mainstream way of combining aggregate and micro data, and is exactly the technical interface by which Chapter 11 connects platform individual logs into structural models.</p>
+
+    <p>All four directions above still stay within static demand: each period's shares are treated as one independent choice, and those who did not buy choose again from scratch the next period. Durable goods such as cameras and phones are bought once and used for many periods, and consumers wait for prices to fall and for new models to arrive; static BLP can only read this waiting as consumers valuing the product less. Writing the waiting into demand takes you to dynamic demand: following Gowrisankaran and Rysman (2012), <a href="09_dynamic_demand.html#durable-goods">Section 9.4 of Chapter 09</a> compresses the purchase value of all models on sale into a single inclusive value and assumes that consumers predict the next period from the current inclusive value alone (inclusive value sufficiency), so the high-dimensional industry state shrinks to one number, and the Bellman equation is then solved together with the flow utility of the product in hand.</p>
 
     <!-- ============================================ 6.13 -->
     <h2 id="misconceptions">6.13 Common Pitfalls</h2>
@@ -876,6 +881,7 @@ cf_shares    = results.compute_shares(prices=new_prices)</code></pre>
       <li>Berry, S. T., Levinsohn, J., &amp; Pakes, A. (2004). Differentiated products demand systems from a combination of micro and macro data: The new car market. <em>Journal of Political Economy</em>, <em>112</em>(1), 68–105. <a href="https://doi.org/10.1086/379939">https://doi.org/10.1086/379939</a></li>
       <li>Berry, S. T., &amp; Haile, P. A. (2021). Foundations of demand estimation. In K. Ho, A. Hortaçsu, &amp; A. Lizzeri (Eds.), <em>Handbook of industrial organization</em> (Vol. 4, pp. 1–62). Elsevier. <a href="https://doi.org/10.1016/bs.hesind.2021.11.001">https://doi.org/10.1016/bs.hesind.2021.11.001</a> (nonparametric identification)</li>
       <li>Rossi, P. E., Allenby, G. M., &amp; McCulloch, R. (2005). <em>Bayesian statistics and marketing</em>. John Wiley &amp; Sons. <a href="https://doi.org/10.1002/0470863692">https://doi.org/10.1002/0470863692</a> (hierarchical Bayes)</li>
+      <li>Gowrisankaran, G., &amp; Rysman, M. (2012). Dynamics of consumer demand for new durable goods. <em>Journal of Political Economy</em>, <em>120</em>(6), 1173–1219. <a href="https://doi.org/10.1086/669540">https://doi.org/10.1086/669540</a> (dynamic demand for durable goods and inclusive value sufficiency; cited in Section 6.12, developed in Section 9.4 of Chapter 09)</li>
     </ul>
 
     <footer class="page-footer">
@@ -887,7 +893,7 @@ cf_shares    = results.compute_shares(prices=new_prices)</code></pre>
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20260822"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
 </body>
 </html>
 
