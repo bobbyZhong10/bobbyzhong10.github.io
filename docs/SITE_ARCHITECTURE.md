@@ -110,10 +110,13 @@ python3 scripts/sync_is_notes.py check --site-root _site --collection notes/is-e
 Location: `notes/structural-econometrics/`
 
 - `index.html` is the collection cover and chapter index.
-- Numbered root-level `.html` files are the published chapters.
+- Numbered root-level `.html` files are the published chapters, `01_…` to `12_…`.
+- `08_applications.html` and `09_workflow_reference.html` are redirect pages. They keep the addresses of the nine-chapter edition working and send readers, anchor included, to `11_applications.html` and `12_workflow_reference.html`. `_config.yml` keeps the two redirect pages out of the sitemap.
 - `assets/style.css` is the shared lecture-note stylesheet.
 - `assets/notes.js` provides lecture-note interactions.
 - `assets/katex/` contains local math-rendering assets.
+
+The collection has no sync script. The pages are the notes' English edition with a site-specific layer added by hand: the theme script in the head, the top bar, asset URLs with a version string (`?v=notes-ui-YYYYMMDD`), and the site's own `assets/style.css` and `assets/notes.js`. When a new edition of the notes is published, keep that layer, keep sentences that were edited in this repository, and give the assets a new version string.
 
 Keep relative asset and chapter links intact when moving or renaming files in either collection.
 
