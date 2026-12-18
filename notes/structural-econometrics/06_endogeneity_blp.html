@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>06 Endogeneity and BLP | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261217">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -153,7 +153,7 @@
           <tr><td class="var-observed">$S_j,\,S_0$</td><td>the share of product $j$ and the share of the outside option (computed directly from the data)</td></tr>
           <tr><td class="var-estimated">$\delta_j$</td><td>mean utility, the target of the inversion</td></tr>
           <tr><td class="var-observed">$x_j,\,p_j$</td><td>product attributes and price (observed), with $p_j$ endogenous</td></tr>
-          <tr><td class="var-estimated">$\beta,\,\alpha$</td><td>attribute coefficients and the price coefficient (to be estimated)</td></tr>
+          <tr><td class="var-estimated">$\beta,\,\alpha$</td><td>attribute coefficients and the price coefficient (to be estimated); price enters utility with the coefficient $-\alpha$, where $\alpha&gt;0$</td></tr>
           <tr><td class="var-researcher">$\xi_j$</td><td>unobserved quality, which becomes the regression residual after inversion</td></tr>
         </table>
       </div>
@@ -670,7 +670,7 @@ import pandas as pd
 pyblp.options.verbose = False
 product_data = pd.read_csv("products.csv")   # market_ids, product_ids, firm_ids,
                                              # shares, prices, x1, x2, and instrument columns
-agent_data   = pd.read_csv("agents.csv")     # market_ids, income, age... (demographics)
+agent_data   = pd.read_csv("agents.csv")     # market_ids, income, age... (demographics; at least 1,000 rows per market, matching the integration size below)
 
 # 1. Linear part X1 (with absorbed market fixed effects) and random-coefficient part X2
 X1 = pyblp.Formulation("0 + prices + x1 + x2", absorb="C(market_ids)")
@@ -893,7 +893,7 @@ cf_shares    = results.compute_shares(prices=new_prices)</code></pre>
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261217"></script>
 </body>
 </html>
 

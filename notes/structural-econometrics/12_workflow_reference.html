@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>12 Workflow, Validation, and Reference | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261217">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -24,6 +24,7 @@
       <a href="#step-robustness" class="level-3">Estimation, diagnostics, and robustness</a>
       <a href="#validation-playbook">12.2 A Model-Validation Playbook</a>
       <a href="#recover-worked" class="level-3">Parameter-recovery Monte Carlo</a>
+      <a href="#experiment-recipes" class="level-3">Recipes for bringing experimental variation into estimation</a>
       <a href="#formula-reference">12.3 Formula Quick Reference</a>
       <a href="#software-reference">12.4 Software Reference</a>
       <a href="#notation">12.5 Notation</a>
@@ -261,7 +262,7 @@
     <!-- ============================================================ -->
     <h2 id="validation-playbook">12.2 A Model-Validation Playbook</h2>
 
-    <p>A model that fits well is not the same as a model you can trust. However pretty the in-sample fit, it only says the model has enough degrees of freedom to hug the data in hand; it says nothing about how the model holds up on new data (see Chapter 02, section 2.8, for the related discussion). This section breaks validation into three escalating layers of operation, then discusses one approach unique to platform data, and finally gives a &ldquo;what to do when validation fails&rdquo; diagnostic tree.</p>
+    <p>A model that fits well is not the same as a model you can trust. However pretty the in-sample fit, it only says the model has enough degrees of freedom to hug the data in hand; it says nothing about how the model holds up on new data (see Chapter 02, section 2.8, for the related discussion). This section breaks validation into three escalating layers of operation, then discusses one approach unique to platform data and a &ldquo;what to do when validation fails&rdquo; diagnostic tree, and finally gives two operational recipes for bringing experimental variation into estimation.</p>
 
     <h3>Three layers of validation</h3>
     <p><strong>Layer one, in-sample grouped fit.</strong> Do not fixate on the overall goodness of fit; line up predicted shares against observed shares cell by cell across subgroups. Walk through it with the video-subscription setup: simulate 6000 choice scenarios from the true parameters (monthly fee, ad minutes, and content rating all carry variation), estimate a correctly specified logit by MLE, and compare each option's average predicted share against its observed share. <span class="demo-badge">illustrative data</span></p>
@@ -359,9 +360,115 @@
       </ul>
     </div>
 
+    <h3 id="experiment-recipes">Operational recipes: bringing experimental variation into estimation</h3>
+
+    <p><a href="02_why_structural.html#experiment-in-estimation">Section 2.8 of Chapter 02</a> set out three ways for experimental variation to enter estimation, and the assumptions each one makes. Here the first two are turned into steps you can follow, each run once on a simulated subscription setting, to measure how much they differ in point estimates and standard errors, and how much hangs on &ldquo;use it or keep it.&rdquo; The script is <code>ch12_experiment_recipes.py</code>, and every number in this subsection is computed by it.</p>
+
+    <p>The setting follows the book's video-subscription example and looks only at platform A. A's monthly fee is 30 yuan, and each month a user decides whether to subscribe to A; those who do not go to B, to C, or to not subscribing, which together form the outside option, with utility 0. Two months are observed: in the second month A raises its fee to 33 yuan, and in the same month it launches an exclusive series; the demand shock the series brings is not recorded in the data. The observational sample has 100,000 users, charged 30 yuan in the first month and 33 yuan in the second. The experiment draws three further groups of 10,000 users each, randomly assigned to three fee levels, 30, 33, and 36 yuan, and charged their level in both months; the experiment runs alongside the observational period, so users in the experimental groups can also watch the series in the second month. <span class="demo-badge">illustrative data</span></p>
+
+    <div class="formula-box">
+      <div class="formula-title">Illustrative model: subscription choice over two months</div>
+      <div class="formula-math">$$P(y_{it}=1\mid \nu_i) = \Lambda\big(\text{ASC}_A + \beta_{\text{price}}\,(p_{it}-30) + \xi\,\mathbf{1}[t=2] + \sigma\,\nu_i\big)$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-observed">$y_{it}$</td><td>Whether user $i$ subscribes to A in month $t$, $t=1,2$</td></tr>
+          <tr><td class="var-observed">$p_{it}$</td><td>Monthly fee (yuan): 30 in the first month and 33 in the second for the observational sample; the group's own level in both months for the experimental groups</td></tr>
+          <tr><td class="var-estimated">$\text{ASC}_A$</td><td>A's alternative-specific constant at a 30-yuan fee in the first month, true value −0.25</td></tr>
+          <tr><td class="var-estimated">$\beta_{\text{price}}$</td><td>Utility per yuan of monthly fee, true value −0.10, the same as in the book's other demonstrations</td></tr>
+          <tr><td class="var-estimated">$\xi$</td><td>The demand shock the series brings in the second month, true value 0.20; the data have no series variable</td></tr>
+          <tr><td class="var-estimated">$\sigma$</td><td>Standard deviation of users' persistent taste for A, true value 1.5</td></tr>
+          <tr><td class="var-researcher">$\nu_i$</td><td>Standard normal persistent taste, the same in both months, unseen by the researcher</td></tr>
+          <tr><td>$\Lambda$</td><td>The logistic function: the logit shocks are independent across months, and integrating them out leaves a binary logit</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>In the observational data, the fee rise and the series fall in the same month. Run a logit on the monthly fee using the observational data alone (both months pooled, with neither taste heterogeneity nor the series), and the slope is the difference between the two months' log-odds of subscribing divided by 3 yuan: the series' shock is charged to price (exactly an extra $\xi/3$ when taste heterogeneity is zero), and the omitted taste heterogeneity pushes the slope toward zero as well. The probability limit of the slope is −0.0236 against a true value of −0.10, so demand looks only about a quarter as price-sensitive as it really is. On a sample whose seed was fixed in advance (hereafter the registered sample), the estimate is −0.0243 with standard error 0.0025, the smallest standard error in the $\beta_{\text{price}}$ column of the table below: precise and wrong. In the experimental groups the fee is randomly assigned, so a comparison across groups moves price alone; yet a logit without taste heterogeneity, estimated on the experimental groups alone, also has a probability limit of only −0.0708, because the experiment delivers an average effect over a population of heterogeneous users. Both recipes start from the comparison across experimental groups and then use the model to put the heterogeneity back. <span class="demo-badge">illustrative data</span></p>
+
+    <div class="worked-example">
+      <div class="worked-title">Recipe one: experimental effects as moments <span class="demo-badge">illustrative data</span></div>
+
+      <div class="worked-step">Step 1: Choose the moments</div>
+      <p>The experimental moment is the 33-yuan group's average subscription rate over the two months minus the 30-yuan group's, that is, the effect of 33 yuan relative to 30 yuan; the 36-yuan group is kept back for validation for now. There are three observational moments: the first-month share $s_1$, the second-month share $s_2$, and the share subscribing in both months $s_{11}$. $s_{11}$ measures how persistent subscribing is, and $\sigma$ is identified mainly by $s_{11}$. Four moments for four parameters: exact identification.</p>
+
+      <div class="worked-step">Step 2: Simulate by the experiment's grouping</div>
+      <p>For every sample, simulate $S=10$ replicas on that sample's own grouping: the experimental groups at their own fee levels and sizes, the observational sample at 30 yuan and 33 yuan. Each simulated user draws one $\nu_i$, and the logit shocks are integrated out in closed form (the simulated probability of Chapter 05); the draws are not redrawn when the parameters change. Section 2.8 explains why the simulation must follow the experiment's grouping.</p>
+
+      <div class="worked-step">Step 3: Minimum distance</div>
+      <p>Following the MSM objective of Chapter 05, $\hat\theta=\arg\min_\theta\,[\bar m-\check m(\theta)]'W[\bar m-\check m(\theta)]$: $\bar m$ is the data moments, $\check m(\theta)$ the simulated moments, and the weight is $W=V_m^{-1}$, where $V_m$ is the sampling covariance of the data moments (<code>V</code> in the script).</p>
+
+      <div class="worked-step">Step 4: Standard errors</div>
+      <p>Write $G$ for the derivative of the simulated moments with respect to the parameters; then $\text{Cov}(\hat\theta)=(1+1/S)\,(G'WG)^{-1}G'WV_mWG\,(G'WG)^{-1}$. The factor $(1+1/S)$ is the textbook variance inflation from simulation (written $1+1/R$ in Chapter 05), and it holds exactly only when each replica draws the shocks and the 0/1 outcomes in full. Here the logit shocks are integrated out, and by the law of total variance the simulated moments fluctuate less than the data moments, so $(1+1/S)$ is only an upper bound. In this design the exact standard error is 0.96 to 0.97 times the one computed with $(1+1/S)$, and over 400 simulated samples the coverage of the 95% interval computed with $(1+1/S)$ lies between 0.9475 and 0.96. The two functions follow the formula above term by term:</p>
+      <pre><code>def simulation_factor(S):
+    """Textbook inflation of the variance by simulation with S replicas: 1 + 1/S."""
+    return 1.0 + 1.0 / S
+
+
+def md_covariance(G, W, V, S):
+    """(1 + 1/S) (G'WG)^{-1} G'W V W G (G'WG)^{-1}."""
+    bread = np.linalg.inv(G.T @ W @ G)
+    return simulation_factor(S) * bread @ G.T @ W @ V @ W @ G @ bread</code></pre>
+
+      <div class="worked-step">Step 5: The overidentification test</div>
+      <p>When the 36-yuan group is put in as well, there are five moments for four parameters, and the $J$ statistic has one degree of freedom; with the 33-yuan group alone the model is exactly identified, $J$ is identically zero, and there is no restriction to test.</p>
+
+      <div class="worked-step">Step 6: Read off the results, simulation error included</div>
+      <p style="margin-bottom:0">With the 36-yuan group kept back, the registered sample gives $\hat\beta_{\text{price}}=-0.1136$ (standard error 0.0114). This estimate carries a visible simulation error: the same data with exact moments (the taste integrated as well, not drawn) give −0.1056, and the average over 20 sets of draws is −0.1058 (standard deviation 0.0022), so the registered set of draws is off by about 3.6 standard deviations. Over 400 simulated samples, the mean of the estimate is −0.1008 and the coverage of the 95% interval is 0.9525. Chapter 05 asks you to report robustness to a change of draws, and this step is a ready-made example.</p>
+    </div>
+
+    <div class="worked-example">
+      <div class="worked-title">Recipe two: estimate from the randomized arms, then fix <span class="demo-badge">illustrative data</span></div>
+
+      <div class="worked-step">Step 1: Estimate the price coefficient from the experiment alone</div>
+      <p>Run maximum likelihood on the two-month subscription patterns (counts in four cells) of the 30-yuan and 33-yuan groups, integrating out the taste $\nu_i$ by Gauss-Hermite quadrature. All four parameters are estimated, but only $\hat\beta_{\text{price}}$ and its variance $\widehat{\text{Var}}(\hat\beta_{\text{price}})$ are carried to the next step.</p>
+
+      <div class="worked-step">Step 2: Fix $\hat\beta_{\text{price}}$ and estimate the remaining parameters on the observational sample</div>
+      <p>Run maximum likelihood for $(\text{ASC}_A,\sigma,\xi)$ on the observational sample. The observational sample's four cells have only three free probabilities, and three parameters fit the four cells exactly, so $\hat\xi=\hat\Delta-3\hat\beta_{\text{price}}$, where $\hat\Delta$ is the overall upward shift of the index in the second month: the fee rose by 3 yuan, the part due to the fee rise is deducted at $\hat\beta_{\text{price}}$, and what remains is credited to the series.</p>
+
+      <div class="worked-step">Step 3: Two sets of standard errors</div>
+      <p>Ignoring the first step, use the inverse $V_2$ of the second step's own information matrix. Including the first step, use the Murphy-Topel form $V_2^{*}=V_2+V_2\,C\,\widehat{\text{Var}}(\hat\beta_{\text{price}})\,C'\,V_2$, where $C$ is the cross information between the second step's scores with respect to $(\text{ASC}_A,\sigma,\xi)$ and its score with respect to $\beta_{\text{price}}$; the two samples are independent, so there is no covariance term. In this example the derivative of the estimates of $(\text{ASC}_A,\sigma,\xi)$ with respect to $\beta_{\text{price}}$ is $(0,0,-3)$, so the correction only enlarges the variance of $\hat\xi$, by $9\,\widehat{\text{Var}}(\hat\beta_{\text{price}})$, and the standard errors of $\text{ASC}_A$ and $\sigma$ are unchanged. The corresponding function:</p>
+      <pre><code>def murphy_topel(V2, cross, var_beta):
+    """V2 + V2 C Var(beta_hat) C' V2 (independent samples: no covariance term)."""
+    D = V2 @ np.asarray(cross, float)
+    return V2 + var_beta * np.outer(D, D)</code></pre>
+
+      <div class="worked-step">Step 4: Read off the results</div>
+      <p style="margin-bottom:0">On the registered sample, $\hat\beta_{\text{price}}=-0.1071$ (0.0111) and $\hat\xi=0.2181$: the standard error ignoring the first step is 0.0107, and the one including it is 0.0349. Over 400 simulated samples the standard deviation of $\hat\xi$ is 0.0343; the standard error that includes the first step matches this standard deviation, while the one that ignores it is only a third of it.</p>
+    </div>
+
+    <p>The table below sets the two recipes beside the naive estimate. The first two columns are estimates on the registered sample (standard errors in parentheses), and recipe two's standard error for $\xi$ includes the first step; the last three columns are means over 400 simulated samples and the coverage of the 95% interval for $\xi$. &ldquo;Both groups used&rdquo; means the 36-yuan group also enters estimation: one more moment in recipe one, and three groups in recipe two's first step. <span class="demo-badge">illustrative data</span></p>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Estimator</th><th>$\beta_{\text{price}}$</th><th>$\xi$</th><th>Mean: $\beta_{\text{price}}$</th><th>Mean: $\xi$</th><th>Coverage for $\xi$</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>True value</td><td>−0.1000</td><td>0.2000</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Naive logit (observational sample)</td><td>−0.0243 (0.0025)</td><td>—</td><td>−0.0235</td><td>—</td><td>—</td></tr>
+        <tr><td>Recipe one, 36-yuan group kept</td><td>−0.1136 (0.0114)</td><td>0.2377 (0.0361)</td><td>−0.1008</td><td>0.2028</td><td>0.9475</td></tr>
+        <tr><td>Recipe one, both groups used</td><td>−0.1038 (0.0059)</td><td>0.2082 (0.0209)</td><td>−0.1000</td><td>0.2005</td><td>0.9550</td></tr>
+        <tr><td>Recipe two, 36-yuan group kept</td><td>−0.1071 (0.0111)</td><td>0.2181 (0.0349)</td><td>−0.1008</td><td>0.2028</td><td>0.9475 (0.4700 ignoring the first step)</td></tr>
+        <tr><td>Recipe two, both groups used</td><td>−0.1029 (0.0056)</td><td>0.2055 (0.0199)</td><td>−0.1000</td><td>0.2005</td><td>0.9525 (0.7250 ignoring the first step)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Recipe one's registered estimate carries simulation error; with exact moments it is −0.1056 and 0.2138 with the 36-yuan group kept, and −0.1016 and 0.2018 with both groups used. In this design the two recipes are equally precise and their estimates are close to each other, so no ranking of the two recipes by efficiency can be drawn from it; the difference lies in the assumptions. Recipe one requires $\text{ASC}_A$, $\sigma$, and $\xi$ to be the same in the experimental groups and the observational sample; recipe two re-estimates these three parameters on the observational sample and requires only $\beta_{\text{price}}$ to be the same. Both recipes can untie the bundle described in section 2.8: on the registered sample the second month's subscription rate is 1.80 percentage points below the first month's (1.75 in the population); the truth splits into −5.28 for the fee rise and +3.52 for the series (the series measured as the difference with and without the series at a 30-yuan fee, the fee rise as the difference between 33 and 30 yuan with the series; in the other order the numbers differ slightly); the naive model credits all of it to the fee rise; recipe two (36-yuan group kept) splits it into −5.64 (0.59) and +3.84 (0.62). <span class="demo-badge">illustrative data</span></p>
+
+    <p><strong>Use it or keep it.</strong> The 36-yuan group is a third arm: it can go into recipe one's estimation, or be kept for a test. Putting it in buys precision: over 400 samples, the standard deviation of $\hat\beta_{\text{price}}$ with the arm kept is 2.00 times that with the arm used, and that of $\hat\xi$ is 1.74 times; $\text{ASC}_A$ and $\sigma$ are identified by the observational moments and are unaffected. The ability to detect misspecification, however, is not lost. With the arm kept, one tests the difference between the 36-yuan group's measured effect and its prediction; with the arm used, one runs the $J$ test; in this design the two tests are first-order asymptotically equivalent. Without the 36-yuan group the model is exactly identified, the 36-yuan group adds just one moment, and the single degree of freedom of $J$ falls exactly on the prediction error, so the statistic is asymptotically equal to the square of the standardized prediction error. Over 400 samples the correlation between the two statistics is 1.000, and the two reject at the same rate: 0.0525 when the model is correctly specified, 0.8325 when it is misspecified. If the model is already overidentified without this arm, or the arm adds more than one moment, the two tests need not coincide: $J$ spreads its degrees of freedom over all the overidentifying restrictions, while the held-out arm tests only the one direction of the prediction. <span class="demo-badge">illustrative data</span></p>
+
+    <p>Using up the arm gives away two other things. One is an out-of-sample prediction the reader can see: for the arm the model has not seen, predicted and measured values set side by side are easier to grasp than a $J$ statistic, and are not open to the suspicion of being a tuned fit. The other is that, when the model is misspecified, the arm that was used pulls the other parameters off. Before the run, the script fixed one misspecification: the disutility of the monthly fee is convex, with an extra term $-\kappa(p-30)^2$ in the index, where $\kappa=0.010$ is the smallest value at which the held-out test's asymptotic power reaches 0.80 (power 0.854). With the arm kept, the model still fits 30 yuan and 33 yuan exactly, $\hat\beta_{\text{price}}$ moves to around −0.13, and the mean of $\hat\xi$ is 0.2003, still centered on the truth; the error appears only in the extrapolation to 36 yuan: a predicted effect of −13.3 percentage points against a true −16.1. With the arm used, the model has to fit 36 yuan as well; the mean of $\hat\beta_{\text{price}}$ moves to −0.1595 and that of $\hat\xi$ to 0.2891, the interval for $\xi$ covers the truth in only 1% of samples, and the series' effect is estimated at 5.10 percentage points (true value 3.52). $J$ raises the alarm in 83% of samples, but whether or not it does, $\xi$ has already been pulled off; with the arm kept, the error stays confined to the extrapolation. Conversely, a passed validation is only weak evidence: at $\kappa=0.005$ the true effect at 36 yuan is only 12% larger than the prediction, and the held-out test's power is only 0.32. <span class="demo-badge">illustrative data</span></p>
+
+    <p><strong>When the two populations differ.</strong> The most important assumption of recipe two is that the first step's coefficient takes the same value in the experimental population and in the observational sample (section 2.8). The script makes the experimental users less price-sensitive, $\beta_{\text{price}}=-0.07$, as if the test had been run only among existing users who volunteered for it, with everything else unchanged. The fixed coefficient carries this difference intact into the second step: over 400 samples the mean of $\hat\beta_{\text{price}}$ is −0.0694 and the mean of $\hat\xi$ is 0.1088 (true value 0.20), and the series' effect shrinks to 1.91 percentage points (true value 3.52). Neither the held-out 36-yuan group nor the $J$ test can see it: both reject at a rate of 0.045, comparable to the 0.0525 under correct specification. The experiment is internally consistent; the error lies in carrying the experiment's coefficient over to a different population. Recipe one is off by just as much (mean of $\hat\beta_{\text{price}}$ −0.0693, mean of $\hat\xi$ 0.1086). The only protection for this transfer is an argument about the two populations, or characteristics observed on both sides. <span class="demo-badge">illustrative data</span></p>
+
+    <div class="warn-box">
+      <div class="box-title">Pitfall: treating a used arm as validation, and a fixed coefficient as the truth</div>
+      <p>The model has already been fitted to the experimental arm that entered estimation, so the fit on that arm no longer counts as out-of-sample evidence, and the report should keep it apart from the validation. Whether misspecification can be detected is a separate matter: when the model remains overidentified and $J$ is reported, the ability to test can be kept; in this example the held-out test and the $J$ test are asymptotically equivalent and almost always reach the same conclusion. What is lost is the prediction the reader can see, along with the robustness of the other parameters under misspecification. <span class="demo-badge">illustrative data</span></p>
+      <p style="margin-bottom:0">The $\hat\beta_{\text{price}}$ that recipe two fixes is still an estimate, and its sampling error passes into the second step. Leave that error out, and the 95% interval for $\hat\xi$ covers the truth only 0.47 of the time over 400 samples; include it, and coverage returns to 0.9475. The correction falls only on the parameters the fixed coefficient moves, in this example the estimate obtained by subtracting $3\hat\beta_{\text{price}}$, namely $\hat\xi$; when the two steps share one sample there is also a covariance term, and the corrected standard error is not necessarily larger (<a href="08_ccp_heterogeneity.html#ccp-estimators">Section 8.4 of Chapter 08</a>).</p>
+    </div>
+
     <div class="takeaway-box">
       <div class="box-title">Bottom Line</div>
-      None of the three layers of validation can be skipped: grouped fit guards against &ldquo;the totals match while the subgroups miss,&rdquo; out-of-sample holdout tests the license to extrapolate, and parameter-recovery Monte Carlo exposes non-identification and coding errors. The A/B tests a platform runs almost constantly are a ready-made, high-quality holdout, and should be folded into the validation workflow.
+      None of the three layers of validation can be skipped: grouped fit guards against &ldquo;the totals match while the subgroups miss,&rdquo; out-of-sample holdout tests the license to extrapolate, and parameter-recovery Monte Carlo exposes non-identification and coding errors. The A/B tests a platform runs almost constantly are a ready-made, high-quality holdout, and should be folded into the validation workflow. Experimental arms can also enter estimation through the two recipes: using up an arm buys precision and gives away an out-of-sample prediction the reader can see; a coefficient estimated first and then fixed needs its sampling error carried into the second step's standard errors.
     </div>
 
     <!-- ============================================================ -->
@@ -479,6 +586,28 @@
     </table>
     </div>
 
+    <h3>CCPs, unobserved types, and the fixed point of games (Chapters 08 and 10)</h3>
+    <p>The formulas in the table below are copied from Chapters 08 and 10, notation included. Chapter 08 writes the correction term as $-\ln P_d$ under the mean-zero convention, which falls short of the $\gamma-\ln P(d\mid x)$ of the table above by the constant $\gamma$; value differences are unaffected (<a href="07_dynamic_choice.html#bellman">Section 7.3</a>).</p>
+    <div class="table-scroll">
+    <table style="table-layout:fixed">
+      <thead><tr><th style="width:20%">Quantity</th><th>Formula and notes</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2">CCP value representation (matrix inversion)</td><td><div class="table-scroll" style="margin:0">$$\big(I - \beta F^P\big)\,\bar V = \sum_{d} P_d \circ \big(u_d - \ln P_d\big), \qquad F^P = \sum_d \operatorname{diag}(P_d)\, F_d$$</div></td></tr>
+        <tr><td>$P_d$ is the vector of choice probabilities estimated in the first stage, $u_d$ the per-period utility vector, $F_d$ the transition matrix after choosing $d$, and $\circ$ element-by-element multiplication; one linear system is solved, with no fixed-point iteration (<a href="08_ccp_heterogeneity.html#hotz-miller">Section 8.2</a>)</td></tr>
+        <tr><td rowspan="2">Value difference from $\bar V$</td><td><div class="table-scroll" style="margin:0">$$v_{\text{replace}}(x) - v_{\text{keep}}(x) = -RC + c(x;\theta_1) + \beta\Big[\big(F_{\text{replace}}\bar V\big)(x) - \big(F_{\text{keep}}\bar V\big)(x)\Big]$$</div></td></tr>
+        <tr><td>Rust's model: $RC$ is the replacement cost and $c(x;\theta_1)$ the maintenance cost; $(F_d\bar V)(x)$ is the expected value next period when, at $x$, $d$ is chosen (<a href="08_ccp_heterogeneity.html#hotz-miller">Section 8.2</a>)</td></tr>
+        <tr><td rowspan="2">Finite dependence</td><td><div class="table-scroll" style="margin:0">$$v_{\text{replace}}(x) - v_{\text{keep}}(x) = -RC + c(x;\theta_1) + \beta\sum_{j=0}^{2}\theta_{3j}\Big[\ln P(\text{replace}\mid x+j) - \ln P(\text{replace}\mid j)\Big]$$</div></td></tr>
+        <tr><td>After a replacement, mileage restarts from bin zero and next period's distribution does not depend on the state before the replacement, so only next period's replacement probabilities are used; $\theta_{3j}$ is the probability of jumping $j$ bins in a month; the term multiplied by $\beta$ is a known offset, and the second step is a logit with an offset (<a href="08_ccp_heterogeneity.html#finite-dependence">Section 8.3</a>)</td></tr>
+        <tr><td rowspan="2">Finite mixture and posterior type probabilities (EM with CCP updating)</td><td><div class="table-scroll" style="margin:0">$$\ell^{\text{mix}} = \sum_{i}\ln\sum_{s}\omega_s(x_{i1})\prod_{t}P_{\theta_s}(d_{it}\mid x_{it}), \qquad q_{is} = \frac{\omega_s(x_{i1})\prod_{t}P_{\theta_s}(d_{it}\mid x_{it})}{\sum_{s'}\omega_{s'}(x_{i1})\prod_{t}P_{\theta_{s'}}(d_{it}\mid x_{it})}$$</div></td></tr>
+        <tr><td>$s$ is the type, $\omega_s(x_{i1})$ the type prior, which may vary with the first-period state, and $q_{is}$ the posterior type probability. Each round has four steps: compute $q_{is}$ by the formula above; take the type shares as the sample averages of $q_{is}$; update each type's choice probabilities from the model with one policy valuation; estimate the logit with an offset for each type, weighted by $q_{is}$. Convergence guarantees only the first-order conditions, so check from several starting points (<a href="08_ccp_heterogeneity.html#unobserved-heterogeneity">Section 8.5</a>)</td></tr>
+        <tr><td rowspan="2">Equilibrium of the static entry game</td><td><div class="table-scroll" style="margin:0">$$P = \Psi(P;\theta), \qquad \Psi(P;\theta) = \begin{pmatrix} \Lambda(\mu - \delta P_2) \\ \Lambda(\mu - \delta P_1) \end{pmatrix}, \qquad \mu = \alpha + \beta_x x$$</div></td></tr>
+        <tr><td>$\Psi$ is the best-response mapping, and an equilibrium is a fixed point of $\Psi$, of which there can be more than one; $\delta$ is the competition loss, not BLP's mean utility; $\beta_x$ is the coefficient on the market characteristic, not a discount factor. Best-response iteration is stable at an equilibrium only when the spectral radius of the Jacobian of $\Psi$ there is below one (<a href="10_games.html#incomplete-info">Section 10.3</a>)</td></tr>
+        <tr><td rowspan="2">Equilibrium of the dynamic game (Markov perfect equilibrium)</td><td><div class="table-scroll" style="margin:0">$$P_i(x) = \Psi_i(x; P, \theta) = \Lambda\big(\Delta v_i(x; P, \theta)\big)$$</div></td></tr>
+        <tr><td>$\Delta v_i$ is, when both firms act according to $P$ now and in the future, the difference between firm $i$'s values of being active and inactive; it is computed by the matrix inversion of Section 8.2, without solving a dynamic program (<a href="10_games.html#dynamic-games">Section 10.5</a>)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
     <!-- ============================================================ -->
     <h2 id="software-reference">12.4 Software Reference</h2>
 
@@ -495,6 +624,11 @@
         <tr><td>BLP</td><td>pyblp</td><td>BLPestimatoR</td><td>No mature package; usually hand-coded</td></tr>
         <tr><td>Dynamic discrete choice</td><td>Usually hand-coded</td><td>Usually hand-coded</td><td>Usually hand-coded</td></tr>
         <tr><td>Welfare/consumer surplus</td><td>Hand-coded (or pyblp built-in)</td><td>Hand-coded</td><td>Hand-coded</td></tr>
+        <tr><td>MPEC (Chapter 07, section 7.7)</td><td>SciPy's SLSQP (used by the Chapter 07 script)</td><td>nloptr (includes SLSQP)</td><td>No mature package; usually hand-coded</td></tr>
+        <tr><td>Logit with an offset (CCP second step, NPL, M-step of the type EM; Chapters 08 and 10)</td><td>statsmodels GLM (offset argument)</td><td>glm (offset argument)</td><td>logit with the offset() option</td></tr>
+        <tr><td>Policy valuation, type EM, solving for the equilibrium of a game (Chapters 08 and 10)</td><td>Usually hand-coded</td><td>Usually hand-coded</td><td>Usually hand-coded</td></tr>
+        <tr><td>Simulated minimum distance (recipe one, section 12.2)</td><td>SciPy's least_squares (used by this chapter's script)</td><td>Hand-coded objective, solved with optim</td><td>Usually hand-coded</td></tr>
+        <tr><td>Two-step standard errors (recipe two, section 12.2)</td><td>Murphy-Topel formula hand-coded, or resampling together with the first step</td><td>Same as Python; resampling with the boot package</td><td>Same as Python; resampling with the bootstrap prefix</td></tr>
       </tbody>
     </table>
     </div>
@@ -504,7 +638,7 @@
     <pre><code>import pyblp, numpy as np
 problem = pyblp.Problem(
     product_formulations=(
-        pyblp.Formulation('0 + prices + x1 + x2', absorb='C(product_ids)'),  # linear part (absorb product fixed effects, drop the intercept to avoid collinearity)
+        pyblp.Formulation('0 + prices', absorb='C(product_ids)'),  # linear part (product fixed effects absorb the intercept and the market-invariant x1, x2, so they are not listed again)
         pyblp.Formulation('0 + prices + x1')),                                # random-coefficient part
     product_data=product_data,          # must contain market_ids, shares, prices, and instrument columns
     integration=pyblp.Integration('product', size=5))  # random coefficients require an integration config (or pass agent_data instead)
@@ -535,13 +669,13 @@ model.summary()</code></pre>
       <thead><tr><th style="width:16%">Symbol</th><th>Meaning</th><th>Type</th></tr></thead>
       <tbody>
         <tr><td>$n$</td><td>Index of the decision-maker (consumer)</td><td>Index</td></tr>
-        <tr><td>$j,\ i$</td><td>Index of options/alternatives</td><td>Index</td></tr>
+        <tr><td>$j,\ i$</td><td>Index of options/alternatives (Chapters 03 to 05); from Chapter 06 on, $i$ mostly indexes individuals: consumers, the buses of Chapters 07 and 08, the firms of Chapter 10; in section 9.3 of Chapter 09, $i$ is inventory</td><td>Index</td></tr>
         <tr><td>$m,\ t$</td><td>Market/time index</td><td>Index</td></tr>
         <tr><td>$U_{nj}$</td><td>Total utility $=V_{nj}+\varepsilon_{nj}$</td><td>Utility</td></tr>
         <tr><td>$V_{nj}$</td><td>Deterministic (systematic) utility</td><td>Observed part</td></tr>
         <tr><td><span class="var-researcher">$\varepsilon_{nj}$</span></td><td>Random utility shock (Type I extreme value for logit)</td><td>Unobserved random</td></tr>
         <tr><td><span class="var-estimated">$\beta$</span></td><td>Vector of preference parameters</td><td>To estimate</td></tr>
-        <tr><td><span class="var-researcher">$\beta$</span></td><td>Discount factor (a local usage in the Chapter 07 dynamic model, usually fixed rather than estimated)</td><td>Set by the researcher</td></tr>
+        <tr><td><span class="var-researcher">$\beta$</span></td><td>Discount factor (a local usage in the dynamic models of Chapters 07 to 10, usually fixed rather than estimated; section 9.3 of Chapter 09 treats the discount factor as a parameter to estimate)</td><td>Set by the researcher</td></tr>
         <tr><td><span class="var-estimated">$\alpha$</span></td><td>Price-related coefficient: under the BLP convention $\bar\alpha&gt;0$ is the magnitude of the price disutility; under the logit convention $\alpha=-\beta_{\text{price}}$ is the marginal utility of income</td><td>To estimate</td></tr>
         <tr><td><span class="var-observed">$p_j$</span></td><td>Price of option $j$</td><td>Observed</td></tr>
         <tr><td><span class="var-observed">$x_j$</span></td><td>Vector of observed attributes of option $j$</td><td>Observed</td></tr>
@@ -549,7 +683,7 @@ model.summary()</code></pre>
         <tr><td><span class="var-estimated">$\delta_{jm}$</span></td><td>Mean utility (BLP)</td><td>To estimate</td></tr>
         <tr><td>$\mu_{ijm}$</td><td>Individual deviation from the mean utility, generated by $\theta_2$ and random draws (a constructed quantity, not a free parameter)</td><td>Constructed quantity</td></tr>
         <tr><td><span class="var-estimated">$\lambda_k$</span></td><td>Nest dissimilarity parameter (the smaller $\lambda_k$, the more similar within the nest), $\in(0,1]$</td><td>To estimate</td></tr>
-        <tr><td><span class="var-estimated">$\theta_1,\ \theta_2$</span></td><td>Linear parameters $\theta_1=(\bar\beta,\bar\alpha)$ / nonlinear parameters $\theta_2=(\Pi,\Sigma)$</td><td>To estimate</td></tr>
+        <tr><td><span class="var-estimated">$\theta_1,\ \theta_2$</span></td><td>Linear parameters $\theta_1=(\bar\beta,\bar\alpha)$ / nonlinear parameters $\theta_2=(\Pi,\Sigma)$ (BLP, Chapter 06); in Chapters 07 and 08, $\theta_1$ is the parameter of the maintenance cost function</td><td>To estimate</td></tr>
         <tr><td><span class="var-estimated">$\Sigma$</span></td><td>Covariance (standard deviations) of the random coefficients, taste heterogeneity beyond demographics (BLP)</td><td>To estimate</td></tr>
         <tr><td><span class="var-estimated">$\Pi$</span></td><td>How tastes vary with observed demographics (BLP)</td><td>To estimate</td></tr>
         <tr><td><span class="var-estimated">$\sigma_k$</span></td><td>Standard deviation of the $k$-th random coefficient (the scale of heterogeneity)</td><td>To estimate</td></tr>
@@ -559,16 +693,28 @@ model.summary()</code></pre>
         <tr><td><span class="var-observed">$S_{jm}$</span>$,\ \hat S_{jm}$</td><td>Observed and predicted shares of option $j$ in market $m$ (BLP)</td><td>Share (aggregate)</td></tr>
         <tr><td><span class="var-observed">$Z$</span></td><td>Matrix of instruments</td><td>Observed</td></tr>
         <tr><td><span class="var-researcher">$W$</span></td><td>GMM weighting matrix (set by the researcher in the first step, with the optimal weight estimated from residuals in the second)</td><td>Set by the researcher / estimated from data</td></tr>
-        <tr><td>$\gamma$</td><td>Euler's constant $\approx 0.5772$, the location correction of the logsum (derived from Type I extreme value)</td><td>Constant</td></tr>
+        <tr><td>$\gamma$</td><td>Euler's constant $\approx 0.5772$, the location correction of the logsum (derived from Type I extreme value); the computations of Chapters 07 to 09 take the shocks to have mean zero and write the correction term $-\ln P$, while Chapter 10 and section 12.3 take the standard Type I extreme value and write $\gamma-\ln P$; value differences are unaffected</td><td>Constant</td></tr>
         <tr><td><span class="var-researcher">$R$</span></td><td>Number of simulation draws</td><td>Set by the researcher</td></tr>
         <tr><td>$CS$</td><td>Consumer surplus</td><td>Welfare</td></tr>
+        <tr><td><span class="var-observed">$x$</span>, <span class="var-observed">$d$</span>, $P(d\mid x)$, $P_d$</td><td>Observed state of a dynamic model (not the attribute vector $x_j$) and the current decision, with the action written $a_i$ in Chapter 10; conditional choice probability (CCP); $P_d$ is the vector of probabilities of choosing $d$, stacked by state (Chapters 07 and 08)</td><td>Observed / choice probability</td></tr>
+        <tr><td><span class="var-estimated">$V(x,\varepsilon)$</span>, <span class="var-estimated">$v_d(x)$</span>, <span class="var-estimated">$\bar V(x)$</span>, $\Gamma$</td><td>Value function including the current shock; choice-specific value (excluding the current shock); integrated value function, that is, the ex-ante value function, written $V_i$ in section 10.6 of Chapter 10; Bellman operator, $\bar V=\Gamma(\bar V)$ (Chapter 07, section 7.3)</td><td>Value</td></tr>
+        <tr><td>$f(x'\mid x,d)$, $F_d$, $F^P$</td><td>State transition; transition matrix when $d$ is chosen; transition matrix weighted by the choice probabilities (Chapters 07 and 08)</td><td>Transition</td></tr>
+        <tr><td><span class="var-estimated">$RC$</span>, <span class="var-estimated">$c(x;\theta_1)$</span>, <span class="var-estimated">$\theta_{3j}$</span></td><td>In Rust's model, the replacement cost, the maintenance cost, and the probability of jumping $j$ bins in a month (Chapters 07 and 08)</td><td>To estimate</td></tr>
+        <tr><td>$\Lambda$</td><td>Logistic function, the S-shaped curve of the binary logit (Chapters 08 and 10, and section 12.2 of this chapter)</td><td>Function</td></tr>
+        <tr><td><span class="var-researcher">$s$</span>, <span class="var-estimated">$\omega_s(x_{i1})$</span>, $q_{is}$</td><td>Unobserved type; type prior, which may vary with the first-period state; posterior type probability after all the choices are seen (Chapter 08, section 8.5). In the latent class logit of Chapter 04, the class probability is written $\pi_k(z_n)$</td><td>Set by the researcher / to estimate / constructed</td></tr>
+        <tr><td>$\Psi$</td><td>Best-response mapping: given beliefs about every player's choice probabilities, each player's optimal choice probabilities; an equilibrium satisfies $P=\Psi(P;\theta)$ (Chapter 10)</td><td>Mapping</td></tr>
+        <tr><td>$\rho_{\mathrm{BR}}$, $\rho_{\mathrm{KS}}$</td><td>Spectral radii: $\rho_{\mathrm{BR}}$ is that of the Jacobian of $\Psi$ with respect to the probabilities, and below one best-response iteration is stable at the equilibrium; $\rho_{\mathrm{KS}}$ is that of the NPL iteration mapping, and below one NPL converges locally near the true value (Chapter 10, section 10.4)</td><td>Diagnostic</td></tr>
+        <tr><td>$Q(\theta, P)$</td><td>Pseudo-likelihood: the log-likelihood with the choice probabilities replaced by the best responses to rivals who act according to $P$; two-step estimation and NPL both maximize $Q$ (Chapter 10, section 10.4)</td><td>Objective function</td></tr>
+        <tr><td><span class="var-estimated">$\delta$</span>, <span class="var-estimated">$\delta(\Omega)$</span></td><td>Local usages: the $\delta$ of section 10.3 of Chapter 10 is the competition loss when the rival also enters; the $\delta(\Omega)$ of section 9.4 of Chapter 09 is the logit inclusive value of all models on sale; neither is BLP's $\delta_{jm}$</td><td>To estimate / constructed</td></tr>
+        <tr><td><span class="var-estimated">$\alpha$</span>, <span class="var-estimated">$\beta_x$</span> (Chapter 10)</td><td>Local usage: the intercept and the market-characteristic coefficient of the payoff from entering alone, $\mu=\alpha+\beta_x x$; $\beta_x$ is not a discount factor (Chapter 10, section 10.3)</td><td>To estimate</td></tr>
+        <tr><td><span class="var-estimated">$\gamma$</span>, $i$, $s$, $q$, <span class="var-estimated">$\eta$</span> (Chapter 09)</td><td>Local usage in the stockpiling model of section 9.3 of Chapter 09: the utility of having something to use in a week (not Euler's constant), the inventory at the start of the week, the price state, the packages bought this week, the storage cost; not the individual index, the unobserved type, the posterior type probability or the elasticity</td><td>To estimate / observed</td></tr>
       </tbody>
     </table>
     </div>
 
     <!-- ============================================================ -->
     <h2 id="troubleshooting">12.6 Troubleshooting Guide</h2>
-    <p>Below are the four most common symptoms, each laid out in three parts: possible causes, checks, and fixes. This material comes from estimation practice and pairs with the diagnostic discipline of Step 5 in section 12.1.</p>
+    <p>Below are the six most common symptoms: the first four arise in estimating static models, the last two in the dynamic models and games of Chapters 07 to 10. Each is laid out in three parts: possible causes, checks, and fixes. This material comes from estimation practice and pairs with the diagnostic discipline of Step 5 in section 12.1.</p>
 
     <h3>Symptom 1: the optimizer does not converge</h3>
     <ul>
@@ -596,6 +742,20 @@ model.summary()</code></pre>
       <li><strong>Possible causes</strong>: an omitted key attribute or interaction term; a market definition that is too coarse or too fine; IIA constraining the substitution pattern; price endogeneity.</li>
       <li><strong>Checks</strong>: align predicted and observed shares by subgroup (the grouped fit of section 12.2) to locate which dimension the bias falls in; compare against the diagnostic tree of 12.2.</li>
       <li><strong>Fixes</strong>: add the omitted attribute or change the functional form; upgrade to nested/mixed when the substitution pattern is counterintuitive; adjust the market granularity; ensure the outside-option share is greater than 0 to avoid $\ln 0$.</li>
+    </ul>
+
+    <h3>Symptom 5: the inner fixed point does not converge</h3>
+    <ul>
+      <li><strong>Possible causes</strong>: successive approximation $\bar V \leftarrow \Gamma(\bar V)$ shrinks the error only by a factor of $\beta$ per step, and when $\beta$ is close to one the part of the error common to all states barely moves (Chapter 07 takes $\beta = 0.9999$, so each step removes only one ten-thousandth of it), and the tolerance is not reached within the iteration limit; the best-response iteration of a game, $P \leftarrow \Psi(P)$, is not a contraction, and the equilibrium in the data may be unstable under best responses (spectral radius above one), so the iteration oscillates or wanders off to another equilibrium; the inner tolerance is looser than the precision the outer loop needs.</li>
+      <li><strong>Checks</strong>: record at each step the maximum of the residual $\bar V - \Gamma(\bar V)$ and its range across states, and see whether it is falling and how fast; in a game, compute the spectral radius of the Jacobian of $\Psi$ at the equilibrium, and state the solution method and the starting point, since &ldquo;the equilibrium found&rdquo; cannot be separated from the method and the starting point.</li>
+      <li><strong>Fixes</strong>: start with successive approximation and then switch to Newton-Kantorovich, which removes the error in the constant part in one step (<a href="07_dynamic_choice.html#nfxp-algorithm">Section 7.5 of Chapter 07</a>); for a game, solve by homotopy instead (Newton's method is reliable only when the starting point is close enough to the equilibrium, <a href="10_games.html#dynamic-games">Section 10.5 of Chapter 10</a>), or treat the equilibrium conditions as constraints and run constrained maximum likelihood (<a href="07_dynamic_choice.html#mpec">Section 7.7 of Chapter 07</a>, <a href="10_games.html#static-estimation">Section 10.4 of Chapter 10</a>); tighten the inner tolerance below the precision the outer loop needs. NPL iteration on the choice probabilities is an outer fixed-point iteration, and a failure to converge is not necessarily a coding error: check whether $\rho_{\mathrm{KS}}$ is below one (<a href="10_games.html#static-estimation">Section 10.4 of Chapter 10</a>).</li>
+    </ul>
+
+    <h3>Symptom 6: EM stops at a local solution</h3>
+    <ul>
+      <li><strong>Possible causes</strong>: under exact EM steps the likelihood does not fall from round to round (in Chapter 08 a round is an exact EM step only when the choice-probability update and the weighted logit are repeated within it until they converge), but convergence guarantees only the first-order conditions, and more than one point can satisfy them; when the type prior is misspecified, the likelihood itself favors the wrong point, and however many starting points are used they consistently stop there (when the panel starts in mid-life and the first-period state is ignored, Chapter 08's simulation loses the high-cost type); the panel is too short, so each individual leaves too few choices for the types to be told apart; when the type prior is free cell by cell, the type probabilities in small cells are pushed to zero or one.</li>
+      <li><strong>Checks</strong>: run from several starting points, and report how many stop at the same place and the log-likelihood of each; check whether the recorded likelihood path never falls from round to round (under exact EM steps a fall means a coding error; a version that updates the choice probabilities only once per round does not guarantee that the likelihood never falls); check whether many posterior type probabilities $q_{is}$ and type priors sit at zero or one; compute the asymptotic standard errors once with the types known, to judge whether the panel carries enough information.</li>
+      <li><strong>Fixes</strong>: take the solution with the highest likelihood, and report how many starting points agree on it; when the panel starts in mid-life, write the first-period state into the type prior (for example, a first-period logit); when the cells are too small, switch to a parametric prior; when the panel does not carry enough information, more starting points will not help (<a href="08_ccp_heterogeneity.html#unobserved-heterogeneity">Section 8.5 of Chapter 08</a>).</li>
     </ul>
 
     <!-- ============================================================ -->
@@ -637,6 +797,11 @@ model.summary()</code></pre>
           <td>Simulation-based estimates (MSL, bootstrap, Monte Carlo) become irreproducible, and others cannot recheck them</td>
           <td>Fix the seed at every random step; parameter recovery and counterfactuals should both recompute with one click (section 12.2)</td>
         </tr>
+        <tr>
+          <td>Treat validation and standard errors as before once experimental variation has been used in estimation</td>
+          <td>The model has already been fitted to the experimental arm used in estimation, so the fit on that arm is not out-of-sample evidence; a coefficient estimated first and then fixed is still an estimate, and if its sampling error is left out the second step's intervals are too narrow: in this chapter's demonstration they cover the truth only 0.47 of the time<span class="demo-badge">illustrative data</span></td>
+          <td>Keep an arm for an out-of-sample prediction, and report the $J$ test when the arm is used; bring the first step into the second step's standard errors by the Murphy-Topel form or by resampling together with the first step (section 12.2)</td>
+        </tr>
       </tbody>
     </table>
     </div>
@@ -644,6 +809,7 @@ model.summary()</code></pre>
     <!-- ============================================================ -->
     <h2 id="summary">12.8 Chapter Summary</h2>
     <p>This chapter reduces the book from a box of tools into a single workflow. From choices to counterfactuals, the full chain runs like this: first write down the counterfactual that exceeds the variation in the data and weigh whether it is worth reaching for a structural model (Chapter 02); translate it into an agent, a choice set, and a utility specification, and derive choice probabilities along RUM plus a distributional assumption (Chapter 03); relax IIA as the substitution pattern requires (Chapter 04); handle the integrals with no closed form by simulation (Chapter 05); correct price endogeneity with instruments and BLP (Chapter 06); extend to a dynamic model when forward-looking motives arise (Chapters 07 through 09); write the model as a game when strategic interaction arises (Chapter 10); and put these tools back into the platform setting (Chapter 11); then write the identification map, run convergence and robustness diagnostics, complete all three layers of validation, and finally re-solve the equilibrium, compute welfare with intervals attached, and report it faithfully. The order of these seven steps is itself the operationalization of this chain.</p>
+    <p>A platform's experiments can be kept for validation or used in estimation: their effects can serve as moments, and a coefficient estimated from the randomized arms can be estimated first and then fixed; using up an arm buys precision and gives away an out-of-sample prediction the reader can see, and a fixed coefficient also needs its sampling error carried into the second step's standard errors (section 12.2). The quick references of sections 12.3 to 12.6 now also cover the CCP representation, finite dependence, the type EM, and the fixed point of games from Chapters 08 to 10.</p>
     <p>Finally, we should honestly mark the boundary. What a structural model can do for you is this: in an environment never observed, make grounded, checkable predictions, pull mechanisms apart, work out welfare, and lay out plainly the assumptions the extrapolation rests on, for others to argue with. What it cannot do for you is guarantee that the distributional assumption is true, make endogeneity vanish into thin air, or hold up when extrapolated to another population or another era. Two sentences are worth committing to memory: passing parameter recovery only says the code estimates correctly under the given DGP, not that the model specification is true; a good fit only shows that the degrees of freedom are sufficient, not that the conclusion is credible. The value of structural estimation has never rested on the label of the method, but on whether you can spell out the identification of every primitive and leave others a handle by which to falsify it. Do this solidly and the road from choices to counterfactuals truly goes through.</p>
 
     <!-- ============================================================ -->
@@ -652,29 +818,29 @@ model.summary()</code></pre>
     <h4>Structural modeling practice and methodology</h4>
     <ul>
       <li>Reiss, P. C., &amp; Wolak, F. A. (2007). Structural econometric modeling: Rationales and examples from industrial organization. In J. J. Heckman &amp; E. E. Leamer (Eds.), <em>Handbook of econometrics</em> (Vol. 6A, pp. 4277–4415). Elsevier. <a href="https://doi.org/10.1016/S1573-4412(07)06064-3">https://doi.org/10.1016/S1573-4412(07)06064-3</a> (the practical rationale and examples for structural modeling in industrial organization)</li>
-      <li>Galiani, S., &amp; Pantano, J. (2021). <em>Structural models: Inception and frontier</em> (Working Paper No. 28698). National Bureau of Economic Research. <a href="https://doi.org/10.3386/w28698">https://doi.org/10.3386/w28698</a></li>
+      <li>Galiani, S., &amp; Pantano, J. (2021). <em>Structural models: Inception and frontier</em> (NBER Working Paper No. 28698). National Bureau of Economic Research. <a href="https://doi.org/10.3386/w28698">https://doi.org/10.3386/w28698</a></li>
       <li>Keane, M. P. (2010). Structural vs. atheoretic approaches to econometrics. <em>Journal of Econometrics</em>, <em>156</em>(1), 3–20. <a href="https://doi.org/10.1016/j.jeconom.2009.09.003">https://doi.org/10.1016/j.jeconom.2009.09.003</a></li>
       <li>Low, H., &amp; Meghir, C. (2017). The use of structural models in econometrics. <em>Journal of Economic Perspectives</em>, <em>31</em>(2), 33–58. <a href="https://doi.org/10.1257/jep.31.2.33">https://doi.org/10.1257/jep.31.2.33</a></li>
     </ul>
 
     <h4>Demand estimation and BLP practice</h4>
     <ul>
-      <li>Berry, S., Levinsohn, J., &amp; Pakes, A. (1995). Automobile prices in market equilibrium. <em>Econometrica</em>, <em>63</em>(4), 841–890. <a href="https://doi.org/10.2307/2171802">https://doi.org/10.2307/2171802</a></li>
+      <li>Berry, S. T., Levinsohn, J., &amp; Pakes, A. (1995). Automobile prices in market equilibrium. <em>Econometrica</em>, <em>63</em>(4), 841–890. <a href="https://doi.org/10.2307/2171802">https://doi.org/10.2307/2171802</a></li>
       <li>Nevo, A. (2001). Measuring market power in the ready-to-eat cereal industry. <em>Econometrica</em>, <em>69</em>(2), 307–342. <a href="https://doi.org/10.1111/1468-0262.00194">https://doi.org/10.1111/1468-0262.00194</a></li>
       <li>Dubé, J.-P., Fox, J. T., &amp; Su, C.-L. (2012). Improving the numerical performance of static and dynamic aggregate discrete choice random coefficients demand estimation. <em>Econometrica</em>, <em>80</em>(5), 2231–2267. <a href="https://doi.org/10.3982/ECTA8585">https://doi.org/10.3982/ECTA8585</a> (how the inner-loop contraction tolerance affects the outer GMM, and the numerical robustness of tight tolerances and MPEC)</li>
-      <li>Conlon, C., &amp; Gortmaker, J. (2020). Best practices for differentiated products demand estimation with PyBLP. <em>The RAND Journal of Economics</em>, <em>51</em>(4), 1108–1161. <a href="https://doi.org/10.1111/1756-2171.12352">https://doi.org/10.1111/1756-2171.12352</a> (the PyBLP implementation and robustness recommendations)</li>
+      <li>Conlon, C., &amp; Gortmaker, J. (2020). Best practices for differentiated products demand estimation with PyBLP. <em>RAND Journal of Economics</em>, <em>51</em>(4), 1108–1161. <a href="https://doi.org/10.1111/1756-2171.12352">https://doi.org/10.1111/1756-2171.12352</a> (the PyBLP implementation and robustness recommendations)</li>
     </ul>
 
     <h4>Welfare, dynamics, and validation</h4>
     <ul>
       <li>Small, K. A., &amp; Rosen, H. S. (1981). Applied welfare economics with discrete choice models. <em>Econometrica</em>, <em>49</em>(1), 105–130. <a href="https://doi.org/10.2307/1911129">https://doi.org/10.2307/1911129</a> (the theoretical basis for logsum consumer surplus)</li>
       <li>Rust, J. (1987). Optimal replacement of GMC bus engines: An empirical model of Harold Zurcher. <em>Econometrica</em>, <em>55</em>(5), 999–1033. <a href="https://doi.org/10.2307/1911259">https://doi.org/10.2307/1911259</a></li>
-      <li>Hotz, V. J., &amp; Miller, R. A. (1993). Conditional choice probabilities and the estimation of dynamic models. <em>The Review of Economic Studies</em>, <em>60</em>(3), 497–529. <a href="https://doi.org/10.2307/2298122">https://doi.org/10.2307/2298122</a></li>
+      <li>Hotz, V. J., &amp; Miller, R. A. (1993). Conditional choice probabilities and the estimation of dynamic models. <em>Review of Economic Studies</em>, <em>60</em>(3), 497–529. <a href="https://doi.org/10.2307/2298122">https://doi.org/10.2307/2298122</a></li>
     </ul>
 
     <h4>Textbooks</h4>
     <ul>
-      <li>Train, K. E. (2009). <em>Discrete choice methods with simulation</em> (2nd ed.). Cambridge University Press. (systematic coverage of the simulation estimation of logit, GEV, and mixed logit)</li>
+      <li>Train, K. E. (2009). <em>Discrete choice methods with simulation</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511805271">https://doi.org/10.1017/CBO9780511805271</a> (systematic coverage of the simulation estimation of logit, GEV, and mixed logit)</li>
     </ul>
 
     <footer class="page-footer">
@@ -686,6 +852,6 @@ model.summary()</code></pre>
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261217"></script>
 </body>
 </html>

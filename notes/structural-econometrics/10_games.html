@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>10 Strategic Interaction: From Entry Games to Dynamic Games | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261217">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -427,8 +427,8 @@ for k in range(1, int(k_max) + 1):
           <tr><td>$F_i^{a}$</td><td>The distribution of next period's state when firm $i$, at $x$, chooses $a$: whether the firm itself is in the market is just $a$, the rival is in the market with probability $P_{-i}(x)$, and market size moves according to $f_z$</td></tr>
           <tr><td>$\bar\pi_i(a; P_{-i}, \theta)$</td><td>Per-period profit in expectation over the rival's current action: when active, the model card's $a_{-i,t}$ is replaced by $P_{-i}(x)$; zero when inactive</td></tr>
           <tr><td>$\gamma - \ln P_i(a)$</td><td>Correction term. The script writes it for the standard Type I extreme value, which carries one more Euler constant $\gamma$ than the mean-zero convention of <a href="08_ccp_heterogeneity.html#hotz-miller">Section 8.2</a>; value differences are unaffected</td></tr>
-          <tr><td>$V_i$, $F_i^P$</td><td>The value of following $P$ from here on; the transition matrix weighted by $P_i$</td></tr>
-          <tr><td class="var-observed">$Z_i(x;P)$, $c_i(x;P)$</td><td>Regressors and offset: the value difference is linear in $\theta$, with coefficients computed from $P$</td></tr>
+          <tr><td>$V_i$, $F_i^P$</td><td>The integrated value function of following $P$ from here on, that is, the $\bar V$ of Section 8.2; the transition matrix weighted by $P_i$</td></tr>
+          <tr><td class="var-observed">$Z_i(x;P)$, $c_i(x;P)$</td><td>Regressors and offset (written $z(x)$ and $o(x)$ in Section 8.4): the value difference is linear in $\theta$, with coefficients computed from $P$</td></tr>
           <tr><td class="var-observed">$P$</td><td>Both firms' choice probabilities; the two-step estimator uses the frequencies $\hat P$</td></tr>
           <tr><td class="var-observed">$a_{imt}$, $x_{mt}$</td><td>Whether firm $i$ is active in market $m$ in period $t$; the current state</td></tr>
           <tr><td class="var-estimated">$\theta$</td><td>The four profit parameters, all of them estimated</td></tr>
@@ -465,7 +465,7 @@ for k in range(1, int(k_max) + 1):
       <p>For each firm and each included state, take 25 alternatives: at that state only, add to the log-odds of the estimated policy a normal perturbation with mean zero and standard deviation 0.5. The standard deviation 0.5 is this chapter's own choice; in their Monte Carlo, the normal errors added to the investment and exit policies have standard deviations 0.3 and 0.5, each in the units of its own policy. Simulating the alternatives' values on the same paths gives each inequality's $g_k(\theta)$: the value of the estimated policy minus the value of the alternative.</p>
 
       <div class="worked-step">Step 3: minimize the sum of squared violations</div>
-      <p style="margin-bottom:0">Starting from the two-step estimate, minimize over $\theta$ the objective $Q(\theta) = \sum_k w_k \min\{g_k(\theta), 0\}^2 \big/ \sum_k w_k$, where the weight $w_k$ is the number of visits to the initial state. $Q$ is a convex, piecewise quadratic function of $\theta$; where its minimizer is not unique, this is only registered, not patched.</p>
+      <p style="margin-bottom:0">Starting from the two-step estimate, minimize over $\theta$ the objective $Q(\theta) = \sum_k w_k \min\{g_k(\theta), 0\}^2 \big/ \sum_k w_k$ (how far the inequalities are violated, not the pseudo-likelihood $Q(\theta, P)$ above), where the weight $w_k$ is the number of visits to the initial state. $Q$ is a convex, piecewise quadratic function of $\theta$; where its minimizer is not unique, this is only registered, not patched.</p>
     </div>
 
     <p>Steps one and two are in <code>bbl_inequalities</code>, step three in <code>_bbl_minimize</code>:</p>
@@ -654,6 +654,6 @@ for k in range(1, int(k_max) + 1):
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261217"></script>
 </body>
 </html>

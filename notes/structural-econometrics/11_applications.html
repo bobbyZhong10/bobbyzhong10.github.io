@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>11 Platform Research Applications | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261217">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -23,12 +23,13 @@
       <a href="#ghose-han">11.2 Close Reading 1: Demand in the App Store</a>
       <a href="#ranking-papers">11.3 Close Reading 2: Search Ranking in Two Acts</a>
       <a href="#blp-template">11.4 Close Reading 3: BLP as a Methodological Template</a>
-      <a href="#two-sided">11.5 Two-Sided Markets and Network Effects</a>
-      <a href="#reviews-reputation">11.6 Reviews and Reputation</a>
-      <a href="#pricing-competition">11.7 Pricing, Competition, and Market Power</a>
-      <a href="#welfare-reporting">11.8 Reporting Standards for Welfare Analysis</a>
-      <a href="#misconceptions">11.9 Common Pitfalls</a>
-      <a href="#summary">11.10 Chapter Summary</a>
+      <a href="#position-social-influence">11.5 Close Reading 4: Position Effects and Social Influence</a>
+      <a href="#two-sided">11.6 Two-Sided Markets and Network Effects</a>
+      <a href="#reviews-reputation">11.7 Reviews and Reputation</a>
+      <a href="#pricing-competition">11.8 Pricing, Competition, and Market Power</a>
+      <a href="#welfare-reporting">11.9 Reporting Standards for Welfare Analysis</a>
+      <a href="#misconceptions">11.10 Common Pitfalls</a>
+      <a href="#summary">11.11 Chapter Summary</a>
       <a href="#readings">Further Reading</a>
     </div>
 
@@ -65,12 +66,12 @@
       <span><span class="dot dot-researcher"></span>Set by the researcher</span>
     </div>
 
-    <p>By this chapter you have accumulated a full toolkit: logit, nested logit and mixed logit, BLP, and dynamic discrete choice. This chapter teaches no new method. Instead it carries the tools back to the research frontier of platforms and digital markets, to see how they combine inside real research designs and how each one trades off differently as the question changes. Concretely, we work through three close readings covering four classic papers, taking each apart to expose its identification strategy. The whole chapter keeps a single rule: every number quoted from a real paper has been checked line by line against the original text or the authors' public appendices, and anything whose source cannot be located is pushed back to a qualitative conclusion, with no fudging. After the three close readings come four topics (two-sided markets, reviews and reputation, pricing and competition, and welfare reporting), pitched mostly as framework discussion and landing on model specification, identification, and common traps. The pricing and welfare sections share a single illustrative example, worked all the way from setup to numbers and reproducible step by step, that ties the supply-side formulas to the welfare report as one continuous thread.</p>
+    <p>By this chapter you have accumulated a full toolkit: logit, nested logit and mixed logit, BLP, and dynamic discrete choice. This chapter teaches no new method. Instead it carries the tools back to the research frontier of platforms and digital markets, to see how they combine inside real research designs and how each one trades off differently as the question changes. Concretely, we work through four close readings covering five papers, taking each apart to expose its identification strategy. The whole chapter keeps a single rule: every number quoted from a real paper has been checked line by line against the original text or the authors' public appendices, and anything whose source cannot be located is pushed back to a qualitative conclusion, with no fudging. After the four close readings come four topics (two-sided markets, reviews and reputation, pricing and competition, and welfare reporting), pitched mostly as framework discussion and landing on model specification, identification, and common traps. The pricing and welfare sections share a single illustrative example, worked all the way from setup to numbers and reproducible step by step, that ties the supply-side formulas to the welfare report as one continuous thread.</p>
 
     <!-- ============================================ -->
     <h2 id="method-map">11.1 Mapping Methods to Questions</h2>
 
-    <p>Before you rush to pick a model, do not reach for formulas first. Ask yourself three things: which class of research question you face, what your data look like, and which of the earlier chapters' models should take the stage. The table below lines up the five most common classes of question in platform research with their typical data forms, and the right column points straight back to the corresponding chapter of this book. Think of it as a lookup chart to navigate by.</p>
+    <p>Before you rush to pick a model, do not reach for formulas first. Ask yourself three things: which class of research question you face, what your data look like, and which of the earlier chapters' models should take the stage. The table below lines up the seven most common classes of question in platform research with their typical data forms, and the right column points straight back to the corresponding chapter of this book. Think of it as a lookup chart to navigate by.</p>
 
     <div class="table-scroll">
     <table>
@@ -88,25 +89,37 @@
           <td><strong>Ranking and exposure</strong>: what is the causal effect of rank position on clicks and conversion?</td>
           <td>Session click-stream (impression-click-purchase, three event layers)</td>
           <td>Position in utility, plus simultaneous equations or a randomized experiment for endogenous rank</td>
-          <td>03, 06, and Section 11.3 of this chapter</td>
+          <td>03, 06, and Sections 11.3 and 11.5 of this chapter</td>
         </tr>
         <tr>
           <td><strong>Network effects</strong>: how does participation on the two sides pull on each other? How large is the effect?</td>
           <td>Two-sided panel (participation on both sides of each platform over time)</td>
           <td>A two-sided equilibrium model plus an identification treatment for the reflection problem</td>
-          <td>Section 11.5 of this chapter</td>
+          <td>Section 11.6 of this chapter</td>
         </tr>
         <tr>
           <td><strong>Reputation and information</strong>: how do ratings, review counts, and text change choices?</td>
           <td>Individual transactions plus ratings / review counts / review text</td>
           <td>logit / nested logit plus Bayesian learning</td>
-          <td>04, <a href="09_dynamic_demand.html#platform-applications">09</a>, and Section 11.6 of this chapter</td>
+          <td>04, <a href="09_dynamic_demand.html#platform-applications">09</a>, and Section 11.7 of this chapter</td>
         </tr>
         <tr>
           <td><strong>Dynamic behavior</strong>: subscription renewal, platform switching, technology adoption</td>
           <td>Individual panel (repeated decisions by the same agent)</td>
           <td>Dynamic discrete choice (Rust / CCP)</td>
           <td><a href="07_dynamic_choice.html">07</a>–<a href="09_dynamic_demand.html">09</a></td>
+        </tr>
+        <tr>
+          <td><strong>Dynamic demand</strong>: does a promotion bring new demand or only pull purchases forward? Will users wait for a price cut or a new model?</td>
+          <td>Individual purchase panel (with inventory or holding state), plus the time paths of price and quality</td>
+          <td>Forward-looking demand models (storable-good inventory, timing of durable-good adoption), with a separate exclusion restriction for the discount factor</td>
+          <td><a href="09_dynamic_demand.html">09</a></td>
+        </tr>
+        <tr>
+          <td><strong>Strategic interaction</strong>: how do entry and launch timing depend on rivals? Which equilibrium does a rule change land on?</td>
+          <td>Entry, incumbency, or launch records across many markets, with market characteristics</td>
+          <td>Static or dynamic games (CCP fixed point, two-step estimation), with counterfactuals that state the equilibrium selection</td>
+          <td><a href="10_games.html">10</a></td>
         </tr>
       </tbody>
     </table>
@@ -118,11 +131,11 @@
 
     <p><strong>The second difficulty: the data are often only aggregates, or truncated.</strong> The fine-grained things, download counts and individual purchase records, are usually out of reach; what you can see is only leaderboard rank, market shares, or a small slice of the exposure set left after the recommendation algorithm has truncated it. Ghose and Han, the close reading in Section 11.2, suffered exactly this: download counts were simply unavailable, so they had to convert leaderboard rank into sales through a power law. Trickier still, sometimes you cannot even see the choice set. You have no way to know which options were actually laid in front of the user, and the discrete choice model happens to be built on the very foundation that the choice set is known.</p>
 
-    <p><strong>The third difficulty: the equilibrium feeds back.</strong> A platform is a system where pulling one thread moves the whole cloth: change the take rate and sellers reprice at once; change the ranking and participation on both sides is reshuffled. So any serious counterfactual cannot pretend that everyone else stands still while only you move; it must solve the equilibrium all over again. This is especially glaring in two-sided markets, the subject of Section 11.5.</p>
+    <p><strong>The third difficulty: the equilibrium feeds back.</strong> A platform is a system where pulling one thread moves the whole cloth: change the take rate and sellers reprice at once; change the ranking and participation on both sides is reshuffled. So any serious counterfactual cannot pretend that everyone else stands still while only you move; it must solve the equilibrium all over again. This is especially glaring in two-sided markets, the subject of Section 11.6.</p>
 
     <div class="info-box">
-      <div class="box-title">A lens for the three close readings: the three identification questions</div>
-      <p style="margin-bottom:0">The three difficulties come down to the same thing: the causal quantity you want is tangled up with the correlation in the data. As you read each close reading below, keep three questions fixed in view and you will be harder to lead by the nose with a pretty result. <strong>① What exactly are we trying to estimate?</strong> Which structural parameter, which counterfactual quantity. <strong>② Which variation in the data identifies it?</strong> Who supplies an exogenous push that is not contaminated by unobserved quality. <strong>③ When does identification fail?</strong> Which confound would make a naive regression spit out the wrong answer. The identification part of all three close readings is written around these three questions, and you can wear the same lens over your own data.</p>
+      <div class="box-title">A lens for the four close readings: the three identification questions</div>
+      <p style="margin-bottom:0">The three difficulties come down to the same thing: the causal quantity you want is tangled up with the correlation in the data. As you read each close reading below, keep three questions fixed in view and you will be harder to lead by the nose with a pretty result. <strong>① What exactly are we trying to estimate?</strong> Which structural parameter, which counterfactual quantity. <strong>② Which variation in the data identifies it?</strong> Who supplies an exogenous push that is not contaminated by unobserved quality. <strong>③ When does identification fail?</strong> Which confound would make a naive regression spit out the wrong answer. The identification part of all four close readings is written around these three questions, and you can wear the same lens over your own data.</p>
     </div>
 
     <div class="takeaway-box">
@@ -174,9 +187,9 @@
       <div class="formula-explain">
         <table>
           <tr><td class="var-observed">$x_j,\ p_j$</td><td>App attributes and price (including IAP, in-app advertising, file size, review count, etc.)</td></tr>
-          <tr><td class="var-estimated">$\alpha_i,\ \beta_i$</td><td>Consumer-varying price and attribute coefficients (random coefficients plus demographic interactions)</td></tr>
+          <tr><td class="var-estimated">$\alpha_i,\ \beta_i$</td><td>Consumer-varying price and attribute coefficients (random coefficients plus demographic interactions); $\alpha_i$ has a negative mean</td></tr>
           <tr><td class="var-researcher">$\xi_j$</td><td>Unobserved app quality (brand, hidden features, etc.)</td></tr>
-          <tr><td class="var-estimated">$\rho$</td><td>Nesting parameter, one estimated per level (Apple store about $\rho_1=0.252,\ \rho_2=0.329$), merged into a single $\rho$ in the schematic formula</td></tr>
+          <tr><td class="var-estimated">$\rho$</td><td>Nesting parameter, which in this box's formula corresponds to Chapter 04's $1-\lambda_k$; one estimated per level (Apple store about $\rho_1=0.252,\ \rho_2=0.329$), merged into a single $\rho$ in the schematic formula</td></tr>
         </table>
       </div>
     </div>
@@ -431,7 +444,130 @@
     </div>
 
     <!-- ============================================ -->
-    <h2 id="two-sided">11.5 Two-Sided Markets and Network Effects</h2>
+    <h2 id="position-social-influence">11.5 Close Reading 4: Separating Position Effects from Social Influence with a Randomized Experiment (Jameei Osgouei et al. 2026)</h2>
+
+    <p>Platforms often put the most-downloaded songs at the top and show the download count next to each one. When a user clicks the song at the top of the list, is it because it sits in first place and is the easiest to click, or because many people have downloaded it and she guesses it is good? When songs are sorted by popularity, the more popular a song, the higher it sits, so position and popularity are almost the same variable and a regression cannot tell them apart. Jameei Osgouei, Ching, Ratchford, and Shahrokhi Tehrani (2026) use an existing set of randomized experiments to separate the two effects, then estimate a sequential search model and run counterfactuals.</p>
+
+    <h3>Data and experimental groups</h3>
+
+    <p>The data come from MusicLab, an online music platform built to study social influence (Salganik et al., 2006): each of the 48 songs comes from a band the participants had not heard of; participants sample as many songs as they like and decide after sampling whether to download, and a song cannot be downloaded without being sampled first (Section 3.2 of the paper). The three experiments have about ten thousand participants, and in each experiment participants were randomly assigned to one of two groups: the Independent group sees only the names of the songs and bands, while the Social Influence group also sees how many times each song has been downloaded before, that is, its popularity (Section 3.1). The table below shows how the songs were arranged in the three experiments.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Experiment</th><th>Display format</th><th>Independent group (popularity not shown)</th><th>Social Influence group (popularity shown)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Experiment 1</td><td>16 × 3 matrix</td><td>Sorted randomly, 773 participants</td><td>Sorted randomly, 2,960 participants</td></tr>
+        <tr><td>Experiments 2 and 3</td><td>Single column</td><td>Sorted randomly, 1,803 participants</td><td><strong>Sorted by popularity</strong>, 4,004 participants</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Group sizes are from Table 1 of the paper. The Social Influence group in the column format resembles a real platform, with position and popularity tied together; the Social Influence group in the matrix format is still sorted randomly, so position and popularity are unrelated.</p>
+
+    <h3>The model: a Pandora problem in which several items can be taken</h3>
+
+    <p>Sampling is treated as sequential search. The starting point is the Pandora problem of Weitzman (1979): a row of boxes each holds a prize $x_j$ drawn from a known, independent distribution; opening a box costs $c_j$, and only after opening it do you learn $x_j$. Pandora ends up taking only one prize, but participants sample about seven songs and download about two on average (Section 4.1), so the authors use the generalization of Olszewski and Weber (2015): the prize takes only the values 0 or 1 (download the song if you like it; $p_{ijt}$ is the guessed probability of liking it), utility is an increasing concave function of the number of songs downloaded, and the estimation uses $u(k)=\sqrt{k}$ (Section 4.2). Both sets of rules are listed as Section 4.1 of the paper restates them.</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The Pandora rule (Weitzman 1979) and its generalization to taking several items</div>
+      <div class="formula-math">$$\begin{aligned} &c_j = \mathbb{E}\big[\max(x_j - z_j,\ 0)\big] \\ &\text{open } \arg\max_{j \notin S} z_j \ \text{ until } \ \max_{l \in S} x_l \ge \max_{j \notin S} z_j \end{aligned}$$</div>
+      <div class="formula-math">$$\begin{aligned} &x^*_{ijt} = p_{ijt}/c_{ij}, \qquad w_{k+1} = u(k+1) - u(k) \\ &\text{sample } \arg\max_{j \notin S} x^*_{ijt} \ \text{ while } \ c_{ij}/p_{ijt} \le w_{k+1} \end{aligned}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td>$z_j$</td><td>Reservation value: with prize $z_j$ already in hand, opening $j$ or not is equally good</td></tr>
+          <tr><td>Search rule</td><td>Open the box with the highest reservation value first (conditions: the boxes' prize distributions are independent and known; opening a box has a cost)</td></tr>
+          <tr><td>Stopping rule</td><td>Stop once the largest prize found is no lower than the reservation value of every unopened box (conditions: a prize already found can be taken at any time; only one prize is taken in the end)</td></tr>
+          <tr><td>Choice rule</td><td>Take the largest prize among the opened boxes; in the generalization, a song that is liked is downloaded on the spot</td></tr>
+          <tr><td class="var-researcher">$u(k)=\sqrt{k}$</td><td>$k$ is the number of songs downloaded so far; $u$ is concave, so $w_{k+1}$ falls as $k$ rises, and each additional download raises the bar for listening on slightly</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <details>
+      <summary>Derivation: where the reservation value comes from</summary>
+      <div class="detail-content">
+        <p>Let the best prize in hand be $y$. Stopping now yields $y$; opening $j$ once and then stopping yields, in expectation, $-c_j + \mathbb{E}[\max(y, x_j)]$. The latter is better if and only if $\mathbb{E}[\max(x_j - y, 0)] \ge c_j$; the left side decreases in $y$, so the $y$ at which equality holds is unique, and it is $z_j$. Equation (2) of the paper, with $u=\max$ (endnote 12), gives, for $y$ below $z_j$, exactly this $z_j$. The generalization works the same way: with $k$ songs already downloaded, the participant keeps going as long as the expected gain from sampling $j$, $p_j w_{k+1}$, is no lower than the cost $c_j$ (Equations (5) and (6) of the paper). This derives only whether opening one more box is worthwhile; that opening the boxes in descending order of the index and stopping this way is globally optimal is a theorem that Weitzman, and Olszewski and Weber, prove for box distributions that are known and mutually independent, and it is not repeated here. In this paper beliefs are updated as songs are sampled, and the rules are optimal only for a participant who treats her current beliefs as fixed (endnote 18).</p>
+      </div>
+    </details>
+
+    <p>Position enters the search cost: the further down a song sits, the more effort it takes to reach. Popularity enters the presearch belief, the probability with which a participant guesses "I will like this one," and the belief is also updated by how the songs sampled so far turned out (Section 4.2).</p>
+
+    <div class="formula-box">
+      <div class="formula-title">Search cost and presearch belief (Equations (7) and (9) of the paper)</div>
+      <div class="formula-math">$$\begin{aligned} c_{ij} &= \exp(\alpha_i + \beta\,\text{Position}_{ij}) \\ p_{ijt} &= \Lambda\big(\gamma_0 + \gamma_1 \text{feedback}_{it} + \gamma_2 \text{appeal}_j + \gamma_3 \text{popularity}_{ij} + \delta_j\big) \end{aligned}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-observed">$\text{Position}_{ij},\ \text{popularity}_{ij}$</td><td>Position; the song's number of downloads before the participant arrived (visible only to the Social Influence group)</td></tr>
+          <tr><td class="var-estimated">$\beta,\ \gamma_3$</td><td>The position effect (in the cost) and the popularity effect (in the belief): the two parameters to be separated</td></tr>
+          <tr><td class="var-estimated">$\alpha_i$</td><td>Baseline cost, varying with age, gender, and dial-up connection, with a normally distributed individual term</td></tr>
+          <tr><td class="var-observed">$\text{feedback}_{it},\ \text{appeal}_j$</td><td>The number of songs liked so far minus the number disliked, divided by their total; the song's share of samples in the Independent group. $\delta_j$ is a song fixed effect and $\Lambda$ the logistic function</td></tr>
+          <tr><td class="var-researcher">$\gamma_0 = 0$</td><td>Normalization: $\gamma_0$ and the mean of $\alpha_i$ move the ratio $p/c$ in the same direction, so the authors estimate only one of them (Section 5.1.3)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>Identification: fix the cost first, then estimate popularity</h3>
+
+    <p><strong>① What are we trying to estimate?</strong> The position effect <span class="var-estimated">$\beta$</span> and the popularity effect <span class="var-estimated">$\gamma_3$</span>: how much less the same song is sampled when it moves down one position with everything else unchanged, and how much more it is sampled when its popularity is a little higher at the same position.</p>
+
+    <p><strong>② Which variation identifies it?</strong> The Independent group is sorted randomly and sees no popularity, so the same song lands in different positions for different participants, and the decline of sampling with position can be attributed only to position. The authors therefore proceed in two steps (Section 5.1.1): step 1 uses only the Independent group to estimate the whole search cost function ($\beta$ together with the $\alpha$ terms) and the belief parameters; step 2 fixes the cost parameters at their step-1 values and re-estimates all the belief parameters, $\gamma_3$ among them, using only the Social Influence group. The sampling that position can explain has already been taken out by the fixed cost, and only what remains and varies with popularity is credited to popularity. The Social Influence group in the matrix format is sorted randomly anyway, so there both effects can be estimated in one step, and the authors set the two estimation methods side by side (Section 5.1.2).</p>
+
+    <p>This transfer rests on one assumption: the search cost function estimated on the Independent group applies unchanged to the Social Influence group. Random assignment within the same experiment makes the two groups comparable, and the model also controls for age, gender, and dial-up connection; what random assignment cannot guarantee is that showing popularity, and sorting by it, does not itself change the cost of scrolling down. The step-2 standard errors must include the error from step 1: the authors set up normal distributions centered on the step-1 estimates with the step-1 standard errors as standard deviations, draw 100 sets of cost parameters, fix each set and re-estimate once, and take the mean and standard deviation (Section 6). The paper does not say that the Social Influence group's data are resampled; read literally, this standard deviation contains only the error passed on from step 1. Because the two steps use two non-overlapping groups of people, the variance in the Murphy-Topel form is the sum of this part and step 2's own variance.</p>
+
+    <p><strong>③ When does identification fail?</strong> If, in the column format, step 1 is skipped and the model is estimated in one step on the Social Influence group, the position effect almost vanishes while the popularity effect is inflated: the effect of position has been credited to popularity.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Result</th><th>Number</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Position effect $\beta$, column format: two-step versus one-step</td><td>0.0010 (significantly positive) versus 0.0001 (not significant at the 5% level)</td><td>Table 3, Section 6</td></tr>
+        <tr><td>Popularity effect $\gamma_3$, column format: two-step versus one-step</td><td>0.019 versus 0.029</td><td>Table 3</td></tr>
+        <tr><td>Matrix format: two-step versus one-step</td><td>$\beta$ is 0.0006 in both, $\gamma_3$ is 0.009 in both</td><td>Table 3, Section 6</td></tr>
+        <tr><td>Worsening of the AIC when popularity is dropped ($\gamma_3=0$)</td><td>Matrix 115, column 1,077</td><td>Table 4, Section 6</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Mind the units: $\beta$ and $\gamma_3$ are coefficients in the log search cost and in the belief logit respectively (position counted one position at a time, popularity standardized); neither is a percentage change.</p>
+
+    <h3>The counterfactuals the paper actually runs</h3>
+
+    <p>There are four counterfactuals per display format (Section 7.1); the left column of the table below gives the ordering. CF4 shows popularity and sorts the songs for each participant by her predicted download probability. CF2 in the column format, CF3 in the matrix format, and CF4 in both are combinations the original experiments did not include (Section 7.2); in the simulations, popularity re-accumulates with the simulated downloads (Section 7.3). Whether a participant would download a song she has not sampled cannot be seen in the data; it is predicted by a separately trained content-based filtering model built on neural networks (Section 7.4), and this piece lies outside the structural model.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Counterfactual</th><th>Column: samples / downloads / search efficiency</th><th>Matrix: samples / downloads / search efficiency</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>CF1 random, no popularity</td><td>8.65 / 1.50 / 0.293</td><td>7.76 / 1.29 / 0.303</td></tr>
+        <tr><td>CF2 random, popularity shown</td><td>9.36 / 1.63 / 0.336</td><td>8.26 / 1.38 / 0.332</td></tr>
+        <tr><td>CF3 sorted by popularity</td><td>8.98 / 1.72 / 0.357</td><td>7.90 / 1.44 / 0.348</td></tr>
+        <tr><td>CF4 personalized sorting</td><td>8.14 / 2.18 / 0.454</td><td>7.13 / 1.76 / 0.436</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The numbers are from Table 5 of the paper; samples and downloads are songs per participant. Search efficiency is each participant's downloads divided by her samples, averaged over participants, so it cannot be obtained by dividing the two column means. Showing popularity makes people sample more and download more; sorting by popularity brings slightly fewer samples and slightly more downloads; personalized sorting gives the highest search efficiency with the fewest samples (Section 7.5). On this basis the authors recommend that platforms that rely on sales or subscriptions use the column format with popularity-based or personalized sorting, and that platforms that rely on advertising use the column format with random sorting and popularity shown, so that users browse more (Section 7.6).</p>
+
+    <div class="warn-box">
+      <div class="box-title">What this design cannot show</div>
+      <p style="margin-bottom:0">First, the transfer assumption has a check only in the matrix format ($\beta$ and $\gamma_3$ are the same in one step and in two steps), not in the column format, where the transfer is actually needed. Second, the counterfactuals treat the position effect as invariant; the authors point out that if a platform changes its sorting algorithm, users may gradually change their scrolling habits, so they apply the conclusions only to the short-to-medium run (Section 8). Third, each participant comes only once and downloads cost nothing, so extrapolating to real platforms calls for a discount (Section 8). Fourth, the model has no exploration value: participants do not sample more in order to learn more (Section 8, endnote 18).</p>
+    </div>
+
+    <p>Compare Section 11.3: Ghose, Ipeirotis, and Li (2014) handle the endogeneity of rank with simultaneous equations on archival data and run a separate randomized experiment on a search engine they built themselves; here the randomization comes with the data, and part of it enters estimation directly. The authors say their identification argument is close to that of Ursu (2018), who uses random rankings to identify search costs and the position effect (endnote 24). Among the three approaches of <a href="02_why_structural.html#experiment-in-estimation">Chapter 02, Section 2.8</a>, this paper belongs to the second: first estimate part of the parameters (here the whole search cost function) on the randomly sorted group and fix them, then estimate the remaining parameters on data in which position and popularity are entangled. The two requirements of this approach (standard errors, comparable populations) have each been addressed above.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      Jameei Osgouei et al. (2026) use the random ordering of the Independent group to pin down search costs and the position effect, fix them, and then estimate the popularity effect in the Social Influence group; in the column format, one-step estimation credits the effect of position to popularity ($\gamma_3$ is 0.029, against 0.019 in two steps). When citing the paper, hold on to three points: the transfer rests on the assumption that "showing popularity does not change search costs," which is checked only in the matrix format; the download probabilities in the counterfactuals come from a prediction outside the structural model; and, as the authors themselves say, the conclusions apply only to the short-to-medium run.
+    </div>
+
+    <!-- ============================================ -->
+    <h2 id="two-sided">11.6 Two-Sided Markets and Network Effects</h2>
 
     <p>From this section on, four topics take the baton from the close readings, discussing the model specification and common traps for several classes of problem in platform research. Real papers are cited only qualitatively here, and where concrete numbers are needed a reproducible illustrative example is provided instead, tagged with the illustrative-data badge. The first topic is two-sided markets. Its core difficulty is much like "which came first, the chicken or the egg": buyers will come in only once they see sellers massed, and sellers will set up shop only once they see buyers in droves, the two sides each a precondition for the other, and neither able to move first on its own.</p>
 
@@ -515,13 +651,15 @@
 
     <p>Two-sided markets also have a temperament that static one-sided models lack: <strong>there may be more than one equilibrium</strong>. Under the same set of parameters, the market may settle at an equilibrium where both sides are sparse or at one where both sides are thriving, with a critical mass lying between them; once coordination fails, the market is trapped at the low end. The implication for counterfactuals is direct: changing a fee or issuing a subsidy cannot be treated as a linear extrapolation near the original equilibrium, but must re-solve the two-sided equilibrium and check whether tipping occurs. A classic structural two-sided study, such as Rysman's (2004, <em>REStud</em>) analysis of the Yellow Pages market, demonstrates how to estimate two-sided demand and the equilibrium together and can serve as a specification-level reference; here we borrow only its research design, not specific numbers.</p>
 
+    <p>There is one more class of two-sided question that demand models cannot answer: <strong>matching</strong>. On dating, recruiting, and rental platforms, choosing someone also requires that the other side be willing; what the data show is not who picked which option from a set of priced options, but who paired up with whom. Matching models answer what each side prefers, how much surplus a pair creates, and why certain types cluster with each other (sorting). Choo and Siow (2006) use the numbers of marriages and of unmarried people by type to estimate a marriage matching model with transferable utility; Fox (2018) discusses how matching games with transfers can be estimated; Hitsch, Hortaçsu, and Ariely (2010) study matching and sorting on an online dating platform. A demand model assumes that a buyer can buy whichever product she wants; when the side being chosen must also say yes, that assumption fails, and it is time to switch to a matching model.</p>
+
     <div class="takeaway-box">
       <div class="box-title">Bottom Line</div>
       The identification difficulty in two-sided markets is the reflection problem: the two sides cause each other, and a simple regression cannot pull the network effect apart. The workable ways out are an exogenous shock on one side, a time lag, or solving the structural equilibrium. And do not forget that there may be more than one equilibrium, so a counterfactual must re-solve the two-sided equilibrium and check again for tipping.
     </div>
 
     <!-- ============================================ -->
-    <h2 id="reviews-reputation">11.6 Reviews and Reputation</h2>
+    <h2 id="reviews-reputation">11.7 Reviews and Reputation</h2>
 
     <p>On a platform, reviews are one of the most important information signals, the thing consumers rely on to weigh whether a seller they have never dealt with, or a product they have never handled, is worth trusting. To fit reviews into a structural model, the first step is to work out which door they enter utility through, and there are a few common ones.</p>
 
@@ -573,7 +711,7 @@
     </div>
 
     <!-- ============================================ -->
-    <h2 id="pricing-competition">11.7 Pricing, Competition, and Market Power</h2>
+    <h2 id="pricing-competition">11.8 Pricing, Competition, and Market Power</h2>
 
     <p>Once demand is estimated, the supply-side questions come right up: what the optimal price should be, what marginal cost is, and how large market power is. This section connects demand to pricing; the formulas link back to Chapter 06 and are not re-derived here.</p>
 
@@ -624,7 +762,7 @@
         </tbody>
       </table>
       </div>
-      <p>Under the baseline, consumer surplus is 218.09 yuan per person per month. Consumer surplus here is computed by logsum: take the exponential of the utilities of the three products and the outside option, sum, take the log, and divide by the price coefficient $\alpha$ (the full reporting standards are in Section 11.8). Summed over the whole market this is about 109 million yuan per month, total firm profit about 56.95 million yuan per month, and platform commission revenue about 22.13 million yuan per month.</p>
+      <p>Under the baseline, consumer surplus is 218.09 yuan per person per month. Consumer surplus here is computed by logsum: take the exponential of the utilities of the three products and the outside option, sum, take the log, and divide by the price coefficient $\alpha$ (the full reporting standards are in Section 11.9). Summed over the whole market this is about 109 million yuan per month, total firm profit about 56.95 million yuan per month, and platform commission revenue about 22.13 million yuan per month.</p>
 
       <div class="worked-step">Step 3: Recover marginal cost (back to Chapter 06)</div>
       <p>Suppose you have only prices and shares in hand; recover cost from the first-order condition, $\hat c_j = (1-\tau_0)\big(p_j - \frac{1}{\alpha(1-s_j)}\big)$, and you get $\hat c = (40,\ 70,\ 120)$, matching the setup to the last digit. This step is precisely the standard routine for turning estimated demand into a cost estimate.</p>
@@ -644,7 +782,7 @@
         </tbody>
       </table>
       </div>
-      <p>Price did rise, but the increase does not pass the full rise in effective cost through. With the higher take rate, the three firms' effective costs $c_j/(1-\tau)$ rise by 7.14, 12.50, and 21.43 yuan respectively, yet prices rise by only 8.18, 11.67, and 17.80 yuan, for pass-through rates of about 114% for A, 93% for B, and 83% for C. Here is a spot easy to misread: C has the largest absolute price increase (17.80 yuan), but spread over its own 21.43-yuan cost increase, its pass-through rate is actually the lowest; the one that truly over-passes-through is A, whose share rose rather than fell, with a pass-through above 100, while B and C do not fully cover their cost increases. Do not assume a pass-through above 100 is a miscalculation: under differentiated Bertrand competition, how a cost shock lands depends on the curvature of demand and rivals' responses, and some products' pass-through can perfectly well exceed 100%. Shares are pushed toward the outside option overall (the no-purchase share rises by 1.48 percentage points). Consumer surplus per person falls from 218.09 yuan per month to 207.89 yuan, down by 10.20 yuan. The whole-market welfare account is summed up in Section 11.8: consumers and firms both lose, platform commission revenue rises, yet total welfare across the three parties still falls, and that is the deadweight loss thrown off by the double markup.</p>
+      <p>Price did rise, but the increase does not pass the full rise in effective cost through. With the higher take rate, the three firms' effective costs $c_j/(1-\tau)$ rise by 7.14, 12.50, and 21.43 yuan respectively, yet prices rise by only 8.18, 11.67, and 17.80 yuan, for pass-through rates of about 114% for A, 93% for B, and 83% for C. Here is a spot easy to misread: C has the largest absolute price increase (17.80 yuan), but spread over its own 21.43-yuan cost increase, its pass-through rate is actually the lowest; the one that truly over-passes-through is A, whose share rose rather than fell, with a pass-through above 100, while B and C do not fully cover their cost increases. Do not assume a pass-through above 100 is a miscalculation: under differentiated Bertrand competition, how a cost shock lands depends on the curvature of demand and rivals' responses, and some products' pass-through can perfectly well exceed 100%. Shares are pushed toward the outside option overall (the no-purchase share rises by 1.48 percentage points). Consumer surplus per person falls from 218.09 yuan per month to 207.89 yuan, down by 10.20 yuan. The whole-market welfare account is summed up in Section 11.9: consumers and firms both lose, platform commission revenue rises, yet total welfare across the three parties still falls, and that is the deadweight loss thrown off by the double markup.</p>
 
       <div class="worked-step">Step 5: A reproducible code skeleton</div>
 <pre><code>import numpy as np
@@ -666,7 +804,7 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
     </div>
 
     <!-- ============================================ -->
-    <h2 id="welfare-reporting">11.8 Reporting Standards for Welfare Analysis</h2>
+    <h2 id="welfare-reporting">11.9 Reporting Standards for Welfare Analysis</h2>
 
     <p>A counterfactual, in the end, often has to answer one thing: how much users gained and how much they lost. The measuring stick for gains and losses here is consumer surplus: the most a consumer is willing to pay for an option, minus the price they actually pay, and what is left is the net benefit they take from the transaction. In a discrete choice model, summing this surplus over all consumers is given exactly by the logsum, that is, take the exponential of the deterministic utilities of all options (including the outside option), sum, take the log, and finally divide by the price coefficient $\alpha$.</p>
 
@@ -681,13 +819,13 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
       </div>
     </div>
 
-    <p>Before you start, draw the boundary of where this formula applies. Pulling $\frac{1}{\alpha}$ out in front of the log this cleanly presumes that $\alpha$ is the same for all consumers and that there is no income effect, that is, the most basic logit (the illustration in Section 11.7 happens to satisfy this, with $\alpha$ constant, which is why it could be computed directly there). But neither of this chapter's flagship specifications satisfies it: Ghose and Han hang a random coefficient on price, and BLP uses $\ln(y_i - p_j)$ to let price sensitivity vary with income, so the marginal utility of price differs person to person on both sides. For a random-coefficients model, the correct approach is to compute a separate $\frac{1}{\alpha_i}\ln\big(1+\sum_j e^{V_{ij}}\big)$ for each individual (or each Monte Carlo draw) and then average over the population, rather than glossing over it with a single average $\alpha$. There is also a numerical reef buried here: random coefficients let some individuals' $\alpha_i$ be drawn close to 0 (almost insensitive to price), $1/\alpha_i$ then blows up, and per-capita surplus is hijacked by these few astronomical figures, so in practice you have to trim or otherwise handle them specifically.</p>
+    <p>Before you start, draw the boundary of where this formula applies. Pulling $\frac{1}{\alpha}$ out in front of the log this cleanly presumes that $\alpha$ is the same for all consumers and that there is no income effect, that is, the most basic logit (the illustration in Section 11.8 happens to satisfy this, with $\alpha$ constant, which is why it could be computed directly there). But neither of this chapter's flagship specifications satisfies it: Ghose and Han hang a random coefficient on price, and BLP uses $\ln(y_i - p_j)$ to let price sensitivity vary with income, so the marginal utility of price differs person to person on both sides. For a random-coefficients model, the correct approach is to compute a separate $\frac{1}{\alpha_i}\ln\big(1+\sum_j e^{V_{ij}}\big)$ for each individual (or each Monte Carlo draw) and then average over the population, rather than glossing over it with a single average $\alpha$. There is also a numerical reef buried here: random coefficients let some individuals' $\alpha_i$ be drawn close to 0 (almost insensitive to price), $1/\alpha_i$ then blows up, and per-capita surplus is hijacked by these few astronomical figures, so in practice you have to trim or otherwise handle them specifically.</p>
 
     <p>Before reporting, two more boundaries must hold. The first concerns income effects, and it also corrects a common claim along the way. With no income effect, $\alpha$ is constant, and logsum divided by $\alpha$ gives exactly the compensating variation CV; moreover, in this case compensating variation equals equivalent variation ($CV = EV$, Small &amp; Rosen, 1981), and this is the root of why the earlier formula holds. So the issue is not "once there is an income effect, swap logsum for CV," but rather this: once an income effect appears (say a policy moves consumers' real budget constraint, or, as in the BLP of Section 11.4, $\ln(y_i - p_j)$ ties price sensitivity to income), $\alpha$ is no longer constant, the equality $CV = EV$ breaks, and logsum divided by $\alpha$ is no longer exact, so to obtain CV you must switch to a numerical method, solving individual by individual for the monetary compensation that pulls utility back to its pre-change level. The second: <strong>the choice set must be fixed</strong>, and the definition of the outside option must stand up to scrutiny. The absolute level of CS is dragged around by the outside option's normalization, has no interpretive meaning in itself, and only $\Delta CS$ is comparable, so always report the change, never the absolute level.</p>
 
     <p>A counterfactual number must carry uncertainty. Parameter estimates have standard errors, and that uncertainty has to be propagated all the way through to the welfare conclusion: the common approaches are a parametric bootstrap (repeatedly sampling from the parameters' estimated distribution, recomputing the counterfactual on each draw, and taking quantiles as the interval) or the delta method. The checklist to report includes: the point estimate and interval, the units, whether it is per-capita or total, and how sensitive it is to key parameters.</p>
 
-    <p>Summarize the take-rate counterfactual of Section 11.7 by these standards and you get a standard welfare table. The intervals in the table are drawn from a parametric bootstrap.</p>
+    <p>Summarize the take-rate counterfactual of Section 11.8 by these standards and you get a standard welfare table. The intervals in the table are drawn from a parametric bootstrap.</p>
 
     <details>
       <summary>Going deeper: how this confidence interval is drawn</summary>
@@ -721,7 +859,7 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
     </div>
 
     <!-- ============================================ -->
-    <h2 id="misconceptions">11.9 Common Pitfalls</h2>
+    <h2 id="misconceptions">11.10 Common Pitfalls</h2>
 
     <div class="table-scroll">
     <table>
@@ -764,9 +902,9 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
     </div>
 
     <!-- ============================================ -->
-    <h2 id="summary">11.10 Chapter Summary</h2>
+    <h2 id="summary">11.11 Chapter Summary</h2>
 
-    <p>This chapter carried the earlier chapters' methods back to the research frontier. Three close readings give three research designs you can adopt directly. Ghose and Han (2014) demonstrate how to fill invisible sales back in with a power-law conversion, capture heterogeneous preferences with a random-coefficients nested logit, and cross-check price endogeneity with two instrument sets, with the main results that IAP is equivalent to a 28% price cut, advertising to an 8% price increase, and US annual consumer surplus about 33.6 billion dollars. Ghose, Ipeirotis, and Li's two papers demonstrate how a structural model on observed data and a randomized experiment reinforce each other: the 2012 paper designs a consumer-surplus ranking, and the 2014 paper uses simultaneous equations on archival data of about 970,000 search sessions to estimate that each one-position rise in rank brings clicks +10.07% and conversion +5.63%, then validates this with a randomized experiment on a custom-built search engine, and remember that the randomization is in the 2014 paper, not the 2012 one. BLP (1995), as the methodological source, demonstrates the design of a large choice set, aggregate data, endogenous price, and heterogeneous preferences that is isomorphic to digital markets, with all models elastic and an average markup of about 24%, while the VER counterfactual is in the 1999 sister paper. The four topics each set up a framework: the reflection problem and multiple equilibria in two-sided markets, the split between information and correlation in reviews, the double markup of the take rate, and the discipline of bases and intervals in welfare reporting.</p>
+    <p>This chapter carried the earlier chapters' methods back to the research frontier. Four close readings give four research designs you can adopt directly. Ghose and Han (2014) demonstrate how to fill invisible sales back in with a power-law conversion, capture heterogeneous preferences with a random-coefficients nested logit, and cross-check price endogeneity with two instrument sets, with the main results that IAP is equivalent to a 28% price cut, advertising to an 8% price increase, and US annual consumer surplus about 33.6 billion dollars. Ghose, Ipeirotis, and Li's two papers demonstrate how a structural model on observed data and a randomized experiment reinforce each other: the 2012 paper designs a consumer-surplus ranking, and the 2014 paper uses simultaneous equations on archival data of about 970,000 search sessions to estimate that each one-position rise in rank brings clicks +10.07% and conversion +5.63%, then validates this with a randomized experiment on a custom-built search engine, and remember that the randomization is in the 2014 paper, not the 2012 one. BLP (1995), as the methodological source, demonstrates the design of a large choice set, aggregate data, endogenous price, and heterogeneous preferences that is isomorphic to digital markets, with all models elastic and an average markup of about 24%, while the VER counterfactual is in the 1999 sister paper. Jameei Osgouei et al. (2026) demonstrate how a randomized experiment can enter estimation directly: the random ordering of the Independent group pins down the position effect, which is then fixed, and the popularity effect is estimated in the group sorted by popularity; one-step estimation credits the effect of position to popularity. The four topics each set up a framework: the reflection problem and multiple equilibria in two-sided markets, the split between information and correlation in reviews, the double markup of the take rate, and the discipline of bases and intervals in welfare reporting.</p>
 
     <p>Two disciplines run through the whole chapter. The first is a factual discipline: every number from a real paper must be traceable back to the original, and anything untraceable is rewritten as a qualitative conclusion; the several classic misattributions this chapter corrects (which paper the experiment is in, the source of the elasticity numbers, the attribution of the counterfactual, the data scale) are all forced into place by this discipline. The second is an equilibrium discipline: a platform is a mutually responsive system, so any counterfactual must re-solve the equilibrium, attach an uncertainty interval, and spell out the welfare basis. Hold to these two, and Chapter 12 will gather up the full workflow from research question to paper, model validation, and a working reference.</p>
 
@@ -778,15 +916,23 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
       <li>Ghose, A., &amp; Han, S. P. (2014). Estimating demand for mobile applications in the new economy. <em>Management Science</em>, <em>60</em>(6), 1470–1488. <a href="https://doi.org/10.1287/mnsc.2014.1945">https://doi.org/10.1287/mnsc.2014.1945</a></li>
       <li>Ghose, A., Ipeirotis, P. G., &amp; Li, B. (2012). Designing ranking systems for hotels on travel search engines by mining user-generated and crowdsourced content. <em>Marketing Science</em>, <em>31</em>(3), 493–520. <a href="https://doi.org/10.1287/mksc.1110.0700">https://doi.org/10.1287/mksc.1110.0700</a></li>
       <li>Ghose, A., Ipeirotis, P. G., &amp; Li, B. (2014). Examining the impact of ranking on consumer behavior and search engine revenue. <em>Management Science</em>, <em>60</em>(7), 1632–1654. <a href="https://doi.org/10.1287/mnsc.2013.1828">https://doi.org/10.1287/mnsc.2013.1828</a></li>
-      <li>Berry, S., Levinsohn, J., &amp; Pakes, A. (1995). Automobile prices in market equilibrium. <em>Econometrica</em>, <em>63</em>(4), 841–890. <a href="https://doi.org/10.2307/2171802">https://doi.org/10.2307/2171802</a> (methodological template; technical details in Chapter 06 of this series)</li>
+      <li>Berry, S. T., Levinsohn, J., &amp; Pakes, A. (1995). Automobile prices in market equilibrium. <em>Econometrica</em>, <em>63</em>(4), 841–890. <a href="https://doi.org/10.2307/2171802">https://doi.org/10.2307/2171802</a> (methodological template; technical details in Chapter 06 of this series)</li>
+      <li>Jameei Osgouei, A., Ching, A. T., Ratchford, B. T., &amp; Shahrokhi Tehrani, S. (2026). Estimating position and social influence effects in online search. <em>Marketing Science</em>, <em>45</em>(1), 203–223. <a href="https://doi.org/10.1287/mksc.2023.0392">https://doi.org/10.1287/mksc.2023.0392</a></li>
     </ul>
 
     <h4>Topic references</h4>
     <ul>
-      <li>Berry, S., Levinsohn, J., &amp; Pakes, A. (1999). Voluntary export restraints on automobiles: Evaluating a trade policy. <em>American Economic Review</em>, <em>89</em>(3), 400–430. <a href="https://doi.org/10.1257/aer.89.3.400">https://doi.org/10.1257/aer.89.3.400</a> (BLP's counterfactual sister paper)</li>
+      <li>Berry, S. T., Levinsohn, J., &amp; Pakes, A. (1999). Voluntary export restraints on automobiles: Evaluating a trade policy. <em>American Economic Review</em>, <em>89</em>(3), 400–430. <a href="https://doi.org/10.1257/aer.89.3.400">https://doi.org/10.1257/aer.89.3.400</a> (BLP's counterfactual sister paper)</li>
       <li>Rysman, M. (2004). Competition between networks: A study of the market for Yellow Pages. <em>Review of Economic Studies</em>, <em>71</em>(2), 483–512. <a href="https://doi.org/10.1111/0034-6527.00512">https://doi.org/10.1111/0034-6527.00512</a> (a classic structural two-sided market study)</li>
       <li>Manski, C. F. (1993). Identification of endogenous social effects: The reflection problem. <em>Review of Economic Studies</em>, <em>60</em>(3), 531–542. <a href="https://doi.org/10.2307/2298123">https://doi.org/10.2307/2298123</a> (the origin of the reflection problem)</li>
       <li>Small, K. A., &amp; Rosen, H. S. (1981). Applied welfare economics with discrete choice models. <em>Econometrica</em>, <em>49</em>(1), 105–130. <a href="https://doi.org/10.2307/1911129">https://doi.org/10.2307/1911129</a> (the theoretical source for the logsum welfare measure and the CV=EV equivalence)</li>
+      <li>Choo, E., &amp; Siow, A. (2006). Who marries whom and why. <em>Journal of Political Economy</em>, <em>114</em>(1), 175–201. <a href="https://doi.org/10.1086/498585">https://doi.org/10.1086/498585</a> (marriage matching)</li>
+      <li>Fox, J. T. (2018). Estimating matching games with transfers. <em>Quantitative Economics</em>, <em>9</em>(1), 1–38. <a href="https://doi.org/10.3982/QE823">https://doi.org/10.3982/QE823</a> (estimating matching games)</li>
+      <li>Hitsch, G. J., Hortaçsu, A., &amp; Ariely, D. (2010). Matching and sorting in online dating. <em>American Economic Review</em>, <em>100</em>(1), 130–163. <a href="https://doi.org/10.1257/aer.100.1.130">https://doi.org/10.1257/aer.100.1.130</a> (online dating)</li>
+      <li>Weitzman, M. L. (1979). Optimal search for the best alternative. <em>Econometrica</em>, <em>47</em>(3), 641–654. <a href="https://doi.org/10.2307/1910412">https://doi.org/10.2307/1910412</a> (the Pandora rule)</li>
+      <li>Olszewski, W., &amp; Weber, R. (2015). A more general Pandora rule? <em>Journal of Economic Theory</em>, <em>160</em>, 429–437. <a href="https://doi.org/10.1016/j.jet.2015.10.009">https://doi.org/10.1016/j.jet.2015.10.009</a> (the multi-item generalization)</li>
+      <li>Salganik, M. J., Dodds, P. S., &amp; Watts, D. J. (2006). Experimental study of inequality and unpredictability in an artificial cultural market. <em>Science</em>, <em>311</em>(5762), 854–856. <a href="https://doi.org/10.1126/science.1121066">https://doi.org/10.1126/science.1121066</a> (the MusicLab experiment)</li>
+      <li>Ursu, R. M. (2018). The power of rankings: Quantifying the effect of rankings on online consumer search and purchase decisions. <em>Marketing Science</em>, <em>37</em>(4), 530–552. <a href="https://doi.org/10.1287/mksc.2017.1072">https://doi.org/10.1287/mksc.2017.1072</a> (random rankings and position effects)</li>
     </ul>
 
     <footer class="page-footer">
@@ -798,6 +944,6 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261217"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>05 Simulation and Numerical Estimation | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261217">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -770,7 +770,7 @@
     <!-- ============================================ -->
     <h2 id="code">5.8 Code</h2>
 
-    <p>Now assemble the chapter's parts into one: generate the data, draw the Halton draws, write the simulated likelihood, hand it to the optimizer, and watch how the estimate changes with $R$. The roughly 30 lines of Python below run as is, using the streaming mixed logit (price coefficient $\sim N(-0.1,0.05^2)$, with the remaining parameters pinned at their true values and only the mean and standard deviation of the price-coefficient distribution estimated). Note that the draws are fixed once outside the likelihood function and then passed in, which is exactly the fixed draws of Section 5.5. For simplicity the code lets all individuals share the same set of draws; in real research you should assign each individual a non-overlapping segment of the Halton sequence (as xlogit and apollo both do), or the simulation error will stack in the same direction across individuals and will never average out with $N$.</p>
+    <p>Now assemble the chapter's parts into one: generate the data, draw the Halton draws, write the simulated likelihood, hand it to the optimizer, and watch how the estimate changes with $R$. The roughly 40 lines of Python below run as is, using the streaming mixed logit (price coefficient $\sim N(-0.1,0.05^2)$, with the remaining parameters pinned at their true values and only the mean and standard deviation of the price-coefficient distribution estimated). Note that the draws are fixed once outside the likelihood function and then passed in, which is exactly the fixed draws of Section 5.5. For simplicity the code lets all individuals share the same set of draws; in real research you should assign each individual a non-overlapping segment of the Halton sequence (as xlogit and apollo both do), or the simulation error will stack in the same direction across individuals and will never average out with $N$.</p>
 
     <pre><code>import numpy as np
 from scipy.optimize import minimize
@@ -841,7 +841,7 @@ for R in [5, 100, 1000]:
 
     <div class="info-box">
       <div class="box-title">Quick reference for draw options in off-the-shelf software</div>
-      <p style="margin-bottom:0">In real research you need not hand-write any of this. Python's <code>xlogit</code> sets the number of draws with <code>n_draws</code> and turns on Halton with <code>halton=True</code> (it uses the Halton sequence for random coefficients by default), and it supplies robust standard errors automatically. R's <code>apollo</code> picks <code>'halton'</code>, <code>'mlhs'</code> (Modified Latin Hypercube), or <code>'sobol'</code> via <code>interDrawsType</code> in <code>apollo_draws</code>, and sets the number with <code>interNDraws</code>. Both support fixing the draws and reusing them. Whichever you use, the draw type, number, and seed must all go into the paper.</p>
+      <p style="margin-bottom:0">In real research you need not hand-write any of this. Python's <code>xlogit</code> sets the number of draws with <code>n_draws</code> and turns on Halton with <code>halton=True</code> (it uses the Halton sequence for random coefficients by default); robust standard errors have to be requested with <code>robust=True</code> (by default they are not computed). R's <code>apollo</code> picks <code>'halton'</code>, <code>'mlhs'</code> (Modified Latin Hypercube), or <code>'sobol'</code> via <code>interDrawsType</code> in <code>apollo_draws</code>, and sets the number with <code>interNDraws</code>. Both support fixing the draws and reusing them. Whichever you use, the draw type, number, and seed must all go into the paper.</p>
     </div>
 
     <!-- ============================================ -->
@@ -921,6 +921,6 @@ for R in [5, 100, 1000]:
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261217"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <title>04 Nested and Mixed Logit | From Choices to Counterfactuals</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261215">
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261217">
 </head>
 <body>
 <div class="notes-topbar"><a class="notes-home" href="https://bobbyzhong10.github.io/">← Yunzhou (Bobby) Zhong</a><div class="notes-topbar__right"><a href="https://bobbyzhong10.github.io/notes/">Research Notes</a><button id="theme-toggle" class="notes-theme-toggle" type="button" aria-label="Toggle theme"><span></span></button></div></div>
@@ -607,9 +607,9 @@
       <div class="tab-panel active">
 <pre><code>library(mlogit)
 
-# Long to indexed: id is the individual, alt the option label, choice a logical column
+# Long to indexed: choice_id is each choice, id the individual (panel = TRUE multiplies over it), alt the option label, choice a logical column
 subs$negprice &lt;- -subs$price      # Negate the cost term so a lognormal random coefficient keeps the negative sign
-mdata &lt;- dfidx(subs, choice = "choice", idx = c("id", "alt"))
+mdata &lt;- dfidx(subs, choice = "choice", idx = list(c("choice_id", "id"), "alt"))
 
 # --- Nested logit: subscribe group {A,B,C} vs. not subscribing ---
 nl &lt;- mlogit(choice ~ price + ads + rating | 1, data = mdata,
@@ -647,7 +647,7 @@ model.summary()
       </div>
     </div>
 
-    <p>Three reminders. First, the <code>iv</code> that <code>mlogit</code> reports is exactly the dissimilarity parameter $\lambda$, so remember to look at its point estimate and interval to judge whether it departs significantly from 1. Second, always declare the individual identifier correctly for panels (R's <code>panel=TRUE</code>, xlogit's <code>panels</code>), or the product falls outside the integral and the panel is treated as a cross-section. Third, two parameterizations of nested logit are in circulation: the one used in this chapter and by <code>mlogit</code> divides the within-group utility uniformly by $\lambda$ and is globally consistent with RUM; the other skips this division and only attaches a coefficient to the inclusive value. These two differ in more than convention: there is also a hard-constraint difference, that when a coefficient is shared across several groups (for instance two groups of options sharing the same price coefficient), the version that does not divide by $\lambda$ is no longer consistent with utility maximization, and loses its behavioral interpretation, so the two are equivalent only when there are no coefficients shared across groups. Before comparing results across software, or reading older literature, first check which one the other side uses and whether the within-group utility is $\lambda$-scaled, so as not to read the same model's $\lambda$ and $\beta$ crookedly. Simulation details like the number of draws, the type of sequence, and convergence diagnostics are all developed in Chapter 05.</p>
+    <p>Three reminders. First, the <code>iv</code> that <code>mlogit</code> reports is exactly the dissimilarity parameter $\lambda$, so remember to look at its point estimate and interval to judge whether it departs significantly from 1. Second, always declare the individual identifier correctly for panels (in R, put the individual into the <code>idx</code> of <code>dfidx</code> after the choice situation and add <code>panel=TRUE</code>; in xlogit, use <code>panels</code>), or the product falls outside the integral and the panel is treated as a cross-section. Third, two parameterizations of nested logit are in circulation: the one used in this chapter and by <code>mlogit</code> divides the within-group utility uniformly by $\lambda$ and is globally consistent with RUM; the other skips this division and only attaches a coefficient to the inclusive value. These two differ in more than convention: there is also a hard-constraint difference, that when a coefficient is shared across several groups (for instance two groups of options sharing the same price coefficient), the version that does not divide by $\lambda$ is no longer consistent with utility maximization, and loses its behavioral interpretation, so the two are equivalent only when there are no coefficients shared across groups. Before comparing results across software, or reading older literature, first check which one the other side uses and whether the within-group utility is $\lambda$-scaled, so as not to read the same model's $\lambda$ and $\beta$ crookedly. Simulation details like the number of draws, the type of sequence, and convergence diagnostics are all developed in Chapter 05.</p>
 
     <!-- ============================================================ -->
     <h2 id="misconceptions">4.9 Common Pitfalls</h2>
@@ -709,8 +709,8 @@ model.summary()
 
     <h4>Direct sources for this chapter</h4>
     <ul>
-      <li>Train, K. E. (2009). <em>Discrete Choice Methods with Simulation</em> (2nd ed.). Cambridge University Press. (Chapter 4 on GEV/nested, Chapter 5 on probit, Chapter 6 on mixed logit)</li>
-      <li>McFadden, D. (1978). Modelling the choice of residential location. In A. Karlqvist, L. Lundqvist, F. Snickars, &amp; J. Weibull (Eds.), <em>Spatial Interaction Theory and Planning Models</em> (pp. 75–96). North-Holland. (the source of the GEV family and the generator)</li>
+      <li>Train, K. E. (2009). <em>Discrete choice methods with simulation</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511805271">https://doi.org/10.1017/CBO9780511805271</a> (Chapter 4 on GEV/nested, Chapter 5 on probit, Chapter 6 on mixed logit)</li>
+      <li>McFadden, D. (1978). Modelling the choice of residential location. In A. Karlqvist, L. Lundqvist, F. Snickars, &amp; J. W. Weibull (Eds.), <em>Spatial interaction theory and planning models</em> (pp. 75–96). North-Holland. (the source of the GEV family and the generator)</li>
       <li>McFadden, D., &amp; Train, K. (2000). Mixed MNL models for discrete response. <em>Journal of Applied Econometrics</em>, <em>15</em>(5), 447–470. <a href="https://doi.org/10.1002/1099-1255(200009/10)15:5%3C447::AID-JAE570%3E3.0.CO;2-1">https://doi.org/10.1002/1099-1255(200009/10)15:5%3C447::AID-JAE570%3E3.0.CO;2-1</a> (the universal approximation theorem for mixed logit)</li>
     </ul>
 
@@ -735,7 +735,7 @@ model.summary()
     <ul>
       <li>Ben-Akiva, M., &amp; Morikawa, T. (1990). Estimation of switching models from revealed preferences and stated intentions. <em>Transportation Research Part A: General</em>, <em>24</em>(6), 485–495. <a href="https://doi.org/10.1016/0191-2607(90)90037-7">https://doi.org/10.1016/0191-2607(90)90037-7</a> (joint SP/RP estimation)</li>
       <li>Beggs, S., Cardell, S., &amp; Hausman, J. (1981). Assessing the potential demand for electric cars. <em>Journal of Econometrics</em>, <em>17</em>(1), 1–19. <a href="https://doi.org/10.1016/0304-4076(81)90056-7">https://doi.org/10.1016/0304-4076(81)90056-7</a> (exploded logit)</li>
-      <li>McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. In P. Zarembka (Ed.), <em>Frontiers in Econometrics</em> (pp. 105–142). Academic Press. (the foundation of conditional logit)</li>
+      <li>McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. In P. Zarembka (Ed.), <em>Frontiers in econometrics</em> (pp. 105–142). Academic Press. (the foundation of conditional logit)</li>
       <li>McKelvey, R. D., &amp; Zavoina, W. (1975). A statistical model for the analysis of ordinal level dependent variables. <em>Journal of Mathematical Sociology</em>, <em>4</em>(1), 103–120. <a href="https://doi.org/10.1080/0022250X.1975.9989847">https://doi.org/10.1080/0022250X.1975.9989847</a> (ordered logit/probit)</li>
       <li>Brant, R. (1990). Assessing proportionality in the proportional odds model for ordinal logistic regression. <em>Biometrics</em>, <em>46</em>(4), 1171–1178. <a href="https://doi.org/10.2307/2532457">https://doi.org/10.2307/2532457</a> (the Brant test for parallel regressions)</li>
     </ul>
@@ -749,6 +749,6 @@ model.summary()
 
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/notes.js?v=notes-ui-20261215"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261217"></script>
 </body>
 </html>
