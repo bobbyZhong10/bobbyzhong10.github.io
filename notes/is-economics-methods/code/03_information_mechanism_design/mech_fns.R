@@ -8,7 +8,7 @@
 #     First-price symmetric equilibrium with reserve r (r = 0: no reserve):
 #       b(v) = v - int_r^v F(z)^(n-1) dz / F(v)^(n-1) = E[ max(v_{-i,(1)}, r) | v_{-i,(1)} < v ],  v >= r.
 #     GPV in quantile form: F^{-1}(tau) = F_b^{-1}(tau) + tau / (n - 1) * d/dtau F_b^{-1}(tau), with the
-#     empirical quantiles of bids and a central finite difference of half-width h (no kernel; chapter 14).
+#     empirical quantiles of bids and a central finite difference of half-width h (no kernel; chapter 16).
 #   Screening (Mussa and Rosen 1978). Types theta with density f on [theta_lo, theta_hi]; utility
 #     theta q - t; cost cost2 q^2 / 2. Optimal q(theta) = max(0, Psi_bar(theta)) / cost2, where Psi_bar is
 #     Psi ironed: the isotonic regression of Psi weighted by the type mass (the slope of the convex hull of

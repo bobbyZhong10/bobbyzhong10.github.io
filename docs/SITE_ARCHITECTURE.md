@@ -76,7 +76,7 @@ Each page uses YAML front matter for its permalink, title, and layout settings. 
 
 Location: `notes/is-economics-methods/`
 
-The collection is the introduction plus 35 numbered chapters. Its master copy is the English workspace `notes_v3_en` in iCloud. `scripts/sync_is_notes.py` generates the site copy from it and replays the site's presentation layer on top of the book: the site metadata, the topbar and theme switch, the versioned stylesheet and `notes.js`, and the restyled cover.
+The collection is the introduction plus 37 numbered chapters. Its master copy is the English workspace `notes_v3_en` in iCloud. `scripts/sync_is_notes.py` generates the site copy from it and replays the site's presentation layer on top of the book: the site metadata, the topbar and theme switch, the versioned stylesheet and `notes.js`, and the restyled cover, which also gets one line linking to the structural notes (`COMPANION` in the script).
 
 - `index.html` is the collection cover and chapter index.
 - Root-level chapter `.html` files are the published Pandoc outputs.
@@ -87,13 +87,15 @@ The collection is the introduction plus 35 numbered chapters. Its master copy is
 - `assets/notes.js` provides the topbar, theme switch, mobile sidebar, and previous/next chapter links. Its chapter order is generated from the book's table of contents.
 - `assets/katex/` contains local math-rendering assets.
 - `inline_figures.py` is a post-Pandoc figure-processing utility.
-- The 23 numbered file names of the earlier 27-chapter edition, listed in `scripts/is_notes_redirects.tsv`, are redirect pages. Each names its new page as an absolute canonical URL built from `url` and `baseurl` in `_config.yml`. A moved chapter redirects at once and keeps the `#anchor`. A split chapter (old 05, 07, and 14) is a landing page that links its new chapters, does not redirect, carries `noindex`, and names the first new chapter as canonical. Defaults in `_config.yml` keep all 23 pages out of `sitemap.xml`.
+- The file names of earlier editions are redirect pages, 54 in all, listed in `scripts/is_notes_redirects.tsv` with the edition each name belonged to: 23 of the 27-chapter edition and 31 of the 35-chapter edition (its chapters 05 to 35, which became 07 to 37). Every redirect leads straight to its page in the current edition, never through another redirect, and no redirect has the name of a current page. Each names its new page as an absolute canonical URL built from `url` and `baseurl` in `_config.yml` and says which chapter of which edition it was. A moved chapter redirects at once and keeps the `#anchor`. A split chapter of the 27-chapter edition (old 05, 07, and 14) is a landing page that links its new chapters, does not redirect, carries `noindex`, and names the first new chapter as canonical. Defaults in `_config.yml` keep all 54 pages out of `sitemap.xml`.
+- When the chapters are renumbered again, `scripts/make_is_notes_redirects.py` writes the new table from the renumbering's migration table (old and new number and slug of every chapter) and the current table: it retargets the older rows to the new names, adds a row for each page of the edition being replaced, refuses collisions, and with `--yaml` prints the `_config.yml` defaults for every row. Run on its own output it writes the same table.
 
 The book's validator `validate_book.py`, its `tools/`, and `toc_v3.tsv` stay in the workspace and are not published.
 
 For chapter content changes, edit the book in `notes_v3_en`, not the HTML here, then sync from the repository root:
 
 ```bash
+python3 scripts/make_is_notes_redirects.py --migration "<migration table>" --table scripts/is_notes_redirects.tsv --replaced-edition 35 --out scripts/is_notes_redirects.tsv   # only after a renumbering
 python3 scripts/sync_is_notes.py build --src "<path to notes_v3_en>" --site notes/is-economics-methods --redirects scripts/is_notes_redirects.tsv --version notes-ui-YYYYMMDD --out <build folder>
 python3 scripts/sync_is_notes.py install --build <build folder> --dest notes/is-economics-methods
 python3 scripts/sync_is_notes.py check --site-root _site --collection notes/is-economics-methods --redirects scripts/is_notes_redirects.tsv
@@ -102,7 +104,7 @@ python3 scripts/sync_is_notes.py check --site-root _site --collection notes/is-e
 - `build` renders every page with the book's Pandoc command. A new `--version` date makes returning readers' browsers fetch the new stylesheet and `notes.js`; add a letter (`notes-ui-YYYYMMDDb`) for a second release on the same day.
 - `build` expects Pandoc 3.12.1. The script's golden test registers the output differences of that version, and another version prints a warning.
 - `install` mirrors the build into this folder and deletes everything else in it.
-- Run `check` after a complete Jekyll build. It must report 0 errors: it checks links and anchors, the redirect pages, that no sources or tooling are published, and that `sitemap.xml` lists exactly the 37 pages.
+- Run `check` after a complete Jekyll build. It must report 0 errors: it checks links and anchors, the redirect pages, that no sources or tooling are published, and that `sitemap.xml` lists exactly the 39 pages (cover, introduction, and 37 chapters).
 - The script's tests run with `python3 -m unittest discover -s scripts/tests`.
 
 ### From Choices to Counterfactuals
@@ -115,6 +117,8 @@ Location: `notes/structural-econometrics/`
 - `assets/style.css` is the shared lecture-note stylesheet.
 - `assets/notes.js` provides lecture-note interactions.
 - `assets/katex/` contains local math-rendering assets.
+
+The cover's introduction ends with one line linking to the IS economics notes; that collection's cover links back.
 
 The collection has no sync script. The pages are the notes' English edition with a site-specific layer added by hand: the theme script in the head, the top bar, asset URLs with a version string (`?v=notes-ui-YYYYMMDD`), and the site's own `assets/style.css` and `assets/notes.js`. When a new edition of the notes is published, keep that layer, keep sentences that were edited in this repository, and give the assets a new version string.
 

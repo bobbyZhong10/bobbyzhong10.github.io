@@ -27,13 +27,17 @@ SCRIPTS = REPO / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.dont_write_bytecode = True  # keep scripts/__pycache__ out of the repository
 import sync_is_notes as sync  # noqa: E402
+import make_is_notes_redirects as gen  # noqa: E402
 
 
 NOTES_ROOT = (Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/Research/Method"
               / "Micro Theory_Microeconometrics")
 NOTES_EN = Path(os.environ.get("IS_NOTES_EN", NOTES_ROOT / "notes_en"))
 NOTES_V3_EN = Path(os.environ.get("IS_NOTES_V3_EN", NOTES_ROOT / "notes_v3_en"))
+MIGRATION = Path(os.environ.get("IS_NOTES_MIGRATION",
+                                NOTES_ROOT / "dev markdown/upgrade_2026-12-14/chapter_migration_37.tsv"))
 GOLDEN_COMMIT = "6964e91"
+V35_COMMIT = "e246c89"  # the last commit that publishes the 35-chapter edition
 GOLDEN_SIDEBARSUB = "Theory · Methods · Applications"  # the site layer's sidebar subtitle at GOLDEN_COMMIT
 COLLECTION = "notes/is-economics-methods"
 OLD_VERSION = "notes-ui-20260822"
@@ -42,36 +46,52 @@ SITE_URL = "https://bobbyzhong10.github.io"
 CANONICAL_BASE = f"{SITE_URL}/{COLLECTION}/"
 REDIRECTS = SCRIPTS / "is_notes_redirects.tsv"
 
-# Appendix C of the Phase 4 plan: v2 page -> (kind, v3 targets, first target is canonical).
+# Appendix C of the Phase 4 plan: v2 (27-chapter) page -> (kind, targets, first target is canonical),
+# with the targets carried to the 37-chapter edition, where chapters 05-35 of the 35-chapter edition
+# became 07-37. Each old name leads to its page in one step, never through a 35-chapter name.
 APPENDIX_C = {
-    "05_estimation_mle_gmm.html": ("split", ["05_m_estimation_nonlinear_regression.html",
-                                             "06_maximum_likelihood.html",
-                                             "07_gmm_minimum_distance.html",
-                                             "12_binary_multinomial_response.html"]),
-    "06_inference.html": ("one", ["08_inference.html"]),
-    "07_panel_dynamic_panel.html": ("split", ["10_linear_panel_fe_re.html", "11_dynamic_panel.html"]),
-    "08_nonparametrics.html": ("one", ["14_nonparametrics.html"]),
-    "09_potential_outcomes.html": ("one", ["15_potential_outcomes.html"]),
-    "10_research_design_architecture.html": ("one", ["16_research_design_architecture.html"]),
-    "11_measurement_digital_traces.html": ("one", ["17_measurement_digital_traces.html"]),
-    "12_iv_late_mte.html": ("one", ["18_iv_late_mte.html"]),
-    "13_did_event_studies.html": ("one", ["19_did_event_studies.html"]),
-    "14_rdd_synthetic_control.html": ("split", ["21_regression_discontinuity.html",
-                                                "22_synthetic_control_factor_models.html"]),
-    "15_sensitivity_partial_identification.html": ("one", ["23_sensitivity_partial_identification.html"]),
-    "16_causal_ml_dml.html": ("one", ["24_causal_ml_dml.html"]),
-    "17_digital_experimentation.html": ("one", ["25_digital_experimentation.html"]),
-    "18_interference_marketplace_experiments.html": ("one", ["26_interference_marketplace_experiments.html"]),
-    "19_discrete_choice.html": ("one", ["27_discrete_choice.html"]),
-    "20_demand_blp.html": ("one", ["28_demand_blp.html"]),
-    "21_supply_markups_mergers.html": ("one", ["29_supply_markups_mergers.html"]),
-    "22_entry_partial_id.html": ("one", ["30_entry_partial_id.html"]),
-    "23_dynamic_structural.html": ("one", ["31_dynamic_structural.html"]),
-    "24_platforms_networks.html": ("one", ["32_platforms_networks.html"]),
-    "25_search_advertising.html": ("one", ["33_search_advertising.html"]),
-    "26_ai_algorithms_data.html": ("one", ["34_ai_algorithms_data.html"]),
-    "27_quick_reference.html": ("one", ["35_quick_reference.html"]),
+    "05_estimation_mle_gmm.html": ("split", ["07_m_estimation_nonlinear_regression.html",
+                                             "08_maximum_likelihood.html",
+                                             "09_gmm_minimum_distance.html",
+                                             "14_binary_multinomial_response.html"]),
+    "06_inference.html": ("one", ["10_inference.html"]),
+    "07_panel_dynamic_panel.html": ("split", ["12_linear_panel_fe_re.html", "13_dynamic_panel.html"]),
+    "08_nonparametrics.html": ("one", ["16_nonparametrics.html"]),
+    "09_potential_outcomes.html": ("one", ["17_potential_outcomes.html"]),
+    "10_research_design_architecture.html": ("one", ["18_research_design_architecture.html"]),
+    "11_measurement_digital_traces.html": ("one", ["19_measurement_digital_traces.html"]),
+    "12_iv_late_mte.html": ("one", ["20_iv_late_mte.html"]),
+    "13_did_event_studies.html": ("one", ["21_did_event_studies.html"]),
+    "14_rdd_synthetic_control.html": ("split", ["23_regression_discontinuity.html",
+                                                "24_synthetic_control_factor_models.html"]),
+    "15_sensitivity_partial_identification.html": ("one", ["25_sensitivity_partial_identification.html"]),
+    "16_causal_ml_dml.html": ("one", ["26_causal_ml_dml.html"]),
+    "17_digital_experimentation.html": ("one", ["27_digital_experimentation.html"]),
+    "18_interference_marketplace_experiments.html": ("one", ["28_interference_marketplace_experiments.html"]),
+    "19_discrete_choice.html": ("one", ["29_discrete_choice.html"]),
+    "20_demand_blp.html": ("one", ["30_demand_blp.html"]),
+    "21_supply_markups_mergers.html": ("one", ["31_supply_markups_mergers.html"]),
+    "22_entry_partial_id.html": ("one", ["32_entry_partial_id.html"]),
+    "23_dynamic_structural.html": ("one", ["33_dynamic_structural.html"]),
+    "24_platforms_networks.html": ("one", ["34_platforms_networks.html"]),
+    "25_search_advertising.html": ("one", ["35_search_advertising.html"]),
+    "26_ai_algorithms_data.html": ("one", ["36_ai_algorithms_data.html"]),
+    "27_quick_reference.html": ("one", ["37_quick_reference.html"]),
 }
+
+# Chapters 05-35 of the 35-chapter edition, in order; each moved two places when chapters 05 and 06
+# were inserted, so the old page NN_slug redirects to (NN+2)_slug.
+V35_MOVED = ["m_estimation_nonlinear_regression", "maximum_likelihood", "gmm_minimum_distance", "inference",
+             "iv_system_estimation", "linear_panel_fe_re", "dynamic_panel", "binary_multinomial_response",
+             "quantile_regression", "nonparametrics", "potential_outcomes", "research_design_architecture",
+             "measurement_digital_traces", "iv_late_mte", "did_event_studies", "did_beyond_binary",
+             "regression_discontinuity", "synthetic_control_factor_models",
+             "sensitivity_partial_identification", "causal_ml_dml", "digital_experimentation",
+             "interference_marketplace_experiments", "discrete_choice", "demand_blp", "supply_markups_mergers",
+             "entry_partial_id", "dynamic_structural", "platforms_networks", "search_advertising",
+             "ai_algorithms_data", "quick_reference"]
+EDITION_35 = {f"{n:02d}_{slug}.html": ("one", [f"{n + 2:02d}_{slug}.html"])
+              for n, slug in enumerate(V35_MOVED, start=5)}
 
 # Golden normalizations, applied in this order before an html page is compared. Each entry is
 # (id, what it absorbs, one concrete example, pattern, replacement). Rules in ONLINE_ONLY rewrite only
@@ -107,6 +127,12 @@ NORMALIZATIONS = [
      f'every chapter: online `<div class="sidebar-subtitle">{GOLDEN_SIDEBARSUB}</div>` vs '
      f'`<div class="sidebar-subtitle">{sync.SIDEBARSUB}</div>`',
      re.escape(GOLDEN_SIDEBARSUB), sync.SIDEBARSUB),
+    ("S3", "the cover's line pointing to the structural notes was added after the pre-release site "
+     "(2026-12-18); the replay writes the site layer's current COMPANION after the cover paragraph",
+     'index: online `<div class="cover-intro"><p>When you study ...</p></div>` vs '
+     '`<div class="cover-intro"><p>When you study ...</p><p>For structural estimation ...</p></div>`',
+     r'(<div class="cover-intro"><p>(?:(?!</p>).)*</p>)(</div>)',
+     r"\1" + sync.COMPANION.strip().replace("\\", "\\\\") + r"\2"),
 ]
 
 # The frozen notes_en still ships KaTeX 0.16.22; commit 6964e91 upgraded the site copy to 0.19.0
@@ -118,7 +144,7 @@ OVERLAY_SUFFIXES = (".html", ".md")
 OVERLAY_FILES = {"assets/notes.js", "assets/template.html", "assets/style.css"}
 
 
-ONLINE_ONLY = {"S1", "S2"}
+ONLINE_ONLY = {"S1", "S2", "S3"}
 
 
 def norm(text: str, skip: str | None = None, online: bool = False) -> str:
@@ -204,7 +230,7 @@ class TestGoldenV2Overlay(unittest.TestCase):
         tmp = Path(cls.tmp.name)
         site = make_online_site(tmp / "site")
         empty = tmp / "no_redirects.tsv"
-        empty.write_text("old_file\tkind\ttargets\tnote\n", encoding="utf-8")
+        empty.write_text("old_file\tkind\ttargets\tedition\tnote\n", encoding="utf-8")
         cls.out = tmp / "build"
         result = run_cli("build", "--src", NOTES_EN, "--site", site, "--redirects", empty,
                          "--version", OLD_VERSION, "--out", cls.out)
@@ -299,9 +325,9 @@ class TestV3Build(unittest.TestCase):
     def page(self, name: str) -> str:
         return (self.out / name).read_text(encoding="utf-8")
 
-    def test_notes_js_has_37_entries_in_toc_order(self):
+    def test_notes_js_has_39_entries_in_toc_order(self):
         entries = chapter_order(self.page("assets/notes.js"))
-        self.assertEqual(len(entries), 37)
+        self.assertEqual(len(entries), 39)
         self.assertEqual(entries[0], ("index.html", "Cover"))
         self.assertEqual(entries[1], ("introduction.html", "Introduction · How to Use"))
         expected = [(f"{row['number']}_{row['slug']}.html",
@@ -349,18 +375,27 @@ class TestV3Build(unittest.TestCase):
 
     def test_one_to_one_stub_keeps_hash(self):
         html = self.page("06_inference.html")
-        self.assertIn('<script>location.replace("08_inference.html" + location.hash)</script>', html)
-        self.assertIn('<meta http-equiv="refresh" content="0; url=08_inference.html" />', html)
-        self.assertIn(f'<link rel="canonical" href="{CANONICAL_BASE}08_inference.html" />', html)
-        self.assertRegex(html, r'This chapter is now <a href="08_inference.html">Chapter 8 · Inference: '
-                               r'[^<]+</a> in the 35-chapter edition\.')
-        for old, (kind, targets) in APPENDIX_C.items():
+        self.assertIn('<script>location.replace("10_inference.html" + location.hash)</script>', html)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=10_inference.html" />', html)
+        self.assertIn(f'<link rel="canonical" href="{CANONICAL_BASE}10_inference.html" />', html)
+        self.assertIn('<div class="cover-sub">This page was Chapter 6 of the 27-chapter edition.</div>', html)
+        self.assertRegex(html, r'This chapter is now <a href="10_inference.html">Chapter 10 · Inference: '
+                               r'[^<]+</a> in the 37-chapter edition\.')
+        html = self.page("05_m_estimation_nonlinear_regression.html")
+        self.assertIn('<div class="cover-sub">This page was Chapter 5 of the 35-chapter edition.</div>', html)
+        self.assertRegex(html, r'This chapter is now <a href="07_m_estimation_nonlinear_regression.html">'
+                               r'Chapter 7 · M-Estimation[^<]+</a> in the 37-chapter edition\.')
+        for old, (kind, targets) in {**APPENDIX_C, **EDITION_35}.items():
             if kind == "one":
                 with self.subTest(old=old):
                     self.assertIn(f'location.replace("{targets[0]}" + location.hash)', self.page(old))
                     self.assertIn(f'<link rel="canonical" href="{CANONICAL_BASE}{targets[0]}" />', self.page(old))
                     self.assertNotIn('name="robots"', self.page(old))
-        self.assertIn('<a href="20_did_beyond_binary.html">Chapter 20</a>', self.page("13_did_event_studies.html"))
+        self.assertIn('<a href="22_did_beyond_binary.html">Chapter 22</a>', self.page("13_did_event_studies.html"))
+        self.assertIn('<a href="14_binary_multinomial_response.html">Chapter 14</a>',
+                      self.page("05_estimation_mle_gmm.html"))
+        self.assertIn("In the 37-chapter edition its material is spread over Chapters 7, 8, 9 and 14.",
+                      self.page("05_estimation_mle_gmm.html"))
 
     def test_file_nav_markers_kept(self):
         template = self.page("assets/template.html")
@@ -385,6 +420,14 @@ class TestV3Build(unittest.TestCase):
         self.assertIn(sync.BACKLINK, html)
         self.assertIn(f'<footer class="cover-footer">{sync.SERIES}</footer>', html)
         self.assertEqual(re.findall(r'<a class="chapter-card" href="(\d\d_[^"]+)"', html), self.pages)
+        self.assertEqual(html.count(sync.COMPANION), 1)
+        self.assertLess(html.index('<div class="cover-intro">'), html.index(sync.COMPANION))
+        self.assertLess(html.index(sync.COMPANION), html.index('<div class="chapter-grid">'))
+
+    def test_page_count_follows_the_toc(self):
+        self.assertEqual(sync.PAGE_COUNT, 2 + len(self.toc))
+        self.assertEqual(len(self.toc), 37)
+        self.assertFalse((self.out / "RENUMBERED_V37").exists())
 
     def test_install_publishes_only_the_publish_set(self):
         stubs = [row["old_file"] for row in sync.load_redirects(REDIRECTS)]
@@ -394,11 +437,11 @@ class TestV3Build(unittest.TestCase):
             published = files_under(Path(dest))
         top_html = sorted(p for p in published if "/" not in p and p.endswith(".html"))
         self.assertEqual(sorted(["index.html", "introduction.html", *self.pages, *stubs]), top_html)
-        self.assertEqual(len(top_html), 2 + 35 + 23)
+        self.assertEqual(len(top_html), 2 + 37 + 23 + 31)
         for path in published:
             with self.subTest(path=path):
                 self.assertFalse(path.startswith(("tools/", "demo")), path)
-                self.assertNotIn(path, {"toc_v3.tsv", "validate_book.py", "RENUMBERED_V3"})
+                self.assertNotIn(path, {"toc_v3.tsv", "validate_book.py", "RENUMBERED_V3", "RENUMBERED_V37"})
                 self.assertTrue(path in top_html or path == "inline_figures.py"
                                 or path.startswith(("src/", "code/", "assets/fig/", "assets/katex/"))
                                 or path in {"assets/style.css", "assets/notes.js", "assets/template.html",
@@ -407,36 +450,160 @@ class TestV3Build(unittest.TestCase):
 
 class TestRedirectTable(unittest.TestCase):
 
+    def rows(self, edition: int) -> dict:
+        return {row["old_file"]: (row["kind"], row["targets"]) for row in sync.load_redirects(REDIRECTS)
+                if row["edition"] == edition}
+
     def test_redirects_cover_all_v2_names(self):
-        rows = sync.load_redirects(REDIRECTS)
+        rows = self.rows(27)
         self.assertEqual(len(rows), 23)
-        self.assertEqual({row["old_file"]: (row["kind"], row["targets"]) for row in rows}, APPENDIX_C)
+        self.assertEqual(rows, APPENDIX_C)
         if have_golden_commit():
             names = git("ls-tree", "--name-only", GOLDEN_COMMIT, f"{COLLECTION}/").split()
             v2_pages = {Path(n).name for n in names if re.fullmatch(r"\d\d_.+\.html", Path(n).name)
                         and int(Path(n).name[:2]) >= 5}
-            self.assertEqual(v2_pages, {row["old_file"] for row in rows})
+            self.assertEqual(v2_pages, set(rows))
+
+    def test_redirects_cover_all_35_chapter_names(self):
+        rows = self.rows(35)
+        self.assertEqual(len(rows), 31)
+        self.assertEqual(rows, EDITION_35)
+        self.assertEqual(len(sync.load_redirects(REDIRECTS)), 23 + 31)
+        if subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{V35_COMMIT}^{{commit}}"],
+                          capture_output=True).returncode == 0:
+            # Every chapter page of the published 35-chapter edition, read from its notes.js.
+            js = git("show", f"{V35_COMMIT}:{COLLECTION}/assets/notes.js")
+            v35_pages = [name for name, _label in chapter_order(js)[2:]]
+            self.assertEqual(len(v35_pages), 35)
+            self.assertEqual({name for name in v35_pages if int(name[:2]) >= 5}, set(rows))
+
+    def test_no_redirect_hops_or_shadows_a_page(self):
+        rows = sync.load_redirects(REDIRECTS)
+        olds = {row["old_file"] for row in rows}
+        new_pages = {target for kind, targets in [*APPENDIX_C.values(), *EDITION_35.values()] for target in targets}
+        new_pages |= {"index.html", "introduction.html", "01_consumer_producer_welfare.html", "02_game_theory.html",
+                      "03_information_mechanism_design.html", "04_pricing_imperfect_competition.html",
+                      "05_production_technology_firm.html", "06_networks_social_learning.html"}
+        for row in rows:
+            with self.subTest(old=row["old_file"]):
+                self.assertNotIn(row["old_file"], new_pages)
+                self.assertFalse(set(row["targets"]) & olds)
+        # No old name lands on the chapter that now carries its number: 05_... of the 35-chapter edition
+        # goes to Chapter 7, not to the new Chapter 5.
+        self.assertEqual(self.rows(35)["05_m_estimation_nonlinear_regression.html"][1],
+                         ["07_m_estimation_nonlinear_regression.html"])
 
     def test_notes_name_the_moved_material(self):
         notes = {row["old_file"]: row["note"] for row in sync.load_redirects(REDIRECTS)}
-        self.assertIn("Chapter 20", notes["13_did_event_studies.html"])
+        self.assertIn("Chapter 22", notes["13_did_event_studies.html"])
         self.assertIn("DID_M", notes["13_did_event_studies.html"])
-        self.assertIn("Chapter 12", notes["05_estimation_mle_gmm.html"])
+        self.assertIn("Chapter 14", notes["05_estimation_mle_gmm.html"])
         self.assertIn("Helix", notes["05_estimation_mle_gmm.html"])
+
+    def test_edition_column(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "r.tsv"
+            path.write_text("old_file\tkind\ttargets\tedition\tnote\n"
+                            "06_inference.html\tone\t10_inference.html\t27\n"
+                            "08_inference.html\tone\t10_inference.html\t35\tMoved.\n", encoding="utf-8")
+            rows = sync.load_redirects(path)
+        self.assertEqual([(row["old_file"], row["edition"], row["note"]) for row in rows],
+                         [("06_inference.html", 27, ""), ("08_inference.html", 35, "Moved.")])
 
     def test_load_rejects_bad_rows(self):
         bad = {
-            "unknown kind": "06_inference.html\tmove\t08_inference.html\t\n",
-            "one with two targets": "06_inference.html\tone\t08_inference.html,09_x.html\t\n",
-            "split with one target": "07_panel.html\tsplit\t10_linear_panel_fe_re.html\t\n",
-            "duplicate old file": "06_inference.html\tone\t08_inference.html\t\n" * 2,
+            "unknown kind": "06_inference.html\tmove\t08_inference.html\t27\t\n",
+            "one with two targets": "06_inference.html\tone\t08_inference.html,09_x.html\t27\t\n",
+            "split with one target": "07_panel.html\tsplit\t10_linear_panel_fe_re.html\t27\t\n",
+            "duplicate old file": "06_inference.html\tone\t08_inference.html\t27\t\n" * 2,
+            "no edition": "06_inference.html\tone\t08_inference.html\n",
+            "edition not a number": "06_inference.html\tone\t08_inference.html\tv2\t\n",
+            "edition zero": "06_inference.html\tone\t08_inference.html\t0\t\n",
+            "too many fields": "06_inference.html\tone\t08_inference.html\t27\tnote\textra\n",
+            "a target that is a redirect": ("06_inference.html\tone\t08_inference.html\t27\t\n"
+                                            "08_inference.html\tone\t10_inference.html\t35\t\n"),
         }
         for name, body in bad.items():
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 path = Path(tmp) / "r.tsv"
-                path.write_text("old_file\tkind\ttargets\tnote\n" + body, encoding="utf-8")
+                path.write_text("old_file\tkind\ttargets\tedition\tnote\n" + body, encoding="utf-8")
                 with self.assertRaises(ValueError):
                     sync.load_redirects(path)
+        with tempfile.TemporaryDirectory() as tmp:  # the table before the edition column
+            path = Path(tmp) / "r.tsv"
+            path.write_text("old_file\tkind\ttargets\tnote\n06_inference.html\tone\t08_inference.html\t\n",
+                            encoding="utf-8")
+            with self.assertRaises(ValueError):
+                sync.load_redirects(path)
+
+    def test_config_keeps_every_redirect_out_of_the_sitemap(self):
+        config = (REPO / "_config.yml").read_text(encoding="utf-8")
+        scoped = re.findall(r'^  - scope:\n      path: "([^"]+)"\n    values:\n      sitemap: false$', config, re.M)
+        rows = sync.load_redirects(REDIRECTS)
+        self.assertTrue({f"{COLLECTION}/{row['old_file']}" for row in rows} <= set(scoped))
+        self.assertIn(gen.yaml_defaults(rows), config)
+
+
+MINI_MIGRATION = """old_number\told_slug\tnew_number\tnew_slug\tartifact_action\tnote
+intro\tintroduction\tintro\tintroduction\tkeep\t
+01\ta\t01\ta\tkeep\t
+09\tnew\t02\tnew\tstaged\t
+02\tb\t03\tb\tshift+1\t
+03\tc\t04\tc\tshift+1\t
+"""
+MINI_TABLE = """old_file\tkind\ttargets\tnote
+02_old.html\tsplit\t02_b.html,03_c.html\tPart of it is now in Chapter 3.
+"""
+
+
+class TestMakeRedirects(unittest.TestCase):
+    """make_is_notes_redirects.py on a three-chapter edition that becomes four chapters."""
+
+    def make(self, tmp: str, migration: str = MINI_MIGRATION, table: str = MINI_TABLE) -> list:
+        mig, tab = Path(tmp) / "m.tsv", Path(tmp) / "t.tsv"
+        mig.write_text(migration, encoding="utf-8")
+        tab.write_text(table, encoding="utf-8")
+        names, numbers, new_pages = gen.load_migration(mig)
+        return gen.renumber(gen.load_table(tab, 2), names, numbers, new_pages, 3)
+
+    def test_retargets_older_rows_in_one_hop_and_adds_the_replaced_edition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = self.make(tmp)
+            self.assertEqual(gen.table_text(rows),
+                             "old_file\tkind\ttargets\tedition\tnote\n"
+                             "02_old.html\tsplit\t03_b.html,04_c.html\t2\tPart of it is now in Chapter 4.\n"
+                             "02_b.html\tone\t03_b.html\t3\n"
+                             "03_c.html\tone\t04_c.html\t3\n")
+            # The staged chapter 09 was never published under that number, so it gets no redirect.
+            again = self.make(tmp, table=gen.table_text(rows))
+            self.assertEqual(gen.table_text(again), gen.table_text(rows))
+            # The rows load in the sync script as they are written.
+            path = Path(tmp) / "out.tsv"
+            path.write_text(gen.table_text(rows), encoding="utf-8")
+            self.assertEqual([row["edition"] for row in sync.load_redirects(path)], [2, 3, 3])
+
+    def test_refuses_collisions(self):
+        cases = {
+            "an older name is a new page": MINI_TABLE + "03_b.html\tone\t02_b.html\t\n",
+            "an older name is a replaced-edition name": MINI_TABLE + "02_b.html\tone\t03_c.html\t\n",
+            "an older name is the cover": MINI_TABLE.replace("02_old.html", "index.html"),
+        }
+        for case, table in cases.items():
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises(gen.TableError):
+                    self.make(tmp, table=table)
+        with tempfile.TemporaryDirectory() as tmp:  # a replaced-edition name that is also a new page name
+            migration = MINI_MIGRATION.replace("03\tc\t04\tc", "03\tc\t04\tb_twin").replace(
+                "02\tb\t03\tb", "02\tb\t03\tc")
+            with self.assertRaises(gen.TableError):
+                self.make(tmp, migration=migration, table="old_file\tkind\ttargets\tnote\n")
+
+    def test_real_table_is_the_generator_output(self):
+        if not MIGRATION.is_file():
+            self.skipTest(f"migration table not on this machine: {MIGRATION}")
+        names, numbers, new_pages = gen.load_migration(MIGRATION)
+        rows = gen.renumber(gen.load_table(REDIRECTS, 27), names, numbers, new_pages, 35)
+        self.assertEqual(gen.table_text(rows), REDIRECTS.read_text(encoding="utf-8"))
 
 
 CHAPTER_YAML = """---
@@ -565,15 +732,16 @@ DESCS = {"21_regression_discontinuity.html": "Continuity-based identification & 
 class TestStubHtml(unittest.TestCase):
 
     def test_one_to_one_stub(self):
-        row = {"old_file": "06_inference.html", "kind": "one", "targets": ["08_inference.html"],
+        row = {"old_file": "06_inference.html", "kind": "one", "targets": ["08_inference.html"], "edition": 27,
                "note": "Tests & notes."}
-        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE)
+        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE, edition=37)
         self.assertNotIn('name="robots"', html)
         self.assertIn(f'<link rel="canonical" href="{CANONICAL_BASE}08_inference.html" />', html)
         self.assertIn('<meta http-equiv="refresh" content="0; url=08_inference.html" />', html)
         self.assertIn('<script>location.replace("08_inference.html" + location.hash)</script>', html)
         self.assertIn('This chapter is now <a href="08_inference.html">Chapter 8 · Inference: Delta Method, '
-                      'Bootstrap, Clustering &amp; Testing</a> in the 35-chapter edition.', html)
+                      'Bootstrap, Clustering &amp; Testing</a> in the 37-chapter edition.', html)
+        self.assertIn('<div class="cover-sub">This page was Chapter 6 of the 27-chapter edition.</div>', html)
         self.assertIn("Tests &amp; notes.", html)
         self.assertIn(f'href="assets/style.css?v={NEW_VERSION}"', html)
         self.assertIn(sync.THEME_INIT, html)
@@ -582,8 +750,10 @@ class TestStubHtml(unittest.TestCase):
     def test_split_landing_page(self):
         row = {"old_file": "14_rdd_synthetic_control.html", "kind": "split",
                "targets": ["21_regression_discontinuity.html", "22_synthetic_control_factor_models.html"],
-               "note": "The old case study is in Chapter 22."}
-        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE, descs=DESCS)
+               "edition": 27, "note": "The old case study is in Chapter 22."}
+        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE, edition=37, descs=DESCS)
+        self.assertIn('<div class="cover-sub">This page was Chapter 14 of the 27-chapter edition.</div>', html)
+        self.assertIn("In the 37-chapter edition its material is spread over Chapters 21 and 22.", html)
         self.assertEqual(re.findall(r'<a class="chapter-card" href="([^"]+)"', html), row["targets"])
         self.assertIn(f'<link rel="canonical" href="{CANONICAL_BASE}21_regression_discontinuity.html" />', html)
         # The note follows the cards, so the prompt leads straight into them.
@@ -598,17 +768,24 @@ class TestStubHtml(unittest.TestCase):
 
     def test_note_links_the_chapters_it_names(self):
         row = {"old_file": "13_did_event_studies.html", "kind": "one", "targets": ["08_inference.html"],
-               "note": "DID_M is now in Chapter 20; Chapter 99 does not exist."}
-        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE)
+               "edition": 27, "note": "DID_M is now in Chapter 20; Chapter 99 does not exist."}
+        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE, edition=37)
         self.assertIn('<p>DID_M is now in <a href="20_did_beyond_binary.html">Chapter 20</a>; '
                       "Chapter 99 does not exist.</p>", html)
 
     def test_split_landing_page_needs_descriptions(self):
         row = {"old_file": "14_rdd_synthetic_control.html", "kind": "split",
                "targets": ["21_regression_discontinuity.html", "22_synthetic_control_factor_models.html"],
-               "note": ""}
+               "edition": 27, "note": ""}
         with self.assertRaises(ValueError):
-            sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE)
+            sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE, edition=37)
+
+    def test_stub_names_the_edition_of_its_row(self):
+        row = {"old_file": "06_maximum_likelihood.html", "kind": "one", "targets": ["08_inference.html"],
+               "edition": 35, "note": ""}
+        html = sync.stub_html(row, TITLES, NEW_VERSION, canonical_base=CANONICAL_BASE, edition=37)
+        self.assertIn('<div class="cover-sub">This page was Chapter 6 of the 35-chapter edition.</div>', html)
+        self.assertIn("in the 37-chapter edition.</p>", html)
 
 
 class TestCanonicalBase(unittest.TestCase):
@@ -656,6 +833,7 @@ def make_build(root: Path) -> Path:
         "src/01_a.md": "md", "src/introduction.md": "md", "code/01_a/run.R": "R", "inline_figures.py": "py",
         "tools/toc.py": "py", "toc_v3.tsv": "tsv", "validate_book.py": "py", "assets/fig/.DS_Store": "",
         "code/01_a/__pycache__/x.pyc": "", "demo.html": "demo", "src/demo.md": "demo", "RENUMBERED_V3": "",
+        "RENUMBERED_V37": "",
     }
     for name, body in files.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -765,13 +943,13 @@ class TestInstall(unittest.TestCase):
 
 
 def make_site(root: Path, stub_target: str = "08_c.html") -> Path:
-    """A minimal _site that passes check: 37 pages, one one-to-one stub, a sitemap without it."""
+    """A minimal _site that passes check: 39 pages, one one-to-one stub, a sitemap without it."""
     coll = root / COLLECTION
     (coll / "assets").mkdir(parents=True)
     (coll / "assets/style.css").write_text("css", encoding="utf-8")
     (root / "notes").mkdir(exist_ok=True)
     (root / "notes/index.html").write_text("<html></html>", encoding="utf-8")
-    chapters = [f"{n:02d}_c.html" for n in range(1, 36)]
+    chapters = [f"{n:02d}_c.html" for n in range(1, 38)]
     pages = ["index.html", "introduction.html", *chapters]
     for i, page in enumerate(pages):
         nxt = pages[(i + 1) % len(pages)]
@@ -794,7 +972,8 @@ def make_site(root: Path, stub_target: str = "08_c.html") -> Path:
 
 
 def write_redirects(path: Path, target: str = "08_c.html") -> Path:
-    path.write_text(f"old_file\tkind\ttargets\tnote\n06_old.html\tone\t{target}\t\n", encoding="utf-8")
+    path.write_text(f"old_file\tkind\ttargets\tedition\tnote\n06_old.html\tone\t{target}\t35\t\n",
+                    encoding="utf-8")
     return path
 
 
@@ -871,7 +1050,7 @@ class TestCheck(unittest.TestCase):
             self.assertTrue(any("06_old.html" in e and "location.hash" in e for e in errors), errors)
             # A split row is a landing page and must not redirect.
             split = Path(tmp) / "split.tsv"
-            split.write_text("old_file\tkind\ttargets\tnote\n06_old.html\tsplit\t08_c.html,09_c.html\t\n",
+            split.write_text("old_file\tkind\ttargets\tedition\tnote\n06_old.html\tsplit\t08_c.html,09_c.html\t35\t\n",
                              encoding="utf-8")
             errors = sync.check_site(site, COLLECTION, split)
             self.assertTrue(any("06_old.html" in e and "landing page" in e for e in errors), errors)
@@ -895,7 +1074,7 @@ class TestCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             site = make_site(Path(tmp) / "_site")
             split = Path(tmp) / "split.tsv"
-            split.write_text("old_file\tkind\ttargets\tnote\n06_old.html\tsplit\t08_c.html,09_c.html\t\n",
+            split.write_text("old_file\tkind\ttargets\tedition\tnote\n06_old.html\tsplit\t08_c.html,09_c.html\t35\t\n",
                              encoding="utf-8")
             stub = site / COLLECTION / "06_old.html"
             stub.write_text(landing, encoding="utf-8")
@@ -913,7 +1092,7 @@ class TestCheck(unittest.TestCase):
                 encoding="utf-8")
             errors = sync.check_site(site, COLLECTION, write_redirects(Path(tmp) / "r.tsv"))
             self.assertTrue(any("sitemap" in e and "06_old.html" in e for e in errors), errors)
-            self.assertTrue(any("sitemap" in e and "38" in e for e in errors), errors)
+            self.assertTrue(any("sitemap" in e and "40" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

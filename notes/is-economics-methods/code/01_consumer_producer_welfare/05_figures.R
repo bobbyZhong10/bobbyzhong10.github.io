@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 05_figures.R -- chapter 1 figures (SVG), same style as 05_m_estimation_nonlinear_regression/06_figures.R.
+# 05_figures.R -- chapter 1 figures (SVG), same style as 07_m_estimation_nonlinear_regression/06_figures.R.
 # Ruling P2: written to figures/ in this directory only (the text tasks copy them into assets/fig/).
 #   fig_01_budget.svg          block W0: budget lines at p1 = 2 and 4 USD, indifference curves u0 and u1,
 #                              the compensated budget at p1 = 4 (income e(p1 = 4, u0)) and the Hicks decomposition

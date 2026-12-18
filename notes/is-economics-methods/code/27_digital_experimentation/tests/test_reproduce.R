@@ -1,0 +1,30 @@
+# tests/test_reproduce.R
+# The old chapter 27 numbers the new text may cite (causal_phase23_prep.md section 5), read from the stored
+# lumen_params.rds, res_cuped.rds, res_power.rds, res_peek.rds and res_interf.rds, each rounded to the digits the
+# chapter prints and compared with the printed value. The order-probability cap 0.95 is a DGP constant of
+# 05_interference.R (four pmin(..., 0.95) lines). Nothing is recomputed: the old scripts are not run.
+# Run from the code directory:  Rscript tests/test_reproduce.R
+p <- readRDS("lumen_params.rds"); cu <- readRDS("res_cuped.rds"); pw <- readRDS("res_power.rds")
+pk <- readRDS("res_peek.rds"); it <- readRDS("res_interf.rds")
+rnd <- function(v, printed, digits) isTRUE(all.equal(round(unname(v), digits), printed, tolerance = 0))
+
+## ---- 15,000-per-arm opening run, plain (L27, L239, L274): 0.059, SE 0.069, t 0.86, p 0.392 ---------------------------
+stopifnot(rnd(cu$plain["est"], 0.059, 3), rnd(cu$plain["se"], 0.069, 3), rnd(cu$plain["t"], 0.86, 2),
+          rnd(cu$plain["p"], 0.392, 3), rnd(pw$diff_run, 0.059, 3), rnd(pw$se_run, 0.069, 3), rnd(pw$p_run, 0.392, 3))
+## ---- CUPED on the same run (L274): 0.107, SE 0.050, t 2.14, theta 0.692 -----------------------------------------------
+stopifnot(rnd(cu$cuped["est"], 0.107, 3), rnd(cu$cuped["se"], 0.050, 3), rnd(cu$cuped["t"], 2.14, 2),
+          rnd(cu$cuped["theta"], 0.692, 3))
+## ---- variance-reduction factor, 1 - rho^2, rho (L274): 0.526, 0.513, 0.698 ------------------------------------------
+stopifnot(rnd(cu$vr_emp, 0.526, 3), rnd(cu$one_minus_rho2, 0.513, 3), rnd(cu$rho, 0.698, 3), rnd(p$rho_corr, 0.698, 3))
+## ---- n per arm for 80 % power: 56,516 plain, 28,984 CUPED -----------------------------------------------------------
+stopifnot(cu$n_plain == 56516, cu$n_cuped == 28984, pw$n_needed == 56516)
+## ---- DGP primitives: effect 0.1, relative lift 2 %, SD of Y(0) 6.00 ---------------------------------------------------
+stopifnot(p$delta == 0.1, rnd(p$rel_lift, 0.02, 2), rnd(p$sd_Y0, 6.00, 2))
+## ---- interference (L129, L143): user-level A/B 0.129, true global effect 0.040, ratio 3.2 ------------------------------
+stopifnot(rnd(it$userAB["mean"], 0.129, 3), rnd(it$true_ate, 0.040, 3), rnd(it$userAB["mean"] / it$true_ate, 3.2, 1))
+## ---- naive peeking false-positive rate at 14 looks (L285, L310): 0.21 --------------------------------------------------
+stopifnot(pk$naive_curve$looks[5] == 14, rnd(pk$naive_curve$fpr[5], 0.21, 2))
+## ---- order-probability cap 0.95 (L298): a constant of 05_interference.R ------------------------------------------------
+src <- readLines("05_interference.R")
+stopifnot(sum(grepl("pmin\\(.*, 0\\.95\\)", src)) == 4)
+cat("test_reproduce: OK\n")

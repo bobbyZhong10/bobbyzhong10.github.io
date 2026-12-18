@@ -4,7 +4,8 @@
 The notes are written and rendered in iCloud (notes_v3_en). The site copy under
 notes/is-economics-methods/ adds a presentation layer: site YAML fields, a template with the theme
 script, versioned stylesheet, topbar and notes.js, a restyled cover page, the site's own style.css,
-a notes.js whose chapter order follows the book, and static redirect pages for the v2 file names.
+a notes.js whose chapter order follows the book, and static redirect pages for the file names of
+earlier editions.
 This script rebuilds that layer from the notes instead of hand-editing html.
 
   build    copy a notes workspace into --out, apply the site layer, render every page with the
@@ -53,6 +54,10 @@ TOPBAR = """<div class="notes-topbar">
   </div>
 </div>"""
 BACKLINK = '<a class="site-back-link" href="/notes/"><span aria-hidden="true">←</span> Back to Research Notes</a>'
+# One line on the cover pointing to the other collection (added 2026-12-18; the structural notes' cover has
+# the matching line).
+COMPANION = ('    <p>For structural estimation in more depth, see the companion notes '
+             '<a href="/notes/structural-econometrics/" style="text-decoration:underline;text-underline-offset:2px">From Choices to Counterfactuals</a>.</p>')
 
 # The cover page and the redirect pages carry the topbar on one line, as the site's index.html does.
 TOPBAR_INLINE = re.sub(r">\s+<", "><", TOPBAR)
@@ -67,18 +72,18 @@ BUILD_MARKER = ".sync_is_notes_build"  # "incomplete" while build runs, "complet
 BUILD_COMPLETE = "complete"
 PUBLISH_ASSETS = ("fig", "katex", "style.css", "notes.js", "template.html", "wrap-tables.lua")
 JUNK = {".DS_Store", "__pycache__"}
-V2_CHAPTERS = 27
 TOOLING_DIRS = ("src", "code", "tools")
 TOOLING_FILES = ("template.html", "wrap-tables.lua")
 TOOLING_SUFFIXES = (".py", ".tsv")
-PAGE_COUNT = 37  # cover, introduction and 35 chapters
+PAGE_COUNT = 39  # cover, introduction and the 37 chapters of toc_v3.tsv (a test ties it to the toc)
 
-REDIRECT_COLUMNS = ["old_file", "kind", "targets", "note"]
+REDIRECT_COLUMNS = ["old_file", "kind", "targets", "edition", "note"]
 PAGE_NAME = re.compile(r"\d\d_[a-z0-9_]+\.html")
 FRONT_MATTER = re.compile(r"---\n(.*?\n)---\n", re.S)
 STYLE_BLOCK = re.compile(r"^[ \t]*<style>.*?</style>[ \t]*\n", re.M | re.S)
 COVER_SUB_EN = re.compile(r'^[ \t]*<div class="cover-sub-en">.*</div>[ \t]*\n', re.M)
 COVER_FOOTER = re.compile(r'<footer class="cover-footer">.*?</footer>', re.S)
+COVER_INTRO = re.compile(r'(<div class="cover-intro">\n(?:[ \t]*<p>.*</p>\n)+)(?=[ \t]*</div>)')
 CHAPTER_ORDER = re.compile(r"(var CHAPTER_ORDER = \[\n).*?(\n[ \t]*\];)", re.S)
 FILE_NAV = re.compile(r'<div class="file-nav">(.*?)</nav>', re.S)
 FILE_NAV_LINK = re.compile(r'<a href="(\d\d_[a-z0-9_]+\.html)">([^<]*)</a>')
@@ -113,8 +118,8 @@ def _replace_once(text: str, old: str, new: str, where: str) -> str:
     return text.replace(old, new)
 
 
-def _sub_once(pattern: re.Pattern, new: str, text: str, where: str) -> str:
-    out, count = pattern.subn(lambda _match: new, text)
+def _sub_once(pattern: re.Pattern, new: str | None, text: str, where: str, function=None) -> str:
+    out, count = pattern.subn(function or (lambda _match: new), text)
     if count != 1:
         raise ValueError(f"{where}: expected exactly one match of {pattern.pattern!r}, found {count}")
     return out
@@ -157,6 +162,7 @@ def site_index(v3_index: str, version: str) -> str:
     out = _replace_once(out, '<div class="cover-wrapper">\n', f'<div class="cover-wrapper">\n  {BACKLINK}\n',
                         "index.html")
     out = _sub_once(COVER_SUB_EN, "", out, "index.html")
+    out = _sub_once(COVER_INTRO, None, out, "index.html", lambda match: match.group(1) + COMPANION + "\n")
     out = _sub_once(COVER_FOOTER, f'<footer class="cover-footer">{html_escape(SERIES)}</footer>', out, "index.html")
     return _replace_once(out, "</body>\n", _notes_script(version) + "\n</body>\n", "index.html")
 
@@ -187,9 +193,11 @@ def _link_chapters(text: str, titles: dict) -> str:
                   if int(match.group(1)) in pages else match.group(0), html_escape(text))
 
 
-def stub_html(row: dict, titles: dict, version: str, *, canonical_base: str, descs: dict | None = None,
-              edition: int = 35) -> str:
-    """The static page left at a v2 file name; its canonical link is canonical_base + the first target.
+def stub_html(row: dict, titles: dict, version: str, *, canonical_base: str, edition: int,
+              descs: dict | None = None) -> str:
+    """The static page left at an old file name; its canonical link is canonical_base + the first target.
+
+    row["edition"] is the edition the old name belonged to; edition is the one being built.
 
     A one-to-one row redirects at once and keeps the #anchor. A split row is a landing page
     (decision 3): it lists every new chapter with its description, does not redirect and carries noindex.
@@ -204,7 +212,7 @@ def stub_html(row: dict, titles: dict, version: str, *, canonical_base: str, des
     head = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '  <meta charset="utf-8" />',
             '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />']
     canonical = f'  <link rel="canonical" href="{canonical_base}{first}" />'
-    sub = f"This page was Chapter {old_number} of the {V2_CHAPTERS}-chapter edition."
+    sub = f"This page was Chapter {old_number} of the {row['edition']}-chapter edition."
     note = [f"    <p>{_link_chapters(row['note'], titles)}</p>"] if row["note"] else []
     if row["kind"] == "one":
         head += [f"  <title>{html_escape(chapter(first))} | {SIDEBARTITLE}</title>",
@@ -244,7 +252,11 @@ def stub_html(row: dict, titles: dict, version: str, *, canonical_base: str, des
 
 
 def load_redirects(path: Path) -> list:
-    """Rows of the redirect table: old_file, kind (one | split), targets (first is canonical), note."""
+    """Rows of the redirect table: old_file, kind (one | split), targets (first is canonical), edition, note.
+
+    edition is the chapter count of the edition the old name belonged to. No target may itself be a
+    redirect: every old name leads to its page in one step.
+    """
     with open(path, encoding="utf-8", newline="") as handle:
         reader = csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
         if next(reader, None) != REDIRECT_COLUMNS:
@@ -253,11 +265,13 @@ def load_redirects(path: Path) -> list:
         for line, fields in enumerate(reader, start=2):
             if not any(field.strip() for field in fields):
                 continue
-            if len(fields) not in (3, 4):
-                raise ValueError(f"{path}:{line}: expected 3 or 4 tab-separated fields, found {len(fields)}")
-            old, kind, targets = (field.strip() for field in fields[:3])
+            if len(fields) not in (4, 5):
+                raise ValueError(f"{path}:{line}: expected 4 or 5 tab-separated fields, found {len(fields)}")
+            old, kind, targets, edition = (field.strip() for field in fields[:4])
             targets = [name.strip() for name in targets.split(",") if name.strip()]
-            note = fields[3].strip() if len(fields) == 4 else ""
+            note = fields[4].strip() if len(fields) == 5 else ""
+            if not re.fullmatch(r"[1-9]\d*", edition):
+                raise ValueError(f"{path}:{line}: edition must be a chapter count, not {edition!r}")
             bad = [name for name in [old, *targets] if not PAGE_NAME.fullmatch(name)]
             if bad:
                 raise ValueError(f"{path}:{line}: not a chapter page name: {', '.join(bad)}")
@@ -270,7 +284,10 @@ def load_redirects(path: Path) -> list:
             if old in seen:
                 raise ValueError(f"{path}:{line}: {old} appears twice")
             seen.add(old)
-            rows.append({"old_file": old, "kind": kind, "targets": targets, "note": note})
+            rows.append({"old_file": old, "kind": kind, "targets": targets, "edition": int(edition), "note": note})
+    hops = [f"{row['old_file']} -> {name}" for row in rows for name in row["targets"] if name in seen]
+    if hops:
+        raise ValueError(f"{path}: a redirect target is itself a redirect: {', '.join(hops)}")
     return rows
 
 
@@ -357,7 +374,7 @@ def _copy_ignore(src: Path):
         if here in (src, src / "src"):
             skip |= {name for name in names if name.startswith("demo")}
         if here == src:
-            skip |= {"RENUMBERED_V3"} & set(names)
+            skip |= {"RENUMBERED_V3", "RENUMBERED_V37"} & set(names)
         return skip
     return ignore
 
@@ -431,8 +448,8 @@ def build(src: Path, site: Path, redirects: Path, version: str, out: Path) -> No
         unknown = [name for name in row["targets"] if name not in titles]
         if unknown:
             raise BuildError(f"redirect {row['old_file']}: no such chapter {', '.join(unknown)}")
-        write(out / row["old_file"], stub_html(row, titles, version, canonical_base=base, descs=descs,
-                                               edition=len(toc)))
+        write(out / row["old_file"], stub_html(row, titles, version, canonical_base=base, edition=len(toc),
+                                               descs=descs))
 
     leftover = sorted({path.name for path in out.glob("*.html")} - pages - {row["old_file"] for row in rows})
     if leftover:
