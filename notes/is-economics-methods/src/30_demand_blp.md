@@ -295,15 +295,15 @@ The most important difference among the three estimators is not the value of the
 
 | Flows to | Truth | BLP | logit (IIA) |
 |---|---|---|---|
-| $\to$ Brand 2 (second-highest quality, near neighbor) | 0.271 | 0.278 | 0.206 |
-| $\to$ Brand 3 | 0.197 | 0.200 | 0.164 |
-| $\to$ Brand 4 | 0.190 | 0.194 | 0.162 |
-| $\to$ Brand 5 | 0.149 | 0.150 | 0.137 |
-| $\to$ Brand 6 | 0.100 | 0.100 | 0.096 |
+| $\to$ Brand 2 (second-highest quality, near neighbor) | 0.271 | 0.278 | 0.192 |
+| $\to$ Brand 3 | 0.197 | 0.200 | 0.166 |
+| $\to$ Brand 4 | 0.190 | 0.194 | 0.145 |
+| $\to$ Brand 5 | 0.149 | 0.150 | 0.139 |
+| $\to$ Brand 6 | 0.100 | 0.100 | 0.097 |
 
-The columns are averaged over the 300 markets by two different rules. In the truth and BLP columns, each entry is the cross-price derivative averaged over markets, divided by the absolute value of the averaged own-price derivative. In the logit column, each entry is $\bar s_k/(1 - \bar s_1)$, where $\bar s_k$ and $\bar s_1$ are the shares of brand $k$ and brand 1 averaged over markets. The gap between the logit column and the other two columns therefore also contains a difference in averaging.
+All three columns are averaged over the 300 markets by the same rule: each entry is the cross-price derivative averaged over markets, divided by the absolute value of the averaged own-price derivative.
 
-Brand 1 and brand 2 are closest in quality, so they are each other's near neighbors, and the true diversion ratio is $0.271$. BLP recovers this strong near-neighbor substitution ($0.278$, almost exactly the truth), whereas plain logit, constrained by IIA, allocates diversion only by shares and gives $0.206$, which is systematically too low. This difference is not academic pedantry: when the next chapter simulates merging the firms of brand 1 and brand 2, this diversion ratio is one of the main determinants of how much the merger raises prices. Using logit's $0.206$ underestimates the merger's upward pricing pressure, while BLP's $0.278$ comes close to the truth.
+Brand 1 and brand 2 are closest in quality, so they are each other's near neighbors, and the true diversion ratio is $0.271$. BLP recovers this strong near-neighbor substitution ($0.278$, almost exactly the truth), whereas plain logit, constrained by IIA, allocates diversion only by shares and gives $0.192$, which is systematically too low. This difference is not academic pedantry: when the next chapter simulates merging the firms of brand 1 and brand 2, this diversion ratio is one of the main determinants of how much the merger raises prices. Using logit's $0.192$ underestimates the merger's upward pricing pressure, while BLP's $0.278$ comes close to the truth.
 
 ![Diversion ratios after brand 1 raises its price. Brand 1 and brand 2 are closest in quality, with the highest true diversion ratio (navy); BLP (blue) recovers this strong near-neighbor substitution, while plain logit (red), constrained by IIA, systematically underestimates it.](assets/fig/fig_30_diversion.svg)
 

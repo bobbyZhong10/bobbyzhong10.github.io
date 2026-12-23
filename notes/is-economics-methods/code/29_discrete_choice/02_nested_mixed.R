@@ -104,7 +104,7 @@ shares_nested<- function(pv,par,lam){
   D1<-sum(eV[i1]);D2<-sum(eV[i2]);Do<-eV[1]; den<-Do+D1^lam+D2^lam
   P<-numeric(5);P[1]<-Do/den;P[i1]<-eV[i1]*D1^(lam-1)/den;P[i2]<-eV[i2]*D2^(lam-1)/den;P
 }
-Rb<-6000L
+Rb<-2000000L   # draws that evaluate the shares below; the likelihood above uses its own R draws
 shares_mixed<-function(pv,par){
   set.seed(202);nu<-rnorm(Rb);eta<-rnorm(Rb)
   base<-c(0,par["dA"],par["dB"],par["dC"],par["dD"])+c(0,par["rating"]*rbar);nst<-c(0,1,1,0,0)

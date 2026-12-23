@@ -14,9 +14,12 @@
 #       moments (SMM): simulate the full search-and-purchase model at
 #       candidate (gamma, alpha, c) and match data moments (mean search
 #       depth, buy rate, mean purchased price, share stopping after one
-#       inspection). Recovers the true price coefficient AND the search
-#       cost. The outside-option location o0 is fixed at its normalized
-#       value; common random numbers keep the objective smooth.
+#       inspection). Brings the price coefficient close to the truth and also
+#       estimates the search cost. The outside-option location o0 is fixed at its normalized
+#       value. Common random numbers keep the draws fixed across
+#       evaluations. The simulated choices are discrete, so the objective
+#       is a step function; Nelder-Mead therefore runs from ten starting
+#       points and is restarted from each point where it stops.
 # ------------------------------------------------------------------
 library(data.table)
 library(survival)
@@ -78,15 +81,32 @@ obj <- function(p) {
   dv <- ms - m_data; as.numeric(dv %*% W %*% dv)
 }
 
-starts <- list(c(2.5, 0.02, log(0.30)), c(3.2, 0.04, log(0.50)),
-               c(2.9, 0.03, log(0.40)))
-best <- NULL; bestv <- Inf
-for (st in starts) {
-  f <- optim(st, obj, method = "Nelder-Mead",
-             control = list(maxit = 500, reltol = 1e-9))
-  if (f$value < bestv) { bestv <- f$value; best <- f }
+## Ten starting points (gamma, alpha, c): two fixed ones and eight uniform
+## draws from the box gamma in [1, 5], alpha in [0.01, 0.06], c in [0.1, 1].
+set.seed(35)
+starts <- rbind(c(2.5, 0.02, 0.30), c(3.2, 0.04, 0.50),
+                cbind(runif(8, 1, 5), runif(8, 0.01, 0.06), runif(8, 0.1, 1)))
+## parscale puts alpha on the scale of the other two parameters inside the
+## optimizer. From each start, Nelder-Mead runs again from the point where
+## it stopped until the objective no longer falls.
+search_from <- function(st) {
+  p <- c(st[1], st[2], log(st[3])); v <- obj(p); runs <- 0L
+  repeat {
+    f <- optim(p, obj, method = "Nelder-Mead",
+               control = list(maxit = 500, reltol = 1e-9,
+                              parscale = c(1, 0.01, 1)))
+    runs <- runs + 1L
+    if (f$value >= v) break
+    p <- f$par; v <- f$value
+  }
+  c(gamma = p[1], alpha = p[2], c = exp(p[3]), obj = v, runs = runs)
 }
-g_hat <- best$par[1]; a_hat <- best$par[2]; c_hat <- exp(best$par[3])
+ends <- t(apply(starts, 1, search_from))
+smm_search <- data.frame(gamma0 = starts[, 1], alpha0 = starts[, 2],
+                         c0 = starts[, 3], ends)
+best  <- which.min(smm_search$obj)     # the estimate: lowest objective
+g_hat <- smm_search$gamma[best]; a_hat <- smm_search$alpha[best]
+c_hat <- smm_search$c[best]
 sc_dollars <- c_hat / a_hat          # search cost per inspection in dollars
 
 cat("== Recovering price sensitivity (true alpha = 0.030) ==\n")
@@ -96,6 +116,8 @@ cat(sprintf("(3) structural SMM        alpha = %.4f\n", a_hat))
 cat(sprintf("    structural SMM gamma = %.3f (true 2.90), c = %.3f (true %.3f)\n",
             g_hat, c_hat, truth$c))
 cat(sprintf("    search cost per inspection = c/alpha = $%.2f\n", sc_dollars))
+cat("SMM search: starting point, end point, objective, Nelder-Mead runs\n")
+print(smm_search, digits = 4)
 cat(sprintf("Data moments : depth %.3f, buy %.3f, price %.2f, p1 %.3f\n",
             m_data[1], m_data[2], m_data[3], m_data[4]))
 cat(sprintf("SMM  moments : %s\n", paste(round(sim_moments(g_hat, a_hat, c_hat), 3), collapse = ", ")))
@@ -105,6 +127,7 @@ cat(sprintf("Prominence (advertising) lift from randomized ranking = %.3f\n",
 saveRDS(list(a_naive = a_naive, se_naive = se_naive,
              a_insp = a_insp, se_insp = se_insp,
              g_hat = g_hat, a_hat = a_hat, c_hat = c_hat, sc_dollars = sc_dollars,
-             m_data = m_data, prom_lift = truth$top_buy - truth$bot_buy),
+             m_data = m_data, prom_lift = truth$top_buy - truth$bot_buy,
+             smm_search = smm_search),
         file.path(code_dir, "res25_estimate.rds"))
 cat("Saved res25_estimate.rds\n")

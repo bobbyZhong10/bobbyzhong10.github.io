@@ -13,7 +13,7 @@
 #        over-identified by one (ruling 14). The city plan pairs deeper coupons with fee waivers
 #        (corr(coupon, fee) = -0.7); this link is what lets 3SLS improve on 2SLS for the cross-side
 #        coefficient n_sellers (with independent shifters the gain is exactly zero, see pop_avar).
-#   S1m  the same markets, but the true seller equation has a coupon x buyers term (coupon-driven
+#   S1m  a new sample from the S1 design, but the true seller equation has a coupon x buyers term (coupon-driven
 #        buyers order less, so each 1,000 extra buyers draw fewer sellers where coupons are deep);
 #        the analyst's linear seller equation omits it.
 #   S2   two outcome equations for the same kind of markets (average basket in USD, orders per buyer),
@@ -188,7 +188,7 @@ plim_S1m <- plim_system(gen_S1m(P1m, n = N_large))
 truth_S1m <- list(buyer = truth_S1$buyer, seller = truth_S1$seller, kappa = P1m$kappa, plim = plim_S1m)
 
 ## =================================================================
-## S2: SUR, two outcome equations for the same markets
+## S2: SUR, two outcome equations in a separate sample of markets
 ## =================================================================
 ## 1,500 markets. free_ship_min ~ N(35, 5^2) USD (minimum basket for free delivery); premium_share =
 ## 0.30 + 0.008 (free_ship_min - 35) + 0.06 N(0, 1) (share of sellers with a premium badge); loyalty = 1 when

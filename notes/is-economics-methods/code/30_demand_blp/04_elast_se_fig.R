@@ -51,8 +51,9 @@ dmat<-function(delta,sig1,sigp,alpha){
 div_from<-function(dd,src=1){ D<-dd$D; d<- -D[-src,src]/D[src,src]; setNames(d, paste0("to_",(1:J)[-src])) }
 DD_true<-dmat(delta_true,truth$sigma_x1,truth$sigma_p,truth$alpha)
 DD_blp <-dmat(B$delta_hat,B$sigma_x1,B$sigma_p,B$alpha)
-# logit IIA diversion from product1: s_k/(1-s_1)
-slog<-rowMeans(Sobs); div_log<-slog[-1]/(1-slog[1])
+# plain logit (IIA): delta from the Berry inversion, no random coefficients; derivatives averaged over markets as for truth and BLP
+DD_log <-dmat(log(Sobs)-log(matrix(dt$s0,nrow=J)),0,0,L$a_iv)
+div_log<-div_from(DD_log)
 cat("=== diversion from product 1 (high quality, near neighbor = product 2) ===\n")
 cat("        to2    to3    to4    to5    to6\n")
 cat("truth ", round(div_from(DD_true),3),"\n")
@@ -111,7 +112,7 @@ bp<-barplot(est, col=cols, border=NA, ylim=c(min(est)-0.15,0.85),
     names.arg=c("OLS logit","IV logit","full BLP","truth"), cex.names=1.0)
 abline(h=0,col="#718096"); abline(h=truth$alpha,lty=3,col="#1a365d")
 text(bp, est+ifelse(est<0,-0.06,0.04), sprintf("%.2f",est), cex=0.95)
-title(main="Recovering the price coefficient: OLS gets the sign wrong; BLP hits the truth",
+title(main="Recovering the price coefficient: OLS gets the sign wrong; BLP is close to the truth",
       cex.main=0.98,font.main=1,col.main="#1a365d")
 dev.off(); cat("wrote fig_30_recovery.svg\n")
 

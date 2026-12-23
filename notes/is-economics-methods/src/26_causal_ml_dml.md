@@ -308,7 +308,7 @@ Method: first use a doubly robust score to estimate each individual's treatment 
 
 Data: the method can be used for any observational or experimental data with treatment, outcome, and covariates; in platform settings a typical application is targeting promotions, features, or subsidies to the users or merchants whose CATE exceeds the cost.
 
-Results: the paper illustrates the method on GAIN, a welfare-to-work program evaluated in California. Judged by the estimated improvement over random assignment, the authors find the interpretable depth-2 tree competitive with the unrestricted rule that thresholds the causal forest's CATE (arXiv version v6, p. 22).
+Results: the paper illustrates the method on GAIN, a welfare-to-work program evaluated in California. Judged by the estimated improvement over random assignment, the authors find the interpretable depth-2 tree competitive with the unrestricted rule that thresholds the causal forest's CATE (arXiv version v6, p. 22). With fitted propensities, the depth-2 tree improves on random assignment by 0.091 and the unrestricted rule by 0.077, each with a standard error of 0.026, where the improvement is the cross-validated average of $(2\hat\pi(X_i)-1)\hat\Gamma_i$ in thousands of dollars of mean quarterly income over nine years (Table 2 of the same version).
 
 Limitations: everything is built on unconfoundedness and overlap, and in observational data both can fail at any time; choosing the policy class too simple limits approximation power, while too complex makes it hard to interpret and prone to overfitting, so depth is a design choice to be traded off. The regret guarantee is relative to the best within the policy class, not relative to an omniscient oracle.
 :::

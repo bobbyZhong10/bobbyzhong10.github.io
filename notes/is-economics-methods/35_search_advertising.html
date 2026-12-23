@@ -215,10 +215,11 @@ treats the cheap, lower-ranked products the consumer never inspected as
 “seen but rejected,” so the signal that price sends about choice is
 diluted and the elasticity is compressed. Based on this attenuated
 elasticity, the platform will set prices too high. Section 6 will use a
-structural search model to recover the true 0.030, and at the same time
-estimate the 13-dollar search cost that the full-information model
-erased. The through-line of this chapter is how to correctly reconstruct
-demand when you cannot see it in full.</p>
+structural search model to bring the estimate close to the true 0.030,
+and at the same time estimate the search cost, about 13 dollars in
+truth, that the full-information model erased. The through-line of this
+chapter is how to correctly reconstruct demand when you cannot see it in
+full.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The Economic Model and
 the Estimand</h2>
 <p>Before setting out to estimate, we need to understand how costly
@@ -800,16 +801,16 @@ evaluation. The simulated choices are discrete, so the objective
 function is still a step function, and optimization starts from multiple
 points to lower the risk of stopping at a local minimum.</p>
 <p>In Lumen this structural estimate gives <span
-class="math inline">\hat\alpha = 0.0298</span>, <span
-class="math inline">\hat c = 0.409</span>, <span
-class="math inline">\hat\gamma = 2.900</span>, all three close to the
-truth (0.030, 0.40, 2.90); Section 6.3 states which starting point these
-estimates come from. The search cost converted to money is <span
-class="math inline">\hat c / \hat\alpha = 13.71</span> dollars, that is,
-each additional inspection costs the equivalent of about 13.7 dollars.
-The naive model treated this search cost as zero, the structural model
-recovers it, and at the same time corrects price sensitivity from the
-attenuated 0.0257 to 0.0298.</p>
+class="math inline">\hat\alpha = 0.0289</span>, <span
+class="math inline">\hat c = 0.410</span>, <span
+class="math inline">\hat\gamma = 2.825</span>, all three close to the
+truth (0.030, 0.40, 2.90); Section 6.3 describes the optimization. The
+search cost converted to money is <span class="math inline">\hat c /
+\hat\alpha = 14.19</span> dollars, that is, each additional inspection
+costs the equivalent of about 14.2 dollars. The naive model treated this
+search cost as zero, the structural model recovers it, and at the same
+time corrects price sensitivity from the attenuated 0.0257 to
+0.0289.</p>
 <h3
 id="estimating-search-costs-from-the-price-distribution-hong-shum">4.4
 Estimating Search Costs from the Price Distribution: Hong-Shum</h3>
@@ -975,9 +976,10 @@ exposure rather than persuasion.</p>
 Walkthrough on the Lumen Data</h2>
 <p>Now let us run the tools of Section 4 through completely on the Lumen
 search log. The code below uses R 4.6.1, fixing set.seed(21) for the
-search log and set.seed(2100) for the simulated consumers of the SMM to
-ensure reproducibility, and every number cited in the text comes from
-the actual run output of this code.</p>
+search log, set.seed(2100) for the simulated consumers of the SMM and
+set.seed(35) for the starting points of its optimization to ensure
+reproducibility, and every number cited in the text comes from the
+actual run output of this code.</p>
 <h3 id="dgp">6.1 DGP</h3>
 <p>The design parameters are as follows: 8,000 consumers, 8 products,
 randomized display order. A consumer inspecting product <span
@@ -1056,34 +1058,38 @@ optimization:</p>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="do">## simulate N consumers&#39; search + purchase under Weitzman rule</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(mean_depth, buy_rate, mean_purchased_price, share_depth1)</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(start, obj_smm, <span class="at">method =</span> <span class="st">&quot;Nelder-Mead&quot;</span>)   <span class="co"># from several starts</span></span></code></pre></div>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="do">## from each of ten starts: run again from the end point until obj_smm stops falling</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(start, obj_smm, <span class="at">method =</span> <span class="st">&quot;Nelder-Mead&quot;</span>)</span></code></pre></div>
 <p>The structural estimates are <span class="math inline">\hat\alpha =
-0.0298</span>, <span class="math inline">\hat c = 0.409</span> and <span
-class="math inline">\hat\gamma = 2.900</span>, all three close to the
-truth. These estimates are the result from the starting point placed at
-the true values. The other two starting points of the script stop at
-different values, where the distance between the simulated and the data
-moments is larger. The reported estimate is therefore not a demonstrated
-global minimum of the objective function, and repeated restarts, which
-the script does not run, reach a smaller distance at nearby parameter
-values. The objective function is a step function, so Nelder-Mead can
-stop at a point that is not a minimum. With real data the truth is not
-available as a starting point, and the search has to be restarted from
-several points until the objective function stops falling. In
-estimation, the location of the outside option is fixed at its true
-value of 0.60. Shifting <span class="math inline">\gamma</span> and this
-location together leaves search and purchase unchanged, so only their
-difference is identified, and <span
-class="math inline">\hat\gamma</span> should be read as a utility level
-relative to this location. The data moments (depth 1.717, purchase rate
-0.521, average price 91.34, share inspecting just one 0.725) closely
-match the simulated moments (1.714, 0.520, 90.98, 0.722). Converted to
-money, the search cost is <span class="math inline">\hat c / \hat\alpha
-= 13.71</span> dollars: each additional inspection costs the equivalent
-of about 13.7 dollars. The full-information model implicitly treats this
-cost as zero; the structural model recovers it.</p>
+0.0289</span>, <span class="math inline">\hat c = 0.410</span> and <span
+class="math inline">\hat\gamma = 2.825</span>, all three close to the
+truth. The optimization starts from ten points, none of which is the
+true parameter vector: two fixed points and eight random draws from the
+box <span class="math inline">\gamma \in [1, 5]</span>, <span
+class="math inline">\alpha \in [0.01, 0.06]</span>, <span
+class="math inline">c \in [0.1, 1]</span>. From each starting point,
+Nelder-Mead is run again from the point where it stopped until the
+objective function no longer falls. The estimate is the end point with
+the lowest value of the objective function. The objective function is a
+step function, so Nelder-Mead can stop at a point that is not a minimum,
+and the ten end points differ slightly: <span
+class="math inline">\alpha</span> ranges from 0.0284 to 0.0296, <span
+class="math inline">c</span> from 0.409 to 0.410 and <span
+class="math inline">\gamma</span> from 2.777 to 2.886. In estimation,
+the location of the outside option is fixed at its true value of 0.60.
+Shifting <span class="math inline">\gamma</span> and this location
+together leaves search and purchase unchanged, so only their difference
+is identified, and <span class="math inline">\hat\gamma</span> should be
+read as a utility level relative to this location. The data moments
+(depth 1.717, purchase rate 0.521, average price 91.34, share inspecting
+just one 0.725) closely match the simulated moments (1.713, 0.521,
+91.30, 0.722). Converted to money, the search cost is <span
+class="math inline">\hat c / \hat\alpha = 14.19</span> dollars: each
+additional inspection costs the equivalent of about 14.2 dollars. The
+full-information model implicitly treats this cost as zero; the
+structural model recovers it.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="Three estimates of price sensitivity \alpha against the truth (dashed line, 0.030). The naive full-information logit attenuates toward zero, the inspected-set logit overshoots the truth, and the structural sequential-search SMM estimate, obtained from the starting point at the true values, is close to the truth. The error bars of the two logit estimates are 95% confidence intervals; no standard error was computed for the SMM estimate, so no interval is drawn." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="Three estimates of price sensitivity \alpha against the truth (dashed line, 0.030). The naive full-information logit attenuates toward zero, the inspected-set logit overshoots the truth, and the structural sequential-search SMM estimate is close to the truth. The error bars of the two logit estimates are 95% confidence intervals; no standard error was computed for the SMM estimate, so no interval is drawn." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1134,10 +1140,10 @@ cost as zero; the structural model recovers it.</p>
 <polyline points='362.29,114.26 362.29,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='213.49' cy='44.45' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='423.02' cy='109.39' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<circle cx='311.38' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='290.53' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <text x='213.49' y='37.29' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0257</text>
 <text x='423.02' y='102.23' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0344</text>
-<text x='311.38' y='167.18' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0298</text>
+<text x='290.53' y='167.18' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0289</text>
 </g>
 <g clip-path='url(#g1_cpMC4wMHw1MzIuODB8MC4wMHwyNDQuODA=)'>
 <text x='100.76' y='177.49' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='95.28px' lengthAdjust='spacingAndGlyphs'>Structural search (SMM)</text>
@@ -1154,10 +1160,9 @@ cost as zero; the structural model recovers it.</p>
 <span class="math inline">\alpha</span> against the truth (dashed line,
 0.030). The naive full-information logit attenuates toward zero, the
 inspected-set logit overshoots the truth, and the structural
-sequential-search SMM estimate, obtained from the starting point at the
-true values, is close to the truth. The error bars of the two logit
-estimates are 95% confidence intervals; no standard error was computed
-for the SMM estimate, so no interval is drawn.</figcaption>
+sequential-search SMM estimate is close to the truth. The error bars of
+the two logit estimates are 95% confidence intervals; no standard error
+was computed for the SMM estimate, so no interval is drawn.</figcaption>
 </figure>
 <p>The figure above draws the three estimates together, with the dashed
 line the truth of 0.030. The naive estimate is on the left (attenuated),
@@ -1418,23 +1423,23 @@ command a high price: it sells attention.</p>
 </tr>
 <tr>
 <td>Structural search SMM</td>
-<td>0.0298</td>
-<td>-1%</td>
+<td>0.0289</td>
+<td>-4%</td>
 <td>Models the search process, consistent</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The structural estimate also gives the search cost <span
-class="math inline">\hat c = 0.409</span> (truth 0.40) and <span
-class="math inline">\hat\gamma = 2.900</span> (truth 2.90), with a
-monetized search cost of 13.71 dollars per inspection.</p>
+class="math inline">\hat c = 0.410</span> (truth 0.40) and <span
+class="math inline">\hat\gamma = 2.825</span> (truth 2.90), with a
+monetized search cost of 14.19 dollars per inspection.</p>
 <p>This section’s reconciliation can be summarized as follows: from the
 same search log, where consumers inspect on average only 1.717 products,
 the full-information logit attenuates price sensitivity by 14%, the
 inspected-set logit overestimates by 15% due to endogenous stopping, and
 only the SMM that models the search process structurally gives estimates
-close to the truth for the price sensitivity, the search cost (13.7
+close to the truth for the price sensitivity, the search cost (14.2
 dollars) and the utility level all at once; randomized ranking
 additionally makes the causal value of position plain, with the purchase
 probability at position 1 versus position 8 differing thirtyfold, driven

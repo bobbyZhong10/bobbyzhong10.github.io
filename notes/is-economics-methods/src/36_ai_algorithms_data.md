@@ -366,7 +366,7 @@ Method: builds a dynamic model of general-purpose technology and intangible comp
 
 Data: aggregate U.S. productivity series, corrected with estimates from publicly listed firms. Regressions of firms' market value on their R&D, software and computer hardware capital measure how much unrecorded intangible capital goes with each dollar of recorded investment. The paper is not a treatment-effect study of adoption by single firms.
 
-Result: the large organizational investment early in a new technology is treated as a current cost yet not counted as capital, leading to productivity being understated; later, when these complements are harvested, productivity may be overstated. The J-curve explains the timing mismatch between adoption and measured returns. With the intangibles tied to computer hardware and software included, the level of U.S. TFP at the end of 2017 is higher than the official measure (abstract).
+Result: the large organizational investment early in a new technology is treated as a current cost yet not counted as capital, leading to productivity being understated; later, when these complements are harvested, productivity may be overstated. The J-curve explains the timing mismatch between adoption and measured returns. After the paper's adjustment for intangibles related to computer hardware and software, the level of U.S. TFP at the end of 2017 is 15.9% higher than the official measure (abstract).
 
 Limitation: the J-curve is one structural explanation, not uniquely identified simply from seeing a fall-then-rise. Demand recovery, selection, survivorship, and concurrent reorganization can all produce a similar path, so additional variation is needed to distinguish them.
 :::
