@@ -350,11 +350,11 @@ Paper: "Generative AI at Work," Quarterly Journal of Economics 140(2), 889-942. 
 
 Method: studies a Fortune 500 business-process software firm deploying a conversational assistant in waves, using a staggered event-study design with agent and time fixed effects, and analyzes heterogeneity by experience, skill, and stage of use.
 
-Data: high-frequency work records of 5,172 customer-support agents, with outcomes including issues resolved per hour, handle time, quality, and worker retention.
+Data: about three million chats handled by 5,172 customer-support agents, with the main outcomes aggregated by agent and month; outcomes include issues resolved per hour, handle time, quality, and worker retention.
 
-Result: AI access raises productivity (issues resolved per hour) by about $15\%$ on average, with the largest gains among novice and lower-skill workers; the model helps them adopt the communication patterns of high-performing workers, exhibiting knowledge diffusion and skill compression.
+Result: AI access raises productivity (issues resolved per hour) by about $15\%$ on average. The gains are largest among novice and lower-skill workers (about $30\%$ for less skilled and less experienced workers, and $36\%$ for the lowest skill quintile), while the productivity of the most skilled workers does not change significantly (pp. 891, 911, and 914). Text analysis gives suggestive evidence that lower-skill workers come to communicate more like high-skill workers, a pattern consistent with knowledge diffusion and skill compression.
 
-Limitation: the rollout was not fully randomized for academic research, and identification depends on the rollout timing and untreated trends; the study comes from one firm and one support task, and cannot be automatically extrapolated to all occupations. The access effect, active use, and long-run skill accumulation still need to be distinguished.
+Limitation: the rollout was not fully randomized for academic research, and identification depends on the rollout timing and untreated trends; the study comes from one firm and one support task, and cannot be automatically extrapolated to all occupations. The main estimates measure the effect of access. The article also compares workers by how closely they follow the suggestions, which is their own choice, and finds faster chats during system outages, which points to learning but rests on few outages; long-run skill accumulation is not observed.
 :::
 
 ### 5.4 Brynjolfsson, Rock and Syverson (2021, AEJ: Macroeconomics)
