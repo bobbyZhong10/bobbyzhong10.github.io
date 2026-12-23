@@ -174,7 +174,8 @@ collect_numbers37 <- function(dir = ".") {
   ##                      reference only; the text quotes _sd and _range_* as precision, never a _conv key
   ##   _share             a fraction (0.25 = 25%); _pct is 100 x a fraction
   ##   settings (n2_cont_) lattice5 / lattice2 = unrewired ring with 5 / 2 neighbours a side; linnet = Linnet's graph;
-  ##                      sw_pNNN = fresh small worlds with 5 neighbours a side rewired with probability NNN/100;
+  ##                      sw_pNNN = fresh small worlds with 5 neighbours a side, each end of a tie rewired with
+  ##                      probability NNN/100;
   ##                      nei2_p005 = fresh small worlds with 2 neighbours a side, probability 0.05
   ##   strategies (n2_seed_) random, degree, dispersed; panels (n2d) hom = homophily only, inf = influence 0.05,
   ##                      shuf = traits shuffled across users (no influence)

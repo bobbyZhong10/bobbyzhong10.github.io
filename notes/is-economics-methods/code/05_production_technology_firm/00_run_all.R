@@ -11,8 +11,8 @@
 #   06_figures.R             figures/fig_05_*.svg
 #   07_summary.R             numbers.json, sessionInfo.txt
 #   tests/run_tests.R        test_fns, test_theory, test_dgp, test_conclusions, test_numbers_fresh
-# Usage: Rscript 00_run_all.R (from any directory). About two minutes on the author's machine (the three Monte
-# Carlo blocks, 1,000 replications each, take most of it).
+# Usage: Rscript 00_run_all.R (from any directory). About two minutes on the author's machine (the five Monte
+# Carlo blocks in scripts 03 to 05, 1,000 replications each, take most of it).
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------
 local({

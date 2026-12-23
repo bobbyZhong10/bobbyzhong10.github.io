@@ -40,7 +40,8 @@ stopifnot(all(c("F1me", "F1me_mc", "F3_mc_uncond") %in% names(P$seed)))
 # share of IT from the DGP's prices and quantities: sum of IT user costs over sum of value added, all firm-years
 stopifnot(abs(tr$share_it - sum(d$it_cost) / sum(d$va)) < 1e-12)
 
-# F1 and F1c: same firms, same years, same IT path, labour and capital; only output and the proxy differ
+# F1 and F1c: same firms, same years, same IT path, labour and capital; only output and the cost columns
+# computed from it differ
 stopifnot(identical(d[, c("firm", "year", "k", "l", "kit")], dc[, c("firm", "year", "k", "l", "kit")]),
           !isTRUE(all.equal(d$y, dc$y)), !any(grepl("omega|org", names(dc), ignore.case = TRUE)))
 stopifnot(all(is.finite(as.matrix(d[, -1]))), all(is.finite(as.matrix(dc[, -1]))))

@@ -1365,18 +1365,19 @@ supremum to be attained, a regularity condition such as the upper
 semicontinuity of <span class="math inline">\mathcal{V}</span> is
 needed; see the original paper.</p>
 <p>In words: provided the sender can commit and the receiver updates by
-Bayes’ rule, optimal disclosure is neither “tell everything” nor “tell
-nothing” but a split of the prior into several posteriors, such that at
-the posteriors favorable to the sender the receiver is just willing to
-act; if <span class="math inline">\mathrm{cav}\,\mathcal{V}(\mu_0) =
-\mathcal{V}(\mu_0)</span>, no disclosure beats disclosing nothing.
-Without commitment we are back to the cheap talk of Section 3.8; when
-the receiver does not update by Bayes’ rule or has other sources of
-information, “the mean posterior equals the prior” no longer
-characterizes the feasible set. With many receivers the same logic
-applies: any signal ends up inducing some action, so signals can be
-labeled by the actions they induce, and it suffices to consider action
-recommendations that the receivers are willing to obey; when the
+Bayes’ rule, optimal disclosure need not be “tell everything” or “tell
+nothing”: it can be a split of the prior into several posteriors, such
+that at the posteriors favorable to the sender the receiver is just
+willing to act; if <span
+class="math inline">\mathrm{cav}\,\mathcal{V}(\mu_0) =
+\mathcal{V}(\mu_0)</span>, no disclosure policy does better than
+disclosing nothing. Without commitment we are back to the cheap talk of
+Section 3.8; when the receiver does not update by Bayes’ rule or has
+other sources of information, “the mean posterior equals the prior” no
+longer characterizes the feasible set. With many receivers the same
+logic applies: any signal ends up inducing some action, so signals can
+be labeled by the actions they induce, and it suffices to consider
+action recommendations that the receivers are willing to obey; when the
 designer can condition on the state and on the receivers’ own
 information and can pick the equilibrium, the attainable outcomes are
 exactly the Bayes correlated equilibria, the decision rules that satisfy
@@ -1565,14 +1566,15 @@ score <span class="math inline">\rho</span>, exactly a share <span
 class="math inline">\rho</span> pass. Both groups face the same decision
 condition: hire only if <span class="math inline">\rho \geq 0.5</span>.
 Write a group’s base rate (the share who pass) as <span
-class="math inline">\pi</span>; FPR is the share hired among those who
-fail, FNR the share not hired among those who pass, and PPV the share
-who pass among those hired. Among all applicants, those hired who pass
-make up <span class="math inline">(1 - \mathrm{FNR})\,\pi</span> and
-those hired who fail make up <span class="math inline">\mathrm{FPR}\,(1
-- \pi)</span>, so (a direct derivation of this chapter, assuming <span
-class="math inline">0 &lt; \pi &lt; 1</span> and <span
-class="math inline">\mathrm{PPV} &gt; 0</span>)</p>
+class="math inline">\pi</span>; the false positive rate (FPR) is the
+share hired among those who fail, the false negative rate (FNR) the
+share not hired among those who pass, and the positive predictive value
+(PPV) the share who pass among those hired. Among all applicants, those
+hired who pass make up <span class="math inline">(1 -
+\mathrm{FNR})\,\pi</span> and those hired who fail make up <span
+class="math inline">\mathrm{FPR}\,(1 - \pi)</span>, so (see Chouldechova
+2017; assuming <span class="math inline">0 &lt; \pi &lt; 1</span> and
+<span class="math inline">\mathrm{PPV} &gt; 0</span>)</p>
 <p><span class="math display">\begin{aligned}
 &amp;\mathrm{PPV} = \frac{(1 - \mathrm{FNR})\,\pi}{(1 -
 \mathrm{FNR})\,\pi + \mathrm{FPR}\,(1 - \pi)} \\
@@ -1584,16 +1586,21 @@ base rates, an equal FNR forces their FPRs apart in proportion to <span
 class="math inline">\pi/(1 - \pi)</span>, so FPR and FNR cannot both be
 equal, unless everyone hired passes (<span
 class="math inline">\mathrm{PPV} = 1</span>, so both groups’ FPRs are
-zero; the FNRs can still be positive). Kleinberg, Mullainathan and
-Raghavan (2017) and Chouldechova (2017) study exactly this kind of
-trade-off. The V5 numbers: the shares of group A at the four scores are
-0.1, 0.2, 0.3, and 0.4, group B’s are the reverse, and the base rates
-are 0.6 and 0.4. Under the same threshold, Vireo hires 70% of group A,
-with an FPR of 0.5 and an FNR of 0.1667, and 30% of group B, with an FPR
-of 0.1667 and an FNR of 0.5; per thousand applicants, group A has 200
-wrongly hired and 100 wrongly rejected, and group B exactly the reverse.
-The ordering of the two groups’ error rates comes from this example’s
-score distributions and is not a general rule; the two groups’ PPVs also
+zero; the FNRs can still be positive). Chouldechova (2017) studies
+exactly this trade-off between equal PPV and equal error rates.
+Kleinberg, Mullainathan and Raghavan (2017) prove a related result about
+average scores rather than error rates at a threshold: if the score is
+calibrated within both groups, base rates differ, and prediction is not
+perfect, the average score among those who pass and the average score
+among those who fail cannot both be equal across the two groups. The V5
+numbers: the shares of group A at the four scores are 0.1, 0.2, 0.3, and
+0.4, group B’s are the reverse, and the base rates are 0.6 and 0.4.
+Under the same threshold, Vireo hires 70% of group A, with an FPR of 0.5
+and an FNR of 0.1667, and 30% of group B, with an FPR of 0.1667 and an
+FNR of 0.5; per thousand applicants, group A has 200 wrongly hired and
+100 wrongly rejected, and group B exactly the reverse. The ordering of
+the two groups’ error rates comes from this example’s score
+distributions and is not a general rule; the two groups’ PPVs also
 differ (0.7143 against 0.6667), so this example is not an instance of
 the argument above. When base rates differ, calibration alone does not
 rule out equal error rates: for a group with a base rate of 0.4,
@@ -1663,19 +1670,20 @@ verified directly with the monotonicity plus envelope condition of
 Theorem 7.</p>
 <p>In words: with symmetric independent private values, each bidder bids
 “the conditional expectation of the highest rival value given that it
-wins,” which is exactly what it would pay on winning a second-price
-auction; the more bidders, the closer this conditional expectation is to
-its own value, and the less it shades. With asymmetric bidders there is
-generally no closed form, and the bidder with the highest value need not
-win; risk-averse bidders bid more. The bid is determined by <span
-class="math inline">F</span> and <span class="math inline">n</span>, so
-<span class="math inline">n</span> must be exogenous and observable;
-when the number of participants is endogenous to the auction, entry has
-to be modeled as well, and Chapter 32 covers entry models. The numbers:
-uniform on <span class="math inline">[0, 1]</span> with two bidders,
-<span class="math inline">b(v) = v/2</span>; in V1 the average shading
-ratio <span class="math inline">(v - b)/v</span> falls from 0.373 with
-two bidders to 0.116 with six.</p>
+wins,” which is exactly what it would expect to pay on winning a
+second-price auction; the more bidders, the closer this conditional
+expectation is to its own value, and the less it shades. With asymmetric
+bidders there is generally no closed form, and the bidder with the
+highest value need not win; risk-averse bidders bid more. The bid is
+determined by <span class="math inline">F</span> and <span
+class="math inline">n</span>, so <span class="math inline">n</span> must
+be exogenous and observable; when the number of participants is
+endogenous to the auction, entry has to be modeled as well, and Chapter
+32 covers entry models. The numbers: uniform on <span
+class="math inline">[0, 1]</span> with two bidders, <span
+class="math inline">b(v) = v/2</span>; in V1 the average shading ratio
+<span class="math inline">(v - b)/v</span> falls from 0.373 with two
+bidders to 0.116 with six.</p>
 <h3 id="revenue-equivalence">4.2 Revenue Equivalence</h3>
 <p>Consider two auctions, one that cannot extract the truth and forces
 shading and one that can. Will their revenues be worlds apart? With
@@ -3324,9 +3332,14 @@ Loury (1993). Taste-based discrimination, and the mean channel, the
 precision channel, and the self-fulfilling stereotypes of statistical
 discrimination.</li>
 <li>Kleinberg, Mullainathan and Raghavan (2017) and Chouldechova (2017).
-The trade-off between calibration and error rates; Kleinberg, Ludwig,
-Mullainathan and Rambachan (2018) discuss algorithmic fairness from an
-economic perspective.</li>
+Two conflicts that arise when the base rates of two groups differ
+(Section 3.9): the former proves that, if the score is calibrated within
+both groups and prediction is not perfect, the average score among those
+who pass and the average score among those who fail cannot both be equal
+across the groups; the latter shows that, if the two groups have the
+same PPV and it is below 1, FPR and FNR cannot both be equal. Kleinberg,
+Ludwig, Mullainathan and Rambachan (2018) discuss algorithmic fairness
+from an economic perspective.</li>
 <li>Bohren, Imas and Rosenberg (2019), Edelman, Luca and Svirsky (2017),
 Lambrecht and Tucker (2019), and Obermeyer, Powers, Vogeli and
 Mullainathan (2019). A dynamic test of discrimination, a field

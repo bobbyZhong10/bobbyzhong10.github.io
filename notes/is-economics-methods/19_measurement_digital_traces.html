@@ -441,8 +441,9 @@ class="math inline">\sigma_{12} \le \sigma_1 \sigma_2</span>, a second
 measure that meets this condition is necessarily noisier than the first;
 when <span class="math inline">-\sigma_A^2 &lt; \sigma_{12} &lt;
 0</span>, the absolute value of the IV slope exceeds <span
-class="math inline">|\beta_A|</span>. In this case the ratio of the two
-slopes and the slope of <span class="math inline">M_{2i}</span> on <span
+class="math inline">|\beta_A|</span>. Whatever the sign of <span
+class="math inline">\sigma_{12}</span>, the ratio of the two slopes and
+the slope of <span class="math inline">M_{2i}</span> on <span
 class="math inline">M_{1i}</span> both converge to <span
 class="math inline">(\sigma_A^2 + \sigma_{12}) / (\sigma_A^2 +
 \sigma_1^2)</span>, which is no longer <span
@@ -522,19 +523,19 @@ unidentified, because not a single true value is observed there. To
 reach those regions, you need exploration, a random audit, bounds, or
 extra structural assumptions to fill in the never-observed
 counterfactuals (missing outcomes and bounds are treated in Section 3.8
-of Chapter 18 and Section 2.4 of Chapter 25). Whether this counts as
-what statisticians call missing at random depends on what information
-the decision used. If the historical decision relied only on the
-recorded <span class="math inline">X</span>, the labels are missing at
-random given <span class="math inline">X</span>, weighting or imputation
-still works wherever the decision probability is positive, and the
-remaining difficulty is overlap. If the decision also used information
-that is related to the outcome but was never recorded, as in the setting
-Lakkaraju et al. (2017) address, missingness remains related to the
-outcome even given <span class="math inline">X</span>. This is missing
-not at random, and simple imputation cannot fix it, because the part you
-want to impute is entangled with the mechanism that determines its
-missingness.</p>
+of Chapter 18 and Section 2.4 of Chapter 25). Whether the missingness of
+the labels counts as what statisticians call missing at random depends
+on what information the decision used. If the historical decision relied
+only on the recorded <span class="math inline">X</span>, the labels are
+missing at random given <span class="math inline">X</span>, weighting or
+imputation still works wherever the decision probability is positive,
+and the remaining difficulty is overlap. If the decision also used
+information that is related to the outcome but was never recorded, as in
+the setting Lakkaraju et al. (2017) address, missingness remains related
+to the outcome even given <span class="math inline">X</span>. This is
+missing not at random, and simple imputation cannot fix it, because the
+part you want to impute is entangled with the mechanism that determines
+its missingness.</p>
 <div class="intuition">
 <p>The trap of selective labels is that they make a model look very
 accurate in a world filtered by past decisions, a world that omits
@@ -718,10 +719,12 @@ subtracts.</p>
 <p>For this reason, the defense “I used the same model on both groups,
 so it’s fair” does not hold. The same model, when the text style is
 changed by treatment, gives exactly a reading that stretches with the
-group, and this is how differential error arises. The only way to detect
-it is treatment-stratified audits, checking the machine labels against
-the truth separately within the two groups to see whether the error is
-the same size.</p>
+group, and this is how differential error arises. Detecting differential
+error requires checking the machine labels against the truth separately
+within the two groups to see whether the error is the same size; the
+audit that supplies the truth can be a simple random sample, as in
+Section 3.2, or can be stratified by treatment (a treatment-stratified
+audit).</p>
 <div class="intuition">
 <p>Compare it to an ordinary blood-pressure-cuff calibration. If the
 cuff reads 5 high for everyone, that 5 is subtracted out in a group
@@ -875,7 +878,7 @@ SE of <span class="math inline">0.047</span>, essentially unbiased,
 landing right by the oracle’s <span class="math inline">0.419</span>.
 The cost is that it throws away all 18800 observations that have a
 prediction but no gold label, and the precision is discounted
-accordingly: the SE of <span class="math inline">0.047</span> is nearly
+accordingly: the SE of <span class="math inline">0.047</span> is about
 four times the oracle’s <span class="math inline">0.012</span>. In other
 words, gold-only trades away precision for correctness, and the entire
 point of PPI’s existence is to want to pick back up this large handful
@@ -959,10 +962,11 @@ unobserved true label”; if, within a stratum, the more IT-intensive
 firms are more likely to be covered, the weighting corrects only the
 proportions across strata. The weighted totals should match the official
 statistics; the remaining gap may come from coverage bias within strata,
-differences in statistical definitions, or measurement error, and each
-of these must be checked separately. If the same construct has another
-measure from an independent source, Theorem 1 of Section 2.3 can also
-undo the attenuation caused by classical error.</p>
+differences in statistical definitions, or measurement error that does
+not average to zero, and each of these must be checked separately. If
+the same construct has another measure from an independent source,
+Theorem 1 of Section 2.3 can also undo the attenuation caused by
+classical error.</p>
 <h3 id="drift-monitoring">4.5 Drift Monitoring</h3>
 <p>One validation is just a snapshot of the measurement at this moment.
 Models will upgrade, the user mix will change, and platform policy will
@@ -974,7 +978,10 @@ regime change in the data-generating process rather than handing it to
 an ordinary time fixed effect in the hope that it will be absorbed
 automatically. A change in the measurement rule directly breaks the
 implicit premise that “the same number represents the same thing at
-different times,” and a fixed effect cannot make it back.</p>
+different times,” and a time fixed effect absorbs the change only when
+the change shifts every unit’s score by the same amount; a shift that
+differs between the treatment and control groups, or a change of scale,
+stays in the treatment coefficient.</p>
 <h3 id="binary-labels-misclassification-and-the-causal-contrast">4.6
 Binary Labels, Misclassification, and the Causal Contrast</h3>
 <p>Many digital traces are not continuous scores but binary labels like
@@ -1099,12 +1106,14 @@ truth changed, and only the last directly threatens the estimand, and it
 happens to be the only one that cannot be detected without seeing the
 truth, which is also why watching only the prediction distribution
 misses the most fatal kind. If the treatment rollout and the model
-upgrade happen at the same time, the version change is itself
-differential measurement and cannot be absorbed automatically by time
-fixed effects. Feasible designs include freezing the main-analysis
-model, running the old and new versions on an overlapping sample,
-building a bridge sample, and folding the calibration difference before
-and after the version switch into the final uncertainty.</p>
+upgrade happen at the same time, and the upgrade shifts the scores of
+the treatment and control groups by different amounts, the version
+change is itself differential measurement and cannot be absorbed
+automatically by time fixed effects. Feasible designs include freezing
+the main-analysis model, running the old and new versions on an
+overlapping sample, building a bridge sample, and folding the
+calibration difference before and after the version switch into the
+final uncertainty.</p>
 <h2 id="anchor-papers">5 Anchor Papers</h2>
 <h3 id="lakkaraju-et-al.-2017">5.1 Lakkaraju et al. (2017)</h3>
 <div class="case">
@@ -1546,7 +1555,10 @@ coder read the same sarcastic message as meaning the same wrong thing.
 This section does not reuse the LLM label of Section 6.1, because that
 label’s error varies with treatment and baseline complexity and is not
 classical error. Seed 173001 generates the registered sample, and the
-1000 Monte Carlo replications use seeds 173101 to 174100.</p>
+1000 Monte Carlo replications use seeds 173101 to 174100; each
+replication resamples the twenty thousand values of <span
+class="math inline">A_i</span> with replacement and draws new <span
+class="math inline">\varepsilon_i</span> and new measurement errors.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;added_fns.R&quot;</span>)                               <span class="co"># ols_hc, iv_two_measures, ratio_delta</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>lyra <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;lyra_labels.rds&quot;</span>)                  <span class="co"># stored by 01_dgp.R</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">gen_two_measures</span>(lyra<span class="sc">$</span>true_satisfaction, <span class="at">beta =</span> <span class="dv">12</span>, <span class="at">sd_eps =</span> <span class="dv">25</span>, <span class="at">sd_u1 =</span> <span class="fl">0.70</span>,</span>
@@ -1636,24 +1648,24 @@ factor, 0.674 (SE 0.009), which is less than one standard error from
 0.683; in the Monte Carlo the mean of this ratio is 0.683.</p>
 <p>With correlated errors, the IV slope is 9.93, which is 12.8 standard
 errors below the true value of 12, and the interval excludes the truth;
-9.93 sits right next to the limit of 9.84 computed in Section 2.3 and,
-like OLS, is biased toward zero; the Monte Carlo mean is 9.84, and in
-none of the 1000 replications does the interval cover 12. The only
-reason IV is still closer to the truth than OLS in the correlated
-variant is that <span class="math inline">\sigma_{12} = 0.6 \times 0.70
-\times 0.55</span> is smaller than <span class="math inline">\sigma_1^2
-= 0.70^2</span>, that is, 0.6 × 0.55 is smaller than 0.70; when the
-second measure is noisier and the errors point strongly in the same
-direction, IV is more biased than OLS, so “having a second measure is
-always better than having none” does not hold. In the correlated variant
-the ratio of the two slopes is 0.828; it estimates <span
-class="math inline">(\sigma_A^2 + \sigma_{12}) / (\sigma_A^2 +
-\sigma_1^2)</span> = 0.832, not 0.683, and reading the ratio as the
-attenuation factor would understate the attenuation. The twenty thousand
-conversations make the three SEs only 0.14 to 0.20, so biases of 2 to 4
-USD amount to somewhere between a dozen and twenty-odd standard errors;
-in small samples, the differences among the three estimates would not be
-this sharp.</p>
+9.93 sits right next to the limit of 9.84 given by the formula in
+Section 2.3 and, like OLS, is biased toward zero; the Monte Carlo mean
+is 9.84, and in none of the 1000 replications does the interval cover
+12. The only reason IV is still closer to the truth than OLS in the
+correlated variant is that <span class="math inline">\sigma_{12} = 0.6
+\times 0.70 \times 0.55</span> is smaller than <span
+class="math inline">\sigma_1^2 = 0.70^2</span>, that is, 0.6 × 0.55 is
+smaller than 0.70; when the second measure is noisier and the errors
+point strongly in the same direction, IV is more biased than OLS, so
+“having a second measure is always better than having none” does not
+hold. In the correlated variant the ratio of the two slopes is 0.828; it
+estimates <span class="math inline">(\sigma_A^2 + \sigma_{12}) /
+(\sigma_A^2 + \sigma_1^2)</span> = 0.832, not 0.683, and reading the
+ratio as the attenuation factor would understate the attenuation. The
+twenty thousand conversations make the three SEs only 0.14 to 0.20, so
+biases of 2 to 4 USD amount to somewhere between a dozen and twenty-odd
+standard errors; in small samples, the differences among the three
+estimates would not be this sharp.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>First, construct mismatch. A model accurately predicting “polite
@@ -1690,7 +1702,7 @@ the reporting standards in Section 5.8 of Chapter 37.</p>
 <div class="readings">
 <p>Required reading:</p>
 <ul>
-<li>Lakkaraju et al. (2017). Understand why selective labels is not an
+<li>Lakkaraju et al. (2017). Understand why selective labels are not
 ordinary test-set missingness.</li>
 <li>Wang, McCormick, and Leek (2020). Understand the bias and correction
 after predicted outcomes enter inference.</li>

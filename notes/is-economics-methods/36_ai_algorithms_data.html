@@ -212,16 +212,16 @@ with the conclusion that “a one-unit increase in sentiment raises sales
 by about 1 unit.”</p>
 <p>The problem is that we know the truth is 2.0. The naive regression
 underestimates the effect by a full half: <span
-class="math inline">\hat\beta_{\text{naive}} = 0.998</span> is exactly
-the truth of 2.0 times the reliability of 0.5. This is no coincidence
-but the classic consequence of measurement error: when a noisy measure
-is used as a regressor, the coefficient attenuates toward zero, scaled
-by a factor that is exactly the reliability. Worse still is that pretty
-standard error of 0.023. It is not miscomputed: it measures the sampling
-variation of the naive slope around its own target (the truth of 2.0
-times the reliability of 0.5). But the researcher wants 2.0, and a
-narrow interval centered on 0.998 almost never covers 2.0, so the
-researcher ends up falsely confident in a coefficient that is off by
+class="math inline">\hat\beta_{\text{naive}} = 0.998</span> is, up to
+sampling error, the truth of 2.0 times the reliability of 0.5. This is
+no coincidence but the classic consequence of measurement error: when a
+noisy measure is used as a regressor, the coefficient attenuates toward
+zero, scaled by a factor that is exactly the reliability. Worse still is
+that pretty standard error of 0.023. It is not miscomputed: it measures
+the sampling variation of the naive slope around its own target (the
+truth of 2.0 times the reliability of 0.5). But the researcher wants
+2.0, and a narrow interval centered on 0.998 almost never covers 2.0, so
+the researcher ends up falsely confident in a coefficient that is off by
 half.</p>
 <p>A regression that takes an AI measure as a precise measurement and
 plugs it straight in falls into two pitfalls at once: the coefficient is
@@ -262,17 +262,20 @@ p_i)/\mu)}{\sum_{j=1}^{n} \exp((a_j - p_j)/\mu) +
 index, <span class="math inline">a_0</span> is the outside option, and
 <span class="math inline">\mu</span> is the degree of horizontal
 differentiation. Per-period profit is <span class="math inline">\pi_i =
-(p_i - c_i)\, q_i</span>. Given this demand, you can numerically compute
-two benchmarks: the one-shot Bertrand-Nash price <span
-class="math inline">p^N</span> (the competitive benchmark), and the
-joint-profit-maximizing monopoly price <span
-class="math inline">p^M</span> (the full-collusion benchmark).</p>
+(p_i - c_i)\, q_i</span>, where <span class="math inline">c_i</span> is
+firm <span class="math inline">i</span>’s marginal cost. Given this
+demand, you can numerically compute two benchmarks: the one-shot
+Bertrand-Nash price <span class="math inline">p^N</span> (the
+competitive benchmark), and the joint-profit-maximizing monopoly price
+<span class="math inline">p^M</span> (the full-collusion benchmark).</p>
 <p>Each firm is a Q-learning algorithm. It takes the previous period’s
 prices of all firms as its state <span class="math inline">s</span>,
 maintains a Q-table <span class="math inline">Q(s, a)</span> recording
 the long-run value of setting price <span class="math inline">a</span>
-in state <span class="math inline">s</span>, and updates according to
-the following rule:</p>
+in state <span class="math inline">s</span> (the action <span
+class="math inline">a</span> is a price, unrelated to the quality index
+<span class="math inline">a_i</span>), and updates according to the
+following rule:</p>
 <p><span class="math display">Q(s_t, a_t) \leftarrow (1 - \alpha)\,
 Q(s_t, a_t) + \alpha\Big[ r_t + \delta\, \max_{a&#39;} Q(s_{t+1},
 a&#39;) \Big]</span></p>
@@ -949,9 +952,10 @@ the labor-market impact of automating prediction, whose direction is
 ambiguous; they serve as further reading.</p>
 <p>Whether to give decision rights to a subordinate who holds local
 information but is biased, or to keep them at headquarters, has a
-threshold in Section 4.3 of Chapter 5 when reports are cheap talk:
-delegate if the bias does not exceed the standard deviation of the
-state.</p>
+threshold in Section 4.3 of Chapter 5 when reports are cheap talk, the
+state is uniformly distributed, the bias is constant, and losses are
+quadratic: delegate if the bias does not exceed the standard deviation
+of the state.</p>
 <p>Testable prediction: in a <span class="math inline">2\times2</span>
 factorial, randomize separately the AI prediction (whether decision
 makers are given the model’s risk score) and judgment (whether they are
@@ -1021,14 +1025,14 @@ is noticeably too small, not too large. The direction is certain: toward
 zero.</p>
 </div>
 <p>In this case the reliability is exactly 0.5, so the naive coefficient
-0.998 is precisely half of the truth 2.0. Within the above setting of a
-single regression, classical additive error, and positive reliability,
-the naive coefficient is attenuated in absolute value; once you add
-other mismeasured covariates, or the error is differential, or the
-prediction error is correlated with the truth and the structural error,
-this directional conclusion no longer holds. Therefore, do not treat “an
-AI measure pushes the coefficient toward zero” as a general law for
-machine-generated variables.</p>
+0.998 is, up to sampling error, half of the truth 2.0. Within the above
+setting of a single regression, classical additive error, and positive
+reliability, the naive coefficient is attenuated in absolute value; once
+you add other mismeasured covariates, or the error is differential, or
+the prediction error is correlated with the truth and the structural
+error, this directional conclusion no longer holds. Therefore, do not
+treat “an AI measure pushes the coefficient toward zero” as a general
+law for machine-generated variables.</p>
 <p>There is one important contrast to make clear right away, to avoid
 misuse. The attenuation above happens when the machine-generated
 variable is a regressor (on the right-hand side). If the machine
@@ -1293,22 +1297,21 @@ classical-error assumption for validity, and need not be more precise
 than the gold sample alone.</p>
 <h3 id="estimating-algorithmic-collusion">4.5 Estimating algorithmic
 collusion</h3>
-<p>The second thread of this chapter, algorithmic collusion, has two
-forms of “estimation.” One is simulation, as in Section 2.1, directly
-dropping Q-learning algorithms into a specified game and running it,
-observing the prices and collusion index they converge to; this is
-Calvano and coauthors’ approach and what Section 6 will reproduce. It
-answers “given such algorithms and such a market, will collusion emerge
-on its own,” and is a computational experiment rather than an estimation
-on real data. The other is field identification, as in Assad and
-coauthors, estimating the causal effect of adopting algorithmic pricing
-in real market data, where the difficulty is that the timing of adoption
-is unobservable and endogenous; their response is to use structural
-breaks in pricing behavior to identify adopters, then use
-headquarters-level adoption as an instrument to handle the endogeneity.
-The two forms answer different questions: the simulation probes the
-possibility of the mechanism, and field identification measures the
-actual consequences in reality.</p>
+<p>The algorithmic-collusion thread has two forms of “estimation.” One
+is simulation, as in Section 2.1, directly dropping Q-learning
+algorithms into a specified game and running it, observing the prices
+and collusion index they converge to; this is Calvano and coauthors’
+approach and what Section 6 will reproduce. It answers “given such
+algorithms and such a market, will collusion emerge on its own,” and is
+a computational experiment rather than an estimation on real data. The
+other is field identification, as in Assad and coauthors, estimating the
+causal effect of adopting algorithmic pricing in real market data, where
+the difficulty is that the timing of adoption is unobservable and
+endogenous; their response is to use structural breaks in pricing
+behavior to identify adopters, then use headquarters-level adoption as
+an instrument to handle the endogeneity. The two forms answer different
+questions: the simulation probes the possibility of the mechanism, and
+field identification measures the actual consequences in reality.</p>
 <p>There is no ready-made dedicated test for identifying algorithmic
 collusion from market data. The conduct test of Section 3.4 of Chapter
 31 can compare the pricing hypotheses of competition and collusion, but
@@ -1379,8 +1382,8 @@ reasonable approach is to record the rollout, training, workflow
 migration, and active-use dates at the same time, predefine the
 investment window, and report the cumulative effect, rather than
 cherry-picking one post coefficient.</p>
-<p>The three main generated-variable correction estimators are compared
-and summarized in the table below.</p>
+<p>The table below returns to machine-generated variables and compares
+naive OLS with the two classes of correction.</p>
 <div class="table-scroll">
 <table>
 <colgroup>
@@ -1562,15 +1565,14 @@ effect on real knowledge-work productivity.</p>
 deploying a conversational assistant in waves, using a staggered
 event-study design with agent and time fixed effects, and analyzes
 heterogeneity by experience, skill, and stage of use.</p>
-<p>Data: high-frequency work records of 5,179 customer-support agents,
+<p>Data: high-frequency work records of 5,172 customer-support agents,
 with outcomes including issues resolved per hour, handle time, quality,
 and worker retention.</p>
 <p>Result: AI access raises productivity (issues resolved per hour) by
-about <span class="math inline">14\%</span> on average, with the gains
-highly concentrated among novice and lower-skill workers (about <span
-class="math inline">34\%</span>); the model helps them adopt the
-communication patterns of high-performing workers, exhibiting knowledge
-diffusion and skill compression.</p>
+about <span class="math inline">15\%</span> on average, with the largest
+gains among novice and lower-skill workers; the model helps them adopt
+the communication patterns of high-performing workers, exhibiting
+knowledge diffusion and skill compression.</p>
 <p>Limitation: the rollout was not fully randomized for academic
 research, and identification depends on the rollout timing and untreated
 trends; the study comes from one firm and one support task, and cannot
@@ -1636,9 +1638,9 @@ class="math inline">x^\ast</span>.</p>
 <p>Naive OLS, taking the LLM measure as the truth:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>m_naive <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x_hat)</span></code></pre></div>
 <p>gives <span class="math inline">\hat\beta_{\text{naive}} =
-0.998</span> (SE 0.023), exactly the truth 2.0 times the reliability
-0.5, which is the attenuated number from Section 1. Using only the 400
-gold annotations:</p>
+0.998</span> (SE 0.023), up to sampling error the truth 2.0 times the
+reliability 0.5, which is the attenuated number from Section 1. Using
+only the 400 gold annotations:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>lab <span class="ot">&lt;-</span> <span class="fu">sample</span>(N, n_L)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>m_gold <span class="ot">&lt;-</span> <span class="fu">lm</span>(y[lab] <span class="sc">~</span> x_star[lab])</span></code></pre></div>
 <p>gives 1.984 (SE 0.080), nearly unbiased but with poor precision. The
@@ -1745,16 +1747,20 @@ overconfidence, and calibration with gold annotations.</p>
 Algorithmic collusion: two Q-learners learn to raise prices</h3>
 <p>The second thread drops two Q-learning pricing algorithms into a
 Bertrand-logit game. The demand parameters are <span
-class="math inline">a = 2</span>, <span class="math inline">a_0 =
+class="math inline">a_i = 2</span>, <span class="math inline">a_0 =
 0</span>, <span class="math inline">\mu = 0.25</span>, cost <span
-class="math inline">c = 1</span>, and we first numerically compute the
+class="math inline">c_i = 1</span>, and we first numerically compute the
 competitive and monopoly benchmarks:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pNash <span class="ot">&lt;-</span> <span class="fl">1.473</span>          <span class="co"># Bertrand-Nash price</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pMon  <span class="ot">&lt;-</span> <span class="fl">1.925</span>          <span class="co"># monopoly price</span></span></code></pre></div>
 <p>The price is discretized into 11 grid points, covering from slightly
 below the competitive price to slightly above the monopoly price. Each
-algorithm maintains a Q-table, updates by the Q-learning rule, with the
-epsilon-greedy exploration rate decaying exponentially over time, and
+algorithm maintains a Q-table, updates by the Q-learning rule with
+learning rate <span class="math inline">\alpha = 0.125</span>
+(<code>lr</code> in the code) and discount factor <span
+class="math inline">\delta = 0.95</span>, explores in period <span
+class="math inline">t</span> with the epsilon-greedy probability <span
+class="math inline">\epsilon_t = \exp(-6\times 10^{-6}\, t)</span>, and
 runs for one million periods:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Q1[s1, s2, a1] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> lr) <span class="sc">*</span> Q1[s1, s2, a1] <span class="sc">+</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                  lr <span class="sc">*</span> (r1 <span class="sc">+</span> delta <span class="sc">*</span> <span class="fu">max</span>(Q1[a1, a2, ]))   <span class="co"># Q-learning update</span></span></code></pre></div>
@@ -1768,7 +1774,7 @@ and 0.787 across the six sessions, with a mean of 0.642, meaning it
 captures on average about 64% of the way from competition to monopoly,
 and all six sessions are supra-competitive.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 302.40' role="img" aria-label="The average price of two Q-learning algorithms evolving over the learning period (blue line, a moving average), with the green dashed line below being the Bertrand-Nash competitive price and the orange dashed line above being the monopoly price. Starting from random exploration, the algorithms gradually learn to raise the price to a level clearly above competition, approaching monopoly, with no communication or collusion instruction throughout." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 302.40' role="img" aria-label="The average price of two Q-learning algorithms evolving over the learning period (blue line, a moving average), with the green dashed line below being the Bertrand-Nash competitive price and the orange dashed line above being the monopoly price. The average price starts near the mean of the price grid, where random exploration puts it, and first drifts down; as exploration fades, the price rises with several setbacks and ends near 1.775, about two thirds of the way from the competitive price to the monopoly price, with no communication or collusion instruction throughout." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1839,18 +1845,20 @@ and all six sessions are supra-competitive.</p>
 algorithms evolving over the learning period (blue line, a moving
 average), with the green dashed line below being the Bertrand-Nash
 competitive price and the orange dashed line above being the monopoly
-price. Starting from random exploration, the algorithms gradually learn
-to raise the price to a level clearly above competition, approaching
-monopoly, with no communication or collusion instruction
-throughout.</figcaption>
+price. The average price starts near the mean of the price grid, where
+random exploration puts it, and first drifts down; as exploration fades,
+the price rises with several setbacks and ends near 1.775, about two
+thirds of the way from the competitive price to the monopoly price, with
+no communication or collusion instruction throughout.</figcaption>
 </figure>
 <p>The figure above plots the price path of one of the sessions. At the
-start the algorithms explore over a wide range and the price rises and
-falls; as exploration decays and the Q-values converge, the two
-algorithms steadily raise the price to between the competitive price and
-the monopoly price. This path climbing from competition toward collusion
-is walked purely by each side’s own profit-seeking trial-and-error
-learning, with no one told to “collude.”</p>
+start the algorithms mostly explore at random, so the average price is
+close to the mean of the price grid, and it drifts down slowly while
+exploration is still frequent. As exploration decays further, the price
+rises with several setbacks and settles near 1.775, between the
+competitive price and the monopoly price. The two algorithms reach this
+supra-competitive price purely by each side’s own profit-seeking
+trial-and-error learning, with no one told to “collude.”</p>
 <p>The limits of this exercise must be stated honestly. This simulation
 is a simplified version of Calvano and coauthors’ setup, with fewer
 price grid points and a learning period fixed at one million periods,
@@ -1894,7 +1902,11 @@ class="math inline">2\times2</span> factorial design, randomizing AI
 access and workflow training separately. In the true DGP the AI
 standalone effect is <span class="math inline">0.05</span>, the training
 standalone effect is <span class="math inline">0.12</span>, and the
-interaction of the two is <span class="math inline">0.18</span>:</p>
+interaction of the two is <span class="math inline">0.18</span>; each of
+the two treatments is assigned independently by a fair coin flip,
+baseline skill is standard normal, and the error is normal with mean
+zero (the script <code>04_adoption_complements.R</code> sets the sample
+size and the standard deviation of the error):</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>log_productivity <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.05</span><span class="sc">*</span>ai_access <span class="sc">+</span> <span class="fl">0.12</span><span class="sc">*</span>workflow_training <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.18</span><span class="sc">*</span>ai_access<span class="sc">*</span>workflow_training <span class="sc">+</span> <span class="fl">0.25</span><span class="sc">*</span>baseline_skill <span class="sc">+</span> error</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(log_productivity <span class="sc">~</span> ai_access<span class="sc">*</span>workflow_training <span class="sc">+</span> baseline_skill)</span></code></pre></div>

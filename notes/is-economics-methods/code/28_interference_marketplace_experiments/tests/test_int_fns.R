@@ -4,7 +4,9 @@
 # Part 1 is the Task 42 brief's test. Part 2 checks the exposure probabilities, the HT estimator
 # and its conservative variance against exact enumeration of every assignment of small designs,
 # and the regression and switchback helpers against independent computations.
-# Seeds: 263901 and 263902 (test-only toys; no script uses them).
+# Seeds: 263901 (redraw r sets 263901 + r) and 263902, for test-only toys. They overlap the redraw
+# seeds of 05_exposure_ht.R (263101 to 264100); the toys are different designs, so nothing depends
+# on it.
 source("int_fns.R")
 
 ## ---- Part 1: the brief ------------------------------------------------------------

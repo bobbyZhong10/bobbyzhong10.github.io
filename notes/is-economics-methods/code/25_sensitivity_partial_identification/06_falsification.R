@@ -17,7 +17,7 @@
 #     selection on management). Control I (decliners, same offer as the adopters) has lower u than
 #     the adopters at every x: the estimate with control I is biased upward. Control II (not offered)
 #     has higher v than the adopters (offer falls in v) and average u: its v gap pulls the estimate
-#     down by about 0.53 against about 0.27 up from u, so the estimate with control II is biased
+#     down by about 0.58 against about 0.26 up from u, so the estimate with control II is biased
 #     downward. With biases of opposite sign the truth lies between the two estimates (bracketing).
 #   The two variants share one seed and every draw (x, u, v, both noises, both uniforms); they differ
 #   only in the offer and adoption rules, so any difference between them comes from selection on u

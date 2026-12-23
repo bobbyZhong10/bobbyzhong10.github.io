@@ -49,7 +49,7 @@
 #                tests/test_fns.R by numerical optimisation (to 1e-6) and against the single-task formula
 #                b/(1 + r C sigma^2) (chapter 3 Theorem 5). Efforts are not constrained to be >= 0 (the paper
 #                states (5) for t > 0); multitask_effort() returns t so callers can check interiority.
-#  rc_delta_min  temptation / (temptation + gain). Levin (2003, Theorem 3, p.843, (DE)):
+#  rc_delta_min  temptation / (temptation + gain). Levin (2003, Theorem 3, p.842, (DE)):
 #                delta/(1 - delta) (s - s_bar) >= sup W - inf W; Baker, Gibbons and Murphy (2002, eqs. (10) and
 #                (16), pp.52 and 55): maximum total reneging temptation <= (1/r)(S_rel - max(S_SE, S_SO)), with
 #                1/r = delta/(1 - delta). Solving for delta gives the cutoff. In BGM's Proposition (p.56) the

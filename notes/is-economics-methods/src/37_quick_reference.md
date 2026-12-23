@@ -31,7 +31,7 @@ $$x_\ell(p, w) = -\frac{\partial v(p, w)/\partial p_\ell}{\partial v(p, w)/\part
 
 $$e(p, v(p, w)) = w, \qquad h_\ell(p, \bar u) = x_\ell(p, e(p, \bar u))$$
 
-In words: when $u$ is continuous and C.3 holds (Theorem 4), $v$ and $e$ are inverses of each other at fixed prices; add C.4(b), and the price slopes of the two value functions are Walrasian demand $x$ and Hicksian demand $h$ (Theorem 5, a local result).
+In words: when $u$ is continuous and C.3 holds (Theorem 4), $v$ and $e$ are inverses of each other at fixed prices; add C.4(b), and the price slope of $e$ is Hicksian demand $h$, while the price slope of $v$, divided by $-\partial v/\partial w$, is Walrasian demand $x$ (Theorem 5, a local result).
 :::
 
 ::: {.theorem data-label="Slutsky equation · Chapter 1 §3.5"}
@@ -55,7 +55,7 @@ In words: within expected utility (U.1, U.2, Theorem 15), requiring at every $x$
 ::: {.theorem data-label="Rational inattention yields a logit · Chapter 1 §4.5"}
 $$\mathcal{P}_j = \frac{\mathcal{P}^0_j \exp(v_j/\lambda_{\mathrm{info}})}{\sum_k \mathcal{P}^0_k \exp(v_k/\lambda_{\mathrm{info}})}$$
 
-In words: when information is measured by mutual information at a unit cost $\lambda_{\mathrm{info}}$, the probability of choosing $j$ in each state is a logit weighted by the unconditional choice probabilities $\mathcal{P}^0_j$ (see Matějka and McKay 2015); $\mathcal{P}^0_j$ is set by the decision maker's own optimization, so the logit's constants are $\ln\mathcal{P}^0_j$ and cannot all be set to zero; with equal $\mathcal{P}^0_j$ the formula reduces to the ordinary multinomial logit, and as $\lambda_{\mathrm{info}} \to 0$ it returns to choice under full information. The same section has three more cards: present bias, limited attention, and reference dependence.
+In words: when information is measured by mutual information (the expected fall in the entropy of the decision maker's beliefs about the state) at a unit cost $\lambda_{\mathrm{info}}$, the probability of choosing $j$ in each state is a logit weighted by the unconditional choice probabilities $\mathcal{P}^0_j$ (see Matějka and McKay 2015); $\mathcal{P}^0_j$ is set by the decision maker's own optimization, so the logit's constants are $\ln\mathcal{P}^0_j$ and cannot all be set to zero; with equal $\mathcal{P}^0_j$ the formula reduces to the ordinary multinomial logit, and as $\lambda_{\mathrm{info}} \to 0$ it returns to choice under full information. The same section has three more cards: present bias, limited attention, and reference dependence.
 :::
 
 ::: {.theorem data-label="Nash equilibrium · Chapter 2 §3.2"}
@@ -79,13 +79,13 @@ In words: with quasilinear private values (Theorem 8), each agent pays the exter
 ::: {.theorem data-label="Statistical discrimination and error rates · Chapter 3 §3.9"}
 $$w_A(\tilde\theta) = (1 - \gamma_A)\,\kappa_A + \gamma_A\,\tilde\theta, \quad \gamma_A = \frac{\sigma_\theta^2}{\sigma_\theta^2 + \sigma_{\nu,A}^2}; \qquad \mathrm{FPR} = \frac{\pi}{1 - \pi}\cdot\frac{1 - \mathrm{PPV}}{\mathrm{PPV}}\cdot(1 - \mathrm{FNR})$$
 
-In words: when ability and test noise are normal and competing employers pay expected ability, group membership enters the wage through two channels: with equal reliability in the two groups, the group with the lower prior mean gets $1 - \gamma$ times the difference in means less at every score (the mean channel); the group whose test is less precise has a flatter wage line, shrunk toward its group mean (the precision channel) (see Phelps 1972; Aigner and Cain 1977). The formula on the right is an identity for $0 < \pi < 1$ and $\mathrm{PPV} > 0$: when two groups have the same PPV but different base rates $\pi$, FPR and FNR cannot both be equal unless $\mathrm{PPV} = 1$ (see Kleinberg, Mullainathan and Raghavan 2017; Chouldechova 2017).
+In words: when ability and test noise are normal and competing employers pay expected ability, group membership enters the wage through two channels: with equal reliability in the two groups, the group with the lower prior mean gets $1 - \gamma$ times the difference in means less at every score (the mean channel); the group whose test is less precise has a flatter wage line, shrunk toward its group mean (the precision channel) (see Phelps 1972; Aigner and Cain 1977). The formula on the right is an identity for $0 < \pi < 1$ and $\mathrm{PPV} > 0$: when two groups have the same PPV but different base rates $\pi$, FPR and FNR cannot both be equal unless $\mathrm{PPV} = 1$ (see Chouldechova 2017). Kleinberg, Mullainathan and Raghavan (2017) prove a related result about average scores: if the score is calibrated within both groups, base rates differ, and prediction is not perfect, the average score of the actual positives and the average score of the actual negatives cannot both be equal across the two groups.
 :::
 
 ::: {.theorem data-label="Revenue equivalence and the Myerson reserve · Chapter 3 §4.1 to §4.3"}
 $$b(v) = \frac{n-1}{n}\, v, \qquad \Psi(r^\ast) = r^\ast - \frac{1 - F(r^\ast)}{f(r^\ast)} = 0$$
 
-In words: with risk-neutral bidders and independent private values (I.1, I.2), if the Bayesian Nash equilibria of two auctions give each bidder the same probability of winning at every profile of values and give the lowest type the same expected utility, the two earn the same expected revenue (Theorem 12); when the seller values the object at zero, the virtual value $\Psi$ is increasing, and bidders are symmetric (I.1'), a second-price or first-price auction with reserve price $r^\ast$ maximizes revenue, and $r^\ast$ does not depend on the number of bidders (Theorem 13). With values uniform on $[0, 1]$, the left formula is the symmetric equilibrium bid in a first-price auction (Theorem 11), and $r^\ast = 1/2$.
+In words: with risk-neutral bidders and independent private values (I.1, I.2), if the Bayesian Nash equilibria of two auctions give each bidder the same probability of winning at every profile of values and give the lowest type the same expected utility, the two earn the same expected revenue (Theorem 12); when the seller values the object at zero, the virtual value $\Psi$ is increasing, and bidders are symmetric (I.1'), a second-price or first-price auction with reserve price $r^\ast$ maximizes revenue, and $r^\ast$ does not depend on the number of bidders (Theorem 13). With values uniform on $[0, 1]$, the left formula is the symmetric equilibrium bid in a first-price auction without a reserve price (Theorem 11), and $r^\ast = 1/2$.
 :::
 
 ::: {.theorem data-label="Lerner index / monopoly markup · Chapter 4 §2"}
@@ -127,7 +127,7 @@ In words: in the multitask LEN setting (FM.3) (Theorem 7), the optimal incentive
 ::: {.theorem data-label="Network games and the key player · Chapter 6 §3.1 to §3.2"}
 $$\mathbf{e}^\ast = \frac{a}{c}\,(\mathbf{I} - \zeta\mathbf{G})^{-1}\mathbf{1} = \frac{a}{c}\,\mathbf{b}(\zeta), \qquad \zeta = \frac{\eta}{c}, \quad \zeta\rho(\mathbf{G}) < 1$$
 
-In words: the linear-quadratic network game with local complementarity between neighbors (NW.1) has a unique interior equilibrium when $\zeta\rho(\mathbf{G}) < 1$, and each player's equilibrium effort is proportional to her Bonacich centrality $\mathbf{b}(\zeta)$ (Theorem 1 (i)); removing user $i$ lowers total effort by $(a/c)\,b_i^2/m_{ii}$ ($m_{ii}$ is a diagonal element of $(\mathbf{I} - \zeta\mathbf{G})^{-1}$), and the user with the largest intercentrality is the key player, who need not be the one with the most ties (Theorem 1 (ii); see Ballester, Calvó-Armengol and Zenou 2006). Centrality is fragile to missing ties: deleting 30% of Linnet's ties at random leaves a Spearman correlation of only 0.365 between the Bonacich ranking and that of the full network (§3.1).
+In words: the linear-quadratic network game with local complementarity between neighbors (NW.1) has a unique interior equilibrium when $\zeta\rho(\mathbf{G}) < 1$, and each player's equilibrium effort is proportional to her Bonacich centrality $\mathbf{b}(\zeta)$ (Theorem 1 (i)); removing user $i$ lowers total effort by $(a/c)\,b_i^2/m_{ii}$ ($m_{ii}$ is a diagonal element of $(\mathbf{I} - \zeta\mathbf{G})^{-1}$), and the user with the largest intercentrality is the key player, who need not be the one with the most ties (Theorem 1 (ii); see Ballester, Calvó-Armengol and Zenou 2006). Centrality is fragile to missing ties: on Linnet, the simulated network of Chapter 6, deleting 30% of the ties at random leaves an average Spearman correlation of only 0.365 between the Bonacich ranking and that of the full network (Chapter 6 §3.1).
 :::
 
 ::: {.theorem data-label="Bass diffusion and threshold contagion · Chapter 6 §3.3"}
@@ -144,7 +144,7 @@ In words: in the Nash equilibrium of voluntary contributions every contributor h
 
 ### Part II Econometric Core
 
-Part II is the machinery of estimation and inference: every downstream reduced-form and structural method draws on the M-estimation, sandwich variances, clustering, GMM, panel methods, and nonparametric smoothing collected here. Part II always writes estimation as minimization: an objective to be maximized (such as a log-likelihood) enters with a minus sign.
+Part II is the machinery of estimation and inference: every downstream reduced-form and structural method draws on the M-estimation, sandwich variances, clustering, GMM, panel methods, and nonparametric smoothing collected here. Part II writes estimation as minimization: an objective to be maximized (such as a log-likelihood) enters with a minus sign. Where a chapter maximizes a log-likelihood directly, as Chapter 14 does, the objective and the score have the opposite sign.
 
 ::: {.theorem data-label="The M-estimation framework · Chapter 7 §3.1"}
 $$\hat\theta = \arg\min_{\theta \in \Theta} Q_n(\theta), \qquad Q_n(\theta) = \frac{1}{n}\sum_{i=1}^n q(w_i,\theta), \qquad q_{MLE}(w,\theta) = -\ln f(w;\theta)$$
@@ -223,7 +223,7 @@ In words: when $g$ is continuously differentiable at the truth with a nonzero gr
 ::: {.theorem data-label="Cluster-robust variance and the Moulton factor · Chapter 10 §3.4"}
 $$\hat V^{CR} = (X'X)^{-1} \left( \sum_{g=1}^{G} X_g'\, \hat u_g\, \hat u_g'\, X_g \right) (X'X)^{-1}, \qquad \sqrt{1 + (\bar n - 1)\,\rho}$$
 
-In words: adding the within-cluster cross-covariances back into the filling of the sandwich corrects the understatement caused by the iid assumption; the Moulton factor is the multiple by which within-cluster correlation inflates the standard error. The asymptotics are in the number of clusters $G$, not the number of observations; with few clusters, use $t(G-1)$, CR2, or the wild cluster bootstrap (Chapter 10 §4.2).
+In words: adding the within-cluster cross-covariances back into the filling of the sandwich corrects the understatement caused by the iid assumption; when the regressor varies only at the cluster level, the Moulton factor is the multiple by which within-cluster correlation inflates the standard error. The asymptotics are in the number of clusters $G$, not the number of observations; with few clusters, use $t(G-1)$, CR2, or the wild cluster bootstrap (Chapter 10 §4.2).
 :::
 
 ::: {.theorem data-label="HAC (Newey-West) · Chapter 10 §3.5"}
@@ -453,7 +453,7 @@ In words: A9 (each dose group's $Y(0)$ moves in parallel with the zero-dose grou
 ::: {.theorem data-label="Stayers and the heterogeneous adoption design · Chapter 22 §3.6"}
 $$\mathrm{WAS} = \frac{\mathbb{E}[\Delta Y] - \lim_{d \downarrow 0} \mathbb{E}[\Delta Y \mid D_2 \leq d]}{\mathbb{E}[D_2]}$$
 
-In words: when every unit receives a positive dose, quasi-untreated units with doses near zero serve as the yardstick, and under A12 and bounded effects, the WAS is identified (Theorem 6 (ii)); with stayers, use stayers with the same baseline dose instead (A11, Theorem 6 (i)).
+In words: when every unit receives a positive dose, quasi-untreated units with doses near zero serve as the yardstick, and under A12 and bounded effects, the WAS, the average effect per unit of dose with units weighted by their dose, is identified (Theorem 6 (ii)); with stayers, use stayers with the same baseline dose instead (A11, Theorem 6 (i)).
 :::
 
 ::: {.theorem data-label="Switching treatments and DID_ℓ · Chapter 22 §3.7"}
@@ -537,7 +537,7 @@ In words: with many treated units, estimate the factor structure on untreated ce
 ::: {.theorem data-label="Synthetic control under staggered adoption · Chapter 24 §3.6, §7"}
 $$\big\|\bar{\mathbf{f}}_e\big\|_2\, q^{\mathrm{pool}} + S_e\, q^{\mathrm{sep}}$$
 
-In words: with staggered adoption, the error bound for the average effect at event time $e$ depends both on the pre-period fit of the treated units' average path, $q^{\mathrm{pool}}$, and on each unit's own fit, $q^{\mathrm{sep}}$ (Theorem 7, A10); multisynth trades the two off, so report its tuning parameter and run a sensitivity analysis on it.
+In words: with staggered adoption, the error bound for the average effect at event time $e$ depends both on the pre-period fit of the treated units' average path, $q^{\mathrm{pool}}$, and on each unit's own fit, $q^{\mathrm{sep}}$ (Theorem 7, A10), where $\bar{\mathbf{f}}_e$ is the average of the factors across adoption dates and $S_e$ their dispersion, which is zero when all units adopt together; multisynth trades the two fits off, so report its tuning parameter and run a sensitivity analysis on it.
 :::
 
 ::: {.theorem data-label="Conformal inference and prediction intervals · Chapter 24 §3.7"}
@@ -611,7 +611,7 @@ In words: $\tau_D(g)$ holds exposure fixed and changes a unit's own treatment, a
 
 ### Part IV Structural Methods
 
-Part IV draws on the theory of Part I and the identification of Part III and builds structural models to study substitution, counterfactuals, and welfare. Here "identification" often rests on demand instruments, conduct assumptions, or equilibrium selection, none of which can be tested from the first-order conditions themselves.
+Part IV draws on the theory of Part I, the estimation methods of Part II, and the identification of Part III and builds structural models to study substitution, counterfactuals, and welfare. Here "identification" often rests on demand instruments, conduct assumptions, or equilibrium selection, none of which can be tested from the first-order conditions themselves.
 
 ::: {.theorem data-label="Logit choice probability and IIA · Chapter 29 §3.1 to §3.3"}
 $$s_{ij} = \frac{e^{V_{ij}}}{1 + \sum_{k=1}^{J} e^{V_{ik}}}, \qquad \frac{s_{ij}}{s_{ik}} = e^{V_{ij} - V_{ik}}$$
@@ -652,7 +652,7 @@ In words: given demand, the multiproduct Bertrand first-order condition backs ou
 ::: {.theorem data-label="Diversion ratio and GUPPI / UPP · Chapter 31 §3.2"}
 $$D_{j \to k} = \frac{\partial s_k / \partial p_j}{-\,\partial s_j / \partial p_j}, \qquad GUPPI_j = \frac{1}{p_j} \sum_{k \in \mathcal{J}_{f'}} (p_k - mc_k)\, D_{j \to k}$$
 
-In words: the diversion ratio measures how much of the volume lost by $j$ after a price increase goes to $k$ (equal to the second-choice share) and is the core demand output for merger analysis; GUPPI combines it with the markups of the merger partner's products ($\mathcal{J}_{f'}$) into a dimensionless first-pass merger screen, and UPP then subtracts an efficiency offset (Chapter 31 §4.3).
+In words: the diversion ratio measures how much of the volume lost by $j$ after a price increase goes to $k$ (equal to the second-choice share) and is the core demand output for merger analysis; GUPPI combines it with the markups of the merger partner's products ($\mathcal{J}_{f'}$) into a dimensionless first-pass merger screen, while UPP is the same sum in price units, not divided by $p_j$, minus an efficiency offset (Chapter 31 §4.3).
 :::
 
 ::: {.theorem data-label="Merger simulation and log-sum welfare · Chapter 31 §4.2, §4.4"}
@@ -689,7 +689,7 @@ In words: under Type-I EV the value difference between two actions is in one-to-
 
 ### Part V Topics in the Digital Economy
 
-Part V brings the three earlier legs to bear together on the phenomena of the digital economy: two-sided platforms, consumer search, algorithms, and data. The methods are mostly combinations and applications of the earlier chapters.
+Part V brings the theory and methods of the first four parts to bear on the phenomena of the digital economy: two-sided platforms, consumer search, algorithms, and data. The methods are mostly combinations and applications of the earlier chapters.
 
 ::: {.theorem data-label="Two-sided pricing (Armstrong / Rochet-Tirole) · Chapter 34 §2.1"}
 $$p_i = f_i - \alpha_j\, n_j + \frac{n_i}{\partial n_i / \partial u_i}$$
@@ -789,7 +789,7 @@ First decide whether the goal is description and prediction, a causal effect, or
     - Individual-level choice data (who chose what among several options) → discrete choice, moving from logit to nested logit to mixed logit as the substitution pattern grows richer (Chapter 29 §3.1, §3.5)
     - Only market-level shares and prices, with endogenous prices → BLP demand: the Berry inversion plus the contraction plus demand instruments (Chapter 30 §3.1, §3.4)
     - Demand already estimated, and you want to recover markups and marginal costs, simulate a merger, or test conduct → supply-side first-order conditions and merger simulation (Chapter 31 §3.1, §3.3 to §3.4, §4.2, §4.5)
-    - You want to explain how many firms a market has and their entry and exit decisions → if only the total intensity of competition matters, model the number of entrants with the Bresnahan-Reiss threshold model or Berry's model of heterogeneous firms (Chapter 32 §4.1, §4.2); for firm-specific competitive effects, use Seim if you accept incomplete information (Chapter 32 §4.3), or Ciliberto-Tamer partial identification if you make no assumption on equilibrium selection (Chapter 32 §3.4, §4.4)
+    - You want to explain how many firms a market has and their entry and exit decisions → if only the total intensity of competition matters, model the number of entrants with the Bresnahan-Reiss threshold model or Berry's model of heterogeneous firms (Chapter 32 §4.1, §4.2); to model each firm's entry decision rather than the number of entrants, use Seim if you accept incomplete information (Chapter 32 §4.3); if competitive effects differ across firms and you make no assumption on equilibrium selection, use Ciliberto-Tamer partial identification (Chapter 32 §3.4, §4.4)
     - The decision is dynamic: today's choice changes tomorrow's state (replacing equipment, adopting technology, optimal stopping) → single-agent Rust NFXP or Hotz-Miller CCP (Chapter 33 §4.1, §4.3)
 - **Specific phenomena of the digital economy** (combining the tools above)
     - Output elasticities of IT or AI, returns and TFP, the factor-share benchmark, growth accounting and the task model → Chapter 5 §3.1 to §3.3, §6.2 to §6.4; first split the coefficient into the target quantity plus transmission bias, measurement error, and omitted organizational capital (Chapter 5 §7)
@@ -863,7 +863,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | Validation / PPI (19, 36) |  | `ppi_py` |  |
 | IV / LATE and MTE (20) | `ivreg::ivreg`, `fixest::feols` | `linearmodels` IV2SLS | `ivregress 2sls`, `mtefe` |
 | IV with covariates, κ weighting, and LATE inequality tests (20) |  |  |  |
-| 2×2 DiD and event studies (21) | `fixest::feols`, `fixest::sunab` | `pyfixest` | `reghdfe`, `eventstudyinteract` |
+| 2×2 DiD and event studies (21) | `fixest::feols`, with `sunab()` in its formula | `pyfixest` | `reghdfe`, `eventstudyinteract` |
 | Staggered DiD: CS, BJS, two-stage, ETWFE, $DID_\ell$ (21) | `did::att_gt`, `did::aggte`, `didimputation::did_imputation`, `did2s::did2s`, `etwfe::etwfe`, `DIDmultiplegtDYN::did_multiplegt_dyn` | `csdid`, `differences`, `pyfixest` | `csdid`, `did_imputation`, `did2s`, `jwdid`, `did_multiplegt_dyn` |
 | Goodman-Bacon decomposition (21) | `bacondecomp::bacon` |  | `bacondecomp` |
 | HonestDiD (21) | `HonestDiD::createSensitivityResults`, `HonestDiD::createSensitivityResults_relativeMagnitudes` |  | `honestdid` |
@@ -902,9 +902,9 @@ Below we gather the most common errors from each chapter's "failure modes" secti
 
 ### Part I Microeconomic Foundations
 
-- Production functions and the IT coefficient (Chapter 5): firms choose IT with the productivity they know, and this transmission bias pushes the coefficient up (0.048 in Heron's levels regression); measurement error in the IT stock attenuates the coefficient toward zero, more so in short differences, so a coefficient that rises with the length of the difference can arise without any organizational capital; omitted organizational capital that complements IT lets IT take its credit (the levels coefficient is too high by 0.132). Before reporting the coefficient, say which target quantity it is meant to estimate.
+- Production functions and the IT coefficient (Chapter 5): firms choose IT with the productivity they know, and this transmission bias pushes the coefficient up (by 0.048 in the levels regression on Heron, the simulated firm panel of Chapter 5); measurement error in the IT stock attenuates the coefficient toward zero, more so in short differences, so a coefficient that rises with the length of the difference can arise without any organizational capital; omitted organizational capital that complements IT lets IT take its credit (the levels coefficient is too high by 0.132). Before reporting the coefficient, say which target quantity it is meant to estimate.
 - Reading an elasticity as a rate of return (Chapter 5): when the ratio of elasticity to share equals the markup ratio $\mathcal{M}$ there is no excess return, and only the part above $\mathcal{M}$ is one; with adjustment costs, a ratio away from $\mathcal{M}$ may only mean that the stock has not yet reached its target; the user cost must include the fall in IT prices; the long-run elasticity contains the contribution of organizational capital, so putting only IT capital in the denominator overstates the return.
-- Reading homophily as contagion (Chapter 6): linked users have similar interests, and a naive regression of adoption on neighbors' adoption reads homophily as influence; on Linnet the influence is set at 0.05 and the naive regression averages 0.0916. The effects of peers' outcomes and of peers' characteristics also face the reflection problem, which needs a network whose reference groups do not fully overlap (Chapter 34 §3.5); in the end, identifying influence takes randomized exposure (Chapters 27 and 28).
+- Reading homophily as contagion (Chapter 6): linked users have similar interests, and a naive regression of adoption on neighbors' adoption reads homophily as influence; on Linnet, the simulated network of Chapter 6, the influence is set at 0.05 and the naive regression averages 0.0916. The effects of peers' outcomes and of peers' characteristics also face the reflection problem, which needs a network whose reference groups do not fully overlap (Chapter 34 §3.5); in the end, identifying influence takes randomized exposure (Chapters 27 and 28).
 - Network sampling and missing ties (Chapter 6): crawlers and surveys capture only part of the ties, so the share of adopted neighbors and centrality both carry measurement error, coefficients are attenuated toward zero, and rankings are scrambled, worst of all in networks where degrees are nearly equal: deleting 30% of Linnet's ties at random leaves on average only 13.6% of the top 20 in the top 20.
 - Ratings and cascades (Chapter 6): when only people whose experience clears a threshold write, the average rating is both inflated and compressed, more inflated the lower the quality (for the case in which both extremes write more, see Chapter 35 §2.6), and cannot be read as quality directly; once a cascade starts, later people follow the majority of earlier actions and ignore their own signals, so many identical choices may aggregate only the information of the first few people, and a wrong cascade does not correct itself.
 
@@ -1028,7 +1028,7 @@ The first four sections are organized by method; this section is organized by de
 - Choose the design by the target quantity and the channel of interference; draw clusters from pre-treatment transaction data and measure the share of cross-boundary transactions (Section 3.9 of Chapter 28).
 - Write down the exposure mapping, count the units with zero exposure probability, and state which units the target quantity averages over; compare several plausible mappings (Section 7 of Chapter 28).
 - Estimate the ICC and serial correlation from pre-treatment data, and compute the effective sample size and power from the design effect (Section 3.8 of Chapter 28).
-- For a switchback, fix the number of carryover periods $\kappa$ and the washout rule in advance, and vary the block length and washout as a sensitivity check (Sections 3.6 and 3.7 of Chapter 28).
+- For a switchback, fix the number of carryover periods $\kappa$ and the washout rule in advance, and vary the block length and washout as a sensitivity check (Sections 3.6, 3.7, and 7 of Chapter 28).
 - Standard errors must respect the level of randomization, and the market-level comparison of a two-stage design gets its precision from the number of markets; report the cross-boundary share and run a boundary sensitivity check (Section 7 of Chapter 28).
 - An estimate at one saturation is not the effect of a full rollout, and a short-run experiment is not the long-run equilibrium (Section 2.5 of Chapter 28).
 

@@ -6,7 +6,8 @@
 # Linnet: a review and user-generated-content community with 2,000 users. A new feature is released in week 1; the
 # panels follow it for 26 weeks.
 #   Network  igraph::sample_smallworld(1, 2000, nei = 5, p = 0.05): users sit on a ring, each tied to the five nearest
-#            users on each side, and each tie is rewired at random with probability 0.05 (Watts and Strogatz 1998).
+#            users on each side, and each end of each tie is rewired at random with probability 0.05 (igraph's variant
+#            of Watts and Strogatz 1998), which leaves 939 of the 10,000 ties off the ring.
 #            Ties are mutual follows; users are numbered by ring position. 10,000 ties, 10 a user on average.
 #   Trait    x_i in (0, 1), an interest in the feature that the researcher does not observe. It is similar for users
 #            close on the ring (moving average over 21 positions, weight 0.8, plus an individual part, weight 0.2), so
@@ -17,7 +18,7 @@
 #            h stays in [0.002, 0.112], inside (0, 1), for every trait and share, so the linear probability model with
 #            week dummies, the share and the trait is the true conditional expectation on the at-risk user-weeks: the
 #            oracle regression is consistent for influence and b_trait (regressors predetermined; the mean over
-#            replications is within 1% of the truth). A hazard that is not additive and linear in trait and share makes
+#            replications is within about 1% of the truth). A hazard that is not additive and linear in trait and share makes
 #            the coefficient depend on who is still at risk.
 #   Panels   linnet_panel_h.rds: influence 0 (homophily only). linnet_panel.rds: influence 0.05. Both come from the same
 #            graph, traits and weekly uniforms (paired variant, P18 precedent: one draw of U, used twice, so that the

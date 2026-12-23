@@ -3,8 +3,10 @@
 #   (fig_36_complements.svg is drawn by 04_adoption_complements.R.)
 #   fig_36_genreg.svg    : three estimates of the LLM-measured effect
 #                          (naive attenuated / gold-only / corrected).
-#   fig_36_collusion.svg : Q-learning price path converging above the
-#                          Bertrand-Nash price toward monopoly.
+#   fig_36_collusion.svg : Q-learning price path: it starts near the mean
+#                          of the price grid, drifts down, then rises and
+#                          settles between the Bertrand-Nash price and the
+#                          monopoly price.
 # ------------------------------------------------------------------
 library(data.table)
 library(ggplot2)

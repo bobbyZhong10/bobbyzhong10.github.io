@@ -186,8 +186,8 @@ congestion. The full rollout also includes the congestion effect of
 <span class="math inline">-0.060</span> that every order bears in
 common. The experiment is unbiased for its own estimand, but it was used
 to answer a different policy estimand. Changing the granularity of
-randomization also changes the effective sample size: 192000 rows of
-order data are not 192000 independent cluster assignments.</p>
+randomization also changes the effective sample size: 192,000 rows of
+order data are not 192,000 independent cluster assignments.</p>
 <div class="warning">
 <p>Under interference, “a randomized experiment” is not a complete
 description of the estimand. You must also state the randomization
@@ -235,13 +235,14 @@ randomness comes from the assignment. When the text below describes an
 estimand, <span class="math inline">\mathbb E[\cdot]</span> denotes the
 average over the units of the population.</p>
 <h3 id="four-kinds-of-effects">2.2 Four kinds of effects</h3>
-<p>When exposure changes from <span class="math inline">g_0</span> to
-<span class="math inline">g_1</span>, the direct effect holds neighbors’
-exposure fixed:</p>
+<p>The direct effect holds the neighbors’ exposure fixed at <span
+class="math inline">g</span>:</p>
 <p><span class="math display">\tau_D(g)=\mathbb
 E[Y_i(1,g)-Y_i(0,g)].</span></p>
-<p>The indirect effect holds a unit’s own treatment fixed and changes
-the neighbors’ exposure:</p>
+<p>The indirect effect holds a unit’s own treatment fixed at <span
+class="math inline">d</span> and changes the neighbors’ exposure from
+<span class="math inline">g_0</span> to <span
+class="math inline">g_1</span>:</p>
 <p><span class="math display">\tau_I(d)=\mathbb
 E[Y_i(d,g_1)-Y_i(d,g_0)].</span></p>
 <p>The exposure most often used in market experiments is the treated
@@ -375,8 +376,9 @@ class="math inline">\tau^{\mathrm{firm}}</span> is USD 762.41 a week and
 <span class="math inline">\tau^{\mathrm{mkt}}</span> is USD 300.34; the
 difference, USD 462.07, is 60.6% of the firm-level effect and twice the
 loss of each non-featured peer (<span class="math inline">1/\bar
-s=2</span>). This share is fixed by the parameters of the DGP and is not
-a general regularity.</p>
+s=2</span>). This share is fixed by the parameters of the DGP and by
+<span class="math inline">\bar s=0.5</span> and is not a general
+regularity.</p>
 <p>The same numbers answer a third question: compared with a world with
 no featuring program at all, how much more does a featured restaurant
 sell? This is <span class="math inline">\tau_T(\bar s,0)=m(1,\bar
@@ -577,9 +579,10 @@ enough; more importantly, a condition that never occurs in the reruns
 has frequency zero although its true probability need not be zero, and
 the two should be told apart by an analytical argument or a larger <span
 class="math inline">R</span>; such a unit cannot simply be treated as a
-zero-probability unit of Theorem 1 (ii). In Section 6.5 the analytical
-probabilities and the frequencies from 1,000 reruns are checked against
-each other, and they agree.</p>
+zero-probability unit of Theorem 1 (ii). The script
+<code>05_exposure_ht.R</code> in this chapter’s code folder checks the
+analytical probabilities used in Section 6.5 against the frequencies
+from 1,000 reruns, and the two agree up to Monte Carlo error.</p>
 <p>Individual randomization is the simplest special case of Theorem 1.
 When about half of the orders in every market are treated, each order is
 in either condition with a probability of about one half, the weighted
@@ -588,9 +591,10 @@ identifies the direct effect at that saturation. The shared congestion
 is the same for both groups and cancels in the difference, which is why
 Vela estimates <span class="math inline">0.101</span>, close to the
 direct effect of <span class="math inline">0.100</span>. If the goal is
-exactly “who benefits under a half rollout,” it is entirely appropriate;
-if the goal is an all-versus-none policy comparison, it does not carry
-enough information.</p>
+exactly “who benefits under a half rollout,” individual randomization is
+entirely appropriate; if the goal is an all-versus-none policy
+comparison, individual randomization does not carry enough
+information.</p>
 <h3 id="cluster-randomization">3.2 Cluster randomization</h3>
 <p>Assigning the whole market-period to treatment or control makes the
 assignment uniform within a cluster, which lets us compare the total
@@ -750,10 +754,19 @@ units remain in the <span class="math inline">\bar s</span> markets and
 the less precise <span
 class="math inline">\hat\tau^{\mathrm{firm}}</span> and <span
 class="math inline">\hat\tau_I</span>, and at <span
-class="math inline">\bar s=1</span> neither can be estimated. The
-estimand itself also changes with <span class="math inline">\bar
-s</span>: spillovers and congestion often vary nonlinearly with
-saturation, so at <span class="math inline">\bar s=0.5</span>, <span
+class="math inline">\bar s=1</span> neither can be estimated. <span
+class="math inline">M_1</span> divides the markets: <span
+class="math inline">\hat\tau^{\mathrm{firm}}</span> uses only the <span
+class="math inline">M_1</span> selected markets, while <span
+class="math inline">\hat\tau^{\mathrm{mkt}}</span> and <span
+class="math inline">\hat\tau_I</span> compare the selected markets with
+the other <span class="math inline">M_0</span>, so too few markets in
+either group makes <span
+class="math inline">\hat\tau^{\mathrm{mkt}}</span> and <span
+class="math inline">\hat\tau_I</span> imprecise. The estimand itself
+also changes with <span class="math inline">\bar s</span>: spillovers
+and congestion often vary nonlinearly with saturation, so at <span
+class="math inline">\bar s=0.5</span>, <span
 class="math inline">\tau^{\mathrm{firm}}</span> cannot be taken as one
 merchant’s gain under a full rollout, and extrapolating to other
 saturations requires more levels (Section 4.6).</p>
@@ -773,12 +786,13 @@ node’s neighbors fall in other clusters determines how likely it is that
 “all its neighbors are treated”. Theorem 1 applies unchanged; <span
 class="math inline">\pi_i(a)</span> can be computed analytically from
 the design, or by rerunning the assignment code a thousand times and
-taking the frequency with which each node falls into each condition
-(Section 6.5 checks the two methods against each other). The weights
-<span class="math inline">1/\pi_i</span> can be extremely large, which
-calls for Horvitz-Thompson or Hájek weighting and a report of the
-largest weight; whether the graph is defined before treatment or is
-itself changed by treatment must also be stated.</p>
+taking the frequency with which each node falls into each condition (the
+script <code>05_exposure_ht.R</code> checks the two methods against each
+other for the design of Section 6.5). The weights <span
+class="math inline">1/\pi_i</span> can be extremely large, which calls
+for Horvitz-Thompson or Hájek weighting and a report of the largest
+weight; whether the graph is defined before treatment or is itself
+changed by treatment must also be stated.</p>
 <h3 id="switchback-experiments">3.5 Switchback experiments</h3>
 <p>When an entire market must share a single policy, we can switch
 between treatment and control over time. Each market serves as its own
@@ -1147,16 +1161,18 @@ class="math inline">\kappa+1</span> periods and weights by probabilities
 to correct for how unevenly such periods occur in the schedule: Vela’s
 courier-bonus experiment tosses a fair coin every two periods, and with
 <span class="math inline">\kappa=1</span>, the second period of a block
-is necessarily the same as the period before, so the probability is 1/2,
-while the first period of a block needs two coin tosses to agree, so the
-probability is 1/4. The estimator needs no outcome model; the price is
-variance (Section 6.6). <span class="math inline">\kappa</span> is an
-assumption and is better taken large: taking it too large only loses
-sample, taking it too small creates bias. The optimal switching schedule
-(under its assumptions a fair coin is optimal; see Theorem 1 on p. 12 of
-the same paper) and the procedure for testing the carryover order from
-the data (from p. 18 of the same paper on) are not developed in this
-chapter.</p>
+is necessarily the same as the period before, so the probability that
+both periods are treated is 1/2, while in the first period of a block
+the coins of this block and of the previous block must both come up
+treated, so the probability is 1/4; the probabilities that both periods
+are control are the same. The estimator needs no outcome model; the
+price is variance (Section 6.6). <span class="math inline">\kappa</span>
+is an assumption and is better taken large: taking it too large only
+loses sample, taking it too small creates bias. The optimal switching
+schedule (under its assumptions a fair coin is optimal; see Theorem 1 on
+p. 12 of the same paper) and the procedure for testing the carryover
+order from the data (from p. 18 of the same paper on) are not developed
+in this chapter.</p>
 <h3 id="carryover-and-washout">3.6 Carryover and washout</h3>
 <p>If a subsidy still affects orders, courier positions, or user memory
 after it ends, the current outcome depends on treatment history, and a
@@ -1263,7 +1279,7 @@ class="math inline">N</span> is fixed. With unequal sizes, replace <span
 class="math inline">\bar n</span> by <span class="math inline">\sum_c
 n_c^2/N</span>, which by the Cauchy-Schwarz inequality is no smaller
 than <span class="math inline">\bar n</span>, so the loss is larger.
-Adjusting for pre-treatment outcomes lowers both <span
+Adjusting for pre-treatment outcomes can lower both <span
 class="math inline">\sigma^2</span> and <span
 class="math inline">\rho</span>: in the homepage-featuring experiment of
 Section 6.4, counting 40 restaurants per market, the ICC of weekly GMV
@@ -1276,14 +1292,14 @@ fall in <span class="math inline">\sigma^2</span>.</p>
 <p>Precision has to be weighed against bias. The individual design of
 the order subsidy has an SE of only <span
 class="math inline">0.002</span>, but it is 0.061 away from the
-full-rollout effect, 28.62 times its own SE; the cluster design has an
-SE of <span class="math inline">0.005</span> and is less than one SE
-away from the full-rollout effect. If the decision needs the
-full-rollout effect and the individual design is used to estimate it,
-the mean squared error is almost entirely bias, and the more precise
-design is in fact worse; if interference is weak and the bias is much
-smaller than the difference between the two designs’ SEs, the conclusion
-reverses.</p>
+full-rollout effect, 28.62 times its own SE when the ratio is computed
+from the unrounded numbers; the cluster design has an SE of <span
+class="math inline">0.005</span> and is less than one SE away from the
+full-rollout effect. If the decision needs the full-rollout effect and
+the individual design is used to estimate it, the mean squared error is
+almost entirely bias, and the more precise design is in fact worse; if
+interference is weak and the bias is much smaller than the difference
+between the two designs’ SEs, the conclusion reverses.</p>
 <p>A marketplace design should choose the cluster size by weighing bias
 reduction against variance inflation, and should use pre-treatment data
 to estimate the ICC, serial correlation, and cross-boundary traffic for
@@ -1775,12 +1791,22 @@ demonstrate the level of analysis (Section 6.4), exposure probabilities
 own simulated population and seed; each population is drawn once and
 then held fixed, and the 1,000 redraws redraw only the assignment, so
 “unbiased” and “coverage” below refer to the assignments of these
-restaurants or markets and say nothing about other populations. The code
-blocks run in order in the chapter’s code folder, and later blocks
-overwrite objects of the same name defined by earlier ones.</p>
+restaurants or markets and say nothing about other populations. The
+registered assignment (in the switchback, the registered schedule) is
+the one assignment that each experiment drew with its seed and stored in
+its data file, and the registered estimate is the estimate computed from
+the registered assignment. MCSE is the Monte Carlo standard error, which
+measures the error that a quantity computed from the redraws carries
+because the number of redraws is finite: for the mean or the bias of an
+estimator, MCSE is the standard deviation of the redrawn estimates
+divided by <span class="math inline">\sqrt{1{,}000}</span>; for a
+coverage rate <span class="math inline">p</span>, MCSE is <span
+class="math inline">\sqrt{p(1-p)/1{,}000}</span>. The code blocks run in
+order in the chapter’s code folder, and later blocks overwrite objects
+of the same name defined by earlier ones.</p>
 <h3 id="dgp">6.1 DGP</h3>
 <p>Each design has 120 markets, 20 periods, and 80 orders per
-market-period, for 192000 observations in total. The outcome response
+market-period, for 192,000 observations in total. The outcome response
 is</p>
 <p><span
 class="math display">Y_{ict}=\alpha_c+\lambda_t+0.10D_{ict}-0.06S_{ct}+\varepsilon_{ict},</span></p>
@@ -2329,21 +2355,22 @@ is a featured slot worth,” the answer is USD 762.41 a week; when the
 platform asks “how much more does the market sell because of featuring,”
 the answer is USD 300.34 per featured slot. Because its peers are
 featured, each non-featured restaurant’s weekly sales drop by USD
-231.03, and dividing by 0.5 gives exactly the difference of the two, USD
-462.07. The identity of Theorem 2 (iii) also holds exactly in the
-sample: under the registered assignment the spillover estimate for the
-non-featured restaurants is USD −275.43 (SE 29.34), and divided by 0.5
-it equals exactly the difference between the firm-level and market-level
-estimates, USD 550.86. The spillover estimate falls 1.51 standard errors
-below the truth, and the estimated difference is correspondingly too
-high by the same number of standard errors; this is the other side of
-the same draw in which the market-level estimate is too low. The share
-of 60.6% comes from two parameters of the DGP (1.6 times the views and
-20% growth in the total) and is not a general conclusion; in the DGP the
-market total grows linearly with the featured share, so the market
-effect per featured slot is the same at every saturation, which is a
-modeling choice; the experiment ran only 0.5 against 0, and it has no
-entry, prices, or long-run adjustment either.</p>
+231.03, and dividing the unrounded drop by 0.5 gives exactly the
+difference of the two, USD 462.07. The identity of Theorem 2 (iii) also
+holds exactly in the sample: under the registered assignment the
+spillover estimate for the non-featured restaurants is USD −275.43 (SE
+29.34), and divided by 0.5 it equals exactly the difference between the
+firm-level and market-level estimates, USD 550.86. The spillover
+estimate falls 1.51 standard errors below the truth, and the estimated
+difference is correspondingly too high by the same number of standard
+errors; this is the other side of the same draw in which the
+market-level estimate is too low. The share of 60.6% comes from two
+parameters of the DGP (1.6 times the views and 20% growth in the total)
+together with the saturation of 0.5, and is not a general conclusion; in
+the DGP the market total grows linearly with the featured share, so the
+market effect per featured slot is the same at every saturation, which
+is a modeling choice; the experiment ran only 0.5 against 0, and it has
+no entry, prices, or long-run adjustment either.</p>
 <p>On precision: without the previous week, comparing weekly GMV
 directly, the standard error of the market-level estimate is 3.21 times
 its value with changes, and the ratio of the standard deviations over
@@ -3045,7 +3072,7 @@ section does not demonstrate the consequences of a wrong mapping; in
 real research “one featured competitor or several makes no difference”
 is an assumption that needs an argument (Section 7).</p>
 <figure>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 590 302" role="img" aria-label="Exposure probabilities and spillover estimates under competition within a cuisine. Left: the larger the cell of a non-featured restaurant, the higher the probability that at least one competitor is featured and the lower the probability that none is; right: the distributions of the three estimators over 1,000 redrawn assignments, with the dashed line at the truth. The naive comparison is concentrated far from the truth, the Horvitz-Thompson estimator in levels is centered on the truth but widely dispersed, and the one in changes is both accurate and narrow." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 590 302" role="img" aria-label="Exposure probabilities and spillover estimates under competition within a cuisine. Left: two design probabilities by cell size, \pi_i(0,1) that the restaurant itself is not featured and at least one competitor is, and \pi_i(0,0) that neither the restaurant nor any competitor is featured; the two add up to 0.75, the probability that the restaurant is not featured, and the larger the cell, the higher \pi_i(0,1) and the lower \pi_i(0,0). Right: the distributions of the three estimators over 1,000 redrawn assignments, with the dashed line at the truth; draws beyond the whiskers are not shown, and for Horvitz-Thompson in levels there are 31 of them, all in the lower tail. The naive comparison is concentrated far from the truth, the Horvitz-Thompson estimator in levels is centered on the truth but widely dispersed, and the one in changes is both accurate and narrow." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <defs>
 <g>
 <g id="g4_glyph-0-0">
@@ -3831,14 +3858,21 @@ is an assumption that needs an argument (Section 7).</p>
 </g>
 </svg>
 <figcaption aria-hidden="true">Exposure probabilities and spillover
-estimates under competition within a cuisine. Left: the larger the cell
-of a non-featured restaurant, the higher the probability that at least
-one competitor is featured and the lower the probability that none is;
-right: the distributions of the three estimators over 1,000 redrawn
-assignments, with the dashed line at the truth. The naive comparison is
-concentrated far from the truth, the Horvitz-Thompson estimator in
-levels is centered on the truth but widely dispersed, and the one in
-changes is both accurate and narrow.</figcaption>
+estimates under competition within a cuisine. Left: two design
+probabilities by cell size, <span class="math inline">\pi_i(0,1)</span>
+that the restaurant itself is not featured and at least one competitor
+is, and <span class="math inline">\pi_i(0,0)</span> that neither the
+restaurant nor any competitor is featured; the two add up to 0.75, the
+probability that the restaurant is not featured, and the larger the
+cell, the higher <span class="math inline">\pi_i(0,1)</span> and the
+lower <span class="math inline">\pi_i(0,0)</span>. Right: the
+distributions of the three estimators over 1,000 redrawn assignments,
+with the dashed line at the truth; draws beyond the whiskers are not
+shown, and for Horvitz-Thompson in levels there are 31 of them, all in
+the lower tail. The naive comparison is concentrated far from the truth,
+the Horvitz-Thompson estimator in levels is centered on the truth but
+widely dispersed, and the one in changes is both accurate and
+narrow.</figcaption>
 </figure>
 <h3 id="carryover-in-a-switchback-courier-bonuses">6.6 Carryover in a
 switchback: courier bonuses</h3>
@@ -3935,8 +3969,8 @@ omitted variable of Section 3.6: in the second period of a block the
 previous period equals the current one, in the first period of a block
 the two are independent, and the current coefficient absorbs only part
 of the carryover. Dropping the first period after each switch (518 of
-2,280 periods on the registered schedule, 22.7%) brings the bias down to
-−0.0030 (MCSE 0.0018) with a coverage of 0.993, at the cost of a
+2,280 market-periods on the registered schedule, 22.7%) brings the bias
+down to −0.0030 (MCSE 0.0018) with a coverage of 0.993, at the cost of a
 standard deviation 1.161 times that of the current-period-only
 regression. Putting the assignment of the previous period into the
 regression gives almost the same result, which depends on the additive
@@ -3963,7 +3997,7 @@ optimal schedule and the variance bound of the paper cited for Theorem 3
 are not used in this example, and blocks of two periods are not the
 optimal schedule for <span class="math inline">\kappa=1</span>.</p>
 <figure>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 590 316" role="img" aria-label="Four estimators in the courier-bonus experiment. The box plots are the distributions of the estimates over 1,000 random switching schedules, the dots are the estimates on the registered schedule, and the dashed line is the true effect of keeping the bonus on against keeping it off. The current-period-only regression is biased toward zero as a whole; the washout regression and the regression with a lag are centered on the truth; the Horvitz-Thompson estimator is centered on the truth too, but much more dispersed." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 590 316" role="img" aria-label="Four estimators in the courier-bonus experiment. The box plots are the distributions of the estimates over 1,000 random switching schedules (the draws beyond the whiskers, 9 or 10 for each estimator, are not shown), the dots are the estimates on the registered schedule, and the dashed line is the true effect of keeping the bonus on against keeping it off. The current-period-only regression is biased toward zero as a whole; the washout regression and the regression with a lag are centered on the truth; the Horvitz-Thompson estimator is centered on the truth too, but much more dispersed." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <defs>
 <g>
 <g id="g5_glyph-0-0">
@@ -4458,7 +4492,8 @@ optimal schedule for <span class="math inline">\kappa=1</span>.</p>
 </svg>
 <figcaption aria-hidden="true">Four estimators in the courier-bonus
 experiment. The box plots are the distributions of the estimates over
-1,000 random switching schedules, the dots are the estimates on the
+1,000 random switching schedules (the draws beyond the whiskers, 9 or 10
+for each estimator, are not shown), the dots are the estimates on the
 registered schedule, and the dashed line is the true effect of keeping
 the bonus on against keeping it off. The current-period-only regression
 is biased toward zero as a whole; the washout regression and the
@@ -4572,7 +4607,7 @@ indirect, total, and overall effects.</li>
 estimation.</li>
 <li>Holtz et al. (2025). A direct meta-experiment of individual versus
 cluster designs in a marketplace.</li>
-<li>Bojinov, Simchi-Levi, and Zhao (2023). Switchback design, carryover,
+<li>Bojinov, Simchi-Levi and Zhao (2023). Switchback design, carryover,
 and inference; Section 3.5 of this chapter.</li>
 </ul>
 <p>Further reading:</p>

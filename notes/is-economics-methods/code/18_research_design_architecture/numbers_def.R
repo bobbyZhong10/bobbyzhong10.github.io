@@ -82,7 +82,7 @@ collect_numbers16 <- function(dir = ".") {
   for (f in c("est", "se", "lo", "hi")) put(paste0("obs_wonly_", f), an$contrast_weighting_only[[f]])
   put("obs_wonly_error_in_se", (an$contrast_weighting_only$est - tr$obs$att) / an$contrast_weighting_only$se)
   put("obs_ratio_se_wonly_to_planned", an$contrast_weighting_only$se / an$planned$se)
-  # the block's DGP parameters (design_fns.R) that the text may quote
+  # the block's DGP parameters (04_obs_dgp.R) that the text may quote
   P <- tr$obs$par
   put("obs_dgp_tau_const", P$tau[["const"]]); put("obs_dgp_tau_sales", P$tau[["sales"]]); put("obs_dgp_tau_growth", P$tau[["growth"]])
   put("obs_dgp_y0_sales", P$y0[["sales"]]); put("obs_dgp_sales_median", P$sales_median)

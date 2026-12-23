@@ -22,8 +22,9 @@
 #                                      sqrt(df - 1) (0 when alpha = 0); g = f_q - f_crit;
 #                                      RV = (sqrt(g^4 + 4 g^2) - g^2) / 2 for g > 0, else 0; and
 #                                      (f_q^2 - f_crit^2) / (1 + f_q^2) when g > 0 and f_q > 1 / f_crit
-#                                      (sensemakr's "extreme" case, where the confounder would need to
-#                                      explain all of the outcome). alpha = 0 here is sensemakr's alpha = 1.
+#                                      (sensemakr's "extreme" case: a stronger outcome side shrinks the
+#                                      standard error by more than it adds bias, so the most damaging
+#                                      outcome-side strength lies below RV). alpha = 0 here is sensemakr's alpha = 1.
 #   bias_bound(r2yz, r2dz, se, df)     |bias| = se * sqrt(df) * sqrt(r2yz * r2dz / (1 - r2dz))
 #   adj_se(r2yz, r2dz, se, df)         se of the adjusted estimate: se * sqrt((1 - r2yz)/(1 - r2dz)) *
 #                                      sqrt(df / (df - 1)) (as sensemakr::adjusted_se)

@@ -171,7 +171,7 @@ signal you are looking for is drowned in enormous user-level noise.</p>
 <p>The true effect of the new checkout page is to lift revenue by 2%,
 that is, to add 0.10 on a baseline of 5. This is a genuine,
 worth-shipping improvement. The team runs the experiment at a size that
-sounds perfectly reasonable: 15000 users per arm, treatment on the new
+sounds perfectly reasonable: 15,000 users per arm, treatment on the new
 page, control on the old, for two weeks.</p>
 </div>
 <p>The experiment finishes and the team runs the most standard analysis:
@@ -189,7 +189,7 @@ things go wrong? Not in identification, since random assignment was
 perfect. Not in the analysis, since the <span
 class="math inline">t</span> test was done correctly. The fault is that
 the experiment was doomed from the start never to see what it was
-looking for. With 15000 per arm and noise this large, the experiment’s
+looking for. With 15,000 per arm and noise this large, the experiment’s
 MDE at 80% power is 0.194, a 3.9% lift, nearly twice the true effect.
 The real 2% effect sits well below that threshold, and the experiment’s
 power against it is only 0.303. In other words, even if the effect is
@@ -202,10 +202,10 @@ against: reading the null result of an underpowered experiment as
 evidence of “no effect.” <span class="math inline">p = 0.392</span> does
 not say the redesign is useless, it says the experiment was too small to
 see clearly. To detect the true 2% effect at 80% power, each arm needs
-about 56500 users, nearly four times the actual investment. Section 3
+about 56,500 users, nearly four times the actual investment. Section 3
 will derive the formulas for MDE and sample size so that this kind of
 accident can be computed away before the experiment even starts. Section
-6 will show that this same 15000-user dataset, once run through the
+6 will show that this same 15,000-user dataset, once run through the
 CUPED of Section 3.2, has its noise cut in half, letting the missed
 effect reappear.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The Economic Model and
@@ -335,8 +335,8 @@ smallest effect detectable with that power, the MDE:</p>
 class="math inline">= 0.80</span>, we have <span
 class="math inline">z_{1 - \alpha/2} + z_{1 - \beta} = 1.96 + 0.84 =
 2.80</span>. In Section 1, <span class="math inline">\sigma = 6</span>
-and <span class="math inline">n = 15000</span>, so SE <span
-class="math inline">= 6\sqrt{2/15000} = 0.0693</span> and MDE <span
+and <span class="math inline">n = 15{,}000</span>, so SE <span
+class="math inline">= 6\sqrt{2/15{,}000} = 0.0693</span> and MDE <span
 class="math inline">= 2.80 \times 0.0693 = 0.194</span>, exactly the
 Section 1 MDE that is nearly twice the true effect. Turning it around,
 replace the MDE with the effect <span class="math inline">\tau</span>
@@ -345,7 +345,7 @@ you actually care about and solve for the required sample size:</p>
 z_{1 - \beta})^2}{\tau^2}.</span></p>
 <p>To detect Lumen’s <span class="math inline">\tau = 0.10</span>, plug
 <span class="math inline">\sigma \approx 6</span> into this, and each
-arm needs about 56500, nearly four times the actual investment. This
+arm needs about 56,500, nearly four times the actual investment. This
 formula should be run once at the design stage, because it turns “is
 this experiment worth running” into a question that can be answered
 before the experiment starts.</p>
@@ -392,10 +392,12 @@ mean unchanged). Two properties make it work. First, unbiasedness is
 untouched: because random assignment guarantees that <span
 class="math inline">X</span> has the same distribution in both arms,
 <span class="math inline">\mathbb{E}[X - \bar X]</span> is zero in each,
-so the difference-in-means computed on <span
-class="math inline">Y^{cv}</span> still estimates <span
-class="math inline">\tau</span> without bias. Second, a chunk of
-variance is cut away:</p>
+so for a given <span class="math inline">\theta</span> the
+difference-in-means computed on <span class="math inline">Y^{cv}</span>
+still estimates <span class="math inline">\tau</span> without bias
+(estimating <span class="math inline">\theta</span> from the same data
+adds only a bias of order <span class="math inline">1/N</span>, as
+Section 3.8 explains). Second, a chunk of variance is cut away:</p>
 <p><span class="math display">\text{Var}(Y^{cv}) = \text{Var}(Y)\,(1 -
 \rho^2), \qquad \rho = \text{corr}(Y, X).</span></p>
 <p>The fraction of variance removed is exactly <span
@@ -407,14 +409,15 @@ variance drops to <span class="math inline">1 - \rho^2 \approx
 0.51</span> times the original. Because sample size and variance enter
 the MDE formula equivalently, halving the variance is like doubling the
 sample for free: to reach the same power with CUPED you need only about
-29000 per arm rather than about 56500, nearly a halving.</p>
+29,000 per arm rather than about 56,500, nearly a halving.</p>
 <div class="intuition">
 <p>CUPED is really something everyone has known for a long time,
 regression adjustment, which statisticians call ANCOVA. Regress <span
 class="math inline">Y</span> jointly on the treatment indicator <span
 class="math inline">D</span> and the pre-experiment covariate <span
 class="math inline">X</span>, and the coefficient on <span
-class="math inline">D</span> is the CUPED estimate. Adding <span
+class="math inline">D</span> is the CUPED estimate up to a term of order
+<span class="math inline">1/N</span> (Section 3.8). Adding <span
 class="math inline">X</span> absorbs the predictable part of the
 outcome’s variation, so the coefficient on <span
 class="math inline">D</span> is estimated more precisely. Put
@@ -434,7 +437,7 @@ subtracts part of the treatment effect too, biasing the estimate toward
 zero. This is the same mistake as the bad control of Chapter 21. Safe
 covariates can come only from the world before the experiment started,
 the world the treatment has not yet touched. Section 6 will show that
-the same 15000-user data that gave <span class="math inline">p =
+the same 15,000-user data that gave <span class="math inline">p =
 0.392</span>, once adjusted by CUPED, has its <span
 class="math inline">p</span> fall to 0.032, so the missed effect
 reappears, all without recruiting a single extra user. A second
@@ -532,8 +535,8 @@ peeking: the more tests you run, the higher the chance at least one is
 significant by accident, and the family-wise error rate (FWER, the
 overall type I error of a family of tests) balloons with the number of
 tests. Testing 20 metrics that are all truly null, the chance at least
-one is significant at the 0.05 level is close to <span
-class="math inline">1 - 0.95^{20} \approx 0.64</span>.</p>
+one is significant at the 0.05 level is <span class="math inline">1 -
+0.95^{20} \approx 0.64</span> if the tests are independent.</p>
 <p>The remedy comes in two kinds, depending on what you fear. If you
 must control the FWER (not a single false positive can be tolerated, as
 in a ship decision), the Bonferroni correction lowers each test’s
@@ -594,9 +597,10 @@ experiment only experienced the mild congestion of a half rollout.</p>
 <p>The insidiousness of interference is that it does not violate
 randomization, the random assignment is still perfect, the <span
 class="math inline">p</span> value is still pretty, yet SUTVA has
-quietly broken underneath. No statistical test can find it, because it
-is not a sampling problem but an estimand problem: you have precisely
-estimated a quantity you did not want. Judging whether you are
+quietly broken underneath. Comparing the two arms of a user-level
+experiment cannot by itself reveal the interference, because
+interference is not a sampling problem but an estimand problem: you have
+precisely estimated a quantity you did not want. Judging whether you are
 contaminated by interference relies on economic judgment about the
 mechanism through which treatment propagates. Shared capacity, shared
 inventory, shared attention budget, social-network spillovers,
@@ -1028,15 +1032,16 @@ far from one half, and adjustment without interactions can be worse than
 no adjustment at all. With a single covariate, a necessary condition for
 this to happen is that more than three quarters of the users are in the
 same arm, or that the covariance of the covariate with the individual
-effects exceeds its covariance with <span class="math inline">\pi Y_i(1)
-+ (1 - \pi)Y_i(0)</span> (see Lin 2013, p. 304, summarizing Freedman
-2008); under such a design the Lin estimator is still asymptotically no
-worse than the difference-in-means. So when a holdout experiment is
-adjusted, adding interaction terms is the safer default. The CUPAC of
-Section 4.2 uses a machine-learning prediction as the covariate; as long
-as the prediction model is trained only on pre-experiment data, the
-prediction is a fixed covariate, and Theorem 2 applies just the
-same.</p>
+effects exceeds, in absolute value, its covariance with <span
+class="math inline">\pi Y_i(1) + (1 - \pi)Y_i(0)</span> (see Lin 2013,
+p. 304, summarizing Freedman 2008; the paper says only “larger,” and the
+absolute value is added here); under such a design the Lin estimator is
+still asymptotically no worse than the difference-in-means. So when a
+holdout experiment is adjusted, adding interaction terms is the safer
+default. The CUPAC of Section 4.2 uses a machine-learning prediction as
+the covariate; as long as the prediction model is trained only on
+pre-experiment data, the prediction is a fixed covariate, and Theorem 2
+applies just the same.</p>
 <p>Rerandomization and regression adjustment address the same problem: a
 particular assignment that happens to be unbalanced. Rerandomization
 excludes such assignments before the experiment starts, and regression
@@ -1138,9 +1143,9 @@ pre-experiment information to cut variance, equivalent to doubling the
 sample for free. Peeking inflates false positives along time and
 multiple testing along metrics, and the sequential always-valid methods
 and the FWER/FDR corrections remedy them respectively, at the cost of
-power. The interference of SUTVA makes the user-level A/B precisely
-estimate the wrong quantity, and cluster and switchback cage the
-interference with a different randomization granularity, trading
+power. Interference, which violates SUTVA, makes the user-level A/B
+precisely estimate the wrong quantity, and cluster and switchback cage
+the interference with a different randomization granularity, trading
 variance for unbiasedness.</p>
 <p>Sections 3.7 to 3.9 add assignment and the analysis plan: the
 assignment mechanism determines the distribution of <span
@@ -1176,7 +1181,7 @@ class="math inline">\sigma</span> from historical data that extreme
 values do not blow up the variance, which is precisely why the CUPED of
 the next section is worth doing. Conversely, if the sample size is
 constrained by traffic and cannot be freely enlarged, plug it into the
-MDE formula to get “the largest effect this experiment can reliably
+MDE formula to get “the smallest effect this experiment can reliably
 see,” and use that to judge whether it is worth running, rather than
 running an experiment doomed to see nothing.</p>
 <h3 id="implementing-cuped">4.2 Implementing CUPED</h3>
@@ -1189,15 +1194,17 @@ class="math inline">\theta = \text{Cov}(Y, X) / \text{Var}(X)</span> on
 the pooled sample. Second, construct <span class="math inline">Y^{cv} =
 Y - \theta(X - \bar X)</span>, then do the usual difference-in-means and
 <span class="math inline">t</span> test on <span
-class="math inline">Y^{cv}</span>. Equivalently, regress <span
+class="math inline">Y^{cv}</span>. Equivalently, up to a difference of
+order <span class="math inline">1/N</span>, regress <span
 class="math inline">Y</span> directly on <span
 class="math inline">D</span> and <span class="math inline">X</span> by
-OLS and read the coefficient on <span class="math inline">D</span>, and
-this ANCOVA form also hands you the correct standard error. Two
-practical notes: <span class="math inline">X</span> can only take a
-pre-experiment value (the red line of Section 3.2), and you may use
-several pre-experiment covariates, or even use machine learning to
-combine them into a single predicted value <span
+OLS and read the coefficient on <span class="math inline">D</span>. This
+ANCOVA form needs the sandwich (Huber-White) standard error, because, as
+Section 3.8 explains, the conventional OLS standard error is in general
+inconsistent. Two practical notes: <span class="math inline">X</span>
+can only take a pre-experiment value (the red line of Section 3.2), and
+you may use several pre-experiment covariates, or even use machine
+learning to combine them into a single predicted value <span
 class="math inline">\hat Y</span> and then treat that as <span
 class="math inline">X</span> (this is the generalization of CUPED,
 called CUPAC), and the stronger the correlation, the more variance is
@@ -1228,9 +1235,11 @@ power, while Pocock uses one (stricter) threshold at every checkpoint,
 suiting cases that want to stop as early as possible. Both have mature
 implementations (such as gsDesign), and in practice you choose by the
 checking frequency the business can tolerate and its preference for
-early stopping. The core is that the checkpoints and the <span
-class="math inline">\alpha</span> allocation must be fixed before the
-experiment starts, and cannot be added as you go.</p>
+early stopping. The core is that the design choices must be fixed before
+the experiment starts and cannot be changed as you go: the prior
+variance for mSPRT, the checkpoints and the <span
+class="math inline">\alpha</span> allocation for the group-sequential
+route.</p>
 <h3 id="estimating-switchback-and-cluster">4.4 Estimating Switchback and
 Cluster</h3>
 <p>The estimation of interference-robust designs turns on the variance,
@@ -1274,13 +1283,16 @@ effect you care about, the outcome standard deviation, the test level
 and target power), plug them into the formula for the sample size or
 MDE. CUPED needs only one pre-experiment covariate and a single
 residualization, equivalent to running ANCOVA on <span
-class="math inline">D</span> and <span class="math inline">X</span>.
-Sequential testing uses mSPRT or group-sequential boundaries to hold the
-level while allowing stopping partway, and the checkpoints must be fixed
-before the experiment starts. The difficulty of interference-robust
-designs lies entirely in the variance, cluster must cluster to the
-market level and switchback must be robust to time autocorrelation, both
-trading the number of independent units for unbiasedness.</p>
+class="math inline">D</span> and <span class="math inline">X</span> up
+to a term of order <span class="math inline">1/N</span>. Sequential
+testing uses mSPRT or group-sequential boundaries to hold the level
+while allowing stopping partway, and the prior variance (mSPRT) or the
+checkpoints and the <span class="math inline">\alpha</span> allocation
+(group-sequential) must be fixed before the experiment starts. The
+difficulty of interference-robust designs lies entirely in the variance,
+cluster must cluster to the market level and switchback must be robust
+to time autocorrelation, both trading the number of independent units
+for unbiasedness.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in three papers: one that shows how noise pushes a very
@@ -1357,8 +1369,11 @@ pre-experiment value of the same metric), construct <span
 class="math inline">Y^{cv} = Y - \theta(X - \bar X)</span> with <span
 class="math inline">\theta</span> chosen to minimize variance. Because
 random assignment guarantees <span class="math inline">X</span> has the
-same distribution in both arms, the adjustment introduces no bias, yet
-the variance shrinks by a factor of <span class="math inline">1 -
+same distribution in both arms, the adjustment introduces no bias for a
+given <span class="math inline">\theta</span> (estimating <span
+class="math inline">\theta</span> from the same data adds only a bias of
+order <span class="math inline">1/N</span>, see Section 3.8), yet the
+variance shrinks by a factor of <span class="math inline">1 -
 \rho^2</span>. The paper also discusses generalizations using multiple
 covariates and stratification.</p>
 <p>Data: real A/B tests on Microsoft’s Bing search engine’s large-scale
@@ -1379,9 +1394,10 @@ bias.</p>
 </div>
 <p>This paper carries through the road of “lowering <span
 class="math inline">\sigma^2</span>” from Section 2, and its beauty is
-that without recruiting a single extra user and without changing
-unbiasedness, it doubles the experiment’s sensitivity just by using a
-pre-experiment record that was sitting in the database all along.</p>
+that without recruiting a single extra user, and at the cost of a bias
+of order only <span class="math inline">1/N</span>, it doubles the
+experiment’s sensitivity just by using a pre-experiment record that was
+sitting in the database all along.</p>
 <h3 id="interference-in-marketplace-experiments">5.3 Interference in
 Marketplace Experiments</h3>
 <div class="case">
@@ -1461,14 +1477,14 @@ correlate at about 0.70; treatment adds 0.10 to revenue.</p>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  Y1 <span class="ot">&lt;-</span> Y0 <span class="sc">+</span> <span class="fl">0.10</span>                        <span class="co"># treated potential (2% lift)</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">X =</span> X, <span class="at">Y0 =</span> Y0, <span class="at">Y1 =</span> Y1)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<p>First reproduce the opening. With 15000 users per arm, random
+<p>First reproduce the opening. With 15,000 users per arm, random
 assignment, and a difference-in-means <span class="math inline">t</span>
 test: the difference is 0.059, the standard error 0.069, <span
 class="math inline">t = 0.86</span>, <span class="math inline">p =
 0.392</span>, not significant. Yet the true effect is 0.10. This
-design’s 80%-power MDE at <span class="math inline">n = 15000</span> is
-0.194 (a 3.9% lift), and its power against the true 2% effect is only
-0.303, and verifying by 2000 simulation repetitions, the measured
+design’s 80%-power MDE at <span class="math inline">n = 15{,}000</span>
+is 0.194 (a 3.9% lift), and its power against the true 2% effect is only
+0.303, and verifying by 2,000 simulation repetitions, the measured
 rejection rate is 0.306, in agreement with the theory. The null result
 is not no effect, it is an experiment too small.</p>
 <h3 id="power-and-sample-size">6.2 Power and Sample Size</h3>
@@ -1476,7 +1492,7 @@ is not no effect, it is an experiment too small.</p>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>mde <span class="ot">&lt;-</span> (za <span class="sc">+</span> zb) <span class="sc">*</span> sigma <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">/</span> <span class="dv">15000</span>)              <span class="co"># 0.194</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>n80 <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> (za <span class="sc">+</span> zb)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> delta<span class="sc">^</span><span class="dv">2</span>              <span class="co"># ~56500</span></span></code></pre></div>
 <p>To detect the true 0.10 effect with 80% power, each arm needs about
-56500 users, nearly four times the actual investment. Power climbs with
+56,500 users, nearly four times the actual investment. Power climbs with
 sample size as follows:</p>
 <div class="table-scroll">
 <table>
@@ -1488,35 +1504,35 @@ sample size as follows:</p>
 </thead>
 <tbody>
 <tr>
-<td>5000</td>
+<td>5,000</td>
 <td>0.13</td>
 </tr>
 <tr>
-<td>10000</td>
+<td>10,000</td>
 <td>0.22</td>
 </tr>
 <tr>
-<td>15000</td>
+<td>15,000</td>
 <td>0.30</td>
 </tr>
 <tr>
-<td>25000</td>
+<td>25,000</td>
 <td>0.46</td>
 </tr>
 <tr>
-<td>40000</td>
+<td>40,000</td>
 <td>0.65</td>
 </tr>
 <tr>
-<td>56500</td>
+<td>56,500</td>
 <td>0.80</td>
 </tr>
 <tr>
-<td>80000</td>
+<td>80,000</td>
 <td>0.92</td>
 </tr>
 <tr>
-<td>120000</td>
+<td>120,000</td>
 <td>0.98</td>
 </tr>
 </tbody>
@@ -1530,7 +1546,7 @@ class="math inline">\sqrt{n}</span>; equivalently, the MDE falls as
 pushes the incentive toward the variance reduction of the next
 section.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 331.20' role="img" aria-label="Power to detect the true 2% effect as a function of per-arm sample size. The orange line is the naive difference-in-means, the blue line is after CUPED adjustment, and the dashed line is 80% power. The opening 15000-user experiment (orange dot) has only 30% power; CUPED shifts the whole curve left, nearly halving the sample needed for the same power." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 331.20' role="img" aria-label="Power to detect the true 2% effect as a function of per-arm sample size. The orange line is the naive difference-in-means, the blue line is after CUPED adjustment, and the dashed line is 80% power. The opening 15,000-user experiment (orange dot) has only 30% power; CUPED shifts the whole curve left, nearly halving the sample needed for the same power." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1841,9 +1857,9 @@ section.</p>
 <figcaption aria-hidden="true">Power to detect the true 2% effect as a
 function of per-arm sample size. The orange line is the naive
 difference-in-means, the blue line is after CUPED adjustment, and the
-dashed line is 80% power. The opening 15000-user experiment (orange dot)
-has only 30% power; CUPED shifts the whole curve left, nearly halving
-the sample needed for the same power.</figcaption>
+dashed line is 80% power. The opening 15,000-user experiment (orange
+dot) has only 30% power; CUPED shifts the whole curve left, nearly
+halving the sample needed for the same power.</figcaption>
 </figure>
 <h3 id="cuped-cutting-the-noise-in-half">6.3 CUPED: Cutting the Noise in
 Half</h3>
@@ -1857,19 +1873,20 @@ adjusted estimator drops to 0.526 times the original (the empirical
 variance-retention ratio), agreeing with <span class="math inline">1 -
 \rho^2 = 0.513</span> computed from the correlation in a large simulated
 sample, so about 47% of the variance is cut. Back to the opening
-15000-user data: before adjustment <span class="math inline">p =
+15,000-user data: before adjustment <span class="math inline">p =
 0.392</span>, after adjustment the estimate is 0.107 with standard error
 0.050, <span class="math inline">t = 2.14</span>, <span
 class="math inline">p = 0.032</span>; the same data, the same
 experiment, and CUPED makes the missed effect significant. This is a
 demonstration with a known truth; in practice CUPED and its covariate
 must be fixed before the outcome is seen, as Section 3.2 says, not
-swapped in after a null has come in. The adjustment introduces no bias,
-and in simulation the bias of the CUPED estimate is 0.0009, negligible.
-The gain in sensitivity is real: at <span class="math inline">n =
-15000</span>, in a separate simulation that applies both tests to the
+swapped in after a null has come in. The adjustment introduces at most a
+bias of order <span class="math inline">1/N</span> (Section 3.8), and in
+simulation the bias of the CUPED estimate is 0.0009, negligible. The
+gain in sensitivity is real: at <span class="math inline">n =
+15{,}000</span>, in a separate simulation that applies both tests to the
 same draws, the power rises from 0.305 to 0.502, and the sample needed
-for 80% power falls from about 56500 to about 29000, nearly a halving,
+for 80% power falls from about 56,500 to about 29,000, nearly a halving,
 without recruiting a single extra user.</p>
 <h3 id="peeking-and-the-always-valid-test">6.4 Peeking and the
 Always-Valid Test</h3>
@@ -1882,11 +1899,11 @@ looks 0.193, all 14 looks 0.213. A redesign with no effect, allowed to
 be peeked at daily, has better than a one-in-five chance of being
 “found.” Switching to mSPRT, monitoring the same 14 times continuously,
 the type I error is only 0.007, comfortably below 0.05. The cost is
-power. In this simulation each arm ends at 40000 users, with 14 equally
+power. In this simulation each arm ends at 40,000 users, with 14 equally
 spaced looks and prior variance <span
 class="math inline">\sigma_{\mathrm{mix}}^2 = 0.01</span>. Against the
 true 2% effect, mSPRT’s power is 0.312, below the fixed-sample test’s
-0.654 at the same terminal size (the 40000 row of the table in Section
+0.654 at the same terminal size (the 40,000 row of the table in Section
 6.2), and this conservatism is precisely the price of “stop anytime,”
 especially sharp for a small effect like this one that can only be seen
 once the full sample is collected.</p>
@@ -2106,7 +2123,7 @@ intervals, trading variance for unbiasedness.</figcaption>
 </figure>
 <p>The walkthrough of this section can be summarized as follows: on one
 and the same platform, randomization is perfect throughout, and the
-opening 15000-user experiment, being underpowered, misreports the true
+opening 15,000-user experiment, being underpowered, misreports the true
 2% effect as null; a power analysis could compute this before the
 experiment starts, CUPED uses pre-experiment data to halve the noise and
 make the effect significant on the same data, the sequential mSPRT holds
@@ -2126,8 +2143,8 @@ and the effect is additive and equal to 0.30. The scripts
 <code>07_rerand.R</code> to <code>10_ri_strat.R</code> do all the Monte
 Carlo work and store the results in <code>res_*.rds</code>; the blocks
 below start from the stored files. The assignment step reads only
-<code>lumen_design.rds</code>, and the design scripts never open the
-outcome file.</p>
+<code>lumen_design.rds</code>: the design stage of
+<code>07_rerand.R</code> does not open the outcome file.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;added_fns.R&quot;</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>rule <span class="ot">&lt;-</span> <span class="fu">lumen_design_rule</span>(<span class="st">&quot;.&quot;</span>)                             <span class="co"># reads lumen_design.rds only: K = 4, pi_a = 0.10</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">rerandomize</span>(rule<span class="sc">$</span>X, rule<span class="sc">$</span>n1, rule<span class="sc">$</span>a, <span class="at">seed =</span> <span class="dv">253002</span>)    <span class="co"># first complete randomization with MD &lt;= a</span></span>
@@ -2147,25 +2164,26 @@ outcome file.</p>
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">cover_ri_cr =</span> r<span class="sc">$</span>cover<span class="sc">$</span>ri_cr_rate), <span class="dv">4</span>)</span></code></pre></div>
 <p>The acceptance threshold <span class="math inline">a = 1.06</span>
 corresponds to <span class="math inline">\pi_a = 0.10</span>, with <span
-class="math inline">v_a = 0.169</span>; the registered assignment was
-accepted at the first draw, with <span class="math inline">\mathrm{MD} =
-0.761</span>. Of the candidate assignments drawn in 2,000
-rerandomizations, a share of 0.0984 was accepted (Monte Carlo SE 0.002);
-the variance of the four covariate mean differences fell to 0.168 times
-its value under complete randomization (0.002), and the variance of the
-estimate to 0.488 times (0.015), against predictions of 0.169 and 0.497
-from Theorem 1. The difference in inference is larger: the usual Neyman
-95% interval covers the truth in a share of 0.9955 of the assignments,
-and the Neyman standard error is 1.43 times the true sampling standard
-deviation; when the reference assignments are redrawn under the same
-acceptance rule, the randomization interval covers at a rate of 0.9585
-(Monte Carlo SE 0.007), and its average width is 0.721 times that of the
-Neyman interval (0.013); if the reference assignments are drawn by
-complete randomization instead, coverage goes back up to 0.996. The
-registered experiment’s estimate is 0.289: the Neyman interval [-0.090,
-0.667] covers zero, while the interval under the acceptance rule,
-[0.017, 0.562], does not; with three other sets of reference
-assignments, the lower endpoint lies between 0.017 and 0.030.</p>
+class="math inline">v_a = 0.169</span>; the assignment drawn in the code
+above (seed 253002) was accepted at the first draw, with <span
+class="math inline">\mathrm{MD} = 0.761</span>. Of the candidate
+assignments drawn in 2,000 rerandomizations, a share of 0.0984 was
+accepted (Monte Carlo SE 0.002); the variance of the four covariate mean
+differences fell to 0.168 times its value under complete randomization
+(0.002), and the variance of the estimate to 0.488 times (0.015),
+against predictions of 0.169 and 0.497 from Theorem 1. The difference in
+inference is larger: the usual Neyman 95% interval covers the truth in a
+share of 0.9955 of the assignments, and the Neyman standard error is
+1.43 times the true sampling standard deviation; when the reference
+assignments are redrawn under the same acceptance rule, the
+randomization interval covers at a rate of 0.9585 (Monte Carlo SE
+0.007), and its average width is 0.721 times that of the Neyman interval
+(0.013); if the reference assignments are drawn by complete
+randomization instead, coverage goes back up to 0.996. The estimate
+under this assignment is 0.289: the Neyman interval [-0.090, 0.667]
+covers zero, while the interval under the acceptance rule, [0.017,
+0.562], does not; with three other sets of reference assignments, the
+lower endpoint lies between 0.017 and 0.030.</p>
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 540 316" role="img" aria-label="The distribution of the difference in means in the new Lumen experiment over 2,000 complete randomizations (gray) and 2,000 rerandomizations (blue, \mathrm{MD} \leq 1.06, \pi_a = 0.10, written M and p_a in the legend). The solid dark blue line is the true effect of 0.30; the red dashed lines are drawn one Neyman 95% interval half-width on either side of the true effect, and the dark blue dotted lines one half-width of the randomization interval under the same acceptance rule on either side. Rerandomization narrows the distribution, and the Neyman interval does not narrow with it." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <defs>
@@ -2874,12 +2892,12 @@ it.</figcaption>
 with only 100 accounts and two covariates, in which the first covariate
 of one account is 24.4 times the median, so that the mean differences
 are far from normal: the acceptance rate is only 0.0189 (nominally
-0.10), and the variance of this covariate falls only to 0.0876 times its
-value under complete randomization (Monte Carlo SE 0.0013), whereas
-<span class="math inline">v_a = 0.0518</span>. Randomization inference
-under the same acceptance rule does not rely on the normal
-approximation, and its coverage is still 0.9535 (Monte Carlo SE
-0.007).</p>
+0.10), and the variance of the mean difference in this covariate falls
+only to 0.0876 times its value under complete randomization (Monte Carlo
+SE 0.0013), whereas <span class="math inline">v_a = 0.0518</span>.
+Randomization inference under the same acceptance rule does not rely on
+the normal approximation, and its coverage is still 0.9535 (Monte Carlo
+SE 0.007).</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;lumen_design.rds&quot;</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">253011</span>); w <span class="ot">&lt;-</span> <span class="fu">integer</span>(rule<span class="sc">$</span>n); w[<span class="fu">sample.int</span>(rule<span class="sc">$</span>n, rule<span class="sc">$</span>n1)] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="dt">L</span>   <span class="co"># one complete randomization</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>yw <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(w <span class="sc">==</span> <span class="dv">1</span><span class="dt">L</span>, out<span class="sc">$</span>y1, out<span class="sc">$</span>y0)</span>
@@ -2902,13 +2920,13 @@ complete randomization gives 0.545 times (0.016); the Lin estimator
 using only pre-experiment revenue gives 0.555 times (0.017), and CUPED
 also 0.555 times (0.017); the Lin estimator using the four covariates
 plus the segment dummies gives 0.406 times (0.014). The 95% intervals of
-all six approaches cover at rates between 0.940 and 0.950. The variances
-of the Lin estimator and CUPED differ by only <span
-class="math inline">2.35 \times 10^{-4}</span> of the unadjusted
-variance, for the reason given in Section 3.8. In a single complete
-randomization, the unadjusted estimate is 0.264 (standard error 0.193),
-and the Lin estimator and CUPED both give 0.331 (standard error
-0.140).</p>
+these five approaches and of the unadjusted difference in means cover at
+rates between 0.940 and 0.950. The variances of the Lin estimator and
+CUPED differ by only <span class="math inline">2.35 \times
+10^{-4}</span> of the unadjusted variance, for the reason given in
+Section 3.8. In a single complete randomization, the unadjusted estimate
+is 0.264 (standard error 0.193), and the Lin estimator and CUPED both
+give 0.331 (standard error 0.140).</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>nc <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_noncompliance.rds&quot;</span>)                      <span class="co"># 1,000 samples of 20,000 users (09_noncompliance.R)</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n =</span> nc<span class="sc">$</span>n, <span class="at">R =</span> nc<span class="sc">$</span>mc<span class="sc">$</span>R)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>nc<span class="sc">$</span>params<span class="sc">$</span>complier_share</span>
@@ -2965,19 +2983,20 @@ and does not depend on such a coincidence.</p>
 <p>The runs of this section can be summarized as follows: under the
 conditions of Theorem 1, rerandomization delivers the predicted variance
 reduction, and when the normality condition fails, both the acceptance
-rate and the variance reduction of the skewed covariate depart from the
-values the theorem gives; after rerandomization the usual Neyman
-interval is too wide, while randomization inference under the acceptance
-rule covers at close to the nominal level with narrower intervals;
-stratification and the various adjustments all remove nearly half of the
-variance or more, and the Lin estimator and CUPED differ negligibly when
-the arms are equal and the effect is additive; under noncompliance the
-Wald ratio lands near the complier effect, and the per-protocol and
-as-treated comparisons are biased upward in this setting, where
-high-value users claim more often; when the treated shares differ across
-strata, permutation across all users with the difference in means
-rejects in every one of the 200 placebo replications, while permutation
-within strata holds the test level.</p>
+rate and the variance reduction of the mean difference in the skewed
+covariate depart from the values the theorem gives; after
+rerandomization the usual Neyman interval is too wide, while
+randomization inference under the acceptance rule covers at close to the
+nominal level with narrower intervals; stratification and the various
+adjustments all remove nearly half of the variance or more, and the Lin
+estimator and CUPED differ negligibly when the arms are equal and the
+effect is additive; under noncompliance the Wald ratio lands near the
+complier effect, and the per-protocol and as-treated comparisons are
+biased upward in this setting, where high-value users claim more often;
+when the treated shares differ across strata, permutation across all
+users with the difference in means rejects in every one of the 200
+placebo replications, while permutation within strata holds the test
+level.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>Everything in the simulation is constructed, but real experiments
@@ -3020,10 +3039,11 @@ a full weekly cycle.</p>
 class="math inline">p</span> value, already detailed in Section 3.5.
 Here we add one diagnostic in practice: if you suspect interference from
 a shared resource like capacity or inventory, you can stratify the
-experiment by the treatment share (say using different treatment
-proportions in different cities) and see whether the effect estimate
-varies systematically with the treatment share; if it does, the
-interference is confirmed. The cure is still to change the design
+experiment by the treatment share (say by randomly assigning different
+treatment proportions to different cities, the two-stage design of
+Section 3.3 of Chapter 28) and see whether the effect estimate varies
+systematically with the treatment share; if it does, the variation is
+evidence of interference. The cure is still to change the design
 (cluster or switchback), not to do any after-the-fact correction on
 user-level data.</p>
 <p>The fifth kind is the confluence of multiple comparisons and
@@ -3049,29 +3069,30 @@ correct), check SRM, check the data pipeline, not to rush it into a ship
 report. The credibility of platform experiments is half in the design
 and half in this engineering discipline of staying skeptical of
 anomalous results.</p>
-<p>The failures above have nothing to do with the assignment mechanism;
-the design choices of Sections 3.7 to 3.9 bring two more. The first is
-to assign one way and infer another. After rerandomization, or after
-stratification with equal shares across strata, computing the Neyman
-standard error as if under complete randomization is too conservative on
-average, and effects that could have been detected are easily missed. In
-Section 6.6 the coverage of the Neyman interval after rerandomization is
-0.9955; after stratification the interval is likewise conservative, on
-the evidence of existing simulations, which Section 6.6 does not repeat
-(see Bruhn and McKenzie 2009, pp. 217-218); when the shares differ
-across strata, permuting across all users is not merely conservative but
-leads to wrong conclusions, and the rejection rate on the placebo
-outcome in Section 6.6 is 1.000. Nor is the conservatism guaranteed
-every time: on the same data, it is uncertain whether the version with
-or without stratum dummies gives the smaller p-value, so an analyst may
-try both and report the more significant one (see Bruhn and McKenzie
-2009, pp. 218-219). Worse is redrawing without a recorded rule, drawing
-again whenever the split looks unbalanced: afterward there is no way to
-reconstruct which assignments could have occurred, and randomization
-inference based on the design becomes impossible (p. 219 of the same
-paper). The response is to write the stratification variables, the
-acceptance threshold and the seed into the pre-analysis plan, and to
-analyze as designed.</p>
+<p>The failures above can occur under any of the assignment mechanisms
+of Section 3.7; the design choices of Sections 3.7 to 3.9 bring two
+more. The first is to assign one way and infer another. After
+rerandomization, or after stratification with equal shares across
+strata, computing the Neyman standard error as if under complete
+randomization is too conservative on average, and effects that could
+have been detected are easily missed. In Section 6.6 the coverage of the
+Neyman interval after rerandomization is 0.9955; after stratification
+the interval is likewise conservative, on the evidence of existing
+simulations, which Section 6.6 does not repeat (see Bruhn and McKenzie
+2009, pp. 217-218); when the shares differ across strata, permuting
+across all users with the difference in means as the statistic is not
+merely conservative but leads to wrong conclusions, and the rejection
+rate on the placebo outcome in Section 6.6 is 1.000. Nor is the
+conservatism guaranteed every time: on the same data, it is uncertain
+whether the version with or without stratum dummies gives the smaller
+p-value, so an analyst may try both and report the more significant one
+(see Bruhn and McKenzie 2009, pp. 218-219). Worse is redrawing without a
+recorded rule, drawing again whenever the split looks unbalanced:
+afterward there is no way to reconstruct which assignments could have
+occurred, and randomization inference based on the design becomes
+impossible (p. 219 of the same paper). The response is to write the
+stratification variables, the acceptance threshold and the seed into the
+pre-analysis plan, and to analyze as designed.</p>
 <p>The second is picking the regression adjustment after the fact. Which
 covariates to use, whether to add interactions, CUPED or the Lin
 estimator: each switch is one more test on the same data, and choosing
@@ -3142,8 +3163,9 @@ avoiding traps.</li>
 <li>Bakshy, Eckles and Bernstein (2014, WWW). Facebook’s experimentation
 infrastructure PlanOut, the design and execution of large-scale
 experiments.</li>
-<li>Morgan and Rubin (2012, The Annals of Statistics). The original
-rerandomization paper, and the source of Theorem 1 in Section 3.7.</li>
+<li>Morgan and Rubin (2012, The Annals of Statistics). The conditions
+under which rerandomization is valid and its theoretical properties, and
+the source of Theorem 1 in Section 3.7.</li>
 <li>Lin (2013, The Annals of Applied Statistics). A reply to Freedman’s
 critique of regression adjustment, and the source of Theorem 2 in
 Section 3.8.</li>

@@ -7,7 +7,7 @@
 # where selection on observables holds, the lagged-outcome placebo covers 0" is a 95% event in a
 # single sample, so the assertion sits on the Monte Carlo coverage of that interval (R = 2000,
 # band 0.95 +/- 4 binomial standard deviations); the single-sample result is registered
-# (fal_a_plac_I_covers0) and not asserted. Every other Part 1 assertion is a single-sample
+# (fal_a_plac1_covers0) and not asserted. Every other Part 1 assertion is a single-sample
 # statement whose margin the DGP puts at 7.8 standard deviations or more (thresholds.md).
 # Part 2 adds guards and further design-guaranteed statements; Part 3 the Monte Carlo
 # assertions. Thresholds and directions were fixed in thresholds.md before the first run.

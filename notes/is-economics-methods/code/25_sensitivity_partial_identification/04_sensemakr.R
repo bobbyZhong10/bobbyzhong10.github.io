@@ -9,7 +9,7 @@
 #   estimate to zero (alpha = 0) or its 95% interval to zero (RV_alpha, alpha = 0.05). It bounds
 #   equal strengths, not the strength of one variable on one side.
 #   Partial R2 of the treatment with the outcome, R2_{Y~D|X} = t^2 / (t^2 + df): the share of the
-#   outcome's residual variance a confounder must explain if it explains all of the treatment's.
+#   treatment's residual variance a confounder must explain if it explains all of the outcome's.
 #   Simulation truth (Nova's U is in the data): U's own partial R2 with treatment and outcome, the
 #   actual bias (naive minus oracle) and the bias formula at U's partial R2 values, which reproduce
 #   each other exactly (an identity of least squares).

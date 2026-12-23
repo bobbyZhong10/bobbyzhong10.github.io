@@ -938,8 +938,8 @@ class="math inline">D</span> and never touches the outcome (see Rubin
 class="math inline">B_i \in \{1, \ldots, N_{\mathrm{B}}\}</span>, where
 <span class="math inline">N_{\mathrm{B}}</span> is the number of strata;
 the stratum boundaries are equal-frequency quantiles of the adopters’
-<span class="math inline">\hat e(X_i)</span>. Stratum <span
-class="math inline">j</span> contains <span
+estimated propensity scores <span class="math inline">\hat
+e(X_i)</span>. Stratum <span class="math inline">j</span> contains <span
 class="math inline">N_{1j}</span> adopters and <span
 class="math inline">N_{0j}</span> non-adopters, and <span
 class="math inline">\bar Y_{D=1,j}</span> and <span
@@ -949,11 +949,12 @@ the adopters’ distribution across them:</p>
 <p><span class="math display">\hat\tau_{\mathrm{sub}}^{\text{ATT}} =
 \sum_{j=1}^{N_{\mathrm{B}}} \frac{N_{1j}}{N_1}\,\big(\bar Y_{D=1,j} -
 \bar Y_{D=0,j}\big),</span></p>
-<p>where <span class="math inline">N_1</span> is again the total number
-of adopters. With the weights replaced by each stratum’s share of the
+<p>where <span class="math inline">N_1</span> is the total number of
+adopters. With the weights replaced by each stratum’s share of the
 sample, <span class="math inline">N_j / N</span> (with <span
-class="math inline">N_j = N_{1j} + N_{0j}</span>), the estimator targets
-the ATE instead; estimating the ATE requires that both <span
+class="math inline">N_j = N_{1j} + N_{0j}</span> and <span
+class="math inline">N</span> the sample size), the estimator targets the
+ATE instead; estimating the ATE requires that both <span
 class="math inline">Y(0)</span> and <span
 class="math inline">Y(1)</span> be balanced between the two groups
 within each stratum. The following theorem answers how much bias
@@ -1129,7 +1130,8 @@ class="math inline">\hat\beta</span> is no longer a clean ATE or ATT but
 (when <span class="math inline">X</span> is saturated or <span
 class="math inline">e(X)</span> is linear in <span
 class="math inline">X</span>) a weighted average whose weights are the
-variances of the treatment probabilities, weights that pile onto units
+conditional variances of treatment status, <span
+class="math inline">e(X)(1 - e(X))</span>, weights that pile onto units
 with propensity near 1/2, with no policy interpretation. In Northwind,
 the <span class="math inline">D</span> coefficient of this additive OLS
 is 0.184, which actually lands near the ATE or even lower; it is not the
@@ -1519,7 +1521,7 @@ balance conditions rather than the first-order conditions of the
 likelihood. For the ATT the conditions are</p>
 <p><span class="math display">\frac{1}{N}\sum_{i=1}^{N} \Big\{ D_i
 X_i^{+} - \frac{e(X_i;\theta)}{1 - e(X_i;\theta)}\,(1 - D_i)\,X_i^{+}
-\Big\} = 0,</span></p>
+\Big\} = 0.</span></p>
 <p>Read it as follows: after weighting with the IPW weights for the ATT,
 the sum of <span class="math inline">X_i^{+}</span> over the control
 group equals the sum over the adopter group, and the row for the
@@ -1575,7 +1577,7 @@ distance of Section 4.3. Factor the sample covariance matrix of Section
 weight matrix:</p>
 <p><span class="math display">d_W(\mathbf{x}, \mathbf{y}) =
 \sqrt{(\mathbf{x} - \mathbf{y})\,(L^{-1})&#39;\,W\,L^{-1}\,(\mathbf{x} -
-\mathbf{y})&#39;},</span></p>
+\mathbf{y})&#39;}.</span></p>
 <p>With <span class="math inline">W = I</span> this is the Mahalanobis
 distance again; the diagonal elements of <span
 class="math inline">W</span> are the weights that the coordinates after
@@ -1667,7 +1669,9 @@ notion that “controlling for a few variables identifies the causal
 effect.” Dehejia-Wahba brought a ray of hope: they argued that after
 filtering to a subsample with good common support, propensity-score
 matching could pull the estimate back near the experimental benchmark
-(the NSW experimental effect on earnings is around 1,800 dollars).</p>
+(in the part of the NSW sample that Dehejia and Wahba use, the
+experimental effect on earnings is around 1,800 dollars; see Diamond and
+Sekhon 2013, p. 941).</p>
 <p>Limitations and aftermath: Smith and Todd (Journal of Econometrics
 2005) pointed out that Dehejia-Wahba’s success is quite sensitive to
 sample selection and specification, and swapping to a different
@@ -1736,9 +1740,11 @@ selection both papers warn about.</p>
 <h2 id="a-full-walkthrough-on-the-northwind-data">6 A Full Walkthrough
 on the Northwind Data</h2>
 <p>Now run the tools of Section 4 on Northwind from start to finish. The
-code below uses R 4.6.1 with the random seed fixed at 20260711, and
-every number quoted in the text comes from the actual run output of this
-code.</p>
+code below uses R 4.6.1. The data are generated with the random seed
+20260711, and later random steps set their own seeds. Every number
+quoted in the text comes from an actual run, but not every step is
+printed: the code for the bootstrap standard errors and for genetic
+matching, for example, is omitted.</p>
 <h3 id="the-data-generating-process">6.1 The Data-Generating
 Process</h3>
 <p>The design is as follows. The two data lines share the same
@@ -1859,14 +1865,14 @@ Overlap</h3>
 0.977]</span>. The figure below plots it as two densities by adoption
 status. The two distributions are clearly shifted apart, with adopters
 skewed to the right overall (higher adoption propensity), which is
-exactly selection at work; but the two supports overlap completely, with
-no mass piling up at 0 or 1, so overlap is benign and both matching and
-weighting have clean comparison objects. This overlap figure is a
-diagnostic you can and should draw, whereas the CIA it stands opposite
-to cannot draw any figure to vindicate itself, and this contrast is
-itself worth remembering.</p>
+exactly selection at work; but the two supports overlap almost
+completely, with no mass piling up at 0 or 1, so overlap is benign and
+both matching and weighting have clean comparison objects. This overlap
+figure is a diagnostic you can and should draw, whereas the CIA it
+stands opposite to cannot draw any figure to vindicate itself, and this
+contrast is itself worth remembering.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 518.40 316.80' role="img" aria-label="Propensity-score densities by adoption status, clearly shifted apart but with completely overlapping support." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 518.40 316.80' role="img" aria-label="Propensity-score densities by adoption status, clearly shifted apart but with almost completely overlapping support." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1939,7 +1945,7 @@ itself worth remembering.</p>
 </g>
 </svg>
 <figcaption aria-hidden="true">Propensity-score densities by adoption
-status, clearly shifted apart but with completely overlapping
+status, clearly shifted apart but with almost completely overlapping
 support.</figcaption>
 </figure>
 <h3 id="nearest-neighbor-matching-and-the-abadie-imbens-variance">6.5
@@ -2447,7 +2453,8 @@ deviation, so the matching variables are first transformed by the
 Cholesky factor and then passed to GenMatch; only then do the diagonal
 elements of <span class="math inline">W</span> weight the coordinates
 after the <span class="math inline">L^{-1}</span> transformation, as
-Section 4.7 describes. The search takes about twelve minutes, and its
+Section 4.7 describes. The main search takes about four minutes (about
+twelve together with the three further searches reported below), and its
 code is not shown. After the search the largest <span
 class="math inline">\lvert\mathrm{SMD}_k\rvert</span> is 0.008 (last
 column of the table above), against 0.037 for matching on the propensity
@@ -2485,11 +2492,11 @@ five-stratum estimate lies above the truth, in the same direction as the
 selection bias of the naive comparison, and the ten-stratum gap is
 smaller than the five-stratum one; by Theorem 1, the gap comes only from
 the residual imbalance in <span class="math inline">Y(0)</span> between
-the two groups within strata, concentrated mainly in the strata at the
-two ends. The range “between 0.22 and 0.25” in Section 1 and Section 6.7
-refers to the four adjustments of Sections 6.3 through 6.6; it does not
-include the coarse subclassification or CEM, which changes the
-estimand.</p>
+the two groups within strata; the part of the imbalance due to the
+covariates is concentrated mainly in the strata at the two ends. The
+range “between 0.22 and 0.25” in Section 1 and Section 6.7 refers to the
+five adjusted estimates in the table of Section 6.7; it does not include
+the coarse subclassification or CEM, which changes the estimand.</p>
 <p>The CEM bins are deliberately fine: size, dig, and eff are each cut
 into ten bins (half a standard deviation wide within ±2 standard
 deviations, with open tails), and industry is matched exactly, so there

@@ -13,7 +13,7 @@
 # cross-group gains alpha_i as in 2.1, transport cost t as in chapter 4's Hotelling; the text writes fees with
 # upright subscripts.
 #
-# (a) Both sides single-home (model of Armstrong 2006 §4; closed form derived for this chapter).
+# (a) Both sides single-home (model and fee formula of Armstrong 2006 §4; the formula is rederived for this chapter).
 #     Equilibrium fees p_i = f_i + t_i - alpha_j; profit (t_1 + t_2 - alpha_1 - alpha_2)/2 per platform.
 #     Base t_1 = t_2 = 2.0: merchants 2.4, cardholders 0.0 (cost 1.0).
 #     REGION WHERE THE MARKET IS SHARED (both sides split between A and B):
@@ -22,8 +22,10 @@
 #     equilibrium (checked numerically at every point used). When 4 t_1 t_2 < (alpha_1 + alpha_2)^2 the profit
 #     Hessian has a positive eigenvalue, every candidate with both sides shared is a saddle, and no equilibrium
 #     shares both sides; the market need not tip. While t_1 t_2 > alpha_1 alpha_2 the allocation at given
-#     fees is unique; if one platform takes both sides, the rival undercuts, wins every user and earns
-#     alpha_1 + alpha_2 - t_1 - t_2 more, so when that is positive cornering both sides is no pure-strategy
+#     fees is unique; if one platform takes both sides, the rival can set its fee on each side
+#     alpha_i - t_i above that platform's (below it where alpha_i < t_i), win every user and earn
+#     alpha_1 + alpha_2 - t_1 - t_2 more than that platform did, so when that is positive cornering
+#     both sides is no pure-strategy
 #     equilibrium either. At t = 1.7 (difference 0.2) the one-side-cornered cases fail too, no pure-strategy
 #     equilibrium exists and best responses cycle (Task 51 review). Expectation-driven tipping needs
 #     t_1 t_2 < alpha_1 alpha_2 (allocation at given fees not unique). Shown at t = 1.7, where the symmetric

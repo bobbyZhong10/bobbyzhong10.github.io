@@ -62,7 +62,8 @@ smd_raw <- vapply(covs, function(v) smd(des[[v]], des$treated), numeric(1))
 smd_adj <- vapply(covs, function(v) smd(dk[[v]], dk$treated, W$weights), numeric(1))
 
 # cross-check with cobalt: same denominator (pooled, unweighted). cobalt's variance of a binary
-# covariate is p(1 - p) without the n - 1 correction, so has_ads agrees to about 1e-3 only.
+# covariate is p(1 - p) without the n - 1 correction, so has_ads agrees only to a few 1e-6
+# (the check allows 1e-3).
 bt <- bal.tab(W, data = dk, s.d.denom = "pooled", binary = "std", un = TRUE, disp.v.ratio = FALSE)$Balance
 cb <- bt[covs, "Diff.Adj"]
 gap <- abs(cb - smd_adj)

@@ -70,7 +70,7 @@ Now turn this into a definition. Let $w_i$ collect all the variables of observat
 
 $$\hat\theta = \arg\min_{\theta \in \Theta} Q_n(\theta), \qquad Q_n(\theta) = \frac{1}{n}\sum_{i=1}^n q(w_i,\theta),$$
 
-and its population counterpart is the point that minimizes $Q_0(\theta) = \mathbb{E}[q(w,\theta)]$, written $\theta_0$. Part II always writes problems as minimizations; an objective to be maximized, such as the log-likelihood, enters with its sign flipped. The commonly used estimators differ only in $q$:
+and its population counterpart is the point that minimizes $Q_0(\theta) = \mathbb{E}[q(w,\theta)]$, written $\theta_0$. The estimation theory of Part II writes problems as minimizations; an objective to be maximized, such as the log-likelihood, enters with its sign flipped. Where the text maximizes a log-likelihood directly, as in Section 3.8 of Chapter 8 and in Chapter 14, the objective has the opposite sign and the estimator is the same. The commonly used estimators differ only in $q$:
 
 | Estimator | Loss of a single observation $q(w,\theta)$ | Where this book develops it |
 |---|---|---|

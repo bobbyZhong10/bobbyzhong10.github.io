@@ -78,8 +78,8 @@
 #  cascade_*     Bikhchandani, Hirshleifer and Welch (1992) binary model: state V in {0, 1} with prior 1/2;
 #                agents act once in a fixed order, adopt (worth V - 1/2) or reject (0); each has a private
 #                signal equal to the state with probability prec in (1/2, 1); each sees all earlier actions, not
-#                signals. Tie rule "coin" (indifferent agents adopt with probability 1/2; this is our reading of
-#                BHW's assumption, to be confirmed by the prose task against the paper) or "own" (indifferent
+#                signals. Tie rule "coin" (indifferent agents adopt with probability 1/2; the rule of BHW's
+#                specific model, p.996) or "own" (indifferent
 #                agents follow their own signal; the textbook variant). Without loss of generality V = 1, so an
 #                "up" cascade is correct. A cascade has started after n agents if the next agent's action no
 #                longer depends on his signal. Cascades can start only after an even number of agents; per pair,
@@ -396,8 +396,9 @@ review_needed <- function(h, sigma, Q, cutoff) {
 #
 # Models and the region where each result holds:
 #  Linnet       n users on igraph's small world (Watts and Strogatz 1998): a ring where each user is tied to the nei
-#               nearest users on each side, each tie rewired with probability p; ties are mutual follows. Users are
-#               numbered by ring position. Trait x_i in (0, 1) (an interest in the new feature): z = sqrt(lambda) *
+#               nearest users on each side, each end of each tie rewired with probability p (igraph's variant);
+#               ties are mutual follows. Users are numbered by ring position. Trait x_i in (0, 1) (an interest in
+#               the new feature): z = sqrt(lambda) *
 #               (moving average of iid N(0, 1) over 2 half_window + 1 consecutive ring positions, standardised) +
 #               sqrt(1 - lambda) * iid N(0, 1), x = Phi(standardised z). Neighbours on the ring have similar traits
 #               (homophily); a rewired tie joins unrelated traits.
@@ -407,7 +408,7 @@ review_needed <- function(h, sigma, Q, cutoff) {
 #               [0, 1] for every x in (0, 1) and s in [0, 1] (h0 >= 0, h0 + b_trait + influence <= 1): then
 #               E[adoption in t | history to t - 1] = h_it exactly, and a linear probability model with week dummies,
 #               s and x is correctly specified on the at-risk user-weeks: its OLS is consistent for influence and
-#               b_trait (regressors predetermined; the mean over replications is within 1% of the truth). A hazard
+#               b_trait (regressors predetermined; the mean over replications is within about 1% of the truth). A hazard
 #               that is not additive and linear in trait and share makes the coefficient depend on who is still at
 #               risk.
 #  naive_decomp Exact OLS identity on the at-risk rows (within-week deviations, ~): b_naive = influence +

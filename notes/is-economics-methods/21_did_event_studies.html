@@ -1209,14 +1209,14 @@ GMM weights (see Section 3.2 of the same paper; the R package triplediff
 implements these estimators). The Kestrel simulation has no such
 structure, so no numbers are given here.</p>
 <h3 id="testability-and-pre-trends">3.8 Testability and Pre-Trends</h3>
-<p>This section closes with testability, where misuse is most common. A1
-is an assertion about the counterfactual, and the counterfactual is
-never observed, so parallel trends is fundamentally untestable within
-the DiD framework, just as exogeneity is untestable within the OLS
-framework. The usual pre-trends test checks something else: whether the
-two groups’ observable outcomes were parallel before treatment actually
-happened. This is the observable shadow that parallel trends casts on
-the pre-period. It is a necessary condition only if you believe that
+<p>The next question is testability, where misuse is most common. A1 is
+an assertion about the counterfactual, and the counterfactual is never
+observed, so parallel trends is fundamentally untestable within the DiD
+framework, just as exogeneity is untestable within the OLS framework.
+The usual pre-trends test checks something else: whether the two groups’
+observable outcomes were parallel before treatment actually happened.
+This is the observable shadow that parallel trends casts on the
+pre-period. It is a necessary condition only if you believe that
 parallelism spans both sides of the treatment date (A5, for instance,
 places no constraint on the pre-period). If the pre-period is already
 not parallel, that should of course make you nervous; but parallel
@@ -1460,10 +1460,10 @@ event time is absorbed by the two sets of fixed effects.</p>
 <p>The dynamic equation with <span
 class="math inline">\sum_{e=-K}^{L}</span> written out in full, omitting
 no base period, is perfectly collinear. The software will not throw an
-error. It silently drops a collinear column for you, which one depending
-on the column order, and your coefficients are then measured against a
-benchmark you do not even know. Always specify the reference (ref)
-period explicitly.</p>
+error. It drops a collinear column for you, with at most a printed note
+(as fixest does), which one depending on the column order, and your
+coefficients are then measured against a benchmark you do not even know.
+Always specify the reference (ref) period explicitly.</p>
 </div>
 <p>When reading an event-study plot, check the following in order:</p>
 <ol type="1">
@@ -1769,7 +1769,8 @@ dynamic TWFE cannot deliver. With the never-treated as controls and
 <span class="math inline">e = -1</span> as the common base period, in a
 balanced panel without covariates, IW and the CS dynamic aggregation are
 numerically identical; only the way the standard errors are computed
-differs. fixest::sunab runs it in one line.</p>
+differs. Writing sunab in the formula of fixest::feols runs it in one
+line.</p>
 <p>The imputation estimator of Borusyak, Jaravel and Spiess (2024) takes
 a different angle: rather than look for a control group to difference
 against, fill in the counterfactual directly. Assume for the untreated
@@ -1926,7 +1927,7 @@ sample</td>
 <tr>
 <td>R implementation</td>
 <td>did::att_gt plus aggte</td>
-<td>fixest::sunab</td>
+<td>fixest::feols plus sunab</td>
 <td>didimputation::did_imputation</td>
 <td>DIDmultiplegtDYN::did_multiplegt_dyn</td>
 </tr>
@@ -2073,10 +2074,10 @@ The Estimator Family: Clean Comparisons plus Explicit Weights</h3>
 <p>Since 2021 the estimators have multiplied, but most are variations on
 one recipe: estimate cell-level or cohort-level effects using only clean
 comparisons, then aggregate with visible weights. The table below puts
-four other common implementations side by side; the last column gives
+five other common implementations side by side; the last column gives
 their numerical relation, on Kestrel, to the estimators discussed
 earlier in this section (the numbers come from the actual runs in
-Section 6.6):</p>
+Sections 6.6 and 6.10):</p>
 <div class="table-scroll">
 <table>
 <colgroup>
@@ -2095,7 +2096,7 @@ Section 6.6):</p>
 </thead>
 <tbody>
 <tr>
-<td>Wooldridge ETWFE (etwfe)</td>
+<td>Wooldridge ETWFE (extended TWFE; etwfe)</td>
 <td>All cohort-by-period interactions in TWFE, equivalent to a two-way
 Mundlak regression</td>
 <td>Equal weight on each treated cell</td>
@@ -2128,7 +2129,8 @@ cohort’s share of all treated units (see §4, equation (2), and §5.2 and
 <td>Not estimated</td>
 </tr>
 <tr>
-<td>LP-DiD (Dube, Girardi, Jordà and Taylor 2025)</td>
+<td>LP-DiD (local projections DiD; Dube, Girardi, Jordà and Taylor
+2025)</td>
 <td>One long-difference regression per horizon, keeping only newly
 treated units and clean controls still untreated at that horizon</td>
 <td>Variance-weighted and nonnegative by default; after reweighting,
@@ -2151,11 +2153,13 @@ class="math inline">9 \times 10^{-17}</span> (Section 6.10)</td>
 </tbody>
 </table>
 </div>
-<p>What the four share is that the estimand is first broken down to the
+<p>What the five share is that the estimand is first broken down to the
 level at which clean comparisons can identify it, and the weights are
-written out in the open. Wooldridge (2025) proves that TWFE and the
-two-way Mundlak regression are numerically identical: if the unit mean
-of each regressor <span class="math inline">X_{it}</span>, <span
+written out in the open; for PanelMatch, the comparisons are clean only
+when the lead is shorter than the gap between two successive adoption
+dates (Section 6.10). Wooldridge (2025) proves that TWFE and the two-way
+Mundlak regression are numerically identical: if the unit mean of each
+regressor <span class="math inline">X_{it}</span>, <span
 class="math inline">\bar X_i = \mathcal{T}^{-1}\sum_{t=1}^{\mathcal{T}}
 X_{it}</span>, and its cross-sectional mean for each period are added to
 pooled OLS, then in a balanced panel the coefficients equal those of
@@ -2179,14 +2183,16 @@ kind of violation to light (the first four are run in Section 6.10).</p>
 <p>First, a placebo outcome. Run the same DiD on an outcome that the
 treatment cannot affect but that shares the suspected confounding with
 the real outcome, for example the GMV of Kestrel’s first-party sales
-(the commission cut applies only to third-party sellers). A
-significantly nonzero estimate shows that the placebo outcome has a
-trend difference; whether the real outcome has one as well must be
-argued from the confounding that the two outcomes share. An estimate
-close to zero rules out only the trend differences common to both
-outcomes. Confounding that acts only on the real outcome is invisible in
-the placebo outcome, so passing a placebo test is not the same as
-parallel trends holding for the real outcome.</p>
+(the commission cut applies only to third-party sellers; the simulation
+also sets the effect of the cut on first-party GMV to zero, which in
+real data requires that buyers do not switch between first-party and
+third-party goods). A significantly nonzero estimate shows that the
+placebo outcome has a trend difference; whether the real outcome has one
+as well must be argued from the confounding that the two outcomes share.
+An estimate close to zero rules out only the trend differences common to
+both outcomes. Confounding that acts only on the real outcome is
+invisible in the placebo outcome, so passing a placebo test is not the
+same as parallel trends holding for the real outcome.</p>
 <p>Second, a different control group. The two rulers, never-treated and
 not-yet-treated (Section 3.6), rest on different parallel trends
 assumptions, and two estimates that are close are supporting evidence.
@@ -2247,11 +2253,15 @@ estimates are asymptotically normal and that their covariance matrix can
 be estimated consistently (see Dette and Schumann 2024, equations (3.1)
 and (4.4) and pp. 1292-1293). The original paper uses quantiles of the
 folded normal as the critical value for each coefficient; the code of
-this chapter uses the more conservative coefficient-by-coefficient TOST,
-and on Kestrel the p-values of the two tests agree in their first four
-digits. <span class="math inline">\zeta</span> should be fixed on
-substantive grounds before looking at the data, for example at half the
-expected effect; at the same time, report the smallest margin at which
+this chapter uses the more conservative TOST (two one-sided tests) for
+each coefficient, which rejects only when both <span
+class="math inline">\theta_e \geq \zeta</span> and <span
+class="math inline">\theta_e \leq -\zeta</span> are rejected at level
+<span class="math inline">\alpha</span>, and on Kestrel the p-values of
+the folded-normal test and of TOST agree in their first four digits.
+<span class="math inline">\zeta</span> should be fixed on substantive
+grounds before looking at the data, for example at half the expected
+effect; at the same time, report the smallest margin at which
 equivalence would be declared, so that readers can compare it with the
 estimated effect (see p. 1291 of the same paper).</p>
 <p>Fifth, a carryover test. When treatment can end, one must also ask
@@ -2268,16 +2278,13 @@ Goodman-Bacon and dCDH from the comparison side and the cell side, and
 dynamic TWFE by Sun-Abraham; CS, SA-IW, BJS, and <span
 class="math inline">DID_\ell</span> repair the problem with clean
 comparisons plus transparent weights, each paying with parallel trends
-of a different strength, while ETWFE, two-stage, stacked, and LP-DiD are
-other ways of writing the same recipe; covariates are handled by doubly
-robust estimation; and inference clusters at the level of treatment
-assignment, with a separate set of remedies when clusters are few.</p>
-<p>The PanelMatch in the fifth row of the table in Section 4.8 is not
-one of the four that section speaks of (its number comes from Section
-6.10), and it belongs to the same recipe when the lead is shorter than
-the gap between two successive adoption dates; after estimation, the
-five design diagnostics of Section 4.9 check the observable implications
-of the identifying assumptions.</p>
+of a different strength, while ETWFE, two-stage, stacked, LP-DiD, and
+PanelMatch are other ways of writing the same recipe; covariates are
+handled by doubly robust estimation; and inference clusters at the level
+of treatment assignment, with a separate set of remedies when clusters
+are few.</p>
+<p>After estimation, the five design diagnostics of Section 4.9 check
+the observable implications of the identifying assumptions.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in two papers: one that is the historical origin of the 2x2
@@ -2330,11 +2337,12 @@ in the face of evidence, is worth learning from. Seen with today’s eyes,
 the design-level limitations are clearer. There is essentially one
 treated state and one control state, so inference faces the extreme
 few-cluster problem of <span class="math inline">N_{\text{cl}} =
-2</span> (none of the tools of Section 4.7 existed then). Parallel
-trends is untestable, and differences between the two states’ macro
-cycles around 1992 are a real threat. Composition is another hidden
-risk: cross-border flows, such as NJ restaurants closing while PA
-restaurants open, would contaminate both groups at once.</p>
+2</span> (the few-cluster methods cited in Section 4.7 were all
+published after 1994). Parallel trends is untestable, and differences
+between the two states’ macro cycles around 1992 are a real threat.
+Composition is another hidden risk: cross-border flows, such as NJ
+restaurants closing while PA restaurants open, would contaminate both
+groups at once.</p>
 </div>
 <p>The paper’s defense strategy is worth emulating: a neighboring state
 and the same industry hold down common shocks, a tight before-after
@@ -3368,8 +3376,9 @@ the average over the 34 cells of these two batches of cities.</p>
 identification assumption holding exactly, static TWFE delivers a
 quarter of the truth and the modern estimators deliver around ninety
 percent; the CS and Sun-Abraham intervals cover the truth, while the BJS
-family comes in about two standard errors low. The differences come
-entirely from the aggregation weights, and the Goodman-Bacon
+family comes in about two standard errors low. The shortfall of static
+TWFE comes mainly from the aggregation weights, while the gaps between
+the modern estimates and the truth are sampling noise; the Goodman-Bacon
 decomposition and the dCDH weights explain, from the comparison side and
 the cell side, where the missing three quarters went. <span
 class="math inline">DID_\ell</span> and CS, did2s and BJS, and ETWFE and
@@ -3402,13 +3411,14 @@ stored files.</p>
 <span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_panelmatch.rds&quot;</span>)<span class="sc">$</span>mc                 <span class="co"># 200 fresh draws of the DGP</span></span>
 <span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">placebo_covers_0 =</span> mc<span class="sc">$</span>pl_cover_valid, <span class="at">mcse =</span> mc<span class="sc">$</span>pl_cover_valid_mcse, <span class="at">trend_excludes_0 =</span> mc<span class="sc">$</span>pl_excl_viol), <span class="dv">3</span>)</span></code></pre></div>
 <p>The DiD for first-party GMV is -0.0116 [-0.0254, 0.0022], which
-covers zero. After a steeper linear trend is added for the early-treated
-cohort it becomes 0.0316 [0.0136, 0.0495], which excludes zero, and this
-number estimates the bias caused by the trend (population value 0.0432),
-not an effect. Across 200 redrawn panels, the first interval covers zero
-in a share of 0.92 (Monte Carlo SE 0.019), less than two Monte Carlo SEs
-from the nominal 95%, and the second interval excludes zero in all of
-them. The two control groups give 0.0818 (not-yet-treated) and 0.0806
+covers zero. After each of the three treated cohorts is given a linear
+trend, with a steeper slope the earlier the cohort adopts, the estimate
+becomes 0.0316 [0.0136, 0.0495], which excludes zero, and this number
+estimates the bias caused by the trend (population value 0.0432), not an
+effect. Across 200 redrawn panels, the first interval covers zero in a
+share of 0.92 (Monte Carlo SE 0.019), less than two Monte Carlo SEs from
+the nominal 95%, and the second interval excludes zero in all of them.
+The two control groups give 0.0818 (not-yet-treated) and 0.0806
 (never-treated), a difference of -0.0012 (SE 0.0021), and both lie below
 the truth of 0.0879: the two estimates share the same treated cities,
 and an error on the treated side (here, sampling noise) cannot be seen
@@ -3505,12 +3515,13 @@ absorbing adoption the pre-treatment history of every treated city is
 all zeros, so matching on treatment history selects exactly the cities
 still untreated in the period of adoption; the three batches of cities
 are 6 months apart, so for <span class="math inline">e \leq 5</span>
-these cities are all still untreated. Once the lead goes beyond the next
-batch’s adoption date, the matched sets contain already-treated cities
-(the forbidden comparison of Section 4.3), and PanelMatch and CS no
-longer coincide. Matching adds information only when treatment can
-switch on and off, or when the matched sets are refined on covariates.
-The package’s default bootstrap gives an SE of 0.0128 and the interval
+these cities are all still untreated. Once the lead is long enough to
+reach the next batch’s adoption date (<span class="math inline">e \geq
+6</span>), the matched sets contain already-treated cities (the
+forbidden comparison of Section 4.3), and PanelMatch and CS no longer
+coincide. Matching adds information only when treatment can switch on
+and off, or when the matched sets are refined on covariates. The
+package’s default bootstrap gives an SE of 0.0128 and the interval
 [-0.0085, 0.0420]; a bootstrap that resamples cities and re-forms the
 matched sets each time gives an SE of 0.00564 and the interval [0.0086,
 0.0307]. Across 200 redrawn panels, the standard deviation of the
@@ -3602,10 +3613,13 @@ bad quarter of GMV, hoping for a boost, the rebound will be credited to
 the commission cut. Diagnosis and response: plot the event study and
 check whether the last few periods with negative <span
 class="math inline">e</span> dip abnormally; move the base period from
-<span class="math inline">e = -1</span> to an earlier period (exactly
-what the CS anticipation argument is for); re-estimate excluding the dip
-periods; and use a longer pre window to see whether the trend returns to
-its course.</p>
+<span class="math inline">e = -1</span> to a period before the selection
+period (the CS anticipation argument does this; by Section 3.9, an
+earlier base period removes the bias at every horizon only when the
+transitory shocks are serially uncorrelated, and otherwise only for the
+outcome period that lies as far after the selection period as the base
+period lies before it); re-estimate excluding the dip periods; and use a
+longer pre window to see whether the trend returns to its course.</p>
 <p>Endogenous treatment timing is the norm, not the exception, in
 platform research. A platform that cuts commissions first in its
 fastest-growing cities threatens both parallel trends and the
@@ -3737,9 +3751,11 @@ heterogeneous effects in a single notation.</li>
 Statistics). The original paper on <span
 class="math inline">DID_\ell</span>: event studies with non-binary and
 switching treatments.</li>
-<li>de Chaisemartin and D’Haultfœuille (2023a), the textbook draft.
-Princeton University Press is scheduled to publish the final version in
-December 2026; until it appears, read this SSRN draft.</li>
+<li>de Chaisemartin and D’Haultfœuille (2023a), the textbook draft. The
+final version appeared at Princeton University Press in December 2026
+under the title <em>Causal Inference with Differences-in-Differences:
+Credible Answers to Hard Questions</em>; these notes used the SSRN draft
+cited here.</li>
 <li>Wooldridge (2025, Empirical Economics). The two-way Mundlak
 regression and ETWFE, showing that TWFE with a full set of interactions
 is imputation.</li>

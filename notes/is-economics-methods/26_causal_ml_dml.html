@@ -205,17 +205,17 @@ one giving 0.064, differ from each other by more than a factor of two,
 and, as we will see in a moment, both are wrong.</p>
 <p>The thing is, we know the truth. Because it is a simulation, the true
 sample average treatment effect (SATE) is 0.137. The naive comparison of
-0.517 overstates it by nearly threefold, the linear control at 0.450
-barely rescues anything, and the two machine-learning procedures, one
+0.517 is nearly four times the truth, the linear control at 0.450 barely
+rescues anything, and the two machine-learning procedures, one
 overstating and one understating, both clearly miss the truth. Four
-numbers, four directions, and not one of them credible. Why does
-bringing in the strongest nonlinear fitter produce a pile of mutually
-contradictory wrong numbers? The answer is the spine of the first half
-of this chapter: the regularization that machine learning performs in
-order to control variance leaves a first-order bias in the causal
-parameter, unless we specifically reconstruct the estimator to remove
-it. Section 3 takes this bias apart algebraically, and Section 6 shows
-that the very same forest, used with orthogonalization plus
+numbers, three above the truth and one below, and not one of them
+credible. Why does bringing in the strongest nonlinear fitter produce a
+pile of mutually contradictory wrong numbers? The answer is the spine of
+the first half of this chapter: the regularization that machine learning
+performs in order to control variance leaves a first-order bias in the
+causal parameter, unless we specifically reconstruct the estimator to
+remove it. Section 3 takes this bias apart algebraically, and Section 6
+shows that the very same forest, used with orthogonalization plus
 cross-fitting, pulls the estimate back near the truth (0.147, with a
 confidence interval that covers 0.137).</p>
 <h2 id="the-economic-model-and-the-estimand">2 The Economic Model and
@@ -350,9 +350,12 @@ estimate immune to error in the nuisances), then the second remedy (how
 cross-fitting dismantles the self-contamination of overfitting). After
 these three steps, the problem shifts from the average effect to
 heterogeneous effects (the causal forest) and to the decision (policy
-learning). Throughout, we need only the two identification assumptions
-of Section 2, and no new counterfactual assumption. This section is
-about bias in estimation, not about whether identification holds.</p>
+learning). Sections 3.1 to 3.6 need only the two identification
+assumptions of Section 2, and no new counterfactual assumption; Section
+3.7 turns to DiD, where conditional parallel trends, no anticipation,
+and SUTVA from Chapter 21 take the place of unconfoundedness. This
+section is about bias in estimation, not about whether identification
+holds.</p>
 <h3 id="regularization-bias-why-naive-plug-in-goes-wrong">3.1
 Regularization Bias: Why Naive Plug-In Goes Wrong</h3>
 <p>First state the cause of the disease clearly. Consider the second,
@@ -501,25 +504,26 @@ residual-on-residual one, but the key is to residualize both nuisances,
 not just one:</p>
 <p><span class="math display">\psi(W; \theta, \ell, m) = \big(Y -
 \ell(X) - \theta (D - m(X))\big)\big(D - m(X)\big).</span></p>
-<p>Compared with the naive FWL of Section 3.1, the difference is only in
-subtracting one more structural piece <span
-class="math inline">\theta\,(D - m(X))</span>, and in using the
-residualized <span class="math inline">D - m(X)</span> rather than the
-raw <span class="math inline">D</span> in the denominator. It is
-precisely this change that makes the moment condition orthogonal to
-<span class="math inline">\ell</span> and <span
-class="math inline">m</span> at once. Intuitively, <span
-class="math inline">Y</span> residualized by <span
-class="math inline">\hat\ell</span> purges the confounding on the
+<p>Compared with the naive FWL of Section 3.1, the only difference is
+the centering of the treatment: the orthogonal moment uses <span
+class="math inline">D - m(X)</span> where the naive FWL uses <span
+class="math inline">D - \bar D</span>, both in the piece <span
+class="math inline">\theta\,(D - m(X))</span> that is subtracted and in
+the factor that multiplies the residual. It is precisely this change
+that makes the moment condition orthogonal to <span
+class="math inline">\ell</span> and <span class="math inline">m</span>
+at once. Intuitively, <span class="math inline">Y</span> residualized by
+<span class="math inline">\hat\ell</span> purges the confounding on the
 outcome side, and <span class="math inline">D</span> residualized by
 <span class="math inline">\hat m</span> purges the confounding on the
 treatment side, cleaning both sides at once, so that a biased nuisance
 estimate on either side is absorbed at first order by the residual
 orthogonality of the other. By contrast, Section 3.1 residualized only
 <span class="math inline">Y</span>, the bias on the treatment side had
-no offset, and the first-order term leaked out. In Chernozhukov and
-coauthors’ words, this is a nonlinear version of Frisch-Waugh that
-removes the original’s reliance on linearity.</p>
+no offset, and the first-order term leaked out. The score <span
+class="math inline">\psi</span> above is equation (4.4) of Chernozhukov
+et al. (2018), and it can be read as a nonlinear version of Frisch-Waugh
+that removes the original’s reliance on linearity.</p>
 <div class="theorem">
 <p>(The debiasing property of DML, informal statement) Let <span
 class="math inline">\hat\theta</span> be defined by the sample moment
@@ -630,15 +634,14 @@ small, the forest learns the interaction-plus-curvature confounding
 structure of Section 1 only crudely, both nuisances converge slowly, the
 product term has not yet been pushed below <span
 class="math inline">n^{-1/2}</span>, and DML’s point estimate still
-carries a sizable bias while its confidence interval undercovers. This
-chapter’s Monte Carlo (Section 6) shows this honestly: in a moderate
-sample DML has already cut the naive plug-in’s mean bias from 0.055 to
-0.034, but getting its interval to actually reach nominal coverage still
-requires a larger sample or better-tuned nuisances. “Using DML makes you
-unbiased” is a dangerous misreading: what it removes is the first-order
-bias from the two specific sources of regularization and overfitting,
-and it cannot remove the harm when the nuisances simply cannot be
-learned.</p>
+carries a sizable bias while its confidence interval undercovers. The
+Monte Carlo of Section 6.3 shows this honestly: in a moderate sample DML
+has already cut the naive plug-in’s mean bias from 0.055 to 0.034, but
+getting its interval to actually reach nominal coverage still requires a
+larger sample or better-tuned nuisances. “Using DML makes you unbiased”
+is a dangerous misreading: what it removes is the first-order bias from
+the two specific sources of regularization and overfitting, and it
+cannot remove the harm when the nuisances simply cannot be learned.</p>
 </div>
 <h3 id="from-ate-to-cate-the-idea-of-the-causal-forest">3.4 From ATE to
 CATE: The Idea of the Causal Forest</h3>
@@ -735,9 +738,12 @@ sorts out are really high and low. This subsection introduces three
 companion diagnostic tools that turn heterogeneity from “the forest says
 so” into “the data can verify it.”</p>
 <p>The first is the calibration test (Chernozhukov, Demirer, Duflo, and
-Fernández-Val 2025). It regresses the outcome on two things: the
-forest’s predicted average effect, and each observation’s differential
-effect deviating from the average, <span
+Fernández-Val 2025). It regresses the outcome residual <span
+class="math inline">Y_i - \hat\ell(X_i)</span> on two things, each
+multiplied by the treatment residual <span class="math inline">D_i -
+\hat m(X_i)</span>: the forest’s predicted average effect <span
+class="math inline">\bar{\hat\tau}</span>, and each observation’s
+differential effect deviating from the average, <span
 class="math inline">\hat\tau(X_i) - \bar{\hat\tau}</span>. Ideally the
 coefficient on the former (mean.forest.prediction) should be 1, showing
 the overall effect level is estimated right, and the coefficient on the
@@ -798,7 +804,7 @@ a rule that looks at a merchant’s covariates <span
 class="math inline">x</span> and decides whether to switch it on. The
 value of a policy is the net growth it brings:</p>
 <p><span class="math display">V(\pi) = \mathbb{E}\big[\pi(X)\,(\tau(X) -
-c)\big] + \mathbb{E}[Y(0)],</span></p>
+c)\big] + \mathbb{E}[Y(0)].</span></p>
 <p>The second term has nothing to do with the policy (the baseline
 everyone gets whether or not switched on), so comparing policies looks
 only at the first term, the sum of net effects over the switched-on
@@ -839,9 +845,10 @@ simple policy class. A common policy class is a shallow decision tree
 (policy tree), for instance a depth-2 tree, which uses only two or three
 covariates and a few thresholds, so the business team understands it at
 a glance and can write it straight into the targeting system.
-Athey-Wager prove that optimizing the doubly robust scores within such a
-restricted class, the learned policy’s regret converges to the best in
-that class at nearly <span class="math inline">n^{-1/2}</span>.</p>
+Athey-Wager prove that when the doubly robust scores are optimized
+within such a restricted class, the regret of the learned policy
+relative to the best policy in that class converges to zero at nearly
+the rate <span class="math inline">n^{-1/2}</span>.</p>
 <p>Section 6 learns a depth-2 policy tree on the Halcyon data. The rule
 it gives can be stated in one sentence: switch the tool on first for
 small merchants with short tenure, and for merchants with long tenure
@@ -891,7 +898,7 @@ any candidate functions <span class="math inline">e^{\dagger}</span> and
 <p><span class="math display">\psi(W; \theta, e^{\dagger},
 \mu^{\dagger}) = \frac{D - e^{\dagger}(X)}{p_D\,\big(1 -
 e^{\dagger}(X)\big)}\,\big(\Delta Y - \mu^{\dagger}(X)\big) -
-\frac{D}{p_D}\,\theta,</span></p>
+\frac{D}{p_D}\,\theta.</span></p>
 <p>At the truth, <span class="math inline">(e^{\dagger}, \mu^{\dagger})
 = (e, \mu_0^{\Delta})</span>. The share <span
 class="math inline">p_D</span> is only a common factor of <span
@@ -1177,10 +1184,12 @@ heterogeneity. Once grown, predict gives each merchant’s <span
 class="math inline">\hat\tau(x)</span> (by default out-of-bag
 predictions, a further guard against overfitting),
 average_treatment_effect gives the AIPW ATE, and test_calibration gives
-the calibration test of Section 3.5. The forest’s tuning (number of
-trees, minimum leaf size, number of variables drawn at each split) is
+the calibration test of Section 3.5. The forest’s tuning (subsample
+share, minimum leaf size, number of variables drawn at each split) is
 handed to cross-validation via the built-in tune.parameters, with no
-need to tune by hand. In Section 6 the forest-estimated <span
+need to tune by hand; the number of trees is not among the tuned
+parameters and has to be set by the user (4000 in Section 6.4). In
+Section 6 the forest-estimated <span
 class="math inline">\hat\tau(x)</span> has a correlation of 0.938 with
 the truth, showing it learned the ranking of the heterogeneity quite
 accurately.</p>
@@ -1199,28 +1208,30 @@ robust standard errors directly. In Section 6 projecting the CATE onto
 size <span class="math inline">X_1</span> and tenure <span
 class="math inline">X_2</span> gives slopes of <span
 class="math inline">-0.080</span> and <span
-class="math inline">-0.065</span>, against true values of <span
+class="math inline">-0.065</span>, against <span
 class="math inline">-0.101</span> and <span
-class="math inline">-0.061</span> in the data-generating process: both
-directions are right, the tenure slope is almost on target, and the size
-slope lies about 2.3 standard errors closer to zero than the truth. This
-is not the forest’s shrinkage at work: when the propensity is estimated
-well, the correction term of the AIPW score cancels the error of <span
-class="math inline">\hat\tau</span> in expectation, so the gap in the
-size slope comes from estimation error in the AIPW scores themselves in
-this particular draw.</p>
+class="math inline">-0.061</span> when the true CATE is projected in the
+same way: both directions are right, the tenure slope is almost on
+target, and the size slope lies about 2.3 standard errors closer to zero
+than the truth. This is not the forest’s shrinkage at work: when the
+propensity is estimated well, the correction term of the AIPW score
+cancels the error of <span class="math inline">\hat\tau</span> in
+expectation, so the gap in the size slope comes from estimation error in
+the AIPW scores themselves in this particular draw.</p>
 <p>There is also a tool devoted to answering “is targeting actually
 worth it,” RATE (rank-weighted average treatment effect; Yadlowsky et
 al. 2025). Along the path of “treating more people in order of <span
 class="math inline">\hat\tau</span> from high to low,” it measures how
 much more you earn by prioritizing high-effect people over treating at
-random, and outputs a number called AUTOC or the area under the TOC
-curve, together with a standard error. If RATE is significantly
-positive, the forest’s ranking really can be used to target for profit;
-if it is not significant, then however much heterogeneity “exists,” it
-has no decision value. In Section 6 Halcyon’s RATE is 0.134 (SE 0.010),
-significantly positive, so targeting is profitable, which paves the way
-for the policy learning of Section 4.5.</p>
+random. The gain traced along this path is the targeting operator
+characteristic (TOC) curve; the version of RATE used here is the area
+under the TOC curve, called AUTOC, reported with a standard error. If
+RATE is significantly positive, the forest’s ranking really can be used
+to target for profit; if it is not significant, then however much
+heterogeneity “exists,” it has no decision value. In Section 6 Halcyon’s
+RATE is 0.134 (SE 0.010), significantly positive, so targeting is
+profitable, which paves the way for the policy learning of Section
+4.5.</p>
 <h3 id="policy-tree">4.5 Policy Tree</h3>
 <p>Finally, turn heterogeneity into a rule. The policytree package’s
 policy_tree takes two things, the covariates and a doubly robust reward
@@ -1233,8 +1244,8 @@ written into the targeting system. Depth is a tradeoff between
 interpretability and approximation power: depth 1 can only cut on a
 single threshold, depth 2 can express interaction rules like “small and
 new,” and any deeper is hard to interpret and prone to overfitting. The
-depth-2 tree learned in Section 6 uses only the two variables size and
-tenure and three thresholds, and captures 97.5% of the oracle policy’s
+depth-2 tree of Section 6 is given only the two covariates size and
+tenure; with three thresholds, it captures 97.5% of the oracle policy’s
 value.</p>
 <p>The estimation ladder of this section, in brief: DML’s partially
 linear implementation gives an overlap-weighted effect, the IRM switches
@@ -1395,12 +1406,16 @@ and data splitting to reconcile “fitting well” and “inferring
 correctly,” two things that would otherwise fight each other.</p>
 <h2 id="a-full-walkthrough-on-the-halcyon-data">6 A Full Walkthrough on
 the Halcyon Data</h2>
-<p>Now run the earlier tools through once, in full, on the Halcyon
-panel. The code below uses R 4.5.3, fixing set.seed(1313) for
-reproducibility, and every number cited in the text comes from the
-actual run output of this code. The data are 10000 merchants and 20
-covariates, adoption is driven by a nonlinear propensity, the true SATE
-is 0.137, and the effect decreases with size and tenure.</p>
+<p>Now run the earlier tools through once, in full, on the Halcyon data.
+The code of Sections 6.1 to 6.5 uses R 4.5.3. The data are generated
+under set.seed(1313), and the same seed is set again before each group
+of estimates on these data; in Section 6.3, the forests of the
+hand-written cross-fitting and the 300 repeated draws have fixed seeds
+of their own. Every number cited in these subsections comes from the
+actual run output of this code; Section 6.6 states its own R version and
+seeds. The data are 10000 merchants and 20 covariates, adoption is
+driven by a nonlinear propensity, the true SATE is 0.137, and the effect
+decreases with size and tenure.</p>
 <h3 id="dgp">6.1 DGP</h3>
 <p>The design parameters are as follows: a persistent merchant quality
 is spread over 20 correlated covariates, and the adoption propensity and
@@ -1412,15 +1427,16 @@ while giving machine learning something to work with.</p>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10000</span><span class="dt">L</span>; p <span class="ot">&lt;-</span> <span class="dv">20</span><span class="dt">L</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="dv">1</span><span class="sc">:</span>p, <span class="dv">1</span><span class="sc">:</span>p, <span class="cf">function</span>(i, j) <span class="fl">0.5</span><span class="sc">^</span><span class="fu">abs</span>(i <span class="sc">-</span> j))</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> p), n, p) <span class="sc">%*%</span> <span class="fu">chol</span>(Sigma)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>X1 <span class="ot">&lt;-</span> X[, <span class="dv">1</span>]; X2 <span class="ot">&lt;-</span> X[, <span class="dv">2</span>]; X3 <span class="ot">&lt;-</span> X[, <span class="dv">3</span>]      <span class="co"># size, tenure, momentum</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>h_conf   <span class="ot">&lt;-</span> <span class="fl">0.7</span> <span class="sc">*</span> X1 <span class="sc">*</span> X3 <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> (X2<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)  <span class="co"># shared nonlinear confounding</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>ps_index <span class="ot">&lt;-</span> <span class="fl">0.40</span> <span class="sc">*</span> X1 <span class="sc">+</span> <span class="fl">0.32</span> <span class="sc">*</span> X3 <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> h_conf</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>e_true   <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">pmax</span>(<span class="fu">plogis</span>(ps_index), <span class="fl">0.05</span>), <span class="fl">0.95</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>D  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, e_true)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>g0 <span class="ot">&lt;-</span> <span class="fl">0.20</span> <span class="sc">*</span> X3 <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> X1 <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> h_conf <span class="sc">+</span> <span class="fl">0.10</span> <span class="sc">*</span> X[, <span class="dv">6</span>]</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>tau_i <span class="ot">&lt;-</span> <span class="fl">0.12</span> <span class="sc">-</span> <span class="fl">0.10</span> <span class="sc">*</span> X1 <span class="sc">-</span> <span class="fl">0.06</span> <span class="sc">*</span> X2 <span class="sc">+</span> <span class="fl">0.03</span> <span class="sc">*</span> X1 <span class="sc">*</span> X2   <span class="co"># CATE</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>Y  <span class="ot">&lt;-</span> g0 <span class="sc">+</span> tau_i <span class="sc">*</span> D <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.30</span>)</span></code></pre></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(X) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;X&quot;</span>, <span class="dv">1</span><span class="sc">:</span>p)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>X1 <span class="ot">&lt;-</span> X[, <span class="dv">1</span>]; X2 <span class="ot">&lt;-</span> X[, <span class="dv">2</span>]; X3 <span class="ot">&lt;-</span> X[, <span class="dv">3</span>]      <span class="co"># size, tenure, momentum</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>h_conf   <span class="ot">&lt;-</span> <span class="fl">0.7</span> <span class="sc">*</span> X1 <span class="sc">*</span> X3 <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> (X2<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)  <span class="co"># shared nonlinear confounding</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ps_index <span class="ot">&lt;-</span> <span class="fl">0.40</span> <span class="sc">*</span> X1 <span class="sc">+</span> <span class="fl">0.32</span> <span class="sc">*</span> X3 <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> h_conf</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>e_true   <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">pmax</span>(<span class="fu">plogis</span>(ps_index), <span class="fl">0.05</span>), <span class="fl">0.95</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>D  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, e_true)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>g0 <span class="ot">&lt;-</span> <span class="fl">0.20</span> <span class="sc">*</span> X3 <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> X1 <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> h_conf <span class="sc">+</span> <span class="fl">0.10</span> <span class="sc">*</span> X[, <span class="dv">6</span>]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>tau_i <span class="ot">&lt;-</span> <span class="fl">0.12</span> <span class="sc">-</span> <span class="fl">0.10</span> <span class="sc">*</span> X1 <span class="sc">-</span> <span class="fl">0.06</span> <span class="sc">*</span> X2 <span class="sc">+</span> <span class="fl">0.03</span> <span class="sc">*</span> X1 <span class="sc">*</span> X2   <span class="co"># CATE</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>Y  <span class="ot">&lt;-</span> g0 <span class="sc">+</span> tau_i <span class="sc">*</span> D <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.30</span>)</span></code></pre></div>
 <p>The effect <span class="math inline">\tau(x) = 0.12 - 0.10\,x_1 -
 0.06\,x_2 + 0.03\,x_1 x_2</span> decreases with size and tenure, small
 and new merchants benefit most, and about 17% of merchants, mostly large
@@ -1613,12 +1629,12 @@ heterogeneity. Projecting the CATE onto size <span
 class="math inline">X_1</span> and tenure <span
 class="math inline">X_2</span> gives slopes of <span
 class="math inline">-0.080</span> and <span
-class="math inline">-0.065</span>, against true generating coefficients
-of <span class="math inline">-0.101</span> and <span
-class="math inline">-0.061</span>; because the best linear projection is
-a regression of the AIPW scores, this shrinkage does not pass through to
-it to first order, and the gap in the size slope has another source (see
-Section 4.4).</p>
+class="math inline">-0.065</span>, against <span
+class="math inline">-0.101</span> and <span
+class="math inline">-0.061</span> when the true CATE is projected in the
+same way; because the best linear projection is a regression of the AIPW
+scores, this shrinkage does not pass through to it to first order, and
+the gap in the size slope has another source (see Section 4.4).</p>
 <p>GATES splits merchants into five groups by estimated CATE and
 computes an AIPW group effect for each group:</p>
 <div class="table-scroll">
@@ -1792,15 +1808,16 @@ Learning: Turning Heterogeneity into Targeting</h3>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>Gamma[, <span class="dv">2</span>] <span class="ot">&lt;-</span> Gamma[, <span class="dv">2</span>] <span class="sc">-</span> <span class="fl">0.10</span>                 <span class="co"># subtract cost c = 0.10</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ptree <span class="ot">&lt;-</span> <span class="fu">policy_tree</span>(X[, <span class="fu">c</span>(<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>)], Gamma, <span class="at">depth =</span> <span class="dv">2</span>)</span></code></pre></div>
 <p>Set the switch-on cost per merchant at <span class="math inline">c =
-0.10</span>. The learned depth-2 policy tree uses only the two variables
-size and tenure: for merchants with short tenure (<span
-class="math inline">X_2 &lt; -0.23</span>), switch on unless size is
-very large (<span class="math inline">X_1 \geq 0.73</span>); for
-merchants with longer tenure, switch on only when size is also small
-(<span class="math inline">X_1 &lt; -0.26</span>). In one sentence,
-switch the tool on first for small and new merchants. Evaluating each
-policy’s net value gain by the true <span
-class="math inline">\tau</span> (relative to switching no one on):</p>
+0.10</span>. To keep the rule readable, the depth-2 policy tree is given
+only two of the 20 covariates, size and tenure. The rule it learns is as
+follows: for merchants with short tenure (<span class="math inline">X_2
+&lt; -0.23</span>), switch on unless size is very large (<span
+class="math inline">X_1 \geq 0.73</span>); for merchants with longer
+tenure, switch on only when size is also small (<span
+class="math inline">X_1 &lt; -0.26</span>). In one sentence, switch the
+tool on first for small and new merchants. Evaluating each policy’s net
+value gain by the true <span class="math inline">\tau</span> (relative
+to switching no one on):</p>
 <div class="table-scroll">
 <table>
 <thead>
@@ -2822,9 +2839,10 @@ version uses xgboost for the nuisances, not the forest of Section
 <span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(mc, <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%-3s %-5s bias %.5f (MC se %.4f), coverage %.3f (MC se %.3f)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
 <span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>                     scen, estimator, bias, bias_mcse, cover, cover_mcse), <span class="at">sep =</span> <span class="st">&quot;&quot;</span>))</span></code></pre></div>
 <p>On the 300 <code>nl</code> panels, the unconditional DiD, outcome
-regression, IPW, and the parametric DR have biases between 0.135 and
-0.158 (Monte Carlo SE no more than 0.0007 for each), and the coverage of
-their intervals is 0 for all four: both models of the parametric DR are
+regression, IPW, and the doubly robust estimator with parametric
+nuisances (parametric DR) have biases between 0.135 and 0.158 (Monte
+Carlo SE no more than 0.0007 for each), and the coverage of their
+intervals is 0 for all four: both models of the parametric DR are
 misspecified, the bias term <span class="math inline">B</span> of
 Theorem 1 is not zero, and double robustness offers no protection. The
 cross-fit DR has a bias of 0.0032 (Monte Carlo SE 0.0009) and a coverage
@@ -2840,9 +2858,9 @@ seed, the cross-fit DR estimate is 0.123 (SE 0.014), and its 95%
 interval does not cover the ATT of 0.095, lying 2.11 standard errors
 away from it; on the same panel, outcome regression, IPW, and the
 parametric DR lie between 0.230 and 0.233 (SE 0.011 for each). A nominal
-95% interval misses in about one sample in twenty, and the registered
-panel happens to be one of the misses, which does not overturn the
-results over the 300 panels; this interval is the actual output of the
+95% interval misses in about one sample in twenty, and this one panel
+happens to be one of the misses, which does not overturn the results
+over the 300 panels; this interval is the actual output of the
 pre-specified seed, so it is reported as it is. Without sample splitting
 and with a logit and OLS, the estimate the code computes from the score
 of Section 3.7 (with normalized control weights) differs from DRDID
@@ -2907,9 +2925,9 @@ class="math inline">\|\hat m - m_0\|(\|\hat m - m_0\| + \|\hat\ell -
 class="math inline">n^{-1/2}</span>, and beyond the first-order bias
 that orthogonalization blocks, the second-order term is still sizable,
 so DML’s point estimate is biased and its confidence interval
-undercovers. This chapter’s Monte Carlo shows this face on a moderate
-sample: DML has already cut the naive plug-in’s bias by about two
-fifths, but getting the interval to actually reach nominal coverage
+undercovers. The Monte Carlo of Section 6.3 shows this face on a
+moderate sample: DML has already cut the naive plug-in’s bias by about
+two fifths, but getting the interval to actually reach nominal coverage
 still requires a larger sample or better-tuned, faster-converging
 nuisance learners. The response is pragmatic: use ensemble learning for
 the nuisances (stack forests, boosting, and lasso, taking the strengths

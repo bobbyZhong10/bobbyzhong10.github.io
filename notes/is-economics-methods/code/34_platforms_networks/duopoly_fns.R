@@ -3,8 +3,9 @@
 # Platforms A and B sit at the two ends of a Hotelling line [0, 1]; group 1 = merchants, group 2 = cardholders.
 # A member of group i on platform k gets alpha_i n_j^k - p_i^k - t_i * (distance to k), plus a stand-alone value
 # large enough that every member joins some platform (full coverage). The models are those of Armstrong (2006)
-# §4 (both sides single-home) and §5 (competitive bottleneck); every closed form below is derived for this
-# chapter (derivations in sdd_partI/task-48-evidence/thresholds.md) and checked against numerical solutions.
+# §4 (both sides single-home) and §5 (competitive bottleneck). The fee formula of model "hs" is
+# Armstrong's, rederived for this chapter; the closed forms of model "cb" and of the merger are derived for this
+# chapter (derivations in sdd_partI/task-48-evidence/thresholds.md). All are checked against numerical solutions.
 #
 # Model "hs" (both sides single-home). par = hs_par(alpha, f, t).
 #   Demand: n_i^A = 1/2 + (alpha_i (2 n_j^A - 1) - (p_i^A - p_i^B)) / (2 t_i), clamped to [0, 1]; n_i^B = 1 - n_i^A.

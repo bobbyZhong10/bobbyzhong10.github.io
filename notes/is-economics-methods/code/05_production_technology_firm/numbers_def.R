@@ -194,7 +194,7 @@ collect_numbers36 <- function(dir = ".") {
   put("dgp_longrun_over_share", tr$elas_it_longrun / tr$share_it)
   for (i in seq_along(tr$approx$len)) {                                    # DGP algebra for the l-year coefficient
     L <- paste0("len", tr$approx$len[i])
-    put(paste0("dgp_approx_", L, "_f_org"), tr$approx$f_org[i])             # share of an IT change matched by korg after l years
+    put(paste0("dgp_approx_", L, "_f_org"), tr$approx$f_org[i])             # slope of the l-year change of korg on the l-year change of kit, kit a random walk
     put(paste0("dgp_approx_", L, "_org_part"), F1$elas_org * tr$approx$f_org[i])
     put(paste0("dgp_approx_", L, "_omega_part"), tr$approx$omega_part[i])
     put(paste0("dgp_approx_", L, "_b_pred"), tr$approx$b_pred[i])
