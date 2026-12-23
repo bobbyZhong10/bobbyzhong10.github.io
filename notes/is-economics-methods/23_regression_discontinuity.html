@@ -3170,16 +3170,18 @@ higher-order global polynomial into the regression. Gelman and Imbens
 assigns extreme and erratic weights to observations far from the cutoff,
 so the estimate at the cutoff is dragged around by distant data; the
 point estimate is highly sensitive to the order, and there is no
-principled way to choose the order; and the confidence intervals have
-poor coverage and are often too narrow. The Runge phenomenon of
-numerical analysis is an independent supplement (not one of Gelman and
-Imbens’s three): high-degree polynomials produce spurious wiggles near
-the boundary of the support and can conjure a fake jump at the cutoff
-out of nothing, the extreme version of “mistaking nonlinearity for a
-discontinuity.” Section 6.2 demonstrates this with numbers: on the same
-data, fourth-, sixth-, and eighth-order polynomials give wildly
-different jump estimates, one of them even negative. The right road is
-local linear or local quadratic with a bandwidth.</p>
+principled way to choose the order; and the confidence intervals cover
+less often than their nominal level, even though the median standard
+errors of the high-order estimates exceed those of local linear
+estimates in both simulations of the paper (p. 455). The first reason is
+related to the Runge phenomenon of numerical analysis (p. 448):
+high-degree polynomials produce spurious wiggles near the boundary of
+the support and can conjure a fake jump at the cutoff out of nothing,
+the extreme version of “mistaking nonlinearity for a discontinuity.”
+Section 6.2 demonstrates this with numbers: on the same data, fourth-,
+sixth-, and eighth-order polynomials give wildly different jump
+estimates, one of them even negative. The right road is local linear or
+local quadratic with a bandwidth.</p>
 <h3 id="sls-for-fuzzy-rd">4.4 2SLS for Fuzzy RD</h3>
 <p>In estimation, fuzzy RD is 2SLS in a window around the cutoff, using
 <span class="math inline">Z_i</span> as an instrument for <span
@@ -3628,11 +3630,11 @@ miss one that did, and adding fitted lines may also raise the first kind
 of error; whether the bins are evenly spaced, how the axes are set, and
 whether a vertical line marks the cutoff matter little (see Korting et
 al. 2023, pp. 1977, 1979, and 1980). A plot with a global polynomial
-fitted on each side is especially dangerous: the problems of Section 4.3
-carry over into the picture unchanged (see Gelman and Imbens 2019). A
-plot is for looking at the data; the size of the jump and its interval
-are still taken from the robust local linear estimate of Section
-4.2.</p>
+fitted on each side is especially dangerous: the problems that Gelman
+and Imbens (2019) describe (Section 4.3) carry over into the picture
+unchanged. A plot is for looking at the data; the size of the jump and
+its interval are still taken from the robust local linear estimate of
+Section 4.2.</p>
 <p>To sum up this section: RDD estimation moves from naive global
 regression to local linear regression, using local lines to remove
 boundary bias, data-driven bandwidths to balance bias and variance, and
@@ -3656,10 +3658,12 @@ how the assumptions are defended.</p>
 Thistlethwaite and Campbell (1960) and Lee (2008)</h3>
 <div class="case">
 <p>The starting point of the method’s history: Thistlethwaite and
-Campbell (1960) first proposed the discontinuity idea, using a score
-cutoff for a scholarship award to study the effect of the award on
-students’ later performance. The classic vehicle that turned it into a
-modern workhorse of causal identification is Lee (2008).</p>
+Campbell (1960) first proposed the discontinuity idea, using the
+test-score cutoff for a merit award to study the effect of the award on
+students’ future academic outcomes, such as career aspirations and
+enrollment in postgraduate programs (as described by Lee and Lemieux
+2010, p. 286). The classic vehicle that turned it into a modern
+workhorse of causal identification is Lee (2008).</p>
 <p>The paper: “Randomized Experiments from Non-random Selection in U.S.
 House Elections,” Journal of Econometrics. The question is incumbency
 advantage: does a party that wins a House seat this time have a higher
@@ -3711,13 +3715,15 @@ rounding threshold as the cutoff and compare restaurants just rounded up
 to the higher half star with those just rounded down to the lower
 one.</p>
 <p>Data: all Yelp reviews of San Francisco restaurants, used to
-reconstruct each restaurant’s true average rating, matched to real-time
-reservation availability recorded by a large online reservation website;
-the outcome is whether a restaurant’s online reservations are sold
-out.</p>
+reconstruct each restaurant’s true average rating, matched to the
+real-time reservation availability listed on a large online reservation
+website; the outcome is whether a table for four can still be booked
+online at 6, 7 or 8 pm, checked about 36 hours in advance.</p>
 <p>Results: an extra half star makes a restaurant 19 percentage points
-(49%) more likely to sell out its reservations; robustness checks find
-no evidence that ratings are manipulated.</p>
+(49%) more likely to sell out its 7 pm tables, and the smaller estimates
+for 6 pm and 8 pm are not significant at the 5% level (pp. 957 and 966);
+robustness checks find no evidence that restaurants manipulate ratings
+discontinuously at the thresholds.</p>
 <p>Limitations: the sample consists only of San Francisco restaurants
 listed on the reservation website, and if listing depends on customer
 traffic, the estimate should be read as a lower bound; only Yelp users

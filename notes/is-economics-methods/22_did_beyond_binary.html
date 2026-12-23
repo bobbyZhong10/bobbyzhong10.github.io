@@ -603,9 +603,10 @@ are switching too, they have often been pushed in by a different
 mechanism.</p>
 <p>Testability is also limited: if an earlier period is available and
 both groups’ treatment rates were stable then, A3 and A4 together imply
-that the placebo DiD over the earlier periods is zero (de Chaisemartin
-and D’Haultfœuille 2018 §2.5), which can catch part of the problem; A5,
-by contrast, can hardly be tested with placebos.</p>
+that the placebo DiD over the earlier periods is zero (for placebo tests
+see de Chaisemartin and D’Haultfœuille 2018 §2.5, footnote 7, and the
+Supplementary Data), which can catch part of the problem; A5, by
+contrast, can hardly be tested with placebos.</p>
 <h3 id="wald-tc-parallel-trends-by-baseline-treatment-status">3.3
 Wald-TC: Parallel Trends by Baseline Treatment Status</h3>
 <p>The trouble with Wald-DID is that it treats the change in the
@@ -976,7 +977,12 @@ period: units are split into switchers, whose dose changed, and
 ruler. Let <span class="math inline">D_1</span> and <span
 class="math inline">D_2</span> be the doses in the two periods; in block
 B, <span class="math inline">D_1 = 0</span> and <span
-class="math inline">D_2 = D</span>.</p>
+class="math inline">D_2 = D</span>. For any baseline dose, the slope of
+a switcher is <span class="math inline">(Y_2(D_2) - Y_2(D_1))/(D_2 -
+D_1)</span>; AS averages the slopes over switchers with equal weights,
+and WAS weights them by <span class="math inline">|D_2 - D_1|</span>.
+When <span class="math inline">D_1 = 0</span>, these are the definitions
+of Section 2.2.</p>
 <div class="assumption">
 <p><strong>A11 (parallel trends given the baseline dose; dCDH-PSV
 Assumption 3)</strong> For all <span class="math inline">d_1</span>,
@@ -1015,8 +1021,8 @@ D_1, D_2 = D_1))/(D_2 - D_1) \mid D_2 \neq D_1\big]</span>.</p>
 <ol start="2" type="i">
 <li>In the HAD, if <span class="math inline">D_1 = 0</span>, <span
 class="math inline">D_2 &gt; 0</span>, a quasi-untreated group exists
-(<span class="math inline">\underline{d} = 0</span>), A12 holds, and
-effects are bounded, then</li>
+(<span class="math inline">\underline{d} = 0</span>), A12 holds, and the
+effect per unit of dose is bounded, then</li>
 </ol>
 <p><span class="math display">\mathrm{WAS} = \frac{\mathbb{E}[\Delta Y]
 - \lim_{d \downarrow 0} \mathbb{E}[\Delta Y \mid D_2 \leq
@@ -1026,29 +1032,30 @@ d]}{\mathbb{E}[D_2]}</span></p>
 dynamic effects, and A11): for a switcher with baseline dose <span
 class="math inline">d_1</span>, its change in outcome had its dose
 stayed the same equals the average change of the stayers with the same
-baseline dose; so the switcher’s change minus this quantity is <span
-class="math inline">Y_2(D_2) - Y_2(d_1)</span>, and overlap guarantees
-that every baseline dose has stayers. Step two (AS additionally uses no
-quasi-stayers): dividing by the change in dose gives slopes, and
-averaging them with equal weights gives AS; summing without dividing and
-then dividing by the total change in dose gives WAS. If switchers’
-changes in dose can be arbitrarily close to zero, the denominator of the
-first approach goes to zero, AS can be identified only through trimming
-and a limit, and as the smallest change in dose goes to zero, the ratio
-of the asymptotic variances of AS and WAS goes to infinity (dCDH-PSV
-Theorem 2 and Proposition 1); WAS has no such problem. Step three (HAD,
-A12, and bounded effects): for cities whose dose goes to zero, the
-effect is squeezed to zero by “bounded effect times dose,” so their
-average change converges to the average change in <span
-class="math inline">Y(0)</span>; A12 then replaces this with the
-population’s change in <span class="math inline">Y(0)</span>, the
-population’s actual change minus it is the average effect, and dividing
-by the average dose gives (ii).</p>
+baseline dose; so the switcher’s change minus this quantity equals <span
+class="math inline">Y_2(D_2) - Y_2(d_1)</span> on average, and overlap
+guarantees that every baseline dose has stayers. Step two (AS
+additionally uses no quasi-stayers): dividing by the change in dose
+gives slopes, and averaging them with equal weights gives AS; summing
+without dividing and then dividing by the total change in dose gives
+WAS. If switchers’ changes in dose can be arbitrarily close to zero, the
+denominator of the first approach goes to zero, AS can be identified
+only through trimming and a limit, and as the smallest change in dose
+goes to zero, the ratio of the asymptotic variances of AS and WAS goes
+to infinity (dCDH-PSV Theorem 2 and Proposition 1); WAS has no such
+problem. Step three (HAD, A12, and the bounded per-unit effect): for
+cities whose dose goes to zero, the effect is squeezed to zero by
+“bounded per-unit effect times dose,” so their average change converges
+to the average change in <span class="math inline">Y(0)</span>; A12 then
+replaces this with the population’s change in <span
+class="math inline">Y(0)</span>, the population’s actual change minus it
+is the average effect, and dividing by the average dose gives (ii).</p>
 <p>In words: with stayers, the stayers play the counterfactual; without
 stayers, cities with near-zero doses play the quasi-untreated. WAS is
 the quantity needed for cost-benefit analysis; AS is the switchers’
 average slope between their two periods’ doses, and it also bounds other
-dose changes: if the dose response <span class="math inline">d \mapsto
+dose changes: when doses rise (<span class="math inline">D_2 &gt;
+D_1</span>) and the dose response <span class="math inline">d \mapsto
 Y_2(d)</span> is convex, the per-unit effect of raising the dose further
 from <span class="math inline">D_2</span> is at least AS, and the
 per-unit effect of lowering it from <span class="math inline">D_1</span>
@@ -1058,8 +1065,8 @@ The no-stayer variant turns the 130 zero-dose cities into cities with
 tiny doses between $0.005 and $0.25, with a true WAS of 3.059. HAD is
 most likely to fail in two places: the cities with the lowest doses are
 themselves marginal markets (A12 fails), or even a tiny dose already has
-a sizable effect (an extensive margin), so the assumption of bounded
-effects does not hold.</p>
+a sizable effect (an extensive margin), so the assumption of a bounded
+per-unit effect does not hold.</p>
 <h3 id="non-absorbing-non-binary-treatments-from-did_m-to-did_ell">3.7
 Non-Absorbing, Non-Binary Treatments: From <span
 class="math inline">DID_M</span> to <span
@@ -1283,20 +1290,20 @@ complicated, so in practice one uses the bootstrap. When treatment is
 assigned at the city level and outcomes are correlated within cities,
 run a cluster bootstrap by city, drawing cities stratified by group so
 that all four cells are nonempty.</p>
-<p>With more than two groups, the common practice is a regression or
-2SLS with group and period fixed effects, which estimates a weighted
-average of several Wald-DIDs (de Chaisemartin and D’Haultfœuille 2018
-§1). Theorem S1 in the Web Appendix of dCDH (2020) shows that a TWFE
-regression in a fuzzy design is a weighted sum of the effects for the
-treated in each group and period, and some of the weights can be
-negative. The paper recommends splitting the groups into three
-“supergroups” whose treatment rate rises, stays constant, or falls,
-computing Wald ratios separately with the constant-rate supergroup as
-the control, and then weighting them (its Theorem 5). Stata has the
-authors’ fuzzydid command; R has a third-party port, Rfuzzydid. When the
-DiD of the first stage is close to zero, the ratio blows up, so <span
-class="math inline">DID_D</span> and its interval should be reported
-together with the ratio.</p>
+<p>With more than two groups, the common practice is to estimate a
+weighted average of several Wald-DIDs (de Chaisemartin and
+D’Haultfœuille 2018 §1), usually through a regression or 2SLS with group
+and period fixed effects. Theorem S1 in the Web Appendix of dCDH (2020)
+shows that a TWFE regression in a fuzzy design is a weighted sum of the
+effects for the treated in each group and period, and some of the
+weights can be negative. dCDH (2018) recommend splitting the groups into
+three “supergroups” whose treatment rate rises, stays constant, or
+falls, computing Wald ratios separately with the constant-rate
+supergroup as the control, and then weighting them (dCDH 2018 Theorem
+5). Stata has the authors’ fuzzydid command; R has a third-party port,
+Rfuzzydid. When the DiD of the first stage is close to zero, the ratio
+blows up, so <span class="math inline">DID_D</span> and its interval
+should be reported together with the ratio.</p>
 <h3 id="estimation-with-doses-and-stayers">4.2 Estimation with Doses and
 Stayers</h3>
 <p>Estimation for Theorem 5 (i) is direct: for the treated cities, run a
@@ -1366,10 +1373,11 @@ of effects divided by the sum of doses, which is what the true value of
 5.278 in block C measures.</p>
 <p>Corollary 1 of the same paper also gives a robustness measure: the
 smallest standard deviation of the treatment effects under which the
-TWFE coefficient could coexist with an ATT of zero, which equals the
-absolute value of the coefficient divided by the standard deviation of
-the weights; the smaller this number, the more fragile the conclusion is
-to heterogeneous effects.</p>
+TWFE coefficient could coexist with an ATT of zero, which for a binary
+treatment equals the absolute value of the coefficient divided by the
+standard deviation of the weights, once the weights are rescaled to
+average one over the treated cells; the smaller this number, the more
+fragile the conclusion is to heterogeneous effects.</p>
 <p>In a two-period dose design this structure has a clean closed
 form.</p>
 <div class="theorem">
@@ -1437,7 +1445,9 @@ of that treatment’s effects (with possibly negative weights) plus a
 weighted sum of the other treatments’ effects, so one treatment’s
 coefficient is contaminated by the others, and dropping a treatment from
 the regression may even reduce the bias. The R package TwoWayFEWeights
-computes these weights for a single treatment.</p>
+computes the weights for a single treatment and, with its
+other_treatments option, also the weights attached to the other
+treatments.</p>
 <p>Section 6 will show that the TWFE in block B has 125 negative weights
 yet is close to WAS, while the TWFE in block C has a smaller share of
 negative weights yet is 13.4 standard errors from the truth. The number
@@ -1454,9 +1464,10 @@ compare the changes of switchers and their control sets over the periods
 before the switch, testing an observable implication of A14; report both
 the individual placebos and the joint test. For cities whose treatment
 first rises and then falls, crossing the status quo, the effect carries
-no sign guarantee; the paper’s approach is to drop these cells (the
-drop_larger_lower option), which yields an unbalanced panel that
-satisfies its design restriction.</p>
+no sign guarantee; the paper’s approach is to drop these cells
+(did_multiplegt_dyn, in version 2.4.1, does so by default, and its
+dont_drop_larger_lower option keeps them), which yields an unbalanced
+panel that satisfies its design restriction.</p>
 <div class="warning">
 <p>The average total effect is a cumulative quantity, not a per-period
 effect: a dose’s effect is accumulated over several periods on average,
@@ -1532,7 +1543,7 @@ cumulative effect as one week.</p>
 <td>HAD</td>
 <td>Continuous dose, no zero dose</td>
 <td>Quasi-untreated units</td>
-<td>A12, bounded effects</td>
+<td>A12, bounded per-unit effect</td>
 <td>WAS</td>
 <td>DIDHAD</td>
 </tr>
@@ -1581,19 +1592,20 @@ Economic Review) of the INPRES school construction program in
 Indonesia.</p>
 <p>Method: Duflo takes people born from 1968 to 1972, who entered school
 after the program began, as cohort 1 and those born from 1957 to 1962 as
-cohort 0, splits districts into treated and control groups by the
-residual from a regression of school construction intensity, and
-estimates the returns to education with Wald-DID and with 2SLS including
-cohort and district fixed effects. dCDH first report Wald-DID, 2SLS, and
-the TC and CIC bounds on the original grouping, and then regroup along
-the supergroup idea of the paper’s Theorem 5: for each district they
-test whether the education distributions of the two cohorts are the
-same, and districts with p-values above 0.5 go into the control group.
-Treatment here is years of schooling, not 0/1: dCDH extend the three
-ratios to ordered treatments (de Chaisemartin and D’Haultfœuille 2018
-§3.3), and the target changes from the LATE of switchers to the average
-causal response to one more year of schooling (ACR; not the ACRT of
-Section 2.2).</p>
+cohort 0, splits districts into treated and control groups by the sign
+of the residual from a regression of the number of primary schools built
+in a district on its number of school-age children, and estimates the
+returns to education with Wald-DID and with 2SLS including cohort and
+district fixed effects. dCDH first report Wald-DID, 2SLS, and the TC and
+CIC bounds on the original grouping, and then regroup along the
+supergroup idea of the paper’s Theorem 5: for each district they test
+whether the education distributions of the two cohorts are the same, and
+districts with p-values above 0.5 go into the control group. Treatment
+here is years of schooling, not 0/1: dCDH extend the three ratios to
+ordered treatments (de Chaisemartin and D’Haultfœuille 2018 §3.3), and
+the target changes from the LATE of switchers to the average causal
+response to one more year of schooling (ACR; not the ACRT of Section
+2.2).</p>
 <p>Data: the 1995 Indonesian intercensal survey used by Duflo. dCDH
 could not fully reconstruct her 31,061 observations and use a sample of
 30,828, so their Wald-DID and 2SLS differ slightly from the original;
@@ -1617,10 +1629,10 @@ effect of education is not stable across the two cohorts.</p>
 <p>Limitations: the control group is estimated from the data, and the
 sampling error of the first-step grouping does not fully enter the
 second-step inference; the authors acknowledge that this part is
-tentative and run robustness checks with different p-value thresholds
-and sample splits. With cohorts in place of time, A1 and A3’ must be
-reinterpreted as “comparability between two birth cohorts in the same
-district.”</p>
+tentative (p. 1017) and report robustness checks which suggest that the
+estimates are not sensitive to the first step (p. 1019). With cohorts in
+place of time, A1 and A3’ must be reinterpreted as “comparability
+between two birth cohorts in the same district.”</p>
 </div>
 <p>The value of this paper is that it takes apart a widely cited number:
 the change in conclusions comes from the choice of control group and the
@@ -2158,12 +2170,14 @@ slope of the fitted curve, against the slope identifiable under parallel
 trends (solid line) and the true causal response ACRT(d | d) (dashed
 line).</figcaption>
 </figure>
-<p>The right panel illustrates Theorem 5 (ii): the estimated slope
-tracks the gray solid line, and the distance between the two true curves
-is the selection bias. The stayer estimators give AOSS (that is, AS) of
-2.586 with interval [2.132, 3.040] and WAOSS (that is, WAS) of 2.932
-with interval [2.659, 3.206], covering the true values of 2.923 and
-3.038, respectively; their difference is <span
+<p>The right panel illustrates Theorem 5 (ii): the pointwise intervals
+of the estimated slope contain the gray solid line at 0.93 of the dose
+points, although the estimated curve itself is imprecise and does not
+reproduce the shape of the gray line; the distance between the two true
+curves is the selection bias. The stayer estimators give AOSS (that is,
+AS) of 2.586 with interval [2.132, 3.040] and WAOSS (that is, WAS) of
+2.932 with interval [2.659, 3.206], covering the true values of 2.923
+and 3.038, respectively; their difference is <span
 class="math inline">-0.346</span> (0.128), with a p-value of 0.0068,
 which says that the effect per USD really does rise with the dose. In
 block B everyone has zero dose in period 1, so WAOSS reduces exactly to
@@ -2741,7 +2755,7 @@ should be close; when Wald-DID departs systematically from the other
 two, the most likely cause is a changing effect for the incumbent
 treated. If an earlier stretch with stable treatment rates is available,
 placebo versions of the three ratios can be computed (de Chaisemartin
-and D’Haultfœuille 2018 §2.5).</p>
+and D’Haultfœuille 2018, footnote 7 and Supplementary Data).</p>
 <p>Conversely, Wald-TC is no cure-all: when couriers enroll because
 their <span class="math inline">Y(1)</span> improves in the later
 period, A3’ and A4 fail together. Wald-TC depends on the scale of the
@@ -2763,10 +2777,10 @@ the case in which A10 fails. Even when A10 holds, the slope identifies
 only the <span class="math inline">\mathrm{ACRT}(d)</span> of all
 treated cities, not the marginal effect for the cities that received
 <span class="math inline">d</span>. Pre-trends tests look only at <span
-class="math inline">Y(0)</span> and have no power at all against
-violations of A10. What one can do is argue from institutional knowledge
-that dose assignment is unrelated to gains, or simply report only
-quantities such as <span class="math inline">\mathrm{ATT}(d \mid
+class="math inline">Y(0)</span> and have no power against violations of
+A10 that leave A9 intact. What one can do is argue from institutional
+knowledge that dose assignment is unrelated to gains, or simply report
+only quantities such as <span class="math inline">\mathrm{ATT}(d \mid
 d)</span> and WAS that are identified under A9 alone.</p>
 <p>Without zero-dose units, run the quasi-untreated test first; when it
 rejects, the HAD estimator cannot be used, and one falls back on TWFE. A
@@ -2799,12 +2813,12 @@ over a longer window, while the window that placebos can test is often
 shorter. The warning of Roth (2022) applies here as well: insignificant
 placebos may simply reflect a lack of power. In Tessera the third
 placebo is significant on its own while the joint test is not, which
-shows that reading the stars on placebos one at a time can produce both
-false alarms and misses. The average total effect and the normalized
-effects are both weighted quantities, and the weights should be spelled
-out when reporting them: the former weights by dose increments and
-accumulates over the window, while the weights of the latter tilt toward
-the lags as <span class="math inline">\ell</span> grows.</p>
+shows that reading the stars on placebos one at a time can produce false
+alarms. The average total effect and the normalized effects are both
+weighted quantities, and the weights should be spelled out when
+reporting them: the former weights by dose increments and accumulates
+over the window, while the weights of the latter tilt toward the lags as
+<span class="math inline">\ell</span> grows.</p>
 <p>These failure modes come down to one thing: once treatment is no
 longer tidy, parallel trends must be stated for the right population and
 the right potential outcome. The ruler must be found among units “with

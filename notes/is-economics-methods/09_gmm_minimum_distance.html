@@ -186,7 +186,7 @@ inelastic, and on this basis the pricing team argues for a large price
 increase. This is not sampling error: in the DGP’s population, the
 probability limit of this regression is <span
 class="math inline">-0.382</span>. The culprit is the managers’
-promotions. They fall in the very weeks when the demand shock is
+promotions. They fall in the very regions where the demand shock is
 negative, so low prices and low demand occur together, diluting the
 negative price effect.</p>
 <p>Change the estimator and most of the problem disappears. The ten
@@ -235,11 +235,12 @@ far one unit of the experiment (a dollar or a percentage point) pushes
 the price; for the discount and rebate experiments <span
 class="math inline">\gamma_j</span> is negative, and the arm with the
 positive value actually has the lower price. <span
-class="math inline">v_i</span> is the managers’ promotion, positively
-correlated with the demand shock, which is why OLS is biased toward
-zero. Among regions with the same noise, the correlation between the two
-is 0.8; pooled over all of G2’s regions, the correlation is lower
-because the noise differs across regions.</p>
+class="math inline">v_i</span> is the change in the log price caused by
+the managers’ promotions (negative when managers discount); it is
+positively correlated with the demand shock, which is why OLS is biased
+toward zero. Among regions with the same noise, the correlation between
+the two is 0.8; pooled over all of G2’s regions, the correlation is
+lower because the noise differs across regions.</p>
 <p>Write <span class="math inline">z_i = (1, z_{i1}, \ldots,
 z_{i,10})&#39;</span>. Random assignment guarantees that experiment
 assignment is unrelated to the demand shock; if we assume in addition
@@ -479,10 +480,11 @@ losses,” so it carries over unchanged.</p>
 <p>In words: under GMM.1 and GMM.2, GMM estimates the parameter that
 makes all the moment conditions hold at once, which in G2 is the demand
 elasticity defined by random assignment and the exclusion restriction.
-When the specification is wrong, for example when some experiment
-violates the exclusion restriction, or when different experiments aim at
-different elasticities (the experiments move prices in different regions
-or price ranges, where the elasticities also differ), no <span
+When the specification is wrong in a way that makes the moment
+conditions incompatible, for example when some experiment violates the
+exclusion restriction, or when different experiments aim at different
+elasticities (the experiments move prices in different regions or price
+ranges, where the elasticities also differ), no <span
 class="math inline">\theta</span> can set all the moments to zero. If
 the elasticity merely varies at random across regions, unrelated both to
 experiment assignment and to promotions, the ten ratios all still equal
@@ -833,22 +835,23 @@ class="math inline">r</span> moment conditions hold at once.” Estimating
 class="math inline">k</span> directions, and the remaining <span
 class="math inline">r - k</span> directions are used for the checkup.
 Under GMM.1 through GMM.3 it follows <span
-class="math inline">\chi^2_{r-k}</span>; when the specification is wrong
-it will reject, but it will not tell you which moment is wrong. The
-cause may be that some experiment violates the exclusion restriction, or
-that different experiments aim at different elasticities, each right in
-its own sense; G1h in Section 3.7 is a case of the latter. Who sets the
-weights: <span class="math inline">J</span> weights by <span
-class="math inline">\hat S^{-1}</span>, so the more precise a moment,
-the more its departure from zero matters; its <span
-class="math inline">\chi^2</span> distribution holds only under the
-efficient weight, and the objective function value under the identity
-weight does not have this distribution. In the G2 sample, <span
-class="math inline">J = 9.81</span> with 9 degrees of freedom, <span
-class="math inline">p = 0.366</span>. Across 2,000 replications, its
-rejection rate at the 5% level is 0.0385, below the nominal level by
-more than two Monte Carlo standard errors (0.0049), which shows that at
-<span class="math inline">n = 200</span> the <span
+class="math inline">\chi^2_{r-k}</span>; when no <span
+class="math inline">\theta</span> satisfies all the moment conditions,
+the probability that J rejects goes to one as the sample grows, but J
+will not tell you which moment is wrong. The cause may be that some
+experiment violates the exclusion restriction, or that different
+experiments aim at different elasticities, each right in its own sense;
+G1h in Section 3.7 is a case of the latter. Who sets the weights: <span
+class="math inline">J</span> weights by <span class="math inline">\hat
+S^{-1}</span>, so the more precise a moment, the more its departure from
+zero matters; its <span class="math inline">\chi^2</span> distribution
+holds only under the efficient weight, and the objective function value
+under the identity weight does not have this distribution. In the G2
+sample, <span class="math inline">J = 9.81</span> with 9 degrees of
+freedom, <span class="math inline">p = 0.366</span>. Across 2,000
+replications, its rejection rate at the 5% level is 0.0385, below the
+nominal level by more than two Monte Carlo standard errors (0.0049),
+which shows that at <span class="math inline">n = 200</span> the <span
 class="math inline">\chi^2</span> approximation is not yet accurate
 enough.</p>
 <p>Restrictions on <span class="math inline">\theta</span> can also be
@@ -870,16 +873,17 @@ id="finite-samples-two-step-standard-errors-iterated-gmm-cue-and-many-moment-bia
 Finite Samples: Two-Step Standard Errors, Iterated GMM, CUE, and
 Many-Moment Bias</h3>
 <p>Theorem 3 says that the asymptotic standard error of two-step GMM at
-<span class="math inline">n = 200</span> is 0.329, but that is not the
-number to compare with. Across 2,000 replications, the true standard
-deviation of the two-step estimate is 0.302, while the conventional
-standard error averages only 0.278, and the nominal 95% interval has
-coverage of only 0.9115; the standard error corrected as in Windmeijer
-(2005) averages 0.303, with coverage of 0.935. Push the number of
-regions from 100 to 800 (see the figure in this section): at <span
-class="math inline">n = 100</span> the conventional interval covers
-0.876 and the corrected one 0.928; at <span class="math inline">n =
-800</span> the two are 0.941 and 0.945, and the gap shrinks as the
+<span class="math inline">n = 200</span> is 0.329, but the benchmark for
+a reported standard error is the standard deviation of the estimate at
+this sample size, not its asymptotic value. Across 2,000 replications,
+the true standard deviation of the two-step estimate is 0.302, while the
+conventional standard error averages only 0.278, and the nominal 95%
+interval has coverage of only 0.9115; the standard error corrected as in
+Windmeijer (2005) averages 0.303, with coverage of 0.935. Push the
+number of regions from 100 to 800 (see the figure in this section): at
+<span class="math inline">n = 100</span> the conventional interval
+covers 0.876 and the corrected one 0.928; at <span class="math inline">n
+= 800</span> the two are 0.941 and 0.945, and the gap shrinks as the
 sample grows.</p>
 <p>Why is the conventional standard error too small? It treats <span
 class="math inline">\hat S</span> as known, but <span
@@ -1242,7 +1246,7 @@ it collects every <span class="math inline">\theta</span> compatible
 with the moment conditions, and when identification is weak it widens,
 even to the point of being unbounded. The price is that it tests the
 <span class="math inline">r</span> moments jointly, so under
-overidentification it is wider than the Wald interval even when
+overidentification it is usually wider than the Wald interval even when
 identification is strong: G2’s S confidence set <span
 class="math inline">[-4.09, -0.995]</span> (the intercept moment exactly
 identifies <span class="math inline">\beta_0</span>; solving that moment
@@ -1250,10 +1254,10 @@ for <span class="math inline">\beta_0</span> and substituting back, that
 is, partialling out the intercept, leaves 10 experiment moments, so
 there are 10 degrees of freedom, not <span class="math inline">r =
 11</span>) is much wider than the two-step GMM Wald interval <span
-class="math inline">[-2.713, -1.311]</span>. When the specification is
-wrong, no <span class="math inline">\theta</span> makes the moment
-conditions hold, the S statistic is too large everywhere, and the set
-shrinks and may even be empty. An empty set is a signal of
+class="math inline">[-2.713, -1.311]</span>. When the moment conditions
+are mutually incompatible, no <span class="math inline">\theta</span>
+makes all of them hold, the S statistic is too large everywhere, and the
+set shrinks and may even be empty. An empty set is a signal of
 misspecification: under correct specification, its asymptotic
 probability is at most <span class="math inline">\alpha</span>. Weak
 identification can only widen the set, even to the point of covering the
@@ -1976,10 +1980,16 @@ corresponding GMM estimate, <span class="math inline">D_\pi =
 <span class="math inline">S_0 =
 \mathbb{E}[g(w,\pi_0)g(w,\pi_0)&#39;]</span>, and <span
 class="math inline">\hat\Sigma_\pi = \hat D_\pi^{-1}\hat S\hat
-D_\pi^{-1\prime}</span>; and suppose MD.2 holds. Then two-step GMM with
-moment conditions <span class="math inline">g(w, h(\theta))</span> and
-optimal MD with input <span class="math inline">\hat\pi</span> satisfy
-<span class="math inline">\sqrt n(\hat\theta_{GMM} - \hat\theta_{MD})
+D_\pi^{-1\prime}</span>; and suppose that MD.2 holds and that the
+conditions of Theorem 3 hold both for <span
+class="math inline">g(w,\pi)</span>, with true value <span
+class="math inline">\pi_0</span>, and for <span
+class="math inline">g(w,h(\theta))</span>, with true value <span
+class="math inline">\theta_0</span> (the former give MD.1). Then
+two-step GMM with moment conditions <span class="math inline">g(w,
+h(\theta))</span> and optimal MD with input <span
+class="math inline">\hat\pi</span> satisfy <span
+class="math inline">\sqrt n(\hat\theta_{GMM} - \hat\theta_{MD})
 \xrightarrow{p} 0</span>, and the difference between the two J
 statistics goes to zero in probability. If <span
 class="math inline">g</span> is linear in <span
@@ -2531,7 +2541,9 @@ experiments with four perturbations of a few cents.</p>
 Minimum Distance</h3>
 <p><code>market_slopes</code> runs OLS within each city, with HC0
 standard errors; <code>md_fit</code> minimizes the MD criterion by
-Gauss-Newton, and when <code>V_pi</code> is diagonal it reduces to the
+Gauss-Newton, and when <span class="math inline">h(\theta) =
+\theta\,\boldsymbol\iota_{16}</span>, <code>V_pi</code> is diagonal, and
+<code>W</code> keeps its default value, the MD estimate is the
 inverse-variance weighted average.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>market_slopes <span class="ot">&lt;-</span> <span class="cf">function</span>(d) <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">split</span>(d, d<span class="sc">$</span>market), <span class="cf">function</span>(s) {</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> s<span class="sc">$</span>log_price <span class="sc">-</span> <span class="fu">mean</span>(s<span class="sc">$</span>log_price); b <span class="ot">&lt;-</span> <span class="fu">sum</span>(x <span class="sc">*</span> s<span class="sc">$</span>y) <span class="sc">/</span> <span class="fu">sum</span>(x<span class="sc">^</span><span class="dv">2</span>); e <span class="ot">&lt;-</span> (s<span class="sc">$</span>y <span class="sc">-</span> <span class="fu">mean</span>(s<span class="sc">$</span>y)) <span class="sc">-</span> b <span class="sc">*</span> x</span>
@@ -2692,7 +2704,7 @@ set is found by inversion on a grid.</p>
 <span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>ols <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> log_price, <span class="at">data =</span> G2)</span>
 <span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="fu">gmm_fit</span>(g_iv, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>), dl, <span class="st">&quot;two_step&quot;</span>, <span class="at">W1 =</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(dl<span class="sc">$</span>Z) <span class="sc">/</span> <span class="dv">200</span>))</span>
 <span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">8</span>, <span class="dv">2</span>, <span class="at">by =</span> <span class="fl">0.005</span>); S <span class="ot">&lt;-</span> <span class="fu">sapply</span>(grid, <span class="cf">function</span>(th) <span class="fu">s_stat</span>(g_conc, th, dl))</span>
-<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>in_set <span class="ot">&lt;-</span> grid[S <span class="sc">&lt;=</span> <span class="fu">qchisq</span>(<span class="fl">0.95</span>, <span class="dv">10</span>)]                                         <span class="co"># 10 shock moments, intercept partialled out</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>in_set <span class="ot">&lt;-</span> grid[S <span class="sc">&lt;=</span> <span class="fu">qchisq</span>(<span class="fl">0.95</span>, <span class="dv">10</span>)]                                         <span class="co"># 10 experiment moments, intercept partialled out</span></span>
 <span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;OLS %.4f (SE %.4f); J %.3f (df %d, p %.3f); S set [%.3f, %.3f]</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">coef</span>(ols)[<span class="dv">2</span>],</span>
 <span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sqrt</span>(sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(ols, <span class="at">type =</span> <span class="st">&quot;HC0&quot;</span>)[<span class="dv">2</span>, <span class="dv">2</span>]), f2<span class="sc">$</span>J, f2<span class="sc">$</span>df, <span class="fu">pchisq</span>(f2<span class="sc">$</span>J, f2<span class="sc">$</span>df, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
 <span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>            <span class="fu">min</span>(in_set), <span class="fu">max</span>(in_set)))</span>
@@ -2950,12 +2962,12 @@ class="math inline">-1.395</span></td>
 </table>
 </div>
 <p>The G1h row misses the simple average by design: MD aims at the
-precision-weighted <span class="math inline">\theta_*</span>. G3’s three
-Wald intervals do not cover the truth. A miss in a single sample is not
-evidence in itself; the systematic failure of conventional inference
-under weak moments shows in the Monte Carlo coverage of 0.774. In the
-same sample, the S confidence set and the CUE interval cover the
-truth.</p>
+precision-weighted <span class="math inline">\theta_*</span>. In G3, the
+two two-step GMM intervals and the 2SLS interval do not cover the truth.
+A miss in a single sample is not evidence in itself; the systematic
+failure of conventional inference under weak moments shows in the Monte
+Carlo coverage of 0.774. In the same sample, the S confidence set and
+the CUE interval cover the truth.</p>
 <p>The reconciliation of this section can be summed up as follows: when
 the moment conditions hold and identification is strong enough, every
 weight aims at the truth, the efficient weight is the most precise, and
@@ -2968,9 +2980,10 @@ Robustness</h2>
 <p>The exclusion restriction is the most fundamental assumption of GMM
 on experimental data, and randomization does not guarantee it. The
 premium-tutor upcharge may change parents’ perception of quality, and
-the weekend surcharge may shift lessons from weekends to weekdays
-without changing the total; either would let an experiment bypass price
-and affect the outcome. The J test can catch some of these problems, but
+the weekend surcharge may push lessons onto weekdays, when households
+have less time, and so reduce bookings by more than the higher average
+price alone would; either would let an experiment bypass price and
+affect the outcome. The J test can catch some of these problems, but
 only those that show up as contradictions among the moment conditions:
 if each experiment’s direct effect happens to bear the same proportion
 to its push on price, the ten ratios all shift to the same wrong value,
@@ -3003,15 +3016,16 @@ as a check; and do not add moment conditions without limit for the sake
 of “efficiency,” since the dynamic panels of Chapter 13 will show that
 the J test also breaks down when there are too many moment
 conditions.</p>
-<p>Weak moments are the most insidious failure. G3’s Wald intervals look
-normal in width, yet they systematically miss the truth. Diagnosis
-starts with the first stage: do the experiments push the price hard
-enough? G3’s first-stage F is only 3.61. For inference, switch to the S
-confidence set and accept that it may be very wide or even unbounded; as
-a remedy, the first instinct should not be to switch to a more complex
-estimator but to return to the design: enlarge the price differences of
-the experiments, or switch to a set of experiments that really move the
-price.</p>
+<p>Weak moments are the most insidious failure. In G3, the Wald
+intervals of two-step GMM and 2SLS look normal in width, yet across the
+Monte Carlo replications they miss the truth about 23% of the time
+instead of 5%. Diagnosis starts with the first stage: do the experiments
+push the price hard enough? G3’s first-stage F is only 3.61. For
+inference, switch to the S confidence set and accept that it may be very
+wide or even unbounded; as a remedy, the first instinct should not be to
+switch to a more complex estimator but to return to the design: enlarge
+the price differences of the experiments, or switch to a set of
+experiments that really move the price.</p>
 <p>The moment conditions of this chapter all assume independence across
 observations. If regions are linked, for example because regions in the
 same city share advertising and tutors, or because the same households

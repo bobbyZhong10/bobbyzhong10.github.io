@@ -400,11 +400,11 @@ population loss. The coefficients of M1 and M4 minimize the expected
 Poisson loss, those of M2 minimize the mean squared error, and those of
 M3 minimize the mean squared error given the first step. When the mean
 is correctly specified, all these minimizers are the true parameters of
-the conditional mean, and it does not matter which loss is used. When it
-is misspecified, different losses pick out different best
-approximations: on M2m, the NLS and PPML slopes aim at 0.415 and 0.473.
-So “what the estimator estimates” cannot be separated from “what it
-minimizes,” and Section 3 begins by turning this sentence into
+the conditional mean, and it does not matter which of these two losses
+is used. When it is misspecified, different losses pick out different
+best approximations: on M2m, the NLS and PPML slopes aim at 0.415 and
+0.473. So “what the estimator estimates” cannot be separated from “what
+it minimizes,” and Section 3 begins by turning this sentence into
 theorems.</p>
 <h2 id="identification-and-large-sample-theory">3 Identification and
 Large-Sample Theory</h2>
@@ -506,7 +506,8 @@ section, recast in the language of moment conditions; Chapter 9 develops
 it.</p>
 <p>The payoff of this viewpoint is that once you prove, a single time,
 under what conditions an M-estimator is consistent and what form its
-variance takes, every estimator in the table is proved at once. It also
+variance takes, every estimator in the table is proved at once, except
+for the asymptotic normality of LAD (Section 3.4). The viewpoint also
 has a more important corollary: <span
 class="math inline">\theta_0</span> is defined as “the minimizer of the
 population loss,” not as “the parameter of the true model.” Whether the
@@ -2167,14 +2168,17 @@ class="math inline">\mathbb{E}[(y - m)^2] = \mathbb{E}[(y - \mathbb{E}[y
 first term does not depend on <span class="math inline">\theta</span>,
 so the population valley floor of the mean squared error is <span
 class="math inline">\theta_*</span> and Theorem 2 applies. Step two (M.3
-at <span class="math inline">\theta_*</span>): Theorem 3 applies, but
-<span class="math inline">\nabla^2_\theta m</span> and <span
-class="math inline">y - m(x,\theta_*)</span> are no longer conditionally
-uncorrelated, so the second term of the Hessian cannot be dropped and
-<span class="math inline">\hat A</span> must use the sample Hessian
-(equations (12.42) and (12.48)). The semirobust formula that uses only
-the outer product of gradients (equation (12.52)) no longer holds
-(Wooldridge 2010 p. 416).</p>
+at <span class="math inline">\theta_*</span>): Theorem 3 applies, but at
+<span class="math inline">\theta_*</span> the conditional mean of <span
+class="math inline">y - m(x,\theta_*)</span> given <span
+class="math inline">x</span> is no longer zero at every <span
+class="math inline">x</span>, and <span
+class="math inline">\mathbb{E}[\nabla^2_\theta m\,(y - m)]</span> is
+generally not zero either, so the second term of the Hessian cannot be
+dropped and <span class="math inline">\hat A</span> must use the sample
+Hessian (equations (12.42) and (12.48)). The semirobust formula that
+uses only the outer product of gradients (equation (12.52)) no longer
+holds (Wooldridge 2010 p. 416).</p>
 <p>In words: the premise of Theorem 5 is precisely a misspecified mean.
 As long as the pseudo-true value is unique and M.2 and M.3 hold there,
 NLS estimates <span class="math inline">\theta_*</span>, the best
@@ -2259,12 +2263,14 @@ class="math inline">\hat t</span> as a number as certain as <span
 class="math inline">t</span>, which amounts to pretending that the
 platform knows every merchant’s true traffic. But <span
 class="math inline">\hat\gamma</span> comes from a single regression on
-2,000 merchants, and its error points the same way for all of them: if
-<span class="math inline">\hat\gamma</span> is a little too high,
-everyone’s <span class="math inline">\hat t</span> is inflated together,
-and the second-step slope shifts systematically with it. An error shared
-by all observations does not cancel in the second step’s average, yet
-the naive formula treats it as if it did not exist. Using <span
+2,000 merchants, and the error in <span
+class="math inline">\hat\gamma</span> is shared by all of them: if the
+slopes in <span class="math inline">\hat\gamma</span> are all too large
+by the same proportion, the <span class="math inline">\hat t</span> of
+all merchants are stretched away from zero together, and the second-step
+slope shifts systematically with them. An error shared by all
+observations does not cancel in the second step’s average, yet the naive
+formula treats it as if it did not exist. Using <span
 class="math inline">v</span> directly is a different matter: each
 merchant’s own measurement noise mixes variation unrelated to sales into
 the regressor and pushes the slope toward zero, which is a bias problem,
@@ -2320,7 +2326,11 @@ carry M.1 through M.3 over to <span
 class="math inline">(\theta,\gamma)</span>; the extra requirement is
 that the second-step score be smooth in <span
 class="math inline">\gamma</span>, so that <span
-class="math inline">\Gamma_0</span> below is defined.</p>
+class="math inline">\Gamma_0</span> below is defined. In Theorem 6,
+<span class="math inline">A_0</span> and <span
+class="math inline">B_0</span> are the two matrices of Theorem 3, with
+the Hessian and the score evaluated at <span
+class="math inline">(\theta_0,\gamma_*)</span>.</p>
 <div class="theorem">
 <p><strong>Theorem 6 (the two-step M-estimator; Wooldridge 2010 §12.4.2,
 equations (12.33) to (12.41))</strong> Under TS.1 through TS.3, <span
@@ -2416,14 +2426,15 @@ inference problem, whereas using the noisy <span
 class="math inline">v</span> directly, which gives 0.209, is a bias
 problem caused by measurement error. If the first step is misspecified,
 <span class="math inline">\gamma_* \neq \gamma_0</span>, the second step
-aims at something else, and <span class="math inline">\Gamma_0</span> is
-generally not zero either. Who sets the weights: each first-step error
-term <span class="math inline">\psi_i</span> enters the second-step
-variance only after being multiplied by <span
-class="math inline">\Gamma_0</span>; <span
-class="math inline">\Gamma_0</span> is determined by the second-step
-model, and <span class="math inline">\psi_i</span> by the first-step
-design. In M3, <span class="math inline">\Gamma_0 =
+in general aims at something else, and <span
+class="math inline">\Gamma_0</span> is generally not zero either
+(weighted NLS, at the end of this paragraph, is an exception). Who sets
+the weights: each first-step error term <span
+class="math inline">\psi_i</span> enters the second-step variance only
+after being multiplied by <span class="math inline">\Gamma_0</span>;
+<span class="math inline">\Gamma_0</span> is determined by the
+second-step model, and <span class="math inline">\psi_i</span> by the
+first-step design. In M3, <span class="math inline">\Gamma_0 =
 \beta_1\,\mathbb{E}[m^2 (1, t)&#39;z&#39;]</span> contains the factor
 <span class="math inline">\beta_1</span> and is also weighted by the
 square of the fitted mean, so merchants with large sales amplify the
@@ -2708,24 +2719,30 @@ large <span class="math inline">a</span></p>
 one (CR.1, CR.2, and CR.4): <span
 class="math inline">\mathrm{ATE}_\lambda(a)</span> is a continuous
 function of <span class="math inline">a</span> (dominated convergence).
-Step two (CR.1 and CR.4): as <span class="math inline">a \to 0</span>,
-<span class="math inline">\lambda(a\,y) \to \lambda(0)</span>, the
-transformations of the two potential outcomes tend to the same constant,
-and the effect tends to zero. Step three (CR.2 and CR.3): for large
-<span class="math inline">a</span> and positive <span
+Step two (CR.1, CR.2, and CR.4): as <span class="math inline">a \to
+0</span>, <span class="math inline">\lambda(a\,y) \to \lambda(0)</span>,
+the transformations of the two potential outcomes tend to the same
+constant, and the effect tends to zero. Step three (CR.1 through CR.4):
+for large <span class="math inline">a</span> and positive <span
 class="math inline">y</span>, <span class="math inline">\lambda(a\,y)
-\approx \log a + \log y</span>. Splitting by margin, merchants who are
-positive in both states contribute <span
-class="math inline">\log(y_i(1)/y_i(0))</span>, which does not depend on
-<span class="math inline">a</span>. Merchants who go from zero to
-positive contribute <span class="math inline">\lambda(a\,y_i(1)) -
-\lambda(0) \approx \log a + \log y_i(1)</span>, which grows without
-bound in <span class="math inline">a</span>, and merchants who go from
-positive to zero contribute symmetric negative terms. The net effect is
-approximately the difference in selling probabilities times <span
-class="math inline">\log a</span>, so <span class="math inline">\lvert
-\mathrm{ATE}_\lambda(a) \rvert \to \infty</span>. Continuity and the
-intermediate value theorem then deliver every positive number.</p>
+\approx \log a + \log y</span>, with an error of smaller order than
+<span class="math inline">\log a</span>. For log(1+y) and asinh the
+error tends to a constant, and the contributions below are written for
+these two transformations; for any other <span
+class="math inline">\lambda</span> the contributions change only by
+terms of smaller order than <span class="math inline">\log a</span>.
+Splitting by margin, merchants who are positive in both states
+contribute <span class="math inline">\log(y_i(1)/y_i(0))</span>, which
+does not depend on <span class="math inline">a</span>. Merchants who go
+from zero to positive contribute <span
+class="math inline">\lambda(a\,y_i(1)) - \lambda(0) \approx \log a +
+\log y_i(1)</span>, which grows without bound in <span
+class="math inline">a</span>, and merchants who go from positive to zero
+contribute symmetric negative terms. The net effect is approximately the
+difference in selling probabilities times <span class="math inline">\log
+a</span>, so <span class="math inline">\lvert \mathrm{ATE}_\lambda(a)
+\rvert \to \infty</span>. Continuity and the intermediate value theorem
+then deliver every positive number.</p>
 <p>Larkspur’s numbers match this approximation almost exactly. The
 sample estimate of the extensive-margin effect is 0.1011, which times
 <span class="math inline">\log 100</span> gives 0.4654; the difference
@@ -3182,10 +3199,14 @@ deviation 0.9, rounded to an integer, and the multiplicative error is
 lognormal with mean one and log standard deviation 0.7; M2m’s <span
 class="math inline">x</span> follows <span
 class="math inline">\mathcal{N}(0, 0.9^2)</span>, with an error log
-standard deviation of 0.5; M3’s one-week visits are <span
-class="math inline">v = t + 0.6e</span>, the second-step error has log
-standard deviation 0.35, and the median merchant’s monthly sales are USD
-1,500; M4 is NB2, with <code>size</code> equal to <span
+standard deviation of 0.5; in M3, <span class="math inline">z_1</span>,
+<span class="math inline">z_2</span>, and <span
+class="math inline">e</span> are independent standard normal variables,
+one-week visits are <span class="math inline">v = t + 0.6e</span>, the
+second-step multiplicative error is lognormal with mean one and log
+standard deviation 0.35, and expected monthly sales at median traffic
+(<span class="math inline">t = 0</span>) are USD 1,500; M4 is NB2, with
+<code>size</code> equal to <span
 class="math inline">1/\eta^2</span>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>P2  <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">listings_median =</span> <span class="dv">40</span>, <span class="at">sd_log_listings =</span> <span class="fl">0.9</span>, <span class="at">p_free_ship =</span> <span class="fl">0.4</span>,</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">theta =</span> <span class="fu">c</span>(<span class="fu">log</span>(<span class="fl">1.2</span>), <span class="fl">0.45</span>, <span class="fl">0.20</span>), <span class="at">sigma_eta =</span> <span class="fl">0.7</span>)</span>
@@ -3202,9 +3223,11 @@ class="math inline">1/\eta^2</span>.</p>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">y =</span> <span class="fu">as.numeric</span>(y), <span class="at">mu_true =</span> mu)</span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <h3 id="block-m1-log1y-and-ppml">6.2 Block M1: log(1+y) and PPML</h3>
-<p>All regressions have the same right-hand-side variables: Spotlight,
-category dummies, and standardized tenure. <code>ci95</code> returns the
-estimate plus or minus the normal quantile times the standard error.</p>
+<p>All regressions except the PPML on <span class="math inline">D</span>
+alone (<code>p_raw</code>) have the same right-hand-side variables:
+Spotlight, category dummies, and standardized tenure. <code>ci95</code>
+returns the estimate plus or minus the normal quantile times the
+standard error.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ols_D <span class="ot">&lt;-</span> <span class="cf">function</span>(resp, <span class="at">data =</span> M1) {</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> data; d<span class="sc">$</span>resp <span class="ot">&lt;-</span> resp</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">lm</span>(resp <span class="sc">~</span> D <span class="sc">+</span> category <span class="sc">+</span> tenure_std, <span class="at">data =</span> d)</span>
@@ -3247,7 +3270,13 @@ Blocks M2 and M2m: Gauss-Newton and Pseudo-True Values</h3>
 <p><code>gauss_newton</code> runs OLS of the residuals on the gradient
 at each step and uses step halving to keep the residual sum of squares
 from rising; <code>m_vcov</code> is the <span class="math inline">\hat
-A^{-1}\hat B\hat A^{-1}/n</span> of equation (12.47).</p>
+A^{-1}\hat B\hat A^{-1}/n</span> of equation (12.47). Two helper
+functions are not printed: <code>nls_parts</code> returns the scores
+<code>S</code>, the fitted means <code>m</code>, the residuals
+<code>u</code>, and the bread <code>A</code> (the average outer product
+of the gradients by default, the average sample Hessian with
+<code>hessian = "full"</code>), and <code>pseudo_true_exp</code>
+computes the pseudo-true values by numerical integration.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>gauss_newton <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X, mfun, jac, theta0, <span class="at">tol =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">10</span>, <span class="at">maxit =</span> <span class="dv">200</span>) {</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  theta <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(theta0)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  ssr <span class="ot">&lt;-</span> <span class="cf">function</span>(th) <span class="fu">sum</span>((y <span class="sc">-</span> <span class="fu">mfun</span>(X, th))<span class="sc">^</span><span class="dv">2</span>)</span>
@@ -3748,7 +3777,7 @@ class="math inline">\delta_1 = \delta_2 = 0</span>; a rejection says the
 exponential form misses some nonlinearity. A score test (the LM of
 Section 3.5 in the next chapter) needs only the estimate of the original
 model, and it has a version robust to the variance specification (see
-Wooldridge 2010, §6.2.3, §12.6.2, and §18.2.5). The third is to look at
+Wooldridge 2010, §6.3.3, §12.6.2, and §18.2.5). The third is to look at
 NLS and PPML together: when the mean is correctly specified the two have
 the same probability limit. On M2m their pseudo-true values differ by
 0.058 and the sample estimates are 0.441 and 0.484; a gap like this is
@@ -3787,9 +3816,9 @@ direction, the remedy is to correct with equations (12.61) and (12.62),
 or to bootstrap the whole two-step procedure, re-estimating the first
 step in every resample. When the first step itself is misspecified,
 <span class="math inline">\gamma_* \neq \gamma_0</span>, the second-step
-point estimate aims at something else, and correcting the variance
-cannot save it. Even a correctly specified first step may not be enough:
-if the estimated index is not an exact function of <span
+point estimate in general aims at something else, and correcting the
+variance then cannot save it. Even a correctly specified first step may
+not be enough: if the estimated index is not an exact function of <span
 class="math inline">z</span>, plugging fitted values into a nonlinear
 second step also introduces bias (Section 3.6). Using the noisy visits
 directly in M3 is a different matter: there is no first step at all, and

@@ -317,10 +317,12 @@ class="math inline">(\mathbf{W}_i, \boldsymbol\mu_i)</span>; for some
 even <span class="math inline">p</span>, <span
 class="math inline">\mathbb{E}|u_{jt}|^p</span> is finite; the factors
 are bounded, <span class="math inline">|f_{tk}| \leq f_{\max}</span>;
-and the average of <span
-class="math inline">\mathbf{f}_t\mathbf{f}_t&#39;</span> over any number
-of the final pre-periods has smallest eigenvalue no less than <span
-class="math inline">\xi &gt; 0</span>.</p>
+and over the <span class="math inline">T_0</span> pre-periods the
+average of <span
+class="math inline">\mathbf{f}_t\mathbf{f}_t&#39;</span> has smallest
+eigenvalue no less than some constant <span class="math inline">\xi &gt;
+0</span> that does not depend on <span
+class="math inline">T_0</span>.</p>
 </div>
 <p>Here <span class="math inline">\alpha_i</span> is the city’s
 intrinsic level and <span class="math inline">\lambda_t</span> is a time
@@ -354,8 +356,8 @@ trends are parallel to one another. In general the loadings can differ,
 meaning that different cities respond with different magnitudes to the
 same time-varying common shock, so their trends are naturally not
 parallel. Aster’s DGP is built exactly this way, and this is the root of
-both the different trend slopes of the two cities in Section 1 and the
-failure of DiD.</p>
+both the gap in Section 1 between the trend slope of the treated city
+and the average slope of the other cities and the failure of DiD.</p>
 <p>The other three assumptions each handle one thing. The
 no-anticipation half of A2 requires that the treated city not react
 before the reform launches because it foresees the reform; otherwise the
@@ -367,18 +369,22 @@ order across cities, the donors’ outcomes are no longer a clean <span
 class="math inline">Y(0)</span>. A3 is SC’s own condition: it requires
 the treated city’s pre-period outcomes and covariates to lie in the
 convex hull of the donors. A4 is a technical condition, and its most
-substantive part is that the factors must vary enough at the end of the
+substantive part is that the factors must vary enough over the
 pre-period: when the factors barely move, the pre-period path cannot
-reveal the loadings.</p>
+reveal the loadings. The paper states the eigenvalue condition for
+averages over any number of the final pre-periods, which cannot hold
+when that number is smaller than the number of factors; the proof uses
+only the average over all <span class="math inline">T_0</span>
+pre-periods, so A4 states the condition for that average.</p>
 <div class="theorem">
 <p><strong>Theorem 1 (bias bound for SC; ADH 2010 Appendix B,
 pp. 503-504, unnumbered in the paper)</strong> Suppose A1 to A4 hold,
 and fold <span class="math inline">\alpha_i</span> into <span
 class="math inline">\boldsymbol\mu_i&#39;\mathbf{f}_t</span> as the
 loading on a factor that always equals 1 (raising <span
-class="math inline">r</span> by one). Take <span
-class="math inline">\hat w_j = w^*_j</span> and, for <span
-class="math inline">t &gt; T_0</span>, form the gap</p>
+class="math inline">r</span> by one, with A4 imposed on the enlarged
+factor vector). Take <span class="math inline">\hat w_j = w^*_j</span>
+and, for <span class="math inline">t &gt; T_0</span>, form the gap</p>
 <p><span class="math display">\hat\tau_{1t} = Y_{1t} - \sum_{j} \hat w_j
 Y_{jt}</span></p>
 <p>Then <span class="math inline">\hat\tau_{1t} - \tau_{1t} = R_{1t} +
@@ -416,13 +422,15 @@ from the difference because <span class="math inline">\sum_j w_j =
 1</span>. Step three (A3 and A4): write the same expression for every
 pre-period. A3 makes the left-hand side and the covariate term zero, so
 the pre-period factor matrix times the difference in loadings equals
-minus the difference in pre-period noise; the eigenvalue condition of A4
-makes this equation solvable, so the difference in loadings is a linear
-combination of pre-period noise. Substituting back into the expression
-for <span class="math inline">t &gt; T_0</span> splits the error into
-three pieces: <span class="math inline">R_{1t}</span> comes from the
-donors’ pre-period noise, <span class="math inline">R_{2t}</span> from
-the treated city’s pre-period noise, and <span
+minus the difference in pre-period noise; the eigenvalue condition of
+A4, which for the enlarged factor vector also rules out a combination of
+the original factors that stays constant over the pre-period, makes this
+equation solvable, so the difference in loadings is a linear combination
+of pre-period noise. Substituting back into the expression for <span
+class="math inline">t &gt; T_0</span> splits the error into three
+pieces: <span class="math inline">R_{1t}</span> comes from the donors’
+pre-period noise, <span class="math inline">R_{2t}</span> from the
+treated city’s pre-period noise, and <span
 class="math inline">R_{3t}</span> is post-period noise. Step four (A4):
 the noise is independent over time, so <span
 class="math inline">R_{2t}</span> and <span
@@ -483,22 +491,22 @@ class="math inline">J = 20</span>. A hand-written SC that uses only the
 24 pre-period outcomes and sets <span
 class="math inline">\boldsymbol\Omega</span> to the identity uses 9
 donors to push the pre-period RMSPE down to 0.013, with an estimate of
-0.076. This is lower still than the 0.017 of tidysynth (which matches
-only 5 predictors, whereas the hand-written SC matches 24 outcomes
-period by period), and both are below the noise standard deviation of
-0.02. That the hand-written SC fits better than the noise itself shows
-that the weights have fitted the noise too, and the part coming from
-donor noise causes bias, namely <span class="math inline">R_{1t}</span>.
-A3 is most likely to fail when the treated unit falls outside the convex
-hull (S2 in Section 3.4). Proposition 1 of Ferman and Pinto (2021) shows
-that with an imperfect fit, even as <span class="math inline">T_0 \to
-\infty</span>, the SC weights do not converge to the weights that
-recover the loadings; the bias equals the residual imbalance in levels
-plus the imbalance in loadings times the post-period factors, and in
-general it does not vanish as the pre-period lengthens. A2 is most
-likely to fail through spillovers: sellers moving into the treated city
-depress the donors’ GMV, and the gap then counts the spillover as part
-of the effect.</p>
+0.076. The RMSPE of 0.013 is lower still than the 0.017 of tidysynth
+(which matches only 5 predictors, whereas the hand-written SC matches 24
+outcomes period by period), and both are below the noise standard
+deviation of 0.02. That the hand-written SC fits better than the noise
+itself shows that the weights have fitted the noise too, and the part
+coming from donor noise causes bias, namely <span
+class="math inline">R_{1t}</span>. A3 is most likely to fail when the
+treated unit falls outside the convex hull (S2 in Section 3.4).
+Proposition 1 of Ferman and Pinto (2021) shows that with an imperfect
+fit, even as <span class="math inline">T_0 \to \infty</span>, the SC
+weights do not converge to the weights that recover the loadings; the
+bias equals the residual imbalance in levels plus the imbalance in
+loadings times the post-period factors, and in general it does not
+vanish as the pre-period lengthens. A2 is most likely to fail through
+spillovers: sellers moving into the treated city depress the donors’
+GMV, and the gap then counts the spillover as part of the effect.</p>
 <h3
 id="sc-did-and-regression-different-constraints-on-one-weighting-problem">3.2
 SC, DiD, and Regression: Different Constraints on One Weighting
@@ -1269,9 +1277,9 @@ the wave (a correlation of -0.113, with average loadings of 0.212,
 0.210, and 0.203 in the three waves). So the problem lies not in the
 order of launch but in the fact that the selected and the never-selected
 cities respond differently to the same cyclical shock, and the parallel
-trends of Chapter 21 fails head-on. With a single treated city SC
-sidesteps the factors; with many cities and many treatment dates,
-another route is to estimate them directly: the interactive fixed
+trends assumption of Chapter 21 fails head-on. With a single treated
+city SC sidesteps the factors; with many cities and many treatment
+dates, another route is to estimate them directly: the interactive fixed
 effects estimator (hereafter IFE) estimates a finite number of factors
 and loadings, and matrix completion (hereafter MC) requires only that
 the counterfactual matrix be approximately low-rank.</p>
@@ -1608,8 +1616,9 @@ Adoption</h3>
 transparent weights and builds a synthetic control for each selected
 city. The multisynth row in the figure of Section 3.5 follows this
 route: an estimate of 0.053, close to the truth, but an interval
-[-0.018, 0.135] wide enough to cover zero. The difficulty is that good
-fits for each city need not average into a good fit, and vice versa.</p>
+[-0.018, 0.135] wide enough to cover zero. The difficulty is that, when
+an exact fit is out of reach, the weights that fit each city best are in
+general not the weights that fit the cities’ average path best.</p>
 <div class="assumption">
 <p><strong>A10 (Ben-Michael, Feller and Rothstein 2022 Assumptions 1,
 2b, and 3, arXiv v2)</strong> (1) No anticipation: <span
@@ -1684,28 +1693,35 @@ number of treated cells.</p>
 <p>In words: both estimate the average post-adoption effect for the
 selected cities. In S3 the effect is 0.06 everywhere, so any weighted
 average of the <span class="math inline">ATT(g,t)</span> of Chapter 21
-is 0.06, and the comparison here concerns bias alone. By default,
-multisynth averages only the first 12 months after each city’s adoption,
-with equal weight per city (180 of the 240 treated city-months), while
-SDID by wave uses every post month. The weights of multisynth trade off,
-through <span class="math inline">\pi_{\mathrm{pool}}</span>, a close
-fit for each city against a close fit for the average path; on S3 it
-selects <span class="math inline">\pi_{\mathrm{pool}} = 0.343</span>. By
-wave, the three averages are 0.025, 0.061, and 0.073: the SC for an
-individual city is very noisy, and only the average comes close to the
-truth. Across the 24 draws its interval covers the truth every time,
-with an average estimate of 0.062. SDID by wave gives 0.054 with
-interval [0.031, 0.076], and 0.046, 0.049, and 0.073 for the three
-waves; although its bootstrap resamples all 80 cities, the treated side
-has only 15 selected cities, so the reliability of the interval is
-limited. Both methods also require cities with similar loadings in the
-donor pool, and in S3 these are provided by the 20 cities, chosen at
-random, that cannot be selected because of existing contracts. What is
-truly violated is the independence over time in A10 (2): the persistent
-shocks of S3 leave the bound of Theorem 7 without a guarantee here, and
-the fact that multisynth covers the truth in all 24 draws is an
-empirical result for this design; its intervals come from the bootstrap
-and do not rely on Theorem 7.</p>
+is 0.06, and the comparison here concerns bias alone. The multisynth
+numbers in this chapter use the default settings of the function, which
+include an intercept and set the ridge penalty to zero (see Ben-Michael,
+Feller and Rothstein 2022, Section 5.1, equation (7)): before fitting
+the weights for a treated city, multisynth subtracts from that city and
+from every donor its own mean over the treated city’s pre-adoption
+months, so the weights have to match the shape of the path and not its
+level. By default, multisynth averages only the first 12 months after
+each city’s adoption, with equal weight per city (180 of the 240 treated
+city-months), while SDID by wave uses every post month. The weights of
+multisynth trade off, through <span
+class="math inline">\pi_{\mathrm{pool}}</span>, a close fit for each
+city against a close fit for the average path; on S3 it selects <span
+class="math inline">\pi_{\mathrm{pool}} = 0.343</span>. By wave, the
+three averages are 0.025, 0.061, and 0.073: the SC for an individual
+city is very noisy, and only the average comes close to the truth.
+Across the 24 draws its interval covers the truth every time, with an
+average estimate of 0.062. SDID by wave gives 0.054 with interval
+[0.031, 0.076], and 0.046, 0.049, and 0.073 for the three waves;
+although its bootstrap resamples all 80 cities, the treated side has
+only 15 selected cities, so the reliability of the interval is limited.
+Both methods also require cities with similar loadings in the donor
+pool, and in S3 these are provided by the 20 cities, chosen at random,
+that cannot be selected because of existing contracts. What is truly
+violated is the independence over time in A10 (2): the persistent shocks
+of S3 leave the bound of Theorem 7 without a guarantee here, and the
+fact that multisynth covers the truth in all 24 draws is an empirical
+result for this design; its intervals come from the bootstrap and do not
+rely on Theorem 7.</p>
 <h3
 id="inference-permutation-conformal-inference-and-prediction-intervals">3.7
 Inference: Permutation, Conformal Inference, and Prediction
@@ -2002,9 +2018,12 @@ each month’s effect lies. On S1, allowing 0.05 error for each of the
 in-sample and out-of-sample parts, all 12 monthly intervals cover that
 month’s truth, with an average length of 0.141; intervals that use only
 the in-sample part cover just 9 months, so the out-of-sample uncertainty
-cannot be left out. When the shocks are heavy-tailed or serially
-correlated, the out-of-sample Gaussian bound is too narrow, and coverage
-may fall below the nominal level.</p>
+cannot be left out. When the shocks are heavy-tailed, the out-of-sample
+Gaussian bound can be too narrow. When the shocks are serially
+correlated, the mean and variance of the post-period shock given the
+past depend on past shocks, and a Gaussian bound that ignores this
+dependence need not have the conditional coverage that Lemma 2 requires.
+In both cases coverage may fall below the nominal level.</p>
 <h3 id="sc-for-experimental-design">3.8 SC for Experimental Design</h3>
 <p>The previous seven subsections all repair things after the fact:
 treatment has already happened, and we look for a credible set of
@@ -2172,12 +2191,12 @@ of means.</figcaption>
 (1) The potential outcomes in both the untreated and the treated state
 follow a factor model, and the factor coefficients in the treated state
 may differ; (2) over the fitting period (<span
-class="math inline">T_E</span> months of history), the smallest
-eigenvalue of the factor matrix divided by <span
-class="math inline">T_E</span> is no less than <span
-class="math inline">\xi &gt; 0</span>, and the noise is sub-Gaussian
-(with scale <span class="math inline">\sigma</span>) and independent
-over time; (3) the weights on the pilot side, <span
+class="math inline">T_E</span> months of history), the average of <span
+class="math inline">\mathbf{f}_t\mathbf{f}_t&#39;</span> has smallest
+eigenvalue no less than <span class="math inline">\xi &gt; 0</span>, and
+the noise is sub-Gaussian (with scale <span
+class="math inline">\sigma</span>) and independent over time; (3) the
+weights on the pilot side, <span
 class="math inline">\mathbf{w}^{\mathrm{tr}}</span>, and on the control
 side, <span class="math inline">\mathbf{w}^{\mathrm{co}}</span>, both
 exactly reproduce the average predictors of all cities over the fitting
@@ -2510,9 +2529,9 @@ California, and no single state can serve as California’s counterfactual
 on its own. SC’s solution is to piece together a “synthetic California”
 from a convex combination of other states, making it reproduce
 California’s per-capita cigarette sales and several predictors as
-closely as possible before 1988, so that after the policy the gap that
-opens between synthetic California and real California is the policy
-effect.</p>
+closely as possible through 1988 (the law took effect at the start of
+1989), so that after the policy the gap that opens between synthetic
+California and real California is the policy effect.</p>
 <p>Data: a state-level panel of U.S. states from 1970 to 2000, with
 per-capita cigarette sales and a set of predictors. The donor pool
 consists of the remaining U.S. states; excluding the states that
@@ -2564,8 +2583,8 @@ with 19 pre-treatment years and 12 post-treatment years.</p>
 the 12 post-treatment years, SDID gives -15.6 (8.4), SC -19.6 (9.9), DID
 -27.3 (17.7), MC -20.2 (11.5), and DIFP -11.1 (9.5). The authors argue
 that pre-treatment trends are clearly not parallel, so DID very likely
-overstates the effect; SC’s -19.6 is comparable to ADH’s “almost 20
-packs on average”; SDID and DIFP are clearly smaller in absolute value
+overstates the effect; SC’s -19.6 is comparable to the average of almost
+20 packs in ADH; SDID and DIFP are clearly smaller in absolute value
 than SC, which shows that time weights and unit fixed effects can
 materially change the conclusion, and when SC and SDID disagree the
 authors lean toward SDID. SDID is more flexible than DID yet has a
@@ -2670,10 +2689,10 @@ can reproduce its factor exposure.</p>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> t_idx <span class="sc">/</span> <span class="dv">12</span>) <span class="sc">+</span> <span class="fl">0.02</span> <span class="sc">*</span> t_idx       <span class="co"># common factor 2: seasonal term</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>tau_path <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(t_idx <span class="sc">&gt;=</span> T0, <span class="fl">0.12</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>(t_idx <span class="sc">-</span> T0 <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">3</span>)), <span class="dv">0</span>)  <span class="co"># true effect: smooth ramp</span></span></code></pre></div>
 <p>Because the cities have different loadings and their trends are
-naturally not parallel, the parallel trends of DiD fails: the treated
-city’s pre-period slope is 0.131 and the donor average is 0.117. The
-naive two-period, two-group DiD gives 0.244, about 2.6 times the true
-post-period average effect of 0.095, which confirms the number from
+naturally not parallel, the parallel trends assumption of DiD fails: the
+treated city’s pre-period slope is 0.131 and the donor average is 0.117.
+The naive two-period, two-group DiD gives 0.244, about 2.6 times the
+true post-period average effect of 0.095, which confirms the number from
 Section 1 that did not add up.</p>
 <h3 id="sc-estimation-for-s1-weights-fit-and-the-gap">6.2 SC Estimation
 for S1: Weights, Fit, and the Gap</h3>
@@ -2740,8 +2759,10 @@ reform and re-estimates:</p>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_weights</span>(<span class="at">optimization_window =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_control</span>()</span></code></pre></div>
 <p>In the window after this fake, not-yet-reformed date and before the
-actual reform, the average gap is -0.019, but this number moves with the
-solver tolerance (Section 4.3), so it counts only as supporting
+actual reform, the average gap is -0.019, in size about a fifth of the
+post-reform gap of 0.086 and opposite in sign, so the placebo turns up
+nothing comparable to the estimated effect; but this number moves with
+the solver tolerance (Section 4.3), so it counts only as supporting
 evidence.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 518.40 460.80' role="img" aria-label="Synthetic control for Aster’s single-city fee reform. Top panel: the actual log-GMV trajectory of the treated city Aster-Metro (orange) and the synthetic city (blue dashed), with a vertical line marking the month the reform launched (the first month after T_0); before the reform the two lines nearly coincide (pre-period RMSPE 0.017), and after the reform a gap opens. Bottom panel: the gap plot. The treated city’s gap (orange) stays near zero before the reform and opens to about 0.10 after it; the gray background lines are the in-space placebo gaps obtained by taking each donor in turn as the treated unit, with those whose pre-period RMSPE is more than 5 times the treated city’s dropped, which leaves 3, and the treated city’s average post-reform gap is larger than that of each of them." style="max-width:100%;height:auto;display:block;margin:0 auto">
@@ -2913,13 +2934,14 @@ estimator of Proposition 2 (ii) in Section 3.3:</p>
 <h3 id="s2-a-treated-city-outside-the-convex-hull">6.4 S2: A Treated
 City Outside the Convex Hull</h3>
 <p>The setup of S2 is the same as that of S1 (two factors, 20 donors, 24
-pre-period months); the donors are a new set drawn from the same
-distribution, keeping only the names, and the treated city becomes
-Aster-Capital: its two loadings sit in the middle of the donors’ range
-(0.9 and 0), but its intrinsic level is 0.232 above that of the highest
-donor, and in the noise-free generating parameters its <span
-class="math inline">\ell_1</span> distance to the donors’ convex hull is
-0.298. The main calls are as follows:</p>
+pre-period months), except that the true effect ramps up toward 0.10
+instead of 0.12, so its post-period average is 0.079; the donors are a
+new set drawn from the same distribution, keeping only the names, and
+the treated city becomes Aster-Capital: its two loadings sit in the
+middle of the donors’ range (0.9 and 0), but its intrinsic level is
+0.232 above that of the highest donor, and in the noise-free generating
+parameters its <span class="math inline">\ell_1</span> distance to the
+donors’ convex hull is 0.298. The main calls are as follows:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(augsynth); <span class="fu">library</span>(synthdid)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># y1: Aster-Capital; Y0: months x donors; months 1-24 are the pre-period</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>w_sc <span class="ot">&lt;-</span> <span class="fu">sc_weights</span>(y1[<span class="dv">1</span><span class="sc">:</span><span class="dv">24</span>], Y0[<span class="dv">1</span><span class="sc">:</span><span class="dv">24</span>, ], <span class="fu">diag</span>(<span class="dv">24</span>))           <span class="co"># SC on outcomes, Omega = I</span></span>
@@ -3402,7 +3424,8 @@ and Statistics). Using SC to choose pilot units ex ante.</li>
 Systems Research) and Lambrecht, Tucker and Zhang (2024, Journal of
 Marketing Research). Two applications in IS and marketing: the former
 uses gsynth for staggered adoption, and the latter uses SDID in a field
-experiment with TV advertising rolled out region by region.</li>
+test that ran TV advertising in one part of a country and shut it off in
+the rest.</li>
 </ul>
 </div>
 <div class="apa-refs">

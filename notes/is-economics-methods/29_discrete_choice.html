@@ -176,9 +176,11 @@ two cuisine nests: A and B are Western comfort food (comfort), and C and
 D are Asian cuisine (asian). The data are at the order level: 1200 users
 each place 8 orders within the window, for 9600 choices in total, and
 each time a user picks exactly one of the five options available in that
-market at that moment. The first thing the platform wants to know is
-basic: how sensitive are users to price, and if a brand raises its price
-by one dollar, how many orders does it lose, and to whom?</p>
+market at that moment. Each order falls in a market drawn at random, so
+the prices and ratings a user faces vary from order to order. The first
+thing the platform wants to know is basic: how sensitive are users to
+price, and if a brand raises its price by one dollar, how many orders
+does it lose, and to whom?</p>
 </div>
 <p>Start with the most direct approach. Treat each choice as the
 dependent variable and run a standard conditional logit with brand fixed
@@ -194,7 +196,7 @@ prices.”</p>
 <p>The problem is that we know the truth. These data were generated from
 a world with a distinctly higher price elasticity, and A’s true
 own-price elasticity is <span class="math inline">-2.78</span>. The
-naive logit understates the price sensitivity of demand by well over a
+naive logit understates the price sensitivity of demand by more than a
 third, and a recommendation to raise prices based on it could point in
 entirely the wrong direction. The regression itself is not miswritten,
 maximum likelihood converges cleanly, and the standard errors are small.
@@ -216,11 +218,12 @@ class="math inline">-3.00</span>. The second layer is more subtle, and
 is more the theme of this chapter: even with the price coefficient
 fixed, the logit still wrongly assumes that after A raises its price the
 lost orders are distributed in proportion to the other options’ shares,
-whereas the truth is that most of them pour toward A’s same-nest Western
-sibling B. Fixing this layer takes nested logit and mixed logit. By the
-time Section 6 has run all four estimators on Selva, A’s own-price
-elasticity lands at <span class="math inline">-2.75</span>, and the
-within-nest substitution is recovered as well.</p>
+whereas the truth is that A’s same-nest Western sibling B picks up more
+of them than any other option and more than its share implies. Fixing
+this layer takes nested logit and mixed logit. By the time Section 6 has
+run all four estimators on Selva, A’s own-price elasticity lands at
+<span class="math inline">-2.75</span>, and the within-nest substitution
+is recovered as well.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The economic model and
 the estimand</h2>
 <p>Before touching estimation, pin down two things: what target quantity
@@ -243,7 +246,9 @@ the direction of the error is set by the model specification, not by
 sampling noise. The estimand of this chapter is therefore not any single
 coefficient, but this whole set of elasticities and diversion ratios,
 all of which are functions of the utility parameters: estimate the
-parameters and substitute them into the closed-form formulas.</p>
+parameters and substitute them into the corresponding formulas
+(closed-form for logit and nested logit, simulated integrals for mixed
+logit).</p>
 <p>To write these quantities down we need the notation of random
 utility. Index the decision maker by <span class="math inline">i</span>,
 let the choice set for one decision be <span
@@ -465,8 +470,9 @@ are purely differences in scale. To compare, compare identified ratios
 \beta_x/\alpha</span>) or elasticities, which are immune to the scale
 normalization.</p>
 </div>
-<p>These two normalizations are not technical fastidiousness but one
-half of the price-elasticity puzzle from Section 1. The
+<p>These two normalizations are not technical fastidiousness: they
+decide which quantities can be interpreted. The normalizations do not
+resolve the price-elasticity puzzle from Section 1. The
 willingness-to-pay for a rating is <span class="math inline">\beta_r /
 \alpha</span>, a dollar-denominated ratio; as long as the price
 coefficient <span class="math inline">\alpha</span> is biased by
@@ -527,10 +533,11 @@ s_{ij}}</span></p>
 entirely in proportion to the shares of the remaining options, and there
 is simply no place in the model for “who is closer to whom.” This is
 exactly the deeper error from Section 1: when Selva’s A raises its
-price, the truth is that orders flow mainly to B, which is also Western,
-but the logit merely apportions them by share across B, C, D, and the
-outside option, siphoning away the part that should have gone to B. The
-numbers in Section 6 will nail this down.</p>
+price, the truth is that B, which is also Western, takes more than its
+proportional part, but the logit merely apportions the lost orders by
+share across B, C, D, and the outside option, siphoning away the part
+that should have gone to B. The numbers in Section 6 will nail this
+down.</p>
 <p>IIA does have one historically useful corollary: the <span
 class="math inline">\beta</span> estimated from any subset of options is
 consistent (Theorem 11 of Chapter 14), and researchers once used this to
@@ -570,11 +577,11 @@ every person, as long as price is correlated with <span
 class="math inline">\xi</span>, <span class="math inline">\alpha</span>
 is biased.</p>
 <p>Curing it requires an instrument: a variable that can move price but
-does not enter utility directly. In Selva this variable is each market’s
-local input cost (courier hourly wages, food cost, and the like), which
-pushes up price but does not affect the user’s preference for a given
-order, satisfying the exclusion restriction. With an instrument in hand,
-there are two routes to correcting <span
+does not enter utility directly. In Selva this variable is each brand’s
+local input cost in each market (courier hourly wages, food cost, and
+the like), which pushes up price but does not affect the user’s
+preference for a given order, satisfying the exclusion restriction. With
+an instrument in hand, there are two routes to correcting <span
 class="math inline">\alpha</span>. One is the control function, which is
 especially convenient with individual data and is detailed in Section 4.
 The other is to invert shares into a product-level <span
@@ -695,11 +702,11 @@ class="math inline">\lambda_g = 1</span> falls back to the ordinary
 logit (no extra within-nest correlation); <span
 class="math inline">\lambda_g \to 0</span> means same-nest products are
 nearly perfect substitutes (correlation tending to 1). IIA still holds
-within a nest but no longer holds across nests, so “A raises its price
-and flows mainly to B” can now be accommodated. What identifies <span
-class="math inline">\lambda_g</span>? Variation of the kind “how
-changing the characteristic of some product in a nest affects the whole
-nest’s share relative to other nests”: how strong within-nest
+within a nest but no longer holds across nests, so a flow from A to B
+that exceeds B’s proportional part can now be accommodated. What
+identifies <span class="math inline">\lambda_g</span>? Variation of the
+kind “how changing the characteristic of some product in a nest affects
+the whole nest’s share relative to other nests”: how strong within-nest
 substitution is leaves an imprint in the response of the nest’s total
 share to characteristics. In the log-sum notation of Section 3.1, you
 can read it as a two-level choice: first pick a nest by the nests’
@@ -826,26 +833,29 @@ e_j</span></p>
 class="math inline">\xi_j</span> correlated with price is absorbed by
 <span class="math inline">\hat e_j</span>, so the price coefficient
 <span class="math inline">\alpha</span> is now identified on the
-“purified” variation and returns to consistency. In Selva’s first step
-the coefficient on the instrument <span class="math inline">w</span> is
-<span class="math inline">1.605</span>, with a partial-F as high as
-<span class="math inline">2351</span>, a very strong instrument, so
-there is no need to worry about weak instruments. In the second step the
-price coefficient jumps from <span class="math inline">0.141</span> to
-<span class="math inline">0.245</span> (SE <span
+“purified” variation and is free of the endogeneity bias. In Selva’s
+first step the coefficient on the instrument <span
+class="math inline">w</span> is <span class="math inline">1.605</span>,
+with a partial-F as high as <span class="math inline">2351</span>, a
+very strong instrument, so there is no need to worry about weak
+instruments. In the second step the price coefficient jumps from <span
+class="math inline">0.141</span> to <span
+class="math inline">0.245</span> (SE <span
 class="math inline">0.008</span>), and the control function coefficient
 <span class="math inline">\rho = 0.299</span> is significantly positive,
 exactly as expected under “higher-quality products are priced higher.”
 The own-price elasticity moves accordingly from <span
 class="math inline">-1.78</span> to <span
 class="math inline">-3.00</span>. This layer of endogeneity is now
-cured.</p>
+cured. The estimate still falls short of the true mean of <span
+class="math inline">0.30</span> because plain logit leaves out taste
+heterogeneity, which Section 4.4 takes up.</p>
 <div class="warning">
-<p>The control function buys consistency, but it comes with two
-requirements. First, the first-step price equation must be essentially
-correctly specified. This is a stronger assumption than pure IV makes:
-IV only needs the instrument to be valid, whereas the control function
-also depends on how the relationship between <span
+<p>The control function removes the endogeneity bias, but it comes with
+two requirements. First, the first-step price equation must be
+essentially correctly specified. This is a stronger assumption than pure
+IV makes: IV only needs the instrument to be valid, whereas the control
+function also depends on how the relationship between <span
 class="math inline">\xi</span> and <span class="math inline">e</span> is
 specified. Second, the second-step standard error must account for the
 fact that the first step is estimated. <span class="math inline">\hat
@@ -860,8 +870,11 @@ IIA: this logit still assumes proportional substitution. Section 6 will
 show that the diversion pattern of the control-function logit is almost
 identical to that of the naive version, with the diversion of A toward B
 still only around <span class="math inline">0.25</span>, whereas the
-truth is <span class="math inline">0.34</span>. To fix substitution, you
-have to change the model.</p>
+truth is <span class="math inline">0.34</span>. The true elasticity and
+diversion ratios in this chapter are computed by simulation, from choice
+probabilities averaged over <span class="math inline">6000</span> draws
+from the true taste distribution, so they carry simulation error of
+their own. To fix substitution, you have to change the model.</p>
 <h3 id="nested-logit-cures-within-nest-substitution">4.3 Nested logit
 cures within-nest substitution</h3>
 <p>Nested logit places A and B in the Western nest and C and D in the
@@ -957,10 +970,12 @@ and the problem is especially severe when the choice probability is
 small. In practice, let <span class="math inline">R</span> grow together
 with the sample size, or switch to the method of simulated moments
 (there the simulation error enters the moment conditions linearly rather
-than through the <span class="math inline">\log</span>, so the bias is
-smaller). In addition, the mixed logit log likelihood is not concave, so
-one should supply an analytic gradient, use multiple starting values,
-and, when necessary, use quasi-Monte Carlo (such as Halton sequences) to
+than through the <span class="math inline">\log</span>, so it averages
+out across observations and the estimator is consistent even with <span
+class="math inline">R</span> fixed, at the cost of a larger variance).
+In addition, the mixed logit log likelihood is not concave, so one
+should supply an analytic gradient, use multiple starting values, and,
+when necessary, use quasi-Monte Carlo (such as Halton sequences) to
 reduce the simulation variance. In this simulated sample, the chapter’s
 <span class="math inline">R = 100</span> already recovers the parameters
 stably.</p>
@@ -978,11 +993,15 @@ and cross-nest cross elasticities differing). The aggregate elasticity
 of mixed logit is a weighted average of the individual logit
 elasticities over the taste distribution,</p>
 <p><span class="math display">\mathcal{E}_{jk} = \frac{p_k}{s_j}\int
-\frac{\partial s_{ij}}{\partial p_k}\, dF_i, \qquad \frac{\partial
-s_{ij}}{\partial p_k} = \begin{cases} -\alpha_i\, s_{ij}(1 - s_{ij})
-&amp; k = j \\ +\alpha_i\, s_{ij} s_{ik} &amp; k \neq
+\frac{\partial s_{ij}}{\partial p_k}\, dF(\beta_i \mid \theta), \qquad
+\frac{\partial s_{ij}}{\partial p_k} = \begin{cases} -\alpha_i\,
+s_{ij}(1 - s_{ij}) &amp; k = j \\ +\alpha_i\, s_{ij} s_{ik} &amp; k \neq
 j\end{cases}</span></p>
-<p>It is precisely because different people are weighted differently
+<p>Here <span class="math inline">s_{ij}</span> is the logit probability
+of person <span class="math inline">i</span> given <span
+class="math inline">\beta_i</span>, and <span class="math inline">s_j =
+\int s_{ij}\, dF(\beta_i \mid \theta)</span> is the aggregate share. It
+is precisely because different people are weighted differently
 (price-sensitive people carry more weight in the substitution among
 cheap products) that mixed logit breaks free of proportional
 substitution. The same holds for the diversion ratio: <span
@@ -994,9 +1013,16 @@ we have what operations teams and regulators want to see: who has
 pricing power, whether a merger would raise prices, and where a
 delisting pushes demand. The reconciliation table in Section 6 places
 the four models’ elasticities and diversions for a one-dollar price
-increase side by side and compares them with the truth. The formula
-above gives elasticities that are slightly larger in absolute value,
-<span class="math inline">-1.87</span> for naive logit and <span
+increase side by side and compares them with the truth. These
+elasticities and diversion ratios are evaluated at the mean rating and
+mean price of each brand (A’s mean price is <span
+class="math inline">\$16.20</span>), with <span
+class="math inline">\xi_j</span> and <span class="math inline">\hat
+e_j</span> set to zero, and each elasticity is the percentage change in
+A’s share after a one-dollar increase divided by the percentage change
+in A’s price. The derivative formulas, evaluated at the same point, give
+elasticities that are slightly larger in absolute value, <span
+class="math inline">-1.87</span> for naive logit and <span
 class="math inline">-3.05</span> for the truth, but the ranking is
 unchanged.</p>
 <p>A word on inference. The standard errors of logit and nested logit
@@ -1005,11 +1031,15 @@ but with attention to simulation error; and with a control function, all
 of them must incorporate the estimation uncertainty of the first step.
 If the same user’s multiple choices are correlated (as they naturally
 are in a panel), the standard errors should be clustered at the user
-level, or they will be understated. The standard errors reported in this
-chapter make neither correction. This completes the route of this
-section: plain logit exposes the ailments, the control function cures
-endogeneity, nested logit and mixed logit cure IIA, and elasticities and
-diversion ratios are the final products.</p>
+level, or they will be understated. Orders in the same market also share
+<span class="math inline">\xi_j</span>, so clustering at the market
+level should be considered as well. The panel likelihood of mixed logit
+already treats the user as the unit of observation. The logit and nested
+logit standard errors in this chapter are not clustered, and no standard
+error in this chapter accounts for the first step. This completes the
+route of this section: plain logit exposes the ailments, the control
+function cures endogeneity, nested logit and mixed logit cure IIA, and
+elasticities and diversion ratios are the final products.</p>
 <h2 id="anchoring-papers">5 Anchoring papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in three papers: one that is the methodological origin of
@@ -1036,18 +1066,29 @@ characteristics. Conditional logit lets the probability depend on the
 option’s own characteristics (such as travel time and cost), which turns
 the coefficients into utility parameters, and this is what makes demand
 analysis and counterfactual prediction possible.</p>
-<p>Data: the travel-mode choices of San Francisco Bay Area commuters,
-used to predict the ridership of the then-unbuilt BART rail transit. The
-options are driving, bus, rail, and so on, and the characteristics are
-the time and cost of each mode.</p>
-<p>Results: before BART was built, the model predicted a mode share of
-6.3%, and the actual share after construction was about 6.2%, almost
-exactly on target. By contrast, the official forecast at the time, based
-on aggregate methods, was as high as about 15%, more than double the
-actual figure (for this ex post comparison, see McFadden (2001)). This
-ability to “use a model to predict an option that does not yet exist” is
-exactly what a structural demand model offers over a reduced form: the
-utility parameters can be carried over to a new choice set.</p>
+<p>Data: the empirical example in the 1974 chapter is shopping trips in
+Pittsburgh, from a 1967 household survey: the choice between public
+transit and car for 140 trips, the choice of destination for 63 car
+trips, and the decision of 80 households whether to make a trip on the
+survey day (pp. 130 to 133). The main characteristics are the time and
+cost of each alternative and, for destinations, an index of
+attractiveness. The better-known test of the method comes from a
+separate project: in 1972, before the BART rail system opened,
+McFadden’s research group collected the travel choices of a sample of
+individuals in the San Francisco Bay Area, and used models estimated on
+these data to predict the choices of the same individuals in 1975, when
+BART was running (McFadden 2001).</p>
+<p>Results: for the journey to work, the logit model estimated on the
+1972 data predicts a BART share of 6.3% among 631 commuters surveyed
+after the opening, and their actual share is 6.2%. By contrast, the
+official forecast of 1973, based on aggregate gravity models, was 15% of
+commute trips, more than double the actual figure. McFadden (2001) adds
+that the close match was partly luck, because the standard error of the
+predicted share is 2.5 percentage points (for all these figures, see
+Table 1 and p. 6 in the author’s copy of McFadden (2001)). This ability
+to “use a model to predict an option that does not yet exist” is exactly
+what a structural demand model offers over a reduced form: the utility
+parameters can be carried over to a new choice set.</p>
 <p>Limitations: conditional logit carries IIA, and the independence
 assumption of Type-I EV locks substitution into proportional allocation,
 unable to characterize red-bus/blue-bus close-neighbor substitution.
@@ -1071,9 +1112,9 @@ BLP-style share inversion plus IV-GMM (Chapter 30), the advantage of the
 control function is that it can be applied directly to data that retain
 complete individual choices, is simple to implement, and is naturally
 compatible with mixed logit.</p>
-<p>Data: the paper demonstrates with consumer-goods data such as
-television-service choices, where price is correlated with unobservable
-product quality, constituting a typical endogeneity.</p>
+<p>Data: the application is households’ choice among television options
+(antenna, cable, and satellite), where price is correlated with
+unobservable product quality, constituting a typical endogeneity.</p>
 <p>Results: the price coefficient and substitution elasticities after
 the control-function correction agree closely with those from BLP-style
 instrumental methods, showing that on individual data this simpler road
@@ -1091,7 +1132,8 @@ applicability out in the open is worth learning.</p>
 <p>Paper: “Valuing New Goods in a Model with Complementarity: Online
 Newspapers,” American Economic Review. The question is how readers in
 the Washington area choose among the print Washington Post, its online
-edition, and reading neither, a representative work of discrete choice
+edition, the competing Washington Times, any combination of the three,
+and none of them. The paper is a representative work of discrete choice
 demand in the context of information goods, and it strikes directly at
 the core of this chapter: how unobservable taste heterogeneity distorts
 the substitution structure.</p>
@@ -1100,9 +1142,13 @@ specification allows the print and online editions to be either
 substitutes or complements (this is what complementarity in the title
 means, referring to what the model allows rather than what the
 conclusion asserts), with the key being to incorporate both observable
-and unobservable reader heterogeneity at once. Identification relies on
-the covariance structure of individual consumption bundles, not on the
-shares of single choices.</p>
+and unobservable reader heterogeneity at once. Joint readership alone
+does not identify the substitution, because correlated tastes for the
+two editions produce the same pattern. Identification comes from two
+further sources: variables that shift only the utility of the online
+edition, such as Internet access at work, and repeated choices of the
+same reader, namely reading in the last 24 hours and in the last five
+weekdays (pp. 3 to 4 of the 2005 working-paper version).</p>
 <p>Data: individual-level reading microdata for Washington-area readers,
 including reader characteristics and consumption of the two media, print
 and online.</p>
@@ -1163,7 +1209,7 @@ class="math inline">\xi</span>.</p>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>sigma_b    <span class="ot">&lt;-</span> <span class="fl">0.90</span>                          <span class="co"># sd of Western-nest taste (within-nest correlation)</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sigma_xi   <span class="ot">&lt;-</span> <span class="fl">0.45</span>                          <span class="co"># unobservable quality xi</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># price inversion: rising with local cost w, quality xi, rating =&gt; price positively correlated with xi (endogenous)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># pricing rule: rising with local cost w, quality xi, rating =&gt; price positively correlated with xi (endogenous)</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>grid[, price <span class="sc">:=</span> price_base[j] <span class="sc">+</span> <span class="fl">1.6</span><span class="sc">*</span>w <span class="sc">+</span> <span class="fl">2.2</span><span class="sc">*</span>xi <span class="sc">+</span> <span class="fl">0.8</span><span class="sc">*</span>(rating<span class="sc">-</span><span class="dv">4</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(.N, <span class="dv">0</span>, <span class="fl">0.6</span>)]</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># user-level random coefficients, fixed within their 8 orders</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>usr[, alpha_i <span class="sc">:=</span> alpha_bar <span class="sc">+</span> sigma_a<span class="sc">*</span><span class="fu">rnorm</span>(Nusr)]</span>
@@ -1188,9 +1234,10 @@ class="math inline">0.355</span>, and with rating <span
 class="math inline">0.567</span>, and price ranges from <span
 class="math inline">6.6</span> to <span class="math inline">22.4</span>
 dollars. The design intent of this DGP is: the true substitution pattern
-is determined by within-nest taste correlation, the true price
-sensitivity is <span class="math inline">0.30</span>, and let us see
-which estimator can recover them.</p>
+is determined by the shared taste for the Western nest and by the
+heterogeneity in price sensitivity, the true mean price sensitivity is
+<span class="math inline">0.30</span>, and let us see which estimator
+can recover them.</p>
 <h3 id="plain-logit-reproducing-the-opening-numbers">6.2 Plain logit:
 reproducing the opening numbers</h3>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>negll_logit <span class="ot">&lt;-</span> <span class="cf">function</span>(par){</span>
@@ -1226,8 +1273,8 @@ class="math inline">0.008</span>), and the control function coefficient
 consistent with “higher-quality products are priced higher.” The WTP for
 a rating becomes <span class="math inline">\$2.82</span>, and A’s
 own-price elasticity moves to <span class="math inline">-3.00</span>.
-Endogeneity is cured, but the next subsection will show the substitution
-pattern has barely moved.</p>
+Endogeneity is cured, but Section 6.6 will show the substitution pattern
+has barely moved.</p>
 <h3 id="nested-logit-recovering-within-nest-substitution">6.4 Nested
 logit: recovering within-nest substitution</h3>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>negll_nl <span class="ot">&lt;-</span> <span class="cf">function</span>(par){</span>
@@ -1276,7 +1323,7 @@ class="math inline">0.30</span>, <span class="math inline">0.12</span>,
 own-price elasticity is <span class="math inline">-2.75</span>, almost
 exactly the true <span class="math inline">-2.78</span>.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 590.40 331.20' role="img" aria-label="Where demand flows, by diversion ratio, after brand A raises its price by one dollar. The control-function logit (red) allocates the lost orders across the options roughly in proportion to share, sending only about 0.25 to the same-nest sibling B and too much to the outside option; nested (blue) and mixed (olive) recover the high diversion to B, close to the truth (navy)." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 590.40 331.20' role="img" aria-label="Where demand flows, by diversion ratio, after brand A raises its price by one dollar. The control-function logit (red) allocates the lost orders across the options in proportion to share, sending only about 0.25 to the same-nest sibling B and too much to the outside option; nested (blue) and mixed (olive) recover the high diversion to B, close to the truth (navy)." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1357,10 +1404,10 @@ exactly the true <span class="math inline">-2.78</span>.</p>
 </svg>
 <figcaption aria-hidden="true">Where demand flows, by diversion ratio,
 after brand A raises its price by one dollar. The control-function logit
-(red) allocates the lost orders across the options roughly in proportion
-to share, sending only about 0.25 to the same-nest sibling B and too
-much to the outside option; nested (blue) and mixed (olive) recover the
-high diversion to B, close to the truth (navy).</figcaption>
+(red) allocates the lost orders across the options in proportion to
+share, sending only about 0.25 to the same-nest sibling B and too much
+to the outside option; nested (blue) and mixed (olive) recover the high
+diversion to B, close to the truth (navy).</figcaption>
 </figure>
 <h3 id="the-full-reconciliation">6.6 The full reconciliation</h3>
 <p>Place the key products of the four estimators side by side with the
@@ -1588,14 +1635,20 @@ still a single point, blind to the spread within the
 population.</figcaption>
 </figure>
 <p>The reconciliation of this section can be summarized as follows: on
-the same data, plain logit is off by a third on price sensitivity and
+the same data, plain logit is off by more than half on the price
+coefficient and by more than a third on the own-price elasticity, and is
 locked by IIA on the substitution pattern; the control function fixes
 the price coefficient but does not touch substitution; nested logit and
 mixed logit fix substitution, and among them mixed logit additionally
 recovers price sensitivity together with its population heterogeneity,
-with elasticities and diversions all close to the truth. The differences
-come not from sampling noise but entirely from the model
-specification.</p>
+with elasticities and diversions all close to the truth. The large gaps
+of the plain logits come from the model specification. The smaller gaps
+that remain for mixed logit, such as <span
+class="math inline">\sigma_b</span> at <span
+class="math inline">0.807</span> against <span
+class="math inline">0.90</span> and a WTP of <span
+class="math inline">\$2.64</span> against <span
+class="math inline">\$3.00</span>, are mostly sampling error.</p>
 <h2 id="failure-modes-of-identification-and-robustness">7 Failure modes
 of identification and robustness</h2>
 <p>In the simulation the identification assumptions are constructed, but
@@ -1624,11 +1677,12 @@ structures and check whether the conclusion is stable. If different
 partitions give substantively different substitution patterns, the
 conclusion depends on the partition. Mixed logit does not escape this
 either, since it too must choose which nest dummies have random
-coefficients. Beware of one common error: within-nest share terms such
-as <span class="math inline">\log(s_{j\mid g})</span> in nested logit
-are endogenous, and failing to instrument them pushes <span
-class="math inline">\lambda</span> toward 0 and overstates the
-within-nest correlation (Section 4.2 of Chapter 30).</p>
+coefficients. Beware of one common error: when nested logit is estimated
+as a regression on market shares, the within-nest share term <span
+class="math inline">\log(s_{j\mid g})</span> is endogenous, and failing
+to instrument it pushes <span class="math inline">\lambda</span> toward
+0 and overstates the within-nest correlation (Section 4.2 of Chapter
+30).</p>
 <p>The soft spots of mixed logit are at both the identification and
 computation ends. On identification, the variance parameters must be
 pinned by rich choice-set and characteristic variation; the repeated
@@ -1638,17 +1692,19 @@ markedly. Only with single choices and choice sets lacking sufficient
 variation are the variance terms prone to weak identification and
 collapse toward zero. On specification, the shape of the taste
 distribution is chosen by the researcher, and setting the price
-coefficient to normal will allow a fraction of people to have a positive
-price coefficient (the more expensive the more they love to buy), which
-is unreasonable, so one often switches to lognormal to constrain it to
-be negative, but the tail of the lognormal may in turn give absurd
-elasticities, and there is no free lunch. On computation, the usual SML
-retains a simulation bias under a fixed number of draws, so let the
-number of draws grow with the sample, or use quasi-Monte Carlo to reduce
-variance, and confirm from multiple starting values that it is not a
-local solution. An honest paper reports the robustness of the conclusion
-to changing the distributional assumption and the number of draws,
-rather than reporting only one good-looking set of estimates.</p>
+coefficient <span class="math inline">\alpha_i</span> to normal will
+allow a fraction of people to have a negative <span
+class="math inline">\alpha_i</span> (the more expensive the more they
+love to buy), which is unreasonable, so one often switches to lognormal
+to constrain <span class="math inline">\alpha_i</span> to be positive,
+but the tail of the lognormal may in turn give absurd elasticities, and
+there is no free lunch. On computation, the usual SML retains a
+simulation bias under a fixed number of draws, so let the number of
+draws grow with the sample, or use quasi-Monte Carlo to reduce variance,
+and confirm from multiple starting values that it is not a local
+solution. An honest paper reports the robustness of the conclusion to
+changing the distributional assumption and the number of draws, rather
+than reporting only one good-looking set of estimates.</p>
 <p>Handling price endogeneity has its own failure modes. The control
 function depends on the first-step price equation being correctly
 specified, an assumption that cannot be tested directly, and if it is
@@ -1659,11 +1715,12 @@ enter pricing only and not the user’s preference for a given order; if a
 peak season both raises price and boosts the platform’s overall
 popularity, it enters both sides at once and the exclusion restriction
 breaks. A weak instrument makes the variance of the corrected
-coefficient explode, and it may even be biased worse than without
-correction, and a first-step partial-F that is too low is a danger
-signal. Selva’s instrument is extremely strong (partial-F 2351), and
-real data are often not so lucky, so report the first-step strength
-honestly.</p>
+coefficient explode and pulls the estimate back toward the uncorrected
+one; if the exclusion restriction is also slightly violated, the bias
+can be worse than without correction. A first-step partial-F that is too
+low is a danger signal. Selva’s instrument is extremely strong
+(partial-F 2351), and real data are often not so lucky, so report the
+first-step strength honestly.</p>
 <p>There are two more easily overlooked checkpoints. One is the
 definition of the outside option, which determines the “market size,”
 and hence the level of all shares and elasticities; define the market
@@ -1708,9 +1765,9 @@ substitution and complementarity structure is the key product.</li>
 <li>Berry (1994, RAND Journal of Economics). The origin of share
 inversion, connecting the individual choice model to data with only
 market-level shares, taken up in Chapter 30.</li>
-<li>Nevo (2001, Econometrica). A practical guide to random-coefficients
-logit on market-level data, a mirror image of this chapter’s individual
-version.</li>
+<li>Nevo (2001, Econometrica). A leading application of
+random-coefficients logit to market-level data, a mirror image of this
+chapter’s individual version.</li>
 <li>Bhat (2001, Transportation Research Part B). Quasi-Monte Carlo
 (Halton sequence) simulation for mixed logit, a practical technique for
 reducing SML variance.</li>

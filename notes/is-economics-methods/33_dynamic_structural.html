@@ -331,9 +331,10 @@ the optimal stopping problem characterized by the Bellman equation; the
 estimand is the structural parameters (friction cost, upgrade cost) and
 the counterfactuals; the value function is a fixed point that must be
 solved for, and the forward-looking behavior lives entirely inside it;
-myopia amounts to cutting out discounting and discarding foresight,
-which is the source of the error in Section 1 and the starting point for
-identification and estimation in the next section.</p>
+myopia amounts to setting the discount factor to zero and discarding
+foresight, which is the source of the error in Section 1 and the
+starting point for identification and estimation in the next
+section.</p>
 <h2 id="identification">3 Identification</h2>
 <p>Identification logically precedes estimation. This section answers:
 under what assumptions can the dynamic discrete choice model be
@@ -394,23 +395,29 @@ class="math inline">T_\theta</span> is <span class="math inline">V -
 \gamma/(1-\beta)</span>: the two differ only by a constant. Both action
 values fall by <span class="math inline">\beta\gamma/(1-\beta)</span>,
 so the value difference <span class="math inline">v(x,1) - v(x,0)</span>
-and the choice probabilities are unchanged. Rust’s Theorem 1 proves that
-<span class="math inline">T_\theta</span> is a contraction mapping whose
-modulus is exactly the discount factor <span class="math inline">\beta
-&lt; 1</span>. This means that, starting from any initial value
-function, repeatedly applying <span class="math inline">T_\theta</span>
-converges to the unique fixed point <span
-class="math inline">V_\theta</span>. In practice one simply iterates the
-operator to convergence, or accelerates with a Newton-type method. The
-contraction mapping guarantees that the value function exists and is
-unique, and it is the algorithmic cornerstone of dynamic estimation as a
-whole. Solving this fixed point on Nimbus gives an optimal policy in
-which the upgrade probability rises with the degree of obsolescence: at
-<span class="math inline">x = 0</span> upgrading is almost never chosen
-(probability <span class="math inline">0.018</span>), at <span
-class="math inline">x = 10</span> it is chosen more than half the time
-(<span class="math inline">0.564</span>), and at <span
-class="math inline">x = 19</span> the probability reaches <span
+and the choice probabilities are unchanged. Rust’s Theorem 1 states the
+contraction property for the equivalent operator on the expected value
+<span class="math inline">\mathbb{E}[V(x&#39;) \mid x, i]</span>. The
+operator <span class="math inline">T_\theta</span> is likewise a
+contraction mapping, and its modulus is the discount factor <span
+class="math inline">\beta &lt; 1</span>: the log-sum changes by no more
+than the largest change in its arguments, and each argument changes by
+at most <span class="math inline">\beta</span> times the largest change
+in <span class="math inline">V</span>. The contraction property means
+that, starting from any initial value function, repeatedly applying
+<span class="math inline">T_\theta</span> converges to the unique fixed
+point <span class="math inline">V_\theta</span>. In practice one simply
+iterates the operator to convergence, or accelerates with a Newton-type
+method. The contraction mapping guarantees that the value function
+exists and is unique, and it is the algorithmic cornerstone of dynamic
+estimation as a whole. Solving this fixed point on Nimbus gives an
+optimal policy in which the upgrade probability rises with the degree of
+obsolescence: at <span class="math inline">x = 0</span> upgrading is
+almost never chosen (probability <span
+class="math inline">0.018</span>), at <span class="math inline">x =
+10</span> it is chosen more than half the time (<span
+class="math inline">0.564</span>), and at <span class="math inline">x =
+19</span> the probability reaches <span
 class="math inline">0.875</span>. An upgrade probability that rises with
 the state is what an optimal stopping policy looks like.</p>
 <h3 id="magnac-thesmar-the-discount-factor-is-not-identified">3.3
@@ -481,7 +488,8 @@ class="math inline">\beta</span> must be fixed and the reference utility
 normalized (a substantive restriction), and <span
 class="math inline">\beta</span> itself can be nonparametrically
 identified only with an exclusion restriction. None of this yet says how
-to compute anything; that is the task of the next section.</p>
+to estimate the structural parameters from data; that is the task of the
+next section.</p>
 <h2 id="estimation">4 Estimation</h2>
 <p>This section brings the identification of Section 3 down to
 operational estimation: Rust’s nested fixed point, Su-Judd’s MPEC,
@@ -491,11 +499,11 @@ Hotz-Miller’s CCP, finite dependence, and the counterfactual.</p>
 nested layers. The outer layer maximizes the likelihood over the
 structural parameters <span class="math inline">(\theta_1, RC)</span>.
 The conditional MLE, the score, and the information matrix equality of
-this layer are covered in Sections 3.1 through 3.3 of Chapter 8. For
-each set of parameters the outer layer proposes, the inner layer uses
-the contraction mapping of Section 3.2 to solve for the value-function
-fixed point <span class="math inline">V_\theta</span>, computes the
-choice probability at each state from it, and then computes the
+this layer are covered in Sections 3.1 and 3.3 of Chapter 8. For each
+set of parameters the outer layer proposes, the inner layer uses the
+contraction mapping of Section 3.2 to solve for the value-function fixed
+point <span class="math inline">V_\theta</span>, computes the choice
+probability at each state from it, and then computes the
 log-likelihood</p>
 <p><span class="math display">\ell(\theta) = \sum_{n, t} \Big[ i_{nt}
 \log P(1 \mid x_{nt}; \theta) + (1 - i_{nt}) \log P(0 \mid x_{nt};
@@ -582,8 +590,8 @@ class="math inline">0.15</span> and <span
 class="math inline">4.0</span>, while requiring far less computation.
 The price is that the first step’s choice probabilities have to be
 estimated accurately, and states visited rarely have noisy frequencies,
-requiring smoothing or more data; also, CCP’s statistical efficiency is
-generally slightly lower than NFXP’s.</p>
+requiring smoothing or more data; also, the finite-sample precision of
+CCP is generally lower than that of NFXP (Section 5.2).</p>
 <h3 id="finite-dependence-letting-the-continuation-values-cancel">4.4
 Finite Dependence: Letting the Continuation Values Cancel</h3>
 <p>In the CCP method, the expression for the value function still
@@ -600,14 +608,18 @@ continuation begins from the same starting point. This means that
 the same state afterward, the continuation values cancel, and the value
 difference is determined only by the flow utilities and choice
 probabilities of the next few periods. The renewal property makes CCP
-estimation of optimal-stopping problems like upgrading especially clean,
-which is also why Rust’s bus engines and this chapter’s tool upgrade
-both revolve around renewal.</p>
-<p>The general definition runs as follows. Starting from state <span
+estimation of optimal-stopping problems like upgrading especially clean.
+Rust’s bus engine replacement and this chapter’s tool upgrade both have
+the renewal property.</p>
+<p>The general definition runs as follows. Starting in period <span
+class="math inline">t</span> from state <span
 class="math inline">x</span>, compare two current choices <span
 class="math inline">i</span> and <span class="math inline">j</span>: if
-each is followed by some sequence of later decisions such that, <span
-class="math inline">\rho</span> periods later, every state has the same
+each is followed by some sequence of decisions over the next <span
+class="math inline">\rho</span> periods (periods <span
+class="math inline">t+1</span> to <span
+class="math inline">t+\rho</span>) such that, at the start of period
+<span class="math inline">t+\rho+1</span>, every state has the same
 probability along the two paths, at <span class="math inline">x</span>
 the pair of choices exhibits <span
 class="math inline">\rho</span>-period finite dependence (Arcidiacono
@@ -616,13 +628,14 @@ and Miller (2019) relax them to weighted combinations of actions, with
 the weights of each period summing to one and some weights allowed to be
 negative or greater than one. When finite dependence holds, the
 continuation values beyond the <span class="math inline">\rho</span>
-periods cancel in the value difference, which then uses only the flow
-utilities and choice probabilities within those <span
-class="math inline">\rho</span> periods. The definition concerns a pair
-of choices at a given state, not the model as a whole. The upgrade
-problem of this chapter is the case <span class="math inline">\rho =
-1</span>: as long as the merchant upgrades next period, the state from
-then on does not depend on what was chosen this period.</p>
+periods cancel in the value difference, which then uses only the current
+flow utilities, together with the flow utilities and choice
+probabilities of those <span class="math inline">\rho</span> periods.
+The definition concerns a pair of choices at a given state, not the
+model as a whole. The upgrade problem of this chapter is the case <span
+class="math inline">\rho = 1</span>: as long as the merchant upgrades
+next period, the state from then on does not depend on what was chosen
+this period.</p>
 <h3 id="counterfactuals-the-purpose-of-structural-estimation">4.5
 Counterfactuals: The Purpose of Structural Estimation</h3>
 <p>Estimating the structural parameters is only a means; the
@@ -638,18 +651,19 @@ upgrade rate rises from <span class="math inline">0.162</span> to <span
 class="math inline">0.215</span>, an increase of <span
 class="math inline">0.053</span>; using the dynamically estimated
 parameters, it rises by <span class="math inline">0.051</span>, close to
-the truth; using the myopic model’s parameters, it rises by <span
-class="math inline">0.093</span>, overstating by more than seventy
-percent. The credibility of the counterfactual rests on whether the
-structural parameters are estimated correctly and on the assumption that
-the parameters really do not change after the policy change. The subsidy
-is a fixed amount per upgrade because counterfactuals of this kind do
-not depend on the normalization of Section 3.3, while a proportional
-cost cut does (Section 7). The reason the dynamic model is worth that
-large computational cost is precisely that it builds in forward-looking
-behavior, so it can credibly predict how a forward-looking
-decision-maker would respond to a new policy, while the myopic model
-errs systematically at this step.</p>
+the truth; using the myopic model’s parameters, with <span
+class="math inline">\beta = 0</span> in the counterfactual as well, it
+rises by <span class="math inline">0.093</span>, overstating by more
+than seventy percent. The credibility of the counterfactual rests on
+whether the structural parameters are estimated correctly and on the
+assumption that the parameters really do not change after the policy
+change. The subsidy is a fixed amount per upgrade because
+counterfactuals of this kind do not depend on the normalization of
+Section 3.3, while a proportional cost cut does (Section 7). The reason
+the dynamic model is worth that large computational cost is precisely
+that it builds in forward-looking behavior, so it can credibly predict
+how a forward-looking decision-maker would respond to a new policy,
+while the myopic model errs systematically at this step.</p>
 <p>The route of this section is now complete: NFXP does outer maximum
 likelihood and inner fixed-point solving; MPEC turns the fixed point
 into a constraint, the same estimator with another algorithm;
@@ -694,11 +708,11 @@ describable into a structural model that can estimate structural
 parameters and do counterfactuals.</p>
 <p>Limitations: the discount factor is not identified in this framework,
 and Rust fixes it; the conditional independence assumption rules out
-unobserved heterogeneity operating through state evolution; the state
-space must be discretized, and computation explodes as the dimension
-grows. These limitations gave rise to Hotz-Miller’s later CCP,
-Magnac-Thesmar’s identification analysis, and various methods for
-handling unobserved heterogeneity.</p>
+persistent unobserved heterogeneity; the state space must be
+discretized, and computation explodes as the dimension grows. These
+limitations gave rise to Hotz-Miller’s later CCP, Magnac-Thesmar’s
+identification analysis, and various methods for handling unobserved
+heterogeneity.</p>
 </div>
 <h3 id="hotz-and-miller-1993">5.2 Hotz and Miller (1993)</h3>
 <div class="case">
@@ -735,13 +749,13 @@ functions of the parameters, maximizes the resulting pseudo-likelihood
 to obtain the parameters, then uses the new parameters to update the
 CCPs once (one policy iteration), and repeats. One round is
 Hotz-Miller’s two-step estimator, and iterating to convergence gives the
-same MLE as NFXP; every number of iterations in between gives an
-estimator with the MLE’s asymptotic distribution. In Aguirregabiria and
-Mira’s Monte Carlo simulations, two rounds (one more than Hotz-Miller)
-already give markedly better precision and come close to the MLE, so the
-family trades off finite-sample precision against computation (see
-Aguirregabiria and Mira 2002, working-paper version, Sections 3 to
-5).</p>
+same MLE as NFXP; every number of iterations, one round included, gives
+an estimator with the MLE’s asymptotic distribution. In Aguirregabiria
+and Mira’s Monte Carlo simulations, two rounds (one more than
+Hotz-Miller) already give markedly better precision and come close to
+the MLE, so the family trades off finite-sample precision against
+computation (see Aguirregabiria and Mira 2002, working-paper version,
+Sections 3 to 5).</p>
 </div>
 <h3 id="gowrisankaran-and-rysman-2012">5.3 Gowrisankaran and Rysman
 (2012)</h3>
@@ -760,14 +774,19 @@ space to a solvable size. The paper then combines Rust-like dynamic
 programming with BLP-style demand estimation. It joins the BLP demand of
 Chapter 30 to the dynamic choice of this chapter.</p>
 <p>Data: market-level sales, prices, and product characteristics panels
-for durable consumer electronics such as digital camcorders, whose
-product quality iterates rapidly and prices keep falling, an ideal
-battleground for dynamic purchase timing.</p>
-<p>Results: consumers do have significant foresight and will delay
-purchase to wait for a better next generation; ignoring this dynamic
-mis-estimates both the price elasticity and the value of new products.
-The paper demonstrated how to estimate forward-looking behavior in a
-realistically sized dynamic demand problem.</p>
+for digital camcorders, whose product quality iterates rapidly and
+prices keep falling, an ideal battleground for dynamic purchase
+timing.</p>
+<p>Results: consumers’ foresight is an assumption of the model (rational
+expectations, with the monthly discount factor set to 0.99, p. 1186),
+and the estimates show what follows from the assumption. After a
+temporary 1% rise in all prices, current sales fall by 2.55%, and 44% of
+the lost sales return within the next 12 months, because consumers delay
+their purchases (p. 1206). A static model that ignores the timing of
+purchases is rejected in favor of the dynamic model and gives a price
+coefficient barely below zero with a very large standard error
+(p. 1198). The paper demonstrated how to estimate forward-looking
+behavior in a realistically sized dynamic demand problem.</p>
 <p>Limitations: inclusive value sufficiency is an approximation,
 requiring the future environment to be adequately summarized by a
 scalar; the discount factor is likewise fixed; identification of dynamic
@@ -800,14 +819,15 @@ factor <span class="math inline">\beta = 0.95</span>, the friction cost
 old tools, <span class="math inline">x</span> drifts up by <span
 class="math inline">0</span>, <span class="math inline">1</span>, or
 <span class="math inline">2</span> levels with probabilities <span
-class="math inline">(0.30, 0.50, 0.20)</span>; upgrading resets it to 0
-before the same drift, so next period’s state is <span
-class="math inline">0</span>, <span class="math inline">1</span>, or
-<span class="math inline">2</span>. The value function is solved by
+class="math inline">(0.30, 0.50, 0.20)</span> and never goes above <span
+class="math inline">19</span>; upgrading resets it to 0 before the same
+drift, so next period’s state is <span class="math inline">0</span>,
+<span class="math inline">1</span>, or <span
+class="math inline">2</span>. The value function is solved by
 contraction-mapping iteration; in the code, <code>Tkeep</code> and
 <code>Tup</code> are the <span class="math inline">K \times K</span>
 transition matrices under keeping and under upgrading.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>solve_V <span class="ot">&lt;-</span> <span class="cf">function</span>(theta1, RC, beta){          <span class="co"># Rust&#39;s EV contraction mapping</span></span>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>solve_V <span class="ot">&lt;-</span> <span class="cf">function</span>(theta1, RC, beta){          <span class="co"># contraction mapping on V (Section 3.2)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  u0 <span class="ot">&lt;-</span> <span class="sc">-</span>theta1<span class="sc">*</span>xs; u1 <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="sc">-</span>RC, K); V <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, K)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">repeat</span> {</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    v0 <span class="ot">&lt;-</span> u0 <span class="sc">+</span> beta<span class="sc">*</span>(Tkeep <span class="sc">%*%</span> V); v1 <span class="ot">&lt;-</span> u1 <span class="sc">+</span> beta<span class="sc">*</span>(Tup <span class="sc">%*%</span> V)</span>
@@ -825,11 +845,12 @@ at <span class="math inline">x = 10</span>, <span
 class="math inline">0.781</span> at <span class="math inline">x =
 15</span>, and <span class="math inline">0.875</span> at <span
 class="math inline">x = 19</span>. Simulating one thousand merchants
-over thirty periods each, thirty thousand merchant-periods in all, gives
-an upgrade rate of <span class="math inline">0.146</span> and an average
+over thirty periods each, all starting from <span class="math inline">x
+= 0</span>, thirty thousand merchant-periods in all, gives an upgrade
+rate of <span class="math inline">0.146</span> and an average
 obsolescence of <span class="math inline">3.22</span>.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 590.40 316.80' role="img" aria-label="The optimal upgrade policy solved out: upgrade probability rises with the degree of obsolescence (the navy curve is the solved model policy), and the red dots are the actual upgrade frequencies at each obsolescence level in the data, the two agreeing. This upgrade probability rising with the state is what an optimal stopping (renewal) policy looks like." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 590.40 316.80' role="img" aria-label="The optimal upgrade policy solved out: upgrade probability rises with the degree of obsolescence (the navy curve is the solved model policy), and the red dots are the actual upgrade frequencies at the obsolescence levels that occur in the data (up to x = 15). The dots and the curve agree closely wherever observations are plentiful; the dot at x = 15 rests on very few observations. This upgrade probability rising with the state is what an optimal stopping (renewal) policy looks like." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -921,9 +942,12 @@ obsolescence of <span class="math inline">3.22</span>.</p>
 <figcaption aria-hidden="true">The optimal upgrade policy solved out:
 upgrade probability rises with the degree of obsolescence (the navy
 curve is the solved model policy), and the red dots are the actual
-upgrade frequencies at each obsolescence level in the data, the two
-agreeing. This upgrade probability rising with the state is what an
-optimal stopping (renewal) policy looks like.</figcaption>
+upgrade frequencies at the obsolescence levels that occur in the data
+(up to <span class="math inline">x = 15</span>). The dots and the curve
+agree closely wherever observations are plentiful; the dot at <span
+class="math inline">x = 15</span> rests on very few observations. This
+upgrade probability rising with the state is what an optimal stopping
+(renewal) policy looks like.</figcaption>
 </figure>
 <h3 id="the-myopic-model-reproducing-the-opening-error">6.2 The Myopic
 Model: Reproducing the Opening Error</h3>
@@ -952,7 +976,8 @@ the data cannot tell you which set of structural parameters is
 right.</p>
 <h3 id="rust-nfxp-estimating-the-parameters-back">6.3 Rust NFXP:
 Estimating the Parameters Back</h3>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit_nfxp <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">c</span>(<span class="fl">0.1</span>,<span class="dv">3</span>), nll, <span class="at">beta_use =</span> <span class="fl">0.95</span>)  <span class="co"># dynamic: beta = 0.95</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit_nfxp <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">c</span>(<span class="fl">0.1</span>,<span class="dv">3</span>), nll, <span class="at">beta_use =</span> <span class="fl">0.95</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>, <span class="at">hessian =</span> <span class="cn">TRUE</span>)  <span class="co"># dynamic: beta = 0.95</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">solve</span>(fit_nfxp<span class="sc">$</span>hessian)))          <span class="co"># standard errors from the inverse Hessian</span></span></code></pre></div>
 <p>With <span class="math inline">\beta = 0.95</span> fixed, NFXP
 estimates <span class="math inline">\theta_1</span> as <span
 class="math inline">0.154</span> (standard error <span
@@ -1000,8 +1025,12 @@ Upgrade Subsidy</h3>
 class="math inline">s = 1.2</span> units of utility per upgrade; the
 true upgrade cost is <span class="math inline">4.0</span>, so this is
 <span class="math inline">30\%</span> of it (Section 7 explains why the
-amount is fixed). Using the true parameters, the per-period upgrade rate
-rises from <span class="math inline">0.162</span> to <span
+amount is fixed). In the code, <code>agg</code> computes the stationary
+distribution of <span class="math inline">x</span> under the solved
+policy and returns the upgrade probability averaged over that
+distribution, which is the per-period upgrade rate. Using the true
+parameters, the per-period upgrade rate rises from <span
+class="math inline">0.162</span> to <span
 class="math inline">0.215</span>, an increase of <span
 class="math inline">0.053</span> (the baseline rate <span
 class="math inline">0.162</span> is the model-implied steady-state
@@ -1012,8 +1041,9 @@ starting from <span class="math inline">x=0</span> and simulating only
 <span class="math inline">0.051</span>, <span
 class="math inline">0.96</span> times the truth; the gap comes from the
 estimation error in <span class="math inline">\theta_1</span> and <span
-class="math inline">RC</span>. Using the myopic model’s parameters, it
-rises by <span class="math inline">0.093</span>, <span
+class="math inline">RC</span>. Using the myopic model’s parameters, with
+<span class="math inline">\beta = 0</span> in the counterfactual as
+well, it rises by <span class="math inline">0.093</span>, <span
 class="math inline">1.76</span> times the truth, overstating the
 subsidy’s effect by more than seventy percent. This is the payoff of
 structural estimation: the correct dynamic model not only estimates the
@@ -1217,15 +1247,16 @@ a single point (Abbring and Daljord 2020); Ching and Osborne obtain
 point identification under their own set of assumptions by combining
 moment conditions at several adjacent inventory levels.</p>
 <p>The conditional independence assumption rules out an important class
-of unobserved heterogeneity. CI requires that the unobserved shock not
-operate through the state evolution, but in reality merchants may differ
-persistently along dimensions the researcher cannot see (some are born
-early adopters, some conservative), and this persistent heterogeneity
-violates CI and biases the structural parameters. The remedy is to
-explicitly model the unobserved types (such as finite mixtures, the EM
-algorithm); Arcidiacono-Miller extend the CCP method to the case with
-unobserved heterogeneity. Ignoring persistent heterogeneity and forcing
-CI is a hidden and common error in dynamic models.</p>
+of unobserved heterogeneity. CI requires that the unobserved shock be
+independent over time and not operate through the state evolution, but
+in reality merchants may differ persistently along dimensions the
+researcher cannot see (some are born early adopters, some conservative),
+and this persistent heterogeneity violates CI and biases the structural
+parameters. The remedy is to explicitly model the unobserved types (such
+as finite mixtures, the EM algorithm); Arcidiacono-Miller extend the CCP
+method to the case with unobserved heterogeneity. Ignoring persistent
+heterogeneity and forcing CI is a hidden and common error in dynamic
+models.</p>
 <p>The remedy has a ready algorithm (on finite mixture distributions,
 sequential likelihood and the EM algorithm, see Arcidiacono and Jones
 2003). Arcidiacono and Miller (2011) set initial values for the
@@ -1289,14 +1320,14 @@ the data, the counterfactual depends on.</p>
 <p>The validity of counterfactuals can also be tested against an
 experiment. Todd and Wolpin (2006) use a social experiment with a school
 subsidy in Mexico to validate a dynamic behavioral model: they estimate
-the model only on households that did not receive the subsidy, let the
-model predict the behavior of the households that did, and compare the
-predicted program effect with the experimental estimate. Because the
-treatment group played no part in estimation, the comparison is
-out-of-sample evidence.</p>
-<p>There are a few more concrete gates. The state space must be
-discretized, and too few notches lose the dynamics while too many make
-computation explode; the curse of dimensionality is the perennial
+the model without the treatment group’s data from after the program
+began, let the model predict the behavior of the treatment group under
+the subsidy, and compare the predicted program effect with the
+experimental estimate. Because no behavior under the subsidy entered the
+estimation, the comparison is out-of-sample evidence.</p>
+<p>There are a few more practical difficulties. The state space must be
+discretized, and too few grid points lose the dynamics while too many
+make computation explode; the curse of dimensionality is the perennial
 headache of dynamic models, and dimension-reducing tricks like inclusive
 value sufficiency exist precisely to deal with it. If the transition
 probabilities are estimated inaccurately, both the value function and
@@ -1322,8 +1353,8 @@ Benkard and Levin 2007, Sections 3 and 4); the other builds a
 pseudo-likelihood from each firm’s best-response probabilities and
 extends the NPL iteration of Section 5.2 to games, to reduce the
 small-sample bias that an imprecise first step causes (see
-Aguirregabiria and Mira 2007, working-paper version, Section 3). This is
-the frontier of dynamic structural methods.</p>
+Aguirregabiria and Mira 2007, Section 3). This is the frontier of
+dynamic structural methods.</p>
 <p>Stringing these failure modes together, the credibility of a dynamic
 structural model comes down to two things: whether the discount factor
 and the identification restrictions are confronted head-on, and whether
@@ -1338,13 +1369,13 @@ was solved and the parameters were estimated.”</p>
 <p>Required reading, in suggested order:</p>
 <ul>
 <li>Rust (1987, Econometrica). The foundational work of dynamic discrete
-choice, read it first to understand the full logic of optimal stopping,
+choice. Read it first to understand the full logic of optimal stopping,
 the CI assumption, the contraction mapping, and NFXP.</li>
 <li>Hotz and Miller (1993, Review of Economic Studies). The revolution
-of CCP inversion sidestepping the fixed point, understand why observed
-choice probabilities measure dynamic value.</li>
+of CCP inversion, which sidesteps the fixed point. Read it to understand
+why observed choice probabilities measure dynamic value.</li>
 <li>Magnac and Thesmar (2002, Econometrica). The identification analysis
-of dynamic discrete choice, read it to understand why the discount
+of dynamic discrete choice. Read it to understand why the discount
 factor is not identified and why the normalization is a substantive
 restriction.</li>
 <li>Aguirregabiria and Mira (2002, Econometrica). Nested

@@ -261,22 +261,25 @@ class="math inline">X_{it}</span> is present, <span
 class="math inline">\beta</span> as well; the latter is the same-month
 effect of promotion, and the long-run effect is <span
 class="math inline">\beta/(1-\rho)</span>.</p>
-<p>Reading these two parameters as causal quantities rests on what
-Wooldridge (2010) equation (11.61) calls dynamic completeness: given the
-merchant’s talent and last month’s GMV, earlier history no longer helps
-predict this month. <span class="math inline">\rho</span> answers a
-question of state dependence: holding talent fixed, does selling well
-last month in itself make this month’s sales better? This is what pooled
-OLS confounds. The correlation of GMV across months has two sources, the
-time-invariant heterogeneity of talent and genuine state dependence;
-pooled OLS adds the two together, and FE tries to strip off the first
-but damages the second in the process. So management’s question, “how
-long does a good month last?”, is a question about state dependence, not
-about the raw autocorrelation of GMV: a one-off platform subsidy raises
-this month’s GMV, and <span class="math inline">k</span> months later a
-share <span class="math inline">\rho^k</span> of the increase remains; a
-high-talent merchant sells well every month, and that has nothing to do
-with the subsidy.</p>
+<p>Reading <span class="math inline">\rho</span> as a causal quantity
+rests on what Wooldridge (2010) equation (11.61) calls dynamic
+completeness: given the merchant’s talent and last month’s GMV, earlier
+history no longer helps predict this month. Reading <span
+class="math inline">\beta</span> as a causal quantity also requires this
+month’s promotion to be unrelated to this month’s shock (SX.2 in Section
+3.7). <span class="math inline">\rho</span> answers a question of state
+dependence: holding talent fixed, does selling well last month in itself
+make this month’s sales better? This is what pooled OLS confounds. The
+correlation of GMV across months has two sources, the time-invariant
+heterogeneity of talent and genuine state dependence; pooled OLS adds
+the two together, and FE tries to strip off the first but damages the
+second in the process. So management’s question, “how long does a good
+month last?”, is a question about state dependence, not about the raw
+autocorrelation of GMV: a one-off platform subsidy raises this month’s
+GMV, and <span class="math inline">k</span> months later a share <span
+class="math inline">\rho^k</span> of the increase remains; a high-talent
+merchant sells well every month, and that has nothing to do with the
+subsidy.</p>
 <div class="intuition">
 <p>Picture two merchants, one with high talent and a high long-run GMV,
 the other with low talent and a low long-run level. Even if <span
@@ -630,13 +633,16 @@ class="math inline">\mathbb{E}[\bar Y_{i,-1}\bar\varepsilon_i] =
 0</span>, so the numerator converges to <span
 class="math inline">-\sigma_\varepsilon^2(1 -
 \zeta_T/T)/(1-\rho)</span>. Step three (NK.1(c) and the law of large
-numbers): the denominator is the sum of squares of the demeaned lag,
-which converges to a positive number that depends only on <span
-class="math inline">\rho</span>, <span class="math inline">T</span>, and
-<span class="math inline">\sigma_\varepsilon^2</span>; in the ratio
-<span class="math inline">\sigma_\varepsilon^2</span> cancels, leaving
-the expression in the theorem. Step four (expansion): as <span
-class="math inline">T \to \infty</span>, <span
+numbers): the denominator is the sum of squares of the demeaned lag;
+summing the lag-<span class="math inline">s</span> stationary
+autocovariances <span
+class="math inline">\sigma_\varepsilon^2\rho^{|s|}/(1-\rho^2)</span>
+shows that the denominator converges to the positive number <span
+class="math inline">\frac{(T-1)\sigma_\varepsilon^2}{1-\rho^2}\big[1 -
+\frac{2\rho}{(1-\rho)(T-1)}\big(1 - \frac{\zeta_T}{T}\big)\big]</span>;
+in the ratio <span class="math inline">\sigma_\varepsilon^2</span>
+cancels, leaving the expression in the theorem. Step four (expansion):
+as <span class="math inline">T \to \infty</span>, <span
 class="math inline">\zeta_T \to 1/(1-\rho)</span>, both brackets are
 <span class="math inline">1 + O(1/T)</span>, and the bias equals <span
 class="math inline">-(1+\rho)/T + O(T^{-2})</span>.</p>
@@ -674,11 +680,13 @@ class="math inline">\rho</span> and <span class="math inline">T</span>
 alone; more merchants only make the estimate settle more precisely in
 the wrong place, and a platform panel with many merchants and few months
 is the worst case. What happens when the specification is wrong: the
-exact expression relies on a stationary start and iid errors, and with a
-nonstationary start or heteroskedastic errors the size of the bias
-changes, but the mechanism, “demeaning mixes the current shock into the
-lag,” does not, and FE is still generally inconsistent; more generally,
-as long as the regressor is uncorrelated with the current error, <span
+exact expression relies on a stationary start and on serially
+uncorrelated errors whose variance is constant over time, and with a
+nonstationary start or an error variance that changes over time the size
+of the bias changes, but the mechanism, “demeaning mixes the current
+shock into the lag,” does not, and FE is still generally inconsistent;
+more generally, as long as the regressor is uncorrelated with the
+current error, <span
 class="math inline">\mathbb{E}[Y_{i,t-1}\varepsilon_{it}] = 0</span>
 (contemporaneous exogeneity, which holds automatically under DC.1), and
 the process is stable and weakly dependent, the inconsistency of FE is
@@ -1009,7 +1017,7 @@ covers 0.70; one-step Arellano-Bond, with 21 instruments, gives 0.707
 (0.048), and the standard error of the former is 1.283 times that of the
 latter, which is the payoff from using every lag. With <span
 class="math inline">\Delta Y_{i,t-2}</span> as the instrument,
-Anderson-Hsiao uses one month fewer and a weaker instrument, and gives
+Anderson-Hsiao uses one month fewer and is much less precise, and gives
 0.477 (0.145). On D1p the two versions of Anderson-Hsiao give 1.000
 (0.277) and 0.312 (0.261), and the interval of the latter, [<span
 class="math inline">-0.201</span>, 0.824], does not cover 0.90. This one
@@ -1066,10 +1074,13 @@ variance is too small (the simulations of Windmeijer 2005).</p>
 order <span class="math inline">l</span> of the differenced residuals,
 <span class="math inline">N^{-1/2}\sum_i\sum_t
 \Delta\hat\varepsilon_{it}\Delta\hat\varepsilon_{i,t-l}</span>, divided
-by its standard error. When the differenced errors have no
-autocorrelation of order <span class="math inline">l</span>, <span
-class="math inline">m_l \xrightarrow{d} \mathcal{N}(0,1)</span>; under
-DC.1 this holds for <span class="math inline">m_2</span>, while <span
+by its standard error, where <span
+class="math inline">\Delta\hat\varepsilon_{it}</span> are the
+differenced residuals of the fit being tested (one-step or two-step).
+When the differenced errors have no autocorrelation of order <span
+class="math inline">l</span>, <span class="math inline">m_l
+\xrightarrow{d} \mathcal{N}(0,1)</span>; under DC.1 this holds for <span
+class="math inline">m_2</span>, while <span
 class="math inline">\Delta\varepsilon_{it}</span> and <span
 class="math inline">\Delta\varepsilon_{i,t-1}</span> share <span
 class="math inline">\varepsilon_{i,t-1}</span>, so <span
@@ -1174,9 +1185,11 @@ class="math inline">\mathbb{E}\big[\big(Y_{i0} -
 \alpha_i/(1-\rho)\big)\,\alpha_i\big] = 0</span>.</p>
 </div>
 <p>BB.1 says that a merchant’s distance from its own long-run level when
-it enters the sample is unrelated to its talent. It does not require
-merchants to be at their long-run level already, only that the direction
-and size of the deviation be uncorrelated with <span
+it enters the sample is unrelated to its talent (here <span
+class="math inline">\alpha_i</span> is normalized to have mean zero; a
+nonzero mean is absorbed by the intercept or the month effects). It does
+not require merchants to be at their long-run level already, only that
+the direction and size of the deviation be uncorrelated with <span
 class="math inline">\alpha_i</span>; Wooldridge (2010) p. 374 puts it as
 the initial value being drawn from the steady-state distribution, which
 is a sufficient condition. In platform data it does not hold
@@ -1772,11 +1785,12 @@ class="math inline">X_{it}</span>; feedback makes the demeaned <span
 class="math inline">X_{it}</span> correlated with the demeaned error
 (the mechanism of Theorem 4 (iii) of Chapter 12); the mechanism of
 Theorem 2 makes the demeaned lag correlated with the error; and since
-<span class="math inline">X_{it}</span> and <span
-class="math inline">Y_{i,t-1}</span> both move with <span
-class="math inline">\alpha_i</span> and past shocks, both correlations
-are transmitted into <span class="math inline">\beta</span>, which is
-(iii).</p>
+the demeaned <span class="math inline">X_{it}</span> and the demeaned
+<span class="math inline">Y_{i,t-1}</span> are themselves correlated
+(the lag contains past promotion, which is also part of the mean
+subtracted from <span class="math inline">X_{it}</span>, and with
+feedback both respond to past shocks), both correlations are transmitted
+into <span class="math inline">\beta</span>, which is (iii).</p>
 <p>In words: under SX.2, difference GMM with lagged <span
 class="math inline">Y</span> and lagged <span
 class="math inline">X</span> as instruments estimates the same-month
@@ -1904,31 +1918,31 @@ class="math inline">T</span> fixed they remove only the part of order
 <span class="math inline">1/T</span>, and the remaining <span
 class="math inline">O(T^{-2})</span> can still be sizable in short
 panels. When the specification is wrong: the HK expression is that of an
-AR(1) with no other regressors and iid errors, and with regressors or
-heteroskedasticity the form of the bias changes. With regressors, the
-LSDVC of Kiviet (1995) can be used (corrected LSDV, where LSDV stands
-for least squares dummy variables, the regression on unit dummies, which
-is the FE of Theorem 3 (iii) of Chapter 12). Kiviet derives an
-approximation to the FE bias for balanced panels with strictly exogenous
-regressors; the unknown parameters in it are first replaced by a
-consistent initial estimate, Arellano-Bond for example, and the
-estimated bias is then subtracted. The jackknife requires the first and
-second halves to share the same bias structure, and in a panel with a
-nonstationary start, like D4, the two halves are not comparable. The
-weights are the same as those of FE: only within-unit variation is used.
-Back to Nimbus: at <span class="math inline">T = 7</span> the
-probability limit of HK is 0.6185 and that of the jackknife 0.6747.
-Block D5 repeats the design 1,000 times at each of 8, 16, and 32 months:
-the average HK estimates are 0.619, 0.677, and 0.694, and the
-jackknife’s 0.675, 0.709, and 0.706; for nominal 95% intervals, the
-coverage of HK is only 2.2%, 46.9%, and 84.7%, that of the jackknife
-(with FE standard errors) 62.5%, 74.7%, and 79.0%, and that of FE zero
-at all three lengths. At 8 months the root mean squared error of the
-jackknife, 0.037, is clearly smaller than that of HK, 0.084, but its
-average estimate still falls 0.025 below 0.70, so the bias has not been
-removed completely; at 32 months the two have similar root mean squared
-errors. In short panels, bias correction can push the point estimate
-toward the truth, but it cannot deliver credible intervals.</p>
+AR(1) with no other regressors, and with regressors the form of the bias
+changes. With regressors, the LSDVC of Kiviet (1995) can be used
+(corrected LSDV, where LSDV stands for least squares dummy variables,
+the regression on unit dummies, which is the FE of Theorem 3 (iii) of
+Chapter 12). Kiviet derives an approximation to the FE bias for balanced
+panels with strictly exogenous regressors; the unknown parameters in it
+are first replaced by a consistent initial estimate, Arellano-Bond for
+example, and the estimated bias is then subtracted. The jackknife
+requires the first and second halves to share the same bias structure,
+and in a panel with a nonstationary start, like D4, the two halves are
+not comparable. The weights are the same as those of FE: only
+within-unit variation is used. Back to Nimbus: at <span
+class="math inline">T = 7</span> the probability limit of HK is 0.6185
+and that of the jackknife 0.6747. Block D5 repeats the design 1,000
+times at each of 8, 16, and 32 months: the average HK estimates are
+0.619, 0.677, and 0.694, and the jackknife’s 0.675, 0.709, and 0.706;
+for nominal 95% intervals, the coverage of HK is only 2.2%, 46.9%, and
+84.7%, that of the jackknife (with FE standard errors) 62.5%, 74.7%, and
+79.0%, and that of FE zero at all three lengths. At 8 months the root
+mean squared error of the jackknife, 0.037, is clearly smaller than that
+of HK, 0.084, but its average estimate still falls 0.025 below 0.70, so
+the bias has not been removed completely; at 32 months the two have
+similar root mean squared errors. In short panels, bias correction can
+push the point estimate toward the truth, but it cannot deliver credible
+intervals.</p>
 <h2 id="estimation-and-practice">4 Estimation and Practice</h2>
 <h3 id="the-estimators-at-a-glance">4.1 The Estimators at a Glance</h3>
 <div class="table-scroll">
@@ -2078,9 +2092,9 @@ basis.</li>
 </ol>
 <p>The many-moment bias of Chapter 9 matters especially here: the number
 of instruments grows quadratically with <span
-class="math inline">T</span>, and once <span
-class="math inline">T</span> is even moderately large, <span
-class="math inline">r</span> is of the same order as <span
+class="math inline">T</span>, and when merchants are few, even a
+moderate <span class="math inline">T</span> brings <span
+class="math inline">r</span> to the order of <span
 class="math inline">N</span>.</p>
 <h3 id="software">4.3 Software</h3>
 <p>In R, <code>plm</code> 2.6-7 provides <code>pgmm</code>, which covers
@@ -2236,9 +2250,9 @@ author points out that both the simulations and the replications suggest
 that pushing <span class="math inline">r</span> below <span
 class="math inline">N</span> does not guarantee a valid test; cutting
 instruments increases variance; the replications depend on the data and
-specifications available, and their conclusion is that “the original
-results may come from undetected endogeneity”; they do not prove the
-opposite causal relation.</p>
+specifications available, and their conclusion is that the original
+results appear to be driven by previously undetected endogeneity; they
+do not prove the opposite causal relation.</p>
 </div>
 <p>This paper turned “the Hansen test does not reject” from a pass into
 a number that needs defending. The <span class="math inline">J</span> of
@@ -2302,7 +2316,7 @@ specification.</p>
 <p>The paper speaks directly to two points in this chapter: the response
 of visits to past prescriptions is the feedback of D3, and the low power
 of the serial correlation tests is the empirical version of the point in
-Section 3.4 that “a non-rejection by <span
+Section 4.2 that “a non-rejection by <span
 class="math inline">m_2</span> is only a necessary condition.”</p>
 <p>Taken together: Arellano and Bond give a way to build instruments
 from inside the model, with diagnostics to match; Roodman shows that
@@ -3051,7 +3065,14 @@ Blocks D3 and D4: Predetermined Regressors and Initial Conditions</h3>
 class="math inline">m_2</span> rejects: once the estimate is biased,
 serial correlation is left in the residuals. Of the three instrument
 sets, only the first is consistent while making full use of the
-information.</p>
+information. In D3 the promotion of the first month, <span
+class="math inline">X_{i0}</span>, is observed as well and is unrelated
+to later shocks, so the code uses <span
+class="math inline">X_{i0}</span> as an instrument in addition to those
+listed in Theorem 7 (i): with promotion treated as predetermined, the
+six differenced equations use 1 to 6 lagged levels of GMV (21 in all)
+and 2 to 7 of promotion (27 in all), which gives <span
+class="math inline">r = 48</span>.</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pd4 <span class="ot">&lt;-</span> <span class="fu">pdata.frame</span>(dD4, <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;t&quot;</span>))</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;y&quot;</span>, <span class="st">&quot;y_stat_true&quot;</span>)) <span class="cf">for</span> (tf <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;d&quot;</span>, <span class="st">&quot;ld&quot;</span>)) {     <span class="co"># y: 80% start; y_stat_true: mean-stationary twin</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">as.formula</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%s ~ lag(%s, 1) | lag(%s, 2:99)&quot;</span>, v, v, v))</span>

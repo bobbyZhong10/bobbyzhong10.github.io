@@ -196,10 +196,10 @@ information.</p>
 <p>They are not separate. The 200 sessions inside a single city share
 everything about that city in that period: local demand highs and lows,
 the weather, what competitors are doing. Once you count those common
-shocks, sessions within a city are strongly positively correlated.
-Positive correlation means redundant information: the 200th session in a
-city does not bring a fresh piece of information the way the 1st one
-did, it mostly just repeats the city’s common state. So the effective
+shocks, sessions within a city are positively correlated. Positive
+correlation means redundant information: the 200th session in a city
+does not bring a fresh piece of information the way the 1st one did, it
+mostly just repeats the city’s common state. So the effective
 information contained in 8000 sessions is far less than 8000 independent
 observations, and much closer to 40 cities. The iid standard error
 treats each session as an independent vote, which amounts to conjuring
@@ -364,12 +364,13 @@ class="math inline">\frac{1}{n}\sum_i \hat s_i\, \hat s_i&#39;</span>
 under the assumption that different observations are independent. That
 sum adds each observation’s contribution as if it were an independent
 piece of information. When observations are correlated, this estimate is
-wrong, and the direction of the error is almost always downward, which
-is the subject of Section 3.4. And when the quantity we want is a
-nonlinear function of the estimate, even getting from the variance of
-<span class="math inline">\hat\theta</span> to the variance of <span
-class="math inline">g(\hat\theta)</span> becomes a problem, which is the
-subject of the next two subsections.</p>
+generally wrong, and when the regressors and the errors are both
+positively correlated within a group or over time, the error is
+downward, which is the subject of Sections 3.4 and 3.5. And when the
+quantity we want is a nonlinear function of the estimate, even getting
+from the variance of <span class="math inline">\hat\theta</span> to the
+variance of <span class="math inline">g(\hat\theta)</span> becomes a
+problem, which is the subject of the next two subsections.</p>
 <h3 id="the-delta-method-a-variance-for-a-nonlinear-function">3.2 The
 Delta Method: A Variance for a Nonlinear Function</h3>
 <p>We have <span class="math inline">\hat\theta</span> and its variance
@@ -424,8 +425,8 @@ formula, the variance of the ratio is</p>
 variances and covariance of the two coefficients. Section 6 will show
 that when the delivery fee varies enough in the data so that <span
 class="math inline">\beta_{fee}</span> is estimated precisely, the
-standard error from this formula agrees almost exactly with the true
-sampling fluctuation.</p>
+standard error from this formula agrees almost exactly with the
+bootstrap standard error.</p>
 <div class="warning">
 <p>The Delta method has a fatal weakness hidden right inside that
 gradient. Look at the ratio-variance formula: the denominator carries
@@ -435,24 +436,25 @@ class="math inline">\beta_{fee}^4</span> (the gradient itself carries
 class="math inline">\beta_{fee}^2</span>). When <span
 class="math inline">\beta_{fee}</span> is close to zero relative to its
 standard error (because the true value is small, or because the delivery
-fee barely varies), the gradient explodes and the linearization is
-completely distorted. The more fundamental problem is that in this case
-the true sampling distribution of the ratio <span
-class="math inline">\beta_{time}/\beta_{fee}</span> is severely skewed
-and may not even have a finite variance (the denominator occasionally
-grazes zero, and the ratio flies off to infinity), while the Delta
-method mechanically spits out a symmetric normal interval that erases
-the skew entirely. This “near-zero denominator” disease is called the
-Fieller problem, and it is the same ghost as the weak moments of Section
-3.6 of Chapter 9 and as the weak-denominator variant in Section 6.
-Moreover, when <span class="math inline">g</span> is not differentiable
-at the expansion point (as with an absolute value) or the gradient
-happens to be zero, the Delta method and the naive bootstrap fail
-together (the warning at the end of Section 3.3). When the denominator
-is near zero, the bootstrap of the next subsection can trace out the
-skew of the ratio’s distribution, but the interval itself should be the
-Fieller interval, which avoids the division: for each candidate ratio
-<span class="math inline">c</span>, test <span
+fee barely varies), the gradient changes sharply over the range of
+values that <span class="math inline">\hat\beta_{fee}</span> can take,
+and the linearization is completely distorted. The more fundamental
+problem is that in this case the true sampling distribution of the ratio
+<span class="math inline">\beta_{time}/\beta_{fee}</span> is severely
+skewed and may not even have a finite variance (the denominator
+occasionally grazes zero, and the ratio flies off to infinity), while
+the Delta method mechanically spits out a symmetric normal interval that
+erases the skew entirely. This “near-zero denominator” disease is called
+the Fieller problem, and it is the same ghost as the weak moments of
+Section 3.6 of Chapter 9 and as the weak-denominator variant in Section
+6. Moreover, when <span class="math inline">g</span> is not
+differentiable at the expansion point (as with an absolute value) or the
+gradient happens to be zero, the Delta method and the naive bootstrap
+fail together (the warning at the end of Section 3.3). When the
+denominator is near zero, the bootstrap of the next subsection can trace
+out the skew of the ratio’s distribution, but the interval itself should
+be the Fieller interval, which avoids the division: for each candidate
+ratio <span class="math inline">c</span>, test <span
 class="math inline">\beta_{time} - c\,\beta_{fee} = 0</span> and collect
 the values of <span class="math inline">c</span> that are not rejected,
 that is, the <span class="math inline">c</span> satisfying <span
@@ -557,12 +559,13 @@ normal. But the true sampling distribution often has skew (a nonzero
 third moment), and the studentized bootstrap, because it resamples
 nonparametrically, automatically captures the skew term (mathematically
 the <span class="math inline">n^{-1/2}</span> order in the Edgeworth
-expansion), so its interval can lean toward the direction it should lean
-and its coverage converges to 95% faster. But this is an asymptotic
-result: the closer the denominator is to zero relative to its standard
-error, the larger the higher-order Edgeworth terms, and the larger the
-sample needed before the refinement takes hold. The weak-denominator
-example in Section 6 falls in exactly this case (the true <span
+expansion), so its interval can lean toward the direction it should
+lean, and the coverage of its one-sided version converges to the nominal
+level faster. But this is an asymptotic result: the closer the
+denominator is to zero relative to its standard error, the larger the
+higher-order Edgeworth terms, and the larger the sample needed before
+the refinement takes hold. The weak-denominator example in Section 6
+falls in exactly this case (the true <span
 class="math inline">\beta_{fee}</span> is not zero, but the delivery fee
 barely varies, so its estimate is only a little over two standard errors
 from zero): when the ratio’s distribution is severely right-skewed, the
@@ -592,12 +595,12 @@ iid standard error, understate the uncertainty, so you must switch to
 the block bootstrap (which resamples in whole blocks to preserve
 within-block correlation) or the wild cluster bootstrap. Third, for
 statistics that are not smooth or not asymptotically normal (such as a
-parameter on the boundary of the parameter space, or an extremum
-statistic like a maximum), the bootstrap fails, and here its relative,
-subsampling (drawing smaller samples without replacement), may work
-instead. In one sentence, the bootstrap photocopies an iid sample, so if
-the sample is not iid, or the statistic is not smooth, the copy comes
-out distorted.</p>
+parameter on the boundary of the parameter space, or an extreme order
+statistic such as the sample maximum), the bootstrap fails, and here its
+relative, subsampling (drawing smaller samples without replacement), may
+work instead. In one sentence, the bootstrap photocopies an iid sample,
+so if the sample is not iid, or the statistic is not smooth, the copy
+comes out distorted.</p>
 </div>
 <h3
 id="correlation-shatters-the-iid-standard-error-the-cluster-robust-variance">3.4
@@ -619,9 +622,10 @@ random variables has no cross-covariance terms. But when observations
 are correlated in clusters by city, the within-cluster cross-covariance
 terms <span class="math inline">\mathbb{E}[x_i x_j&#39; \varepsilon_i
 \varepsilon_j]</span> (with <span class="math inline">i, j</span> in the
-same city) are nonzero, and dropping them is exactly the understatement.
-What the cluster-robust variance does is add these within-cluster cross
-terms back.</p>
+same city) are nonzero, and when the regressors and the errors are both
+positively correlated within a city, dropping these terms is exactly the
+understatement. What the cluster-robust variance does is add these
+within-cluster cross terms back.</p>
 <div class="theorem">
 <p><strong>(Cluster-robust variance)</strong> Let the observations be
 split into <span class="math inline">G</span> clusters,<a href="#fn1"
@@ -653,14 +657,16 @@ x_i \hat u_i)&#39;</span>, which first sums <span
 class="math inline">x_i \hat u_i</span> within each cluster and then
 takes the outer product, and this step brings in all the <span
 class="math inline">i \neq j</span> cross-covariances within the
-cluster. When there is positive within-cluster correlation, these cross
-terms are positive, the filling grows, and the standard error grows with
-it. This is the mechanism behind Halcyon’s standard error rising from
-0.0231 to 0.0908. The reason the heteroskedasticity-robust HC1 does not
-move toward 0.0908 at all is precisely that its filling contains none of
-these cross terms. The same recipe applies to any sandwich of Chapters 7
-to 9: M-estimation replaces <span class="math inline">x_i \hat
-u_i</span> with <span class="math inline">\hat s_i</span>, and the <span
+cluster. When the errors and the regressors are both positively
+correlated within clusters (here the city-level treatment is the same
+for every session in a city), these cross terms are positive on average,
+the filling grows, and the standard error grows with it. This is the
+mechanism behind Halcyon’s standard error rising from 0.0231 to 0.0908.
+The reason the heteroskedasticity-robust HC1 does not move toward 0.0908
+at all is precisely that its filling contains none of these cross terms.
+The same recipe applies to any sandwich of Chapters 7 to 9: M-estimation
+replaces <span class="math inline">x_i \hat u_i</span> with <span
+class="math inline">\hat s_i</span>, and the <span
 class="math inline">\hat S</span> of GMM in Chapter 9 replaces it with
 the value of the moment function at observation <span
 class="math inline">i</span>; either way you first sum within the
@@ -795,7 +801,7 @@ reparameterization demonstration of Section 6.6 uses.</p>
 Picture the log-likelihood as a hill whose summit is the unrestricted
 MLE, and the null hypothesis as a specified point on the slope. Wald
 asks about horizontal distance: from the summit to that point, how far
-did you walk sideways (converted by the steepness at the summit). LM
+did you walk sideways (converted by the curvature at the summit). LM
 asks about slope: standing at that specified point, how steep is the
 ground under your feet and how much does it want to slide toward the
 summit (the steeper the slope, the less reasonable it is that this point
@@ -820,16 +826,16 @@ on the linearization of <span class="math inline">g</span> at the
 estimate (the Delta-method machinery again), and reparameterization
 changes the gradient. Section 6 will demonstrate that two ways of
 writing the same hypothesis give <span class="math inline">p =
-0.0011</span> and <span class="math inline">p = 0.0092</span>, an order
-of magnitude apart. The LR test has no such flaw, because it looks only
-at the likelihood value and not at how the parameters are written, so
-when the parameterization is in doubt LR is often more reliable. There
-is one further layer: when the likelihood is misspecified, the model
-variance Wald uses distorts along with the standard error, and LR is no
-longer <span class="math inline">\chi^2</span> because the information
-matrix equality fails (Theorem 5 (ii) of Chapter 8); in that case you
-should use Chapter 7’s sandwich and the QMLE robust variance of Section
-3.6 of Chapter 8 to construct a robust Wald.</p>
+0.0011</span> and <span class="math inline">p = 0.0092</span>, nearly an
+order of magnitude apart. The LR test has no such flaw, because it looks
+only at the likelihood value and not at how the parameters are written,
+so when the parameterization is in doubt LR is often more reliable.
+There is one further layer: when the likelihood is misspecified, the
+model variance Wald uses distorts along with the standard error, and LR
+is no longer <span class="math inline">\chi^2</span> because the
+information matrix equality fails (Theorem 5 (ii) of Chapter 8); in that
+case you should use Chapter 7’s sandwich and the QMLE robust variance of
+Section 3.6 of Chapter 8 to construct a robust Wald.</p>
 <h3 id="few-clusters-when-g-is-small">4.2 Few Clusters: When G Is
 Small</h3>
 <p>The good properties of the cluster-robust variance are asymptotic,
@@ -867,8 +873,8 @@ normal” and “trusting the bootstrap.”</p>
 <h3
 id="randomization-inference-a-route-that-does-not-rely-on-asymptotics">4.3
 Randomization Inference: A Route That Does Not Rely on Asymptotics</h3>
-<p>All the methods above rely on asymptotic normality. When the sample
-is small, or the clusters are few, or the statistic has a strange
+<p>All the methods above rely on large-sample approximations. When the
+sample is small, or the clusters are few, or the statistic has a strange
 distribution, the asymptotic approximation is untrustworthy to begin
 with. Randomization inference (RI) offers an entirely different route:
 it does not ask what the sampling distribution looks like, it uses only
@@ -885,8 +891,8 @@ the distribution of the estimate that arises purely from random
 assignment when the null is true, called the permutation distribution.
 If the actually observed estimate lands in the extreme tail of this
 distribution, reject the null. The <span class="math inline">p</span>
-value is the fraction of permutations with an estimate more extreme than
-the actual one.</p>
+value is the fraction of permutations, the actual assignment included,
+with an estimate at least as extreme as the actual one.</p>
 <p>The virtue of RI is that it is exact and relies on no large-sample
 approximation, holding no matter how small the sample, because what it
 tests is the design fact of randomization. It is naturally suited to
@@ -935,8 +941,10 @@ fluctuation is naturally folded into the bootstrap distribution of the
 second-step estimate. This is the same reasoning as Section 3.3’s point
 that the bootstrap can handle complex objects that “first estimate game
 parameters and then solve for an equilibrium”: as long as you can write
-the whole pipeline as a single function, the bootstrap can give it an
-honest standard error.</p>
+the whole pipeline as a single function, and the conditions in the
+warning of Section 3.3 hold (independent observations, a smooth and
+asymptotically normal statistic), the bootstrap can give it an honest
+standard error.</p>
 <p>The key points of this section can be summarized as follows: Wald,
 LR, and LM test the same hypothesis from the three angles of distance,
 slope, and height, asymptotically equivalent but differing in finite
@@ -971,11 +979,13 @@ explaining individual wages with a state-level policy. He points out
 that individual errors are positively correlated within an aggregate
 group, and the aggregate explanatory variable is identical within the
 group, so the two together make ordinary OLS standard errors severely
-understated. He gives the inflation factor <span
-class="math inline">\sqrt{1 + (\bar n - 1)\rho}</span>, quantifying the
-degree of understatement as a function of the within-group correlation
-<span class="math inline">\rho</span> and the group size <span
-class="math inline">\bar n</span>.</p>
+understated. To quantify the understatement as a function of the
+within-group correlation <span class="math inline">\rho</span> and the
+group size <span class="math inline">\bar n</span>, he uses a formula
+derived from a special case studied by Kloek (his equation (3), p. 335):
+the usual OLS variance must be multiplied by <span class="math inline">1
++ (\bar n - 1)\rho</span>, so the inflation factor of the standard error
+is <span class="math inline">\sqrt{1 + (\bar n - 1)\rho}</span>.</p>
 <p>Data: individual-level survey data paired with aggregate-level
 explanatory variables, exactly the most typical data structure in labor
 economics and policy evaluation.</p>
@@ -984,12 +994,16 @@ explanatory variable varies at the aggregate level, ignoring
 within-group correlation makes the standard error absurdly small, and
 even if the within-group correlation looks tiny, as long as the groups
 are large the inflation factor will be large. His demonstration is
-especially striking, throwing into the regression some obviously
-irrelevant state-level variables, and even a computer-generated random
-number at the state level, and under naive OLS standard errors they
-still appear statistically significant. This short paper made the whole
-applied field realize how easily the significance of aggregate variables
-can be an illusion.</p>
+especially striking: he adds to a wage regression 14 state-level
+variables that he expects to have no relation to wages, 13 of them
+published state statistics and one a series of random normal digits
+copied from a textbook. Under the usual OLS standard errors, 6 of the 14
+variables are statistically significant at the 5% level, the random
+digits among them; once the standard errors are corrected for
+within-state correlation, none of the 14 is significant (Table 2,
+p. 337; p. 338). This short paper made the whole applied field realize
+how easily the significance of aggregate variables can be an
+illusion.</p>
 <p>Limitations: the Moulton factor is an approximation under several
 simplifying assumptions (homogeneous within-group correlation, similar
 group sizes), and in real data with uneven group sizes and complex
@@ -1020,8 +1034,8 @@ tallied the actual rejection rate.</p>
 spanning many states and many years, the typical data for DiD
 studies.</p>
 <p>Results: the actual rejection rate of ordinary DiD standard errors is
-about 45%, meaning that nearly half of the “significant policy effects”
-are fabricated out of pure noise. The root of the disease is that wages
+as high as 45%, meaning that nearly half of the policies that never
+existed can test as “significant.” The root of the disease is that wages
 are strongly serially correlated within a state across years, while
 ordinary standard errors treat different years as independent
 information. They tested several remedies: clustering at the state
@@ -1051,19 +1065,20 @@ International Conference on Knowledge Discovery and Data Mining (KDD
 work of industrial-scale online experiments, with authors from
 Microsoft’s experimentation platform team.</p>
 <p>Method: in large-platform A/B experiments, many core metrics are
-ratios (such as clicks per user, conversions per session), nonlinear
-functions of variables at the randomization-unit level, whose variance
-cannot be computed directly from the sample variance. The authors
-systematically use the Delta method to derive variances and confidence
-intervals for these ratio metrics and other nonlinear metrics, and
-handle two practical difficulties of online experiments: first, the
-within-randomization-unit (user) correlation of observations (a user’s
-multiple visits are not independent, which is essentially the clustering
-problem of this chapter), and second, computational feasibility under
-massive data.</p>
-<p>Data: large-scale A/B test metrics on Microsoft’s online
-experimentation platform, with sample sizes routinely in the tens of
-millions.</p>
+ratios (such as clicks per page view, conversions per session),
+nonlinear functions of variables at the randomization-unit level, whose
+variance cannot be computed directly from the sample variance. The
+authors systematically use the Delta method to derive variances and
+confidence intervals for these ratio metrics and other nonlinear
+metrics, and handle two practical difficulties of online experiments:
+first, the within-randomization-unit (user) correlation of observations
+(a user’s multiple visits are not independent, which is essentially the
+clustering problem of this chapter), and second, computational
+feasibility under massive data.</p>
+<p>Data: the numerical examples are simulated, designed to mimic common
+metrics of online experiments; the methods themselves are deployed on
+ExP, Microsoft’s online experimentation platform, and used every day to
+analyze its experiments.</p>
 <p>Results: the core of the recipe is to write a metric defined at the
 analysis unit (here the page view) as a ratio of two averages at the
 randomization unit. Take the click rate per page view: for user <span
@@ -1105,12 +1120,12 @@ observational data are out of its scope.</p>
 </div>
 <p>The significance of this paper for the chapter is that it brings the
 Delta method from a textbook formula back to a high-frequency real
-setting: the platform has to compute confidence intervals for thousands
-of ratio metrics every day, and the Delta method, because it has a
-closed form and is fast, becomes the first choice, while its handling of
-within-user correlation echoes exactly the clustering thread of this
-chapter. It shows that the chapter’s two tools are not isolated tricks
-but the foundation of the modern data-science inference stack.</p>
+setting: the platform has to compute confidence intervals for ratio
+metrics every day, and the Delta method, because it has a closed form
+and is fast, becomes the first choice, while its handling of within-user
+correlation echoes exactly the clustering thread of this chapter. It
+shows that the chapter’s two tools are not isolated tricks but the
+foundation of the modern data-science inference stack.</p>
 <p>Put the three together, and the point of anchoring becomes clear:
 Moulton explained the mechanics of clustering understatement, Bertrand,
 Duflo, and Mullainathan measured the cost of ignoring correlation with a
@@ -1140,8 +1155,9 @@ within-cluster correlation (the error <span
 class="math inline">\varepsilon_{ic}</span> of the Section 1 regression
 is <span class="math inline">a_c + e_{ic}</span>) and the true treatment
 effect is <span class="math inline">\tau = 0.25</span>. Time-series
-data: <span class="math inline">T = 400</span> days, with both the
-regressor and the errors AR(1).</p>
+data: <span class="math inline">T = 400</span> days, with a true slope
+of 0.30 and both the regressor and the errors AR(1). The repurchase
+logit of Section 6.6 uses a separate simulated sample.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">626</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="do">## Delivery pricing (WTP ratio)</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>time <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">3000</span>, <span class="dv">10</span>, <span class="dv">45</span>); fee <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">3000</span>, <span class="dv">1</span>, <span class="dv">7</span>)</span>
@@ -1156,8 +1172,9 @@ regressor and the errors AR(1).</p>
 <p>In the city experiment the within-cluster correlation is about <span
 class="math inline">0.30^2/(0.30^2 + 1.0^2) = 0.083</span>. These few
 true values are the targets against which all later standard errors are
-reconciled: WTP 0.20, <span class="math inline">\tau</span> 0.25, and
-the width each sampling distribution should have.</p>
+reconciled: WTP 0.20, <span class="math inline">\tau</span> 0.25, the
+time-series slope 0.30, and the width each sampling distribution should
+have.</p>
 <h3 id="the-wtp-ratio-delta-versus-bootstrap">6.2 The WTP Ratio: Delta
 versus Bootstrap</h3>
 <p>First estimate the delivery-pricing regression, where WTP is a ratio
@@ -1182,18 +1199,19 @@ bring in the bootstrap.</p>
 fee to almost nothing, <span class="math inline">\beta_{fee}</span> is
 estimated only at <span class="math inline">-0.246</span> (standard
 error 0.105, close to insignificant), the ratio’s denominator hovers
-near zero, and the two routes immediately part ways. The Delta standard
-error is 0.138, giving a symmetric interval <span
-class="math inline">[0.05, 0.59]</span>. But the bootstrap distribution
-is severely right-skewed (skewness as high as 8.0), because in a few
-resamples <span class="math inline">\beta_{fee}</span> grazes zero and
-the ratio flies off to the sky: the percentile interval is <span
+near zero, and the two routes immediately part ways. The point estimate
+is 0.322 and the Delta standard error is 0.138, giving a symmetric
+interval <span class="math inline">[0.05, 0.59]</span>. But the
+bootstrap distribution is severely right-skewed (skewness as high as
+8.0), because in a few resamples <span
+class="math inline">\beta_{fee}</span> grazes zero and the ratio flies
+off to the sky: the percentile interval is <span
 class="math inline">[0.17, 1.51]</span>, a long right tail, and the
 percentile-t interval is <span class="math inline">[0.24, 0.82]</span>,
 which actually excludes the true value 0.20. Delta’s symmetric interval
 erases this right tail entirely, a misleading pretense of honesty.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 756.00 309.60' role="img" aria-label="Left: when the delivery fee varies enough (strong denominator), the bootstrap sampling distribution of the WTP ratio (gray bars) and the Delta method’s normal approximation (navy curve) almost coincide, the two routes agreeing. Right: when the delivery fee barely varies (weak denominator), the bootstrap distribution is severely right-skewed, dragging a long tail, while Delta’s symmetric normal cannot cover that tail at all, and here only the bootstrap tells the truth. The red dashed line is the true value 0.20." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 756.00 309.60' role="img" aria-label="Left: when the delivery fee varies enough (strong denominator), the bootstrap sampling distribution of the WTP ratio (gray bars) and the Delta method’s normal approximation (navy curve) almost coincide, the two routes agreeing. Right: when the delivery fee barely varies (weak denominator), the bootstrap distribution is severely right-skewed, dragging a long tail, while Delta’s symmetric normal cannot cover that tail at all, and of the two only the bootstrap distribution shows the skew. The red dashed line is the true value 0.20." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1425,9 +1443,9 @@ ratio (gray bars) and the Delta method’s normal approximation (navy
 curve) almost coincide, the two routes agreeing. Right: when the
 delivery fee barely varies (weak denominator), the bootstrap
 distribution is severely right-skewed, dragging a long tail, while
-Delta’s symmetric normal cannot cover that tail at all, and here only
-the bootstrap tells the truth. The red dashed line is the true value
-0.20.</figcaption>
+Delta’s symmetric normal cannot cover that tail at all, and of the two
+only the bootstrap distribution shows the skew. The red dashed line is
+the true value 0.20.</figcaption>
 </figure>
 <h3 id="clustering-how-a-t-value-of-13.76-shrinks">6.3 Clustering: How a
 t Value of 13.76 Shrinks</h3>
@@ -1443,13 +1461,15 @@ story: the iid default is 0.0231 (<span class="math inline">t =
 13.76</span>), the heteroskedasticity-robust HC1 is also 0.0231 (<span
 class="math inline">t = 13.76</span>, unmoved), the city cluster CR1 is
 0.0908 (<span class="math inline">t = 3.50</span>), and the
-small-sample-corrected CR2 is 0.0920. Clustering inflates the standard
+small-sample-corrected CR2 (<code>vcovCL</code> with
+<code>type = "HC2"</code>) is 0.0920. Clustering inflates the standard
 error 3.93-fold relative to iid, quite close to the Moulton factor’s
 predicted 4.18-fold. The reason HC1 offers no improvement is exactly
 what Section 3.4 says, that it only fixes unequal variance and not
 within-cluster correlation, and the disease here is precisely the
-latter. From 13.76 to 3.50, an order-of-magnitude difference in
-significance, all in this one step of the standard error.</p>
+latter. From 13.76 to 3.50, a nearly fourfold drop in the <span
+class="math inline">t</span> value, all in this one step of the standard
+error.</p>
 <p>The real health check is to look at the false-positive rate.
 Repeatedly generate placebo data with <span class="math inline">\tau =
 0</span> and test the correct null “the effect is zero” at the 5%
@@ -1485,10 +1505,11 @@ level:</p>
 <p>The iid inference has a false-positive rate of about two thirds in
 both cases, more than ten times the nominal 5%, confirming the alarming
 conclusion of Section 1. City clustering pulls it back to near 5%, but
-with <span class="math inline">G = 10</span> the normal critical value
-is still too high (10.3%), and only switching to <span
-class="math inline">t(G-1)</span> presses it back to 6.7%, which is the
-lead-in to the few-cluster problem of the next subsection.</p>
+with <span class="math inline">G = 10</span> the false-positive rate
+under the normal critical value is still too high (10.3%), and only
+switching to <span class="math inline">t(G-1)</span> presses it back to
+6.7%, which is the lead-in to the few-cluster problem of the next
+subsection.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 792.00 316.80' role="img" aria-label="Left: when repeatedly testing a null that is in fact true (the policy has no effect), the actual rejection rate of each method at the nominal 5% level. Naive iid inference has a false-positive rate of about two thirds at both G=40 and G=10 (gold bars), far above the 5% target marked by the red dashed line; city clustering (blue, navy) pulls it back near 5%. Right: the treatment-effect estimate from the same city experiment, with confidence intervals from three standard errors. The iid and heteroskedasticity-robust HC1 intervals are almost identically narrow, and only the city-cluster interval is honestly wide." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -1727,22 +1748,22 @@ errors.</p>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">lm</span>(yt <span class="sc">~</span> xt)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>se_iid <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">vcov</span>(m)[<span class="st">&quot;xt&quot;</span>,<span class="st">&quot;xt&quot;</span>])</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>se_nw  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">NeweyWest</span>(m, <span class="at">lag =</span> <span class="dv">5</span>, <span class="at">prewhite =</span> <span class="cn">FALSE</span>, <span class="at">adjust =</span> <span class="cn">TRUE</span>)[<span class="st">&quot;xt&quot;</span>,<span class="st">&quot;xt&quot;</span>])</span></code></pre></div>
-<p>The slope estimate is 0.189. The iid standard error is 0.0484 (<span
-class="math inline">t = 3.91</span>), and the Newey-West standard error
-is 0.0613 (<span class="math inline">t = 3.08</span>, with lag <span
-class="math inline">L = 5</span>), an inflation of 1.27-fold. Looking at
-coverage under repeated sampling is clearer: for a nominal 95% interval,
-iid actually covers only 84.9% and Newey-West lifts it to 92.0%. The
-direction is right, serial correlation does make iid undercover and HAC
-pulls it back some; but 92.0% is still short of 95%, honestly exposing
-the old complaint that HAC often does not fix things all the way in
-finite samples, which is also why people still consider the block
-bootstrap under strong serial correlation.</p>
+<p>The slope estimate is 0.189 (true value 0.30). The iid standard error
+is 0.0484 (<span class="math inline">t = 3.91</span>), and the
+Newey-West standard error is 0.0613 (<span class="math inline">t =
+3.08</span>, with lag <span class="math inline">L = 5</span>), an
+inflation of 1.27-fold. Looking at coverage under repeated sampling is
+clearer: for a nominal 95% interval, iid actually covers only 84.9% and
+Newey-West lifts it to 92.0%. The direction is right, serial correlation
+does make iid undercover and HAC pulls it back some; but 92.0% is still
+short of 95%, honestly exposing the old complaint that HAC often does
+not fix things all the way in finite samples, which is also why people
+still consider the block bootstrap under strong serial correlation.</p>
 <h3 id="the-trinity-of-tests-and-walds-reparameterization-trap">6.6 The
 Trinity of Tests and Wald’s Reparameterization Trap</h3>
-<p>Use a Halcyon repurchase logit to test “user tenure does not affect
-repurchase” (some coefficient is zero), with the three tests side by
-side.</p>
+<p>Use a Halcyon repurchase logit, with user tenure standardized, to
+test “user tenure does not affect repurchase” (some coefficient is
+zero), with the three tests side by side.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">glm</span>(rep_order <span class="sc">~</span> tenure, <span class="at">family =</span> <span class="fu">binomial</span>())  <span class="co"># unrestricted</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mr <span class="ot">&lt;-</span> <span class="fu">glm</span>(rep_order <span class="sc">~</span> <span class="dv">1</span>,      <span class="at">family =</span> <span class="fu">binomial</span>())  <span class="co"># restricted</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>W  <span class="ot">&lt;-</span> <span class="fu">coef</span>(mu)[<span class="st">&quot;tenure&quot;</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">vcov</span>(mu)[<span class="st">&quot;tenure&quot;</span>,<span class="st">&quot;tenure&quot;</span>]      <span class="co"># Wald</span></span>
@@ -1752,11 +1773,13 @@ all far above the <span class="math inline">\chi^2_1</span> critical
 value, with <span class="math inline">p</span> values nearly zero,
 unanimously rejecting. Their tiny differences are exactly the
 finite-sample divergence Section 4.1 mentioned.</p>
-<p>Wald’s reparameterization trap can be demonstrated directly. Testing
-the same hypothesis “the coefficient equals 0.5,” written in terms of
-the coefficient itself the Wald statistic is 10.68 (<span
-class="math inline">p = 0.0011</span>), and written in terms of the
-<span class="math inline">\log</span> of the coefficient it is 6.79
+<p>Wald’s reparameterization trap can be demonstrated directly. The
+estimated coefficient on tenure is 0.323, and the Wald statistic above
+gives its standard error, <span class="math inline">0.323/\sqrt{35.58} =
+0.0542</span>. Testing the same hypothesis “the coefficient equals 0.5,”
+written in terms of the coefficient itself the Wald statistic is 10.68
+(<span class="math inline">p = 0.0011</span>), and written in terms of
+the <span class="math inline">\log</span> of the coefficient it is 6.79
 (<span class="math inline">p = 0.0092</span>). Two equivalent ways of
 writing the same statement, and the <span class="math inline">p</span>
 values differ by nearly an order of magnitude, simply because Wald
@@ -1789,8 +1812,8 @@ LR test is immune, because it looks only at the likelihood value.</p>
 </tr>
 <tr>
 <td>WTP (weak denominator)</td>
-<td>Delta / bootstrap SE</td>
-<td>0.138 / skewness 8.0</td>
+<td>Delta SE / bootstrap skewness</td>
+<td>0.138 / 8.0</td>
 <td>Delta’s symmetric interval erases the right tail</td>
 </tr>
 <tr>
@@ -1839,8 +1862,8 @@ false positive two thirds of the time in the placebo test; with few
 clusters even clustering over-rejects, and <span
 class="math inline">t(G-1)</span> and the wild cluster bootstrap correct
 it back layer by layer; under serial correlation Newey-West raises the
-coverage from 84.9% toward 92.0%; and Wald, LR, and LM asymptotically
-give the same answer, but Wald changes with how the hypothesis is
+coverage from 84.9% to 92.0%; and Wald, LR, and LM asymptotically give
+the same answer, but Wald changes with how the hypothesis is
 written.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
@@ -1848,30 +1871,34 @@ Robustness</h2>
 in real data they hide deeper. This section works through the most
 common failure modes and their responses.</p>
 <p>The choice of the level of the standard error is the first and most
-consequential judgment. The default standard error is almost always too
-small, because it assumes independence and homoskedasticity.
-Heteroskedasticity-robust standard errors correct for unequal variance
-but are powerless against correlation, which is the lesson of the
-unmoved HC1 in Section 1. Cluster-robust standard errors correct
-within-cluster correlation, but you have to pick the right level to
-cluster on, and the basis for picking is not a statistical test but a
-substantive judgment about the design: at which level do you believe
-“independent across clusters.” When treatment is assigned at some level,
-or the model includes fixed effects at some level, you usually should
-cluster at that level or coarser. Better to cluster a bit coarsely
-(conservative, standard errors a bit large) than to cluster finely and
-miss correlation. This judgment has no automatic transmission, and the
-researcher must shoulder it head on.</p>
+consequential judgment. When the data are positively correlated, the
+default standard error is usually too small, because it assumes
+independence and homoskedasticity. Heteroskedasticity-robust standard
+errors correct for unequal variance but are powerless against
+correlation, which is the lesson of the unmoved HC1 in Section 1.
+Cluster-robust standard errors correct within-cluster correlation, but
+you have to pick the right level to cluster on, and the basis for
+picking is not a statistical test but a substantive judgment about the
+design: at which level do you believe “independent across clusters.”
+When treatment is assigned at some level, or the model includes fixed
+effects at some level, you usually should cluster at that level or
+coarser. Better to cluster a bit coarsely (conservative, standard errors
+a bit large) than to cluster finely and miss correlation. This judgment
+cannot be automated, and the researcher must make it.</p>
 <p>Few clusters is the trap that follows immediately. Cluster-robust
 asymptotics is in the number of clusters, and with few clusters
 (empirically fewer than thirty or forty) it systematically over-rejects.
 Here you cannot just report a cluster standard error and be done, you
 should use <span class="math inline">t(G-1)</span> critical values, the
-CR2 correction, or the wild cluster bootstrap, and with very few or very
-unbalanced clusters the last is nearly required. A common mistake is
-thinking that millions of observations mean a large sample and stable
-inference, when in fact what decides the reliability of inference is the
-number of clusters, not the number of observations.</p>
+CR2 correction, or the wild cluster bootstrap, and with few or
+unbalanced clusters the last is the usual choice. When only a handful of
+clusters are treated, however, the wild cluster bootstrap is unreliable
+as well, and randomization inference at the cluster level is the
+fallback (Section 4.3 of this chapter and Section 4.7 of Chapter 21). A
+common mistake is thinking that millions of observations mean a large
+sample and stable inference, when in fact what decides the reliability
+of inference is the number of clusters, not the number of
+observations.</p>
 <p>The Delta method for nonlinear functions distorts when the
 denominator is near zero, as warned repeatedly above. The signal to
 watch is whether the coefficient in the denominator is itself estimated
@@ -1932,9 +1959,9 @@ significance.”</li>
 <li>Bertrand, Duflo and Mullainathan (2004, <em>QJE</em>). A placebo
 experiment exposing DiD that ignores serial correlation, the real-world
 version of the false-positive health check in Section 1, required.</li>
-<li>Moulton (1990, <em>RESTAT</em>). The original source of the
-clustering trap in aggregate-variable regressions and of the Moulton
-factor, short and far-reaching.</li>
+<li>Moulton (1990, <em>RESTAT</em>). The classic demonstration of the
+clustering trap in aggregate-variable regressions, by the author after
+whom the Moulton factor is named; short and far-reaching.</li>
 <li>Cameron and Miller (2015, <em>Journal of Human Resources</em>). A
 comprehensive practical guide to cluster-robust inference, from the
 level of clustering to few-cluster corrections, a self-check list to run

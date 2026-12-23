@@ -173,7 +173,7 @@ see a page listing several items. We tell this story with simulated
 data. The advantage is that the data-generating process is fully known,
 so every estimator’s behavior can be reconciled against the truth, a
 teaching condition that real data can never provide. The setup is as
-follows. There are 8000 consumers, each facing the same 8 products, but
+follows. There are 8,000 consumers, each facing the same 8 products, but
 the platform displays them in a random order. Consumers inspect them one
 by one from the top down. The first listing opens along with the query,
 so every consumer sees it; after that, each additional inspection incurs
@@ -187,7 +187,7 @@ ranking.</p>
 sensitivity is <span class="math inline">\alpha = 0.030</span> (logit
 utility units, per dollar), the true search cost is <span
 class="math inline">c = 0.40</span> utility units, which converts to
-roughly 13 to 14 dollars per item inspected.</p>
+about 13.3 dollars per item inspected.</p>
 </div>
 <p>The platform’s data scientist runs the standard move: treat each
 buyer’s choice as a discrete choice over all 8 products on the page, and
@@ -203,10 +203,10 @@ contradicts this in black and white. In the data, consumers inspected on
 average only 1.717 of the 8 items, and 72.5% stopped searching after
 opening just the first one. In other words, the full-information model
 implicitly assumes zero search cost, while the true behavior corresponds
-to a search cost of about 13 dollars per inspection. A demand model that
-treats the search cost as zero, applied to a market where the search
-cost is plainly high, can you still trust the price coefficient it
-estimates?</p>
+to a search cost of about 13 dollars per inspection. If a demand model
+treats the search cost as zero and is applied to a market where the
+search cost is plainly high, can you still trust the price coefficient
+it estimates?</p>
 <p>The answer is no, at least not directly. <span
 class="math inline">\hat\alpha_{\text{naive}} = 0.0257</span> is about
 14% below the truth of 0.030: price sensitivity is systematically
@@ -248,13 +248,13 @@ even if the first one already quotes an extremely low price. More
 intuitive is sequential search: look one at a time and, after each,
 decide whether to continue. McCall (1970) proved that the optimal
 strategy for sequential search is a reservation rule. There exists a
-reservation value <span class="math inline">z</span>: anything better
-than it stops and is accepted, anything worse continues the search.
-<span class="math inline">z</span> is pinned down by an indifference
-condition: the expected gain from searching once more is exactly equal
-to the cost <span class="math inline">c</span>. In the language of
-utility, if the utility a further search could deliver is denoted <span
-class="math inline">u</span>, with distribution <span
+reservation value <span class="math inline">z</span>: the consumer stops
+and accepts anything better than it, and continues the search after
+anything worse. <span class="math inline">z</span> is pinned down by an
+indifference condition: the expected gain from searching once more is
+exactly equal to the cost <span class="math inline">c</span>. In the
+language of utility, if the utility a further search could deliver is
+denoted <span class="math inline">u</span>, with distribution <span
 class="math inline">F</span>, then</p>
 <p><span class="math display">c = \mathbb{E}\big[\max(u - z, 0)\big] =
 \int_{z}^{\infty} (u - z)\, dF(u)</span></p>
@@ -292,21 +292,22 @@ problem to a set of static indices: each box’s value of opening can be
 computed on its own, independently of the other boxes.</p>
 <p>Costly search carries a striking equilibrium consequence, the Diamond
 (1971) paradox. Imagine many perfectly identical sellers selling the
-same thing, consumers searching sequentially, each quote costing <span
-class="math inline">c &gt; 0</span>. The claim is: the unique
-equilibrium price is the monopoly price, not the competitive price. The
-argument takes a single step. Suppose all sellers set some price <span
-class="math inline">p</span>. Then no consumer is willing to search,
-because all sellers look alike and searching one more just wastes <span
-class="math inline">c</span>. Since no one would leave over one seller
-raising its price slightly, any seller can raise its price a little (by
-less than <span class="math inline">c</span>) without losing any
-customers. This logic pushes all the way up to the monopoly price before
-it stops. So even if the search cost is almost zero, as long as it is
-positive, Bertrand competition collapses entirely. The Diamond paradox
-is the intellectual origin of search economics: it shows the full weight
-of the single assumption that “search is costly,” and it explains why
-price dispersion and markups are so common in real markets.</p>
+same thing, consumers searching sequentially, the first quote free and
+each further quote costing <span class="math inline">c &gt; 0</span>.
+The claim is: the unique equilibrium price is the monopoly price, not
+the competitive price. The argument takes a single step. Suppose all
+sellers set some price <span class="math inline">p</span>. Then no
+consumer is willing to search, because all sellers look alike and
+searching one more just wastes <span class="math inline">c</span>. Since
+no one would leave over one seller raising its price slightly, any
+seller can raise its price a little (by less than <span
+class="math inline">c</span>) without losing any customers. This logic
+pushes all the way up to the monopoly price before it stops. So even if
+the search cost is almost zero, as long as it is positive, Bertrand
+competition collapses entirely. The Diamond paradox is the intellectual
+origin of search economics: it shows the full weight of the single
+assumption that “search is costly,” and it explains why markups can
+persist even in a market with many identical sellers.</p>
 <h3 id="equilibrium-price-dispersion">2.3 Equilibrium Price
 Dispersion</h3>
 <p>The Diamond paradox predicts a single monopoly price, yet what we see
@@ -322,12 +323,12 @@ single optimal price; sellers use a mixed strategy, randomizing over a
 price interval, with every price in the interval yielding the seller
 equal expected profit. This indifference condition pins down the
 equilibrium price distribution <span class="math inline">F(p)</span>.
-Price dispersion is therefore not a residue of irrationality or
-friction, but an equilibrium product of search costs together with
-heterogeneity in search intensity. This point is extremely important for
-empirical work, because it means the observed price distribution itself
-carries information about search costs, and this is exactly the footing
-for the Hong-Shum method in Section 4.</p>
+Price dispersion is therefore not a residue of irrationality, but an
+equilibrium product of search costs together with heterogeneity in
+search intensity. This point is extremely important for empirical work,
+because it means the observed price distribution itself carries
+information about search costs, and this is exactly the footing for the
+Hong-Shum method in Section 4.</p>
 <h3 id="advertising-information-or-persuasion">2.4 Advertising:
 Information or Persuasion</h3>
 <p>Advertising is a close neighbor of search, because both concern how
@@ -397,13 +398,13 @@ posterior expected quality <span class="math inline">\mu_1</span> but is
 also discounted for the posterior variance <span
 class="math inline">\sigma_1^2</span>, so uncertainty itself lowers the
 choice probability. Advertising in this framework is a signal source: it
-affects choice by lowering the posterior variance, a purely
-informational mechanism, quite distinct from persuasion. Experience-good
-learning generalizes the static information acquisition of search to
-dynamic, intertemporal accumulation of information, and connects to the
-dynamic structural framework of Chapter 33; here it is enough to know
-that it formalizes “how a consumer’s beliefs about quality evolve with
-information.”</p>
+affects choice by moving the posterior mean toward the signal and by
+lowering the posterior variance, a purely informational mechanism, quite
+distinct from persuasion. Experience-good learning generalizes the
+static information acquisition of search to dynamic, intertemporal
+accumulation of information, and connects to the dynamic structural
+framework of Chapter 33; here it is enough to know that it formalizes
+“how a consumer’s beliefs about quality evolve with information.”</p>
 <h3 id="reviews-reputation-and-recommender-systems">2.6 Reviews,
 Reputation, and Recommender Systems</h3>
 <p>Reviews are a mechanism for aggregating scattered use experiences,
@@ -632,21 +633,27 @@ cheap, high-match product early, satisfied the reservation value, and
 stopped; and a consumer who inspects many products usually did so
 because the earlier ones were all unappealing. So a correlation,
 manufactured by the stopping rule, arises between “the set of inspected
-products” and “price”: a small consideration set is more likely to
-contain the cheap, good product that made the consumer stop. Running a
-logit on the inspected set counts this price-purchase correlation
-manufactured by the stopping rule into the price coefficient, leading to
-overestimation. In Lumen this inspected-set estimate gives 0.0344,
-overshooting the truth of 0.030, in the opposite direction from the
-naive estimate.</p>
+products” and “price”: among consumers who inspected two or more
+products and stopped before the end, the product bought is the last one
+inspected, whose utility cleared the reservation value, and search went
+on past the earlier products because their utility fell short. A low
+price helps a product clear the reservation value, so within the
+inspected set low prices and purchase go together more strongly than
+preferences alone imply. (Consumers who inspected a single product have
+nothing to compare it with and contribute nothing to this logit.)
+Running a logit on the inspected set counts this price-purchase
+correlation manufactured by the stopping rule into the price
+coefficient, leading to overestimation. In Lumen this inspected-set
+estimate gives 0.0344, overshooting the truth of 0.030, in the opposite
+direction from the naive estimate.</p>
 <p>The lesson here is worth remembering: randomized ranking guarantees
-that the opportunity for which products are displayed, and therefore
-inspected, is exogenous, but when a consumer stops searching is
-endogenous. The former can be used for identification, the latter
-introduces selection if not modeled. The truly clean approach is not to
-run a regression on some observed subset, but to estimate the stopping
-rule itself explicitly as part of the model, which is the structural
-search estimation of the next section.</p>
+that a product’s position, and with it the chance of being inspected, is
+exogenous, but when a consumer stops searching is endogenous. The former
+can be used for identification, the latter introduces selection if not
+modeled. The truly clean approach is not to run a regression on some
+observed subset, but to estimate the stopping rule itself explicitly as
+part of the model, which is the structural search estimation of the next
+section.</p>
 <h3 id="sequential-or-fixed-sample">3.5 Sequential or Fixed-Sample</h3>
 <p>The identification logic above assumed by default that consumers
 search by a sequential rule. This assumption is itself testable, and the
@@ -654,17 +661,24 @@ test may not turn out as expected. De los Santos, Hortaçsu and
 Wildenbeest (2012) test the sequential search model with data on web
 browsing and purchases, and find that the data reject it, favoring
 instead fixed-sample (non-sequential) search. Their evidence comes from
-a characteristic prediction of sequential search: if consumers search
-sequentially, they should stop upon seeing a good enough quote, so
-behavior like “searched many sellers, then went back and bought one seen
-earlier” should not appear. Yet such revisits, and the absence of a
-“stop while ahead” pattern, are common in the data; the behavior looks
-more like consumers deciding in advance how many sellers to look at and
-then picking the best among them. Honka (2014) also uses a fixed-sample
-setup when estimating search and switching costs in the U.S. auto
-insurance market: consumers decide in advance how many and which firms
-to search, and the observed consideration set is treated as the outcome
-of this search process.</p>
+a characteristic prediction of sequential search: if the options look
+alike before search, so that they share one reservation value, consumers
+who search sequentially should stop upon seeing a good enough quote, so
+before every seller has been searched, behavior like “searched many
+sellers, then went back and bought one seen earlier” should not appear.
+Yet such revisits occur. In the working-paper version, among purchases
+made after visits to two or more bookstores, between 35% and 39% went
+back to a store visited earlier, and in a little under half of these
+cases the consumer had not yet visited every store known to them (Table
+4 and pp. 16 to 17), although most purchases follow a visit to a single
+store. Nor do consumers’ decisions to go on searching depend on the
+prices already seen, as “stop while ahead” would require. The behavior
+looks more like consumers deciding in advance how many sellers to look
+at and then picking the best among them. Honka (2014) also uses a
+fixed-sample setup when estimating search and switching costs in the
+U.S. auto insurance market: consumers decide in advance how many and
+which firms to search, and the observed consideration set is treated as
+the outcome of this search process.</p>
 <p>This finding has a direct implication for empirical work: sequential
 versus fixed-sample is not a technical detail to be chosen freely; they
 correspond to different behavioral assumptions and different
@@ -750,7 +764,8 @@ search process itself must be modeled.</p>
 <h3 id="structural-sequential-search-estimation">4.3 Structural
 Sequential Search Estimation</h3>
 <p>The real solution is to estimate the entire search-and-purchase
-process as a structural model. Given parameters <span
+process as a structural model. Given the display order, the match
+values, the outside option and the parameters <span
 class="math inline">(\gamma, \alpha, c)</span>, where <span
 class="math inline">\gamma</span> is the intercept common to all
 products in the post-inspection utility <span class="math inline">u_{ij}
@@ -777,20 +792,24 @@ class="math inline">z</span>, simulate the search and purchase of <span
 class="math inline">N</span> consumers, compute these four moments, and
 minimize the weighted distance to the data moments. Because the search
 process is fully modeled, the endogeneity of stopping is handled
-correctly and the estimate is consistent. To keep simulation noise from
-making the objective function rugged, the simulation uses fixed random
-draws (common random numbers), and optimization starts from multiple
-points to avoid local minima.</p>
+correctly, and the estimate is consistent as both the number of
+consumers in the data and the number of simulated consumers grow. The
+simulation uses fixed random draws (common random numbers), so that the
+objective function does not jump with a new set of draws at every
+evaluation. The simulated choices are discrete, so the objective
+function is still a step function, and optimization starts from multiple
+points to lower the risk of stopping at a local minimum.</p>
 <p>In Lumen this structural estimate gives <span
 class="math inline">\hat\alpha = 0.0298</span>, <span
 class="math inline">\hat c = 0.409</span>, <span
-class="math inline">\hat\gamma = 2.900</span>, all three almost exactly
-on the truth (0.030, 0.40, 2.90). The search cost converted to money is
-<span class="math inline">\hat c / \hat\alpha = 13.71</span> dollars,
-that is, each additional inspection costs the equivalent of about 13.7
-dollars. The naive model treated this search cost as zero, the
-structural model recovers it, and at the same time corrects price
-sensitivity from the attenuated 0.0257 to 0.0298.</p>
+class="math inline">\hat\gamma = 2.900</span>, all three close to the
+truth (0.030, 0.40, 2.90); Section 6.3 states which starting point these
+estimates come from. The search cost converted to money is <span
+class="math inline">\hat c / \hat\alpha = 13.71</span> dollars, that is,
+each additional inspection costs the equivalent of about 13.7 dollars.
+The naive model treated this search cost as zero, the structural model
+recovers it, and at the same time corrects price sensitivity from the
+attenuated 0.0257 to 0.0298.</p>
 <h3
 id="estimating-search-costs-from-the-price-distribution-hong-shum">4.4
 Estimating Search Costs from the Price Distribution: Hong-Shum</h3>
@@ -828,19 +847,21 @@ already sell well. Credible approaches come in two kinds. The first is
 the field experiment, which randomly shows or withholds ads across users
 or geographic markets and compares the two groups directly. Lewis and
 Reiley (2014) and Blake, Nosko and Tadelis (2015) are exemplars; the
-latter find that heavily purchased branded keyword advertising has an
-incremental effect of nearly zero, because those users would have come
-anyway. Lewis and Reiley (2014) find a bias in the opposite direction:
-the cross-sectional estimator that directly compares users who saw the
-ads with those who did not is biased downward, and by a large amount
-(Section 5.1 of Chapter 27). Using data from large-scale
-display-advertising experiments, Goldfarb and Tucker (2011) find that
-matching an ad to the website’s content and making the ad obtrusive each
-raise purchase intent on their own, but the two combined lose their
-effect. The second kind uses the platform’s own randomization, such as
-random ranking, to identify the causal effect of exposure. In Lumen,
-randomized ranking lets us read off the causal value of position
-directly, which is part of the walkthrough in Section 6.5.</p>
+latter also ran a separate test, which stopped brand-keyword ads on
+Yahoo! and MSN and kept them on Google, and found that heavily purchased
+branded keyword advertising has an incremental effect of nearly zero,
+because those users would have come anyway. Lewis and Reiley (2014) find
+a bias in the opposite direction: the cross-sectional estimator that
+directly compares users who saw the ads with those who did not is biased
+downward, and by a large amount (Section 5.1 of Chapter 27). Using data
+from large-scale display-advertising experiments, Goldfarb and Tucker
+(2011) find that matching an ad to the website’s content and making the
+ad obtrusive each raise purchase intent on their own, but the two
+combined lose their effect. The second kind uses the platform’s own
+randomization, such as random ranking, to identify the causal effect of
+exposure. In Lumen, randomized ranking lets us read off the causal value
+of position directly, which is part of the walkthrough in Section
+6.5.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in two papers: one that establishes the method of estimating
@@ -913,10 +934,11 @@ through directly changing preferences, which is precisely the real-world
 prototype of this chapter’s running case.</p>
 <p>Method: use a real randomized-ranking field experiment. The platform
 randomizes the display order of hotels, so position is unrelated to a
-hotel’s own characteristics and is exogenous. On top of this exogenous
-variation, estimate a sequential search model to identify separately the
-effect of position on “whether it is searched” and on “whether it is
-purchased conditional on being searched.” Randomization is the key to
+hotel’s own characteristics and is exogenous. The exogenous variation
+separates the effect of position on “whether it is searched” from its
+effect on “whether it is purchased conditional on being searched.” A
+sequential search model then converts the effect of position into money,
+USD 1.92 per position on average (abstract). Randomization is the key to
 identification: it severs the usual endogenous correlation that “good
 hotels are ranked near the top.”</p>
 <p>Data: Expedia’s hotel search data, with experimentally randomized
@@ -930,15 +952,15 @@ persuasion or a position bias. This means the commercial value of a
 ranking slot is essentially the value of exposure: moving a product to
 the top raises sales purely because it is inspected by more people, not
 because being near the top makes people want to buy it more.</p>
-<p>Limitations: the conclusion depends on the specification of the
-sequential search model, and if real search is closer to fixed-sample,
-the mechanism by which position affects search would differ.
-Randomization solves the endogeneity of ranking, but the model still
-makes parametric assumptions about how consumers search and how the
-outside option is specified. Moreover the external validity of a single
-platform and a single category (hotels) requires caution, and whether
-position also works purely through search in other categories is an
-empirical question.</p>
+<p>Limitations: the monetary value of a position depends on the
+specification of the sequential search model, and if real search is
+closer to fixed-sample, the mechanism by which position affects search
+would differ. Randomization solves the endogeneity of ranking, but the
+model still makes parametric assumptions about how consumers search and
+how the outside option is specified. Moreover the external validity of a
+single platform and a single category (hotels) requires caution, and
+whether position also works purely through search in other categories is
+an empirical question.</p>
 </div>
 <p>Put the two papers together, and the meaning of anchoring becomes
 clear: Hong-Shum show how, with only prices available, an equilibrium
@@ -952,11 +974,12 @@ exposure rather than persuasion.</p>
 <h2 id="a-complete-walkthrough-on-the-lumen-data">6 A Complete
 Walkthrough on the Lumen Data</h2>
 <p>Now let us run the tools of Section 4 through completely on the Lumen
-search log. The code below uses R 4.6.1, fixing set.seed(21) to ensure
-reproducibility, and every number cited in the text comes from the
-actual run output of this code.</p>
+search log. The code below uses R 4.6.1, fixing set.seed(21) for the
+search log and set.seed(2100) for the simulated consumers of the SMM to
+ensure reproducibility, and every number cited in the text comes from
+the actual run output of this code.</p>
 <h3 id="dgp">6.1 DGP</h3>
-<p>The design parameters are as follows: 8000 consumers, 8 products,
+<p>The design parameters are as follows: 8,000 consumers, 8 products,
 randomized display order. A consumer inspecting product <span
 class="math inline">j</span> gets utility <span
 class="math inline">u_{ij} = \gamma - \alpha p_j +
@@ -975,18 +998,22 @@ class="math inline">c = 0.40</span>, plus a per-person outside option
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  uu <span class="ot">&lt;-</span> gamma <span class="sc">-</span> alpha <span class="sc">*</span> <span class="fu">sample</span>(prices, <span class="dv">3</span>e5, <span class="cn">TRUE</span>) <span class="sc">-</span> <span class="fu">log</span>(<span class="sc">-</span><span class="fu">log</span>(<span class="fu">runif</span>(<span class="dv">3</span>e5)))</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">pmax</span>(uu <span class="sc">-</span> z, <span class="dv">0</span>)) <span class="sc">-</span> c_true }, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">20</span>))<span class="sc">$</span>root</span></code></pre></div>
 <p>Solving for the reservation value gives <span
-class="math inline">z^\ast = 0.767</span>. Each consumer inspects
-products one at a time in random order, keeping track of the best
-utility among the products inspected so far. Every consumer sees the
-first listing, and the stopping check comes only after each inspection:
-the consumer stops as soon as the best opened option (including the
-outside option) exceeds <span class="math inline">z^\ast</span>, and
-finally takes the better of the best product and the outside option. A
-consumer whose outside option already exceeds <span
-class="math inline">z^\ast</span> at the start therefore still inspects
-the first listing before stopping, and the reservation rule governs
-every inspection after the first. The SMM simulator below uses the same
-rule.</p>
+class="math inline">z^\ast = 0.767</span>. Because price and match value
+are both hidden before inspection, all listings look alike and share
+this one reservation value, so following the display order is optimal;
+the consumer treats each listing as an independent draw, with a price
+drawn at random from the 8 prices and a Gumbel match value. Each
+consumer inspects products one at a time in random order, keeping track
+of the best utility among the products inspected so far. Every consumer
+sees the first listing, and the stopping check comes only after each
+inspection: the consumer stops as soon as the best opened option
+(including the outside option) exceeds <span
+class="math inline">z^\ast</span>, and finally takes the better of the
+best product and the outside option. A consumer whose outside option
+already exceeds <span class="math inline">z^\ast</span> at the start
+therefore still inspects the first listing before stopping, and the
+reservation rule governs every inspection after the first. The SMM
+simulator below uses the same rule.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) {</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  j <span class="ot">&lt;-</span> order_i[r]; u <span class="ot">&lt;-</span> mean_u[j] <span class="sc">+</span> <span class="fu">rgum</span>(<span class="dv">1</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (u <span class="sc">&gt;</span> best_pu) { best_pu <span class="ot">&lt;-</span> u; best_j <span class="ot">&lt;-</span> j }</span>
@@ -1032,22 +1059,31 @@ optimization:</p>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(start, obj_smm, <span class="at">method =</span> <span class="st">&quot;Nelder-Mead&quot;</span>)   <span class="co"># from several starts</span></span></code></pre></div>
 <p>The structural estimates are <span class="math inline">\hat\alpha =
 0.0298</span>, <span class="math inline">\hat c = 0.409</span> and <span
-class="math inline">\hat\gamma = 2.900</span>, all three almost exactly
-on the truth. In estimation, the location of the outside option is fixed
-at its true value of 0.60. Shifting <span
-class="math inline">\gamma</span> and this location together leaves
-search and purchase unchanged, so only their difference is identified,
-and <span class="math inline">\hat\gamma</span> should be read as a
-utility level relative to this location. The data moments (depth 1.717,
-purchase rate 0.521, average price 91.34, share inspecting just one
-0.725) closely match the simulated moments (1.714, 0.520, 90.98, 0.722).
-Converted to money, the search cost is <span class="math inline">\hat c
-/ \hat\alpha = 13.71</span> dollars: each additional inspection costs
-the equivalent of about 13.7 dollars. The full-information model
-implicitly treats this cost as zero; the structural model recovers
-it.</p>
+class="math inline">\hat\gamma = 2.900</span>, all three close to the
+truth. These estimates are the result from the starting point placed at
+the true values. The other two starting points of the script stop at
+different values, where the distance between the simulated and the data
+moments is larger. The reported estimate is therefore not a demonstrated
+global minimum of the objective function, and repeated restarts, which
+the script does not run, reach a smaller distance at nearby parameter
+values. The objective function is a step function, so Nelder-Mead can
+stop at a point that is not a minimum. With real data the truth is not
+available as a starting point, and the search has to be restarted from
+several points until the objective function stops falling. In
+estimation, the location of the outside option is fixed at its true
+value of 0.60. Shifting <span class="math inline">\gamma</span> and this
+location together leaves search and purchase unchanged, so only their
+difference is identified, and <span
+class="math inline">\hat\gamma</span> should be read as a utility level
+relative to this location. The data moments (depth 1.717, purchase rate
+0.521, average price 91.34, share inspecting just one 0.725) closely
+match the simulated moments (1.714, 0.520, 90.98, 0.722). Converted to
+money, the search cost is <span class="math inline">\hat c / \hat\alpha
+= 13.71</span> dollars: each additional inspection costs the equivalent
+of about 13.7 dollars. The full-information model implicitly treats this
+cost as zero; the structural model recovers it.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="Three estimates of price sensitivity \alpha against the truth (dashed line, 0.030). The naive full-information logit attenuates toward zero, the inspected-set logit overshoots the truth, and the structural sequential-search SMM estimate is almost exactly on the truth. The error bars of the two logit estimates are 95% confidence intervals; no standard error was computed for the SMM estimate, so no interval is drawn." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="Three estimates of price sensitivity \alpha against the truth (dashed line, 0.030). The naive full-information logit attenuates toward zero, the inspected-set logit overshoots the truth, and the structural sequential-search SMM estimate, obtained from the starting point at the true values, is close to the truth. The error bars of the two logit estimates are 95% confidence intervals; no standard error was computed for the SMM estimate, so no interval is drawn." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1118,15 +1154,15 @@ it.</p>
 <span class="math inline">\alpha</span> against the truth (dashed line,
 0.030). The naive full-information logit attenuates toward zero, the
 inspected-set logit overshoots the truth, and the structural
-sequential-search SMM estimate is almost exactly on the truth. The error
-bars of the two logit estimates are 95% confidence intervals; no
-standard error was computed for the SMM estimate, so no interval is
-drawn.</figcaption>
+sequential-search SMM estimate, obtained from the starting point at the
+true values, is close to the truth. The error bars of the two logit
+estimates are 95% confidence intervals; no standard error was computed
+for the SMM estimate, so no interval is drawn.</figcaption>
 </figure>
 <p>The figure above draws the three estimates together, with the dashed
 line the truth of 0.030. The naive estimate is on the left (attenuated),
 the inspected-set on the right (overestimated), and the structural
-estimate lands on the dashed line.</p>
+estimate is close to the dashed line.</p>
 <h3 id="search-depth-and-limited-consideration">6.4 Search Depth and
 Limited Consideration</h3>
 <p>The structural model works because, at root, consumers search very
@@ -1345,10 +1381,10 @@ reason is that a product opened late is reached only after the earlier
 products and the outside option have all fallen short of <span
 class="math inline">z^\ast</span>, so it faces weaker rivals. This is
 selection created by the stopping rule, not a change in evaluation
-caused by position. It is exactly the finding of Ursu (2018): position
-works through search rather than persuasion. For the platform, this gap
-of 0.248 versus 0.008 is why a ranking slot or ad position can command a
-high price: it sells attention.</p>
+caused by position. The channel is the one that Ursu (2018) finds:
+position works through search rather than persuasion. For the platform,
+this gap of 0.248 versus 0.008 is why a ranking slot or ad position can
+command a high price: it sells attention.</p>
 <h3 id="the-grand-reconciliation">6.6 The Grand Reconciliation</h3>
 <p>Line up the estimates and view them against the truth:</p>
 <div class="table-scroll">
@@ -1397,11 +1433,12 @@ monetized search cost of 13.71 dollars per inspection.</p>
 same search log, where consumers inspect on average only 1.717 products,
 the full-information logit attenuates price sensitivity by 14%, the
 inspected-set logit overestimates by 15% due to endogenous stopping, and
-only the SMM that models the search process structurally recovers the
-true price sensitivity, the 13.7-dollar search cost, and the utility
-level all at once; randomized ranking additionally makes the causal
-value of position plain, with the purchase probability at position 1
-versus position 8 differing thirtyfold, driven purely by exposure.</p>
+only the SMM that models the search process structurally gives estimates
+close to the truth for the price sensitivity, the search cost (13.7
+dollars) and the utility level all at once; randomized ranking
+additionally makes the causal value of position plain, with the purchase
+probability at position 1 versus position 8 differing thirtyfold, driven
+purely by exposure.</p>
 <h2 id="failure-modes-of-identification-and-robustness">7 Failure Modes
 of Identification and Robustness</h2>
 <p>In the simulation the search protocol and exogenous ranking are
@@ -1411,15 +1448,16 @@ responses.</p>
 <p>The specification of the search protocol is the top risk. This
 chapter’s structural estimate assumes consumers search sequentially, and
 if real behavior is closer to fixed-sample (consumers deciding in
-advance how many to look at before picking the best), the likelihood is
-written wrong and the parameters are biased. De los Santos, Hortaçsu and
-Wildenbeest (2012) remind us this is no idle worry: their web data
-rejected sequential search precisely. The operational response is to
-estimate both the sequential and the fixed-sample versions and see
-whether conclusions are robust, and to use their characteristic
-predictions for a test: sequential search predicts “stop while ahead”
-and very few revisits to already-seen options, while fixed-sample does
-not, and the prevalence of revisits in the data is one criterion.</p>
+advance how many to look at before picking the best), the simulated
+search process is misspecified and the parameters are biased. De los
+Santos, Hortaçsu and Wildenbeest (2012) remind us this is no idle worry:
+their web data rejected sequential search precisely. The operational
+response is to estimate both the sequential and the fixed-sample
+versions and see whether conclusions are robust, and to use their
+characteristic predictions for a test: when the options look alike
+before search, sequential search predicts “stop while ahead” and very
+few revisits to already-seen options, while fixed-sample does not, and
+the prevalence of revisits in the data is one criterion.</p>
 <p>The exogeneity of ranking cannot be taken for granted. This chapter
 relies on the platform randomizing rankings, but real-world ranking
 algorithms are usually not random; they rank by relevance, conversion
@@ -1457,14 +1495,14 @@ that chapter does not develop learning models themselves.</p>
 Section 3.6 discussed, placement is endogenous: products that already
 sell well are more likely to be advertised. The advertising effect from
 a correlational analysis is therefore usually too high. The lesson from
-Blake, Nosko and Tadelis (2015) is especially striking: their field
-experiment found that heavily purchased branded keyword advertising has
-an incremental effect of nearly zero, because those users would have
-come anyway. The operational discipline is this: a serious estimate of
-an advertising effect must rely on a randomized experiment or on the
-platform’s own randomization to net out the part that “would have
-happened anyway,” and an advertising ROI derived from observed
-correlations alone should be heavily discounted.</p>
+Blake, Nosko and Tadelis (2015) is especially striking: their
+brand-keyword test at eBay found that heavily purchased branded keyword
+advertising has an incremental effect of nearly zero, because those
+users would have come anyway. The operational discipline is this: a
+serious estimate of an advertising effect must rely on a randomized
+experiment or on the platform’s own randomization to net out the part
+that “would have happened anyway,” and an advertising ROI derived from
+observed correlations alone should be heavily discounted.</p>
 <p>Whether price is visible before search or learned only after search
 changes the whole model. This chapter sets prices to be revealed only
 upon inspection, suited to categories dominated by match value. But on
@@ -1524,9 +1562,9 @@ from persuasive advertising, the classic Yoplait 150 analysis.</li>
 <li>Erdem and Keane (1996, Marketing Science). The Bayesian learning
 model for experience goods, the full version of Section 2.5 of this
 chapter.</li>
-<li>Blake, Nosko and Tadelis (2015, Econometrica). The field experiment
-finding paid search advertising has a near-zero incremental effect, a
-cautionary case for the causal identification of advertising.</li>
+<li>Blake, Nosko and Tadelis (2015, Econometrica). Tests at eBay finding
+that brand-keyword ads have a near-zero incremental effect, a cautionary
+case for the causal identification of advertising.</li>
 <li>Lewis and Reiley (2014, Quantitative Marketing and Economics). A
 randomized experiment on the effect of online advertising on offline
 sales, how clicks severely understate the impact of advertising.</li>

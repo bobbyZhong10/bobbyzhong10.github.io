@@ -151,19 +151,20 @@ independent of the regressors attenuates the coefficients but leaves the
 average partial effect unchanged; endogenous regressors call for a
 control function; individual effects in panels raise the incidental
 parameters problem; and multinomial choice comes with a strong
-restriction, IIA.</p>
+restriction, IIA (independence of irrelevant alternatives).</p>
 <p>The chapter proceeds as follows. Section 2 writes down Helix’s
 adoption model and the estimands of the seven data blocks. Section 3,
-the most detailed in the chapter, takes up in turn the LPM and the index
-model, MLE, average partial effects and interaction terms, neglected
-heterogeneity, endogenous regressors, weaker assumptions, panel binary
-models, and ordered and multinomial response. Section 4 covers
-computation and software, Section 5 examines three anchoring papers,
-Section 6 works through the Helix data in full, and Section 7 discusses
-failure modes. The equivalence of the control function and 2SLS in
-linear models is Theorem 4 in Section 3.4 of Chapter 11, the Mundlak
-form of CRE is in Section 3.5 of Chapter 12, and Chapter 29 will extend
-this chapter’s random utility model to structural discrete choice.</p>
+the most detailed in the chapter, takes up in turn the LPM (linear
+probability model) and the index model, MLE, average partial effects and
+interaction terms, neglected heterogeneity, endogenous regressors,
+weaker assumptions, panel binary models, and ordered and multinomial
+response. Section 4 covers computation and software, Section 5 examines
+three anchoring papers, Section 6 works through the Helix data in full,
+and Section 7 discusses failure modes. The equivalence of the control
+function and 2SLS in linear models is Theorem 4 in Section 3.4 of
+Chapter 11, the Mundlak form of CRE (correlated random effects) is in
+Section 3.5 of Chapter 12, and Chapter 29 will extend this chapter’s
+random utility model to structural discrete choice.</p>
 <h2 id="a-probability-printed-as-121">1 A Probability Printed as
 121%</h2>
 <div class="case">
@@ -525,7 +526,10 @@ months; 0.1214 for the 4-month DGP)</td>
 <td>Quarterly satisfaction ratings of 1 to 5 stars from 3,000 firms;
 firms with an account manager (managed accounts) have a latent
 satisfaction mean higher by 0.2 and a standard deviation of 1.5, against
-1 for self-serve firms</td>
+1 for self-serve firms; the regressors are engagement, the
+managed-account indicator, and the firm’s monthly Helix bill (in
+thousands of USD, lognormal, with coefficient -0.3 in latent
+satisfaction)</td>
 <td>APE of engagement on the probability of “giving 5 stars,” true value
 0.1008</td>
 </tr>
@@ -545,9 +549,10 @@ Enterprise is positive, yet its APE on the Enterprise probability is
 </table>
 </div>
 <p>The estimands of the seven blocks have one thing in common: apart
-from the <span class="math inline">\beta</span> of B5, they are all
-quantities on the probability scale. Section 3 explains why the
-coefficients themselves are often not the quantities we want.</p>
+from the <span class="math inline">\beta</span> of B5 and the MNL
+coefficients of B7, they are all quantities on the probability scale.
+Section 3 explains why the coefficients themselves are often not the
+quantities we want.</p>
 <h2 id="identification-and-large-sample-theory">3 Identification and
 Large-Sample Theory</h2>
 <p>This section follows the format of Chapters 7 and 8. It first uses
@@ -871,9 +876,16 @@ firm.” In the Helix sample the PEA is 0.265, more than a fifth higher
 than the APE, because the average firm happens to sit near where <span
 class="math inline">F&#39;</span> is largest; when the regressors
 include interactions or squares, the PEA is not even clearly defined
-(pp. 575-576). The interaction term is the extreme case of this logic:
-<span class="math inline">\beta_{jj&#39;}</span> acts only on latent
-utility, while the cross-partial effect also depends on <span
+(pp. 575-576). The formula in (i) is the APE of a regressor that enters
+the index only through <span class="math inline">\beta_jx_j</span>; when
+the index also contains <span
+class="math inline">\beta_{jj&#39;}x_jx_{j&#39;}</span>, the partial
+effect of <span class="math inline">x_j</span> is <span
+class="math inline">(\beta_j +
+\beta_{jj&#39;}x_{j&#39;})F&#39;(x&#39;\beta)</span>, and the APE is the
+average of this expression. The interaction term is the extreme case of
+this logic: <span class="math inline">\beta_{jj&#39;}</span> acts only
+on latent utility, while the cross-partial effect also depends on <span
 class="math inline">F&#39;&#39;</span>. The adoption rate in B2 is
 0.727, so most firms have a positive index, where the normal density is
 decreasing; the second term is negative and outweighs the first, so the
@@ -888,16 +900,17 @@ utility, the cross-partial effect of complementarity in probability, and
 between the two stands a ceiling. For a firm already nine-tenths sure to
 adopt, using one more feature can raise the probability only a little;
 when it uses both more, the first has already used up most of the room
-the second could push into. The closer the probability is to 1, the
-stronger this “room used up” effect, and that is what <span
-class="math inline">F&#39;&#39; &lt; 0</span> means. In B2 more than
-seven in ten firms are already close to the ceiling; the little
-complementarity in latent utility cannot withstand the squeeze of the
-ceiling, and on the probability scale the features become substitutes.
-For firms with an adoption probability below one half the situation is
-reversed: they are near the floor and far from the ceiling, and the
-cross effect is positive, which is why almost all the points on the
-negative-index side of the figure lie above zero.</p>
+the second could push into. Once the probability is above one half, each
+further step raises the probability by less than the step before, and
+that is what <span class="math inline">F&#39;&#39; &lt; 0</span> means.
+In B2 more than three quarters of the firms have an adoption probability
+above one half; the little complementarity in latent utility cannot
+withstand the squeeze of the ceiling, and on the probability scale the
+features become substitutes. For firms with an adoption probability
+below one half the situation is reversed: they are near the floor and
+far from the ceiling, and the cross effect is positive, which is why
+almost all the points on the negative-index side of the figure lie above
+zero.</p>
 </div>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="Block B2: the gray dots are the estimated cross-partial effects \partial^2 P/\partial x_1\,\partial x_2 for one firm in five (800 firms in all), plotted against the estimated probit index X_i&#39;\hat\beta on the horizontal axis; the blue solid line is the average cross-partial effect over the 4,000 firms, and the orange dashed line is the first term alone, \hat\beta_{jj&#39;}\,\phi(X_i&#39;\hat\beta)." style="max-width:100%;height:auto;display:block;margin:0 auto">
@@ -2406,13 +2419,15 @@ true value 0.8, and the vertical dotted line is the probability limit of
 the pooled logit.</figcaption>
 </figure>
 <div class="assumption">
-<p><strong>FL.1 (Wooldridge 2010 equation (15.77), p. 619;
-p. 620)</strong> PB.1 and PB.3 hold, <span
-class="math inline">\Pr(Y_{it} = 1 \mid X_{it}, \alpha_i) =
-\Lambda(X_{it}&#39;\beta + \alpha_i)</span>, and no assumption is made
-about the distribution of <span class="math inline">\alpha_i</span>
-given the regressors; every component of <span
-class="math inline">X_{it}</span> varies over time.</p>
+<p><strong>FL.1 (Wooldridge 2010 equation (15.77), p. 619; p. 620, with
+the condition on time variation strengthened here)</strong> PB.1 and
+PB.3 hold, <span class="math inline">\Pr(Y_{it} = 1 \mid X_{it},
+\alpha_i) = \Lambda(X_{it}&#39;\beta + \alpha_i)</span>, and no
+assumption is made about the distribution of <span
+class="math inline">\alpha_i</span> given the regressors; every nonzero
+linear combination of the components of <span
+class="math inline">X_{it}</span> varies over time for at least some
+units.</p>
 </div>
 <div class="theorem">
 <p><strong>Theorem 8 (FE logit as conditional MLE; Chamberlain 1980;
@@ -2542,11 +2557,11 @@ class="math inline">B/T</span>. Step two (<span
 class="math inline">N/T</span> tending to a constant): <span
 class="math inline">\sqrt{NT}</span> times <span
 class="math inline">B/T</span> converges to a nonzero constant, the
-asymptotic bias of Theorem 1. Step three (the sample counterpart of the
-bias is consistent): evaluate the sample counterpart at <span
-class="math inline">\hat\beta</span> to estimate <span
-class="math inline">B</span>, subtract it, and the asymptotic mean
-becomes zero (Theorem 2).</p>
+asymptotic bias of Theorem 1 of Hahn and Newey (2004). Step three (the
+sample counterpart of the bias is consistent): evaluate the sample
+counterpart at <span class="math inline">\hat\beta</span> to estimate
+<span class="math inline">B</span>, subtract it, and the asymptotic mean
+becomes zero (Theorem 2 of Hahn and Newey 2004).</p>
 <p>In words: Theorem 9 rests on a large-<span
 class="math inline">T</span> approximation; what it estimates is <span
 class="math inline">\beta</span>, and what it repairs is a bias that
@@ -2701,7 +2716,8 @@ class="math inline">\mathbb{E}[g(Y^*)]</span> of the managed group is
 1.53 times that of the self-serve group, and since <span
 class="math inline">g</span> takes negative values, the managed group is
 in fact less satisfied; the sample estimate gives 0.508. Without
-conditioning there is no such ratio: the bill is lognormal, and <span
+conditioning there is no such ratio: the bill is lognormal and has a
+negative coefficient, and <span
 class="math inline">\mathbb{E}[g(Y^*)]</span> diverges to minus infinity
 in both groups. Star ratings cannot deliver a cardinal comparison of
 latent satisfaction, and that is the warning of Bond and Lang
@@ -2784,7 +2800,10 @@ while the difference implied by the full-sample MNL is -1.329. Who sets
 the weights: the MLE weights by the observations in each category, the
 subsample without Free uses only paying firms, and IIA here means “the
 presence of Free does not affect the odds between Pro and Enterprise.”
-On the nested sample the Hausman-McFadden test gives <span
+The Hausman-McFadden test here drops Free and takes Pro as the base
+category in both fits, so it compares the three coefficients of
+Enterprise relative to Pro (the constant, engagement, and log seats; 3
+degrees of freedom). On the nested sample the test gives <span
 class="math inline">H = 28.72</span>, with a <span
 class="math inline">p</span> value whose common logarithm is -5.59, a
 clear rejection of IIA; on the sample where IIA holds, <span
@@ -2892,7 +2911,8 @@ class="math inline">\alpha_i</span></td>
 </tr>
 <tr>
 <td>CRE probit</td>
-<td>Scaled coefficients; APE</td>
+<td>Coefficients divided by <span class="math inline">\sqrt{1 +
+\sigma_a^2}</span>; APE</td>
 <td>PB.1, PB.2, PB.4</td>
 <td>APE 0.1235</td>
 </tr>
@@ -3096,12 +3116,14 @@ authors also use the World Values Survey to compare country
 rankings.</p>
 <p>Results: in MTO, with normal distributions and the cut points fixed
 at 0 and 1, the control group does have a lower mean (0.44 against 0.60)
-but a higher variance (0.79 against 0.63), and the distribution
-functions of the two groups cross at the 83rd percentile, that is, at
-1.20; raising the utility values above 1.20 is enough to reverse the
-ranking of the means. With lognormal distributions instead, the
-experimental group is still happier (2.22 against 2.14), but raising the
-upper cut point to 1.33 makes the two means equal. In the GSS, the
+but a larger spread (standard deviations of 0.79 against 0.63; the
+working paper calls these numbers variances on p. 11, but the response
+shares in its Table 1 give them as standard deviations), and the
+distribution functions of the two groups cross at the 83rd percentile,
+that is, at 1.20; raising the utility values above 1.20 is enough to
+reverse the ranking of the means. With lognormal distributions instead,
+the experimental group is still happier (2.22 against 2.14), but raising
+the upper cut point to 1.33 makes the two means equal. In the GSS, the
 ordered probit shows that women’s happiness relative to men’s is lower
 by 0.09 standard deviations in the later period than in the earlier one,
 a decline that shrinks to 0.07 once the variance is allowed to vary by
@@ -3821,12 +3843,12 @@ omitted has been allowed to be correlated with the regressors.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>The first kind of failure is numerical, most commonly the perfect
-separation of Section 4.1, followed by a nonconcave likelihood that
-stops at a false peak. The prescription is plain: check whether the
-coefficients and fitted probabilities are obviously abnormal, try
-several starting values, and use the two-step estimates as the starting
-point for the full MLE; when bootstrapping, count how many resamples
-fail to converge.</p>
+separation of Section 4.1, followed by an optimizer that stops at a
+false peak of a nonconcave likelihood. The prescription is plain: check
+whether the coefficients and fitted probabilities are obviously
+abnormal, try several starting values, and use the two-step estimates as
+the starting point for the full MLE; when bootstrapping, count how many
+resamples fail to converge.</p>
 <p>The second is mistaking coefficients for effects. The scale of the
 coefficients is set by the variance of the latent error: when two groups
 of firms have different heterogeneity variances (Theorem 4) or the

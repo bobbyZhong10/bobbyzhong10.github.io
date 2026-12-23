@@ -559,14 +559,15 @@ Chapter 7 holds for <span class="math inline">q = -\ln f</span>.</p>
 </div>
 <p>ML.1 is the only assumption that matters, and it has two halves. The
 first half is correct specification: the true density is in the model
-family, which in C1 means “duration follows a Weibull with these three
-covariates.” The second half is identification: different values of
-<span class="math inline">\theta</span> give different densities, which
-in C1 holds as long as the fee and the referral indicator are not
-perfectly collinear and some users are observed to cancel. ML.2 is a
-technical condition; Wooldridge points out that in practice almost the
-only things to check are correct specification, identification, and
-continuity of the log-likelihood (p. 476).</p>
+family, which in C1 means “duration follows a Weibull whose covariates
+are the fee and the referral indicator.” The second half is
+identification: different values of <span
+class="math inline">\theta</span> give different densities, which in C1
+holds as long as the fee and the referral indicator are not perfectly
+collinear and some users are observed to cancel. ML.2 is a technical
+condition; Wooldridge points out that in practice almost the only things
+to check are correct specification, identification, and continuity of
+the log-likelihood (p. 476).</p>
 <div class="theorem">
 <p><strong>Theorem 1 (consistency of the CMLE; Wooldridge 2010 Theorem
 13.1, p. 475)</strong> Under ML.1 and ML.2, <span
@@ -626,9 +627,9 @@ dropping them pretends they do not exist, and it is the most loyal users
 who get dropped. The likelihood keeps honest books: this user’s
 contribution to the likelihood is the probability of “surviving past 14
 months,” <span class="math inline">S(14 \mid x)</span>. Keeping these
-books straight requires only one thing: the fact that the user was cut
-off at month 14 must have nothing to do with how long they would
-otherwise have stayed.</p>
+books straight requires only one thing: the month at which the data
+would cut this user off, here month 14, must have nothing to do with how
+long they would otherwise have stayed.</p>
 </div>
 <div class="assumption">
 <p><strong>CENS.1 (independent censoring; Wooldridge 2010 equation
@@ -794,11 +795,12 @@ and the stronger the data’s opinion about <span
 class="math inline">\theta</span>. The other window is the fluctuation
 of the score: each observation “votes” on which direction <span
 class="math inline">\theta</span> should move, and the more decisive the
-votes, the more the samples disagree with one another. When the
-likelihood is correctly specified, each observation’s vote is weighted
-by its true distribution, and the two windows see the same number, the
-Fisher information. When the model is wrong, the votes are weighted by
-the wrong distribution, and each window sees a number of its own.</p>
+votes, the more the samples disagree with one another. The two windows
+see the same number when both are averaged under the model’s own
+distribution. When the likelihood is correctly specified, that
+distribution is the one that generated the data, and the common number
+is the Fisher information. When the model is wrong, the data come from
+another distribution, and each window sees a number of its own.</p>
 </div>
 <div class="assumption">
 <p><strong>ML.3 (conditions of Wooldridge 2010 Theorem 13.2,
@@ -1443,8 +1445,9 @@ sampling noise, or is it real? The two models are not nested, so the
 <p><strong>VU.1 (Wooldridge 2010 equations (13.73) and (13.77),
 pp. 506-507)</strong> Each of the two models satisfies QML.1, and their
 log-likelihoods at the pseudo-true values are not identical: their
-difference is nonzero with positive probability, that is, the two models
-are strictly non-nested.</p>
+difference is nonzero with positive probability, which holds when the
+two models are strictly non-nested (the two families share no
+distribution).</p>
 </div>
 <div class="theorem">
 <p><strong>Theorem 7 (the Vuong model selection test; Wooldridge 2010
@@ -1471,9 +1474,9 @@ estimating the parameters does not affect the limiting distribution of
 equivalent to a sum of independent and identically distributed terms at
 the pseudo-true values, with mean zero under the null and a variance
 <span class="math inline">\mathrm{Var}(\Delta\ell_i)</span> that is
-positive because the models are strictly non-nested, so the central
-limit theorem applies (equation (13.74)). Step three: standardizing by
-the consistent estimate of equation (13.75) gives equation (13.76).</p>
+positive by VU.1, so the central limit theorem applies (equation
+(13.74)). Step three: standardizing by the consistent estimate of
+equation (13.75) gives equation (13.76).</p>
 <p>In words: the Vuong test asks which model is closer to the true
 distribution in the sense of expected KL divergence, not which model is
 right; rejecting the null says only that the winning model fits better
@@ -1541,8 +1544,10 @@ proportional form; for the method, see Wooldridge 2010, §22.5.1).</p>
 class="math inline">y_{im}</span> given <span
 class="math inline">x_{im}</span>; <span
 class="math inline">\theta_0</span> is the unique minimizer of <span
-class="math inline">\mathbb{E}[-\ell_i(\theta)]</span>; and ML.2 and
-ML.3 hold for <span class="math inline">q = -\ell_i</span>.</p>
+class="math inline">\mathbb{E}[-\ell_i(\theta)]</span>; ML.2 and
+conditions (a), (b), (d), and (e) of ML.3 hold for <span
+class="math inline">q = -\ell_i</span>; and condition (c) of ML.3 holds
+for each <span class="math inline">f_m</span>.</p>
 <p><strong>PL.2 (dynamic completeness; Wooldridge 2010 equation (13.54),
 p. 492)</strong> For each <span class="math inline">m</span>, <span
 class="math inline">f_m(\cdot \mid x_m;\theta_0)</span> is also the
@@ -1608,7 +1613,12 @@ class="math inline">y_{im} = 1</span> means that subscriber <span
 class="math inline">i</span> cancels in interval <span
 class="math inline">m</span>, and <span class="math inline">m_i</span>
 is the interval in which their spell ends, where a spell ends with
-either a cancellation or censoring.</p>
+either a cancellation or censoring. Because the intervals are closed on
+the left, a subscriber censored at the cut point <span
+class="math inline">a_m</span> has survived the whole of interval <span
+class="math inline">m</span> and has <span class="math inline">m_i = m +
+1</span>; for those censored at <span class="math inline">a_M</span>,
+<span class="math inline">m_i = M + 1</span>.</p>
 <div class="assumption">
 <p><strong>GD.1 (Wooldridge 2010 equations (22.40) and (22.46),
 pp. 1012-1013)</strong> The hazard is proportional, <span
@@ -2235,16 +2245,16 @@ the pseudo-true value.</p>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co"># beta_fee: sd 0.000808, mean model SE 0.000936; coverage model 0.9755, OPG 0.9925, sandwich 0.9570</span></span></code></pre></div>
 <p>The true standard deviation of the shape-parameter estimates,
 0.01583, is 1.62 times the average model standard error, 0.00977, while
-the average sandwich standard error, 0.01556, is almost equal to it. The
-fee coefficient is the opposite case: in the same replications its true
-standard deviation is 0.000808, the model standard error averages
-0.000936, which is too large, and its coverage is 0.9755; OPG covers at
-0.9925 and the sandwich at 0.957. The direction in which the model
-standard error errs depends on the parameter, and only the sandwich is
-right in both places. The Monte Carlo standard error of a coverage rate
-is about 0.0049.</p>
+the average sandwich standard error, 0.01556, is almost equal to the
+true standard deviation. The fee coefficient is the opposite case: in
+the same replications its true standard deviation is 0.000808, the model
+standard error averages 0.000936, which is too large, and its coverage
+is 0.9755; OPG covers at 0.9925 and the sandwich at 0.957. The direction
+in which the model standard error errs depends on the parameter, and
+only the sandwich is right in both places. The Monte Carlo standard
+error of a coverage rate is about 0.0049.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 360.00' role="img" aria-label="Monte Carlo coverage of nominal 95% intervals. The top panel shows three standard errors of block C2’s Weibull QMLE for the pseudo-true value \kappa_* (2,000 samples of 8,000 subscribers each); the bottom panel shows four standard errors of block C4’s two-step MLE for \beta_{\mathrm{use}} (1,000 samples of 5,000 subscribers each), where the oracle uses the true usage-intensity index and is infeasible. The vertical line is 0.95, and the gray band is the 95% range of Monte Carlo error in the coverage rate for each panel’s number of replications." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 360.00' role="img" aria-label="Monte Carlo coverage of nominal 95% intervals. The top panel shows three standard errors of block C2’s Weibull QMLE for the pseudo-true value \kappa_* (2,000 samples of 8,000 subscribers each); the bottom panel shows three standard errors of block C4’s two-step MLE for \beta_{\mathrm{use}} and the oracle estimator (1,000 samples of 5,000 subscribers each), where the oracle uses the true usage-intensity index and is infeasible. The vertical line is 0.95, and the gray band is the 95% range of Monte Carlo error in the coverage rate for each panel’s number of replications." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -2374,18 +2384,21 @@ is about 0.0049.</p>
 intervals. The top panel shows three standard errors of block C2’s
 Weibull QMLE for the pseudo-true value <span
 class="math inline">\kappa_*</span> (2,000 samples of 8,000 subscribers
-each); the bottom panel shows four standard errors of block C4’s
+each); the bottom panel shows three standard errors of block C4’s
 two-step MLE for <span class="math inline">\beta_{\mathrm{use}}</span>
-(1,000 samples of 5,000 subscribers each), where the oracle uses the
-true usage-intensity index and is infeasible. The vertical line is 0.95,
-and the gray band is the 95% range of Monte Carlo error in the coverage
-rate for each panel’s number of replications.</figcaption>
+and the oracle estimator (1,000 samples of 5,000 subscribers each),
+where the oracle uses the true usage-intensity index and is infeasible.
+The vertical line is 0.95, and the gray band is the 95% range of Monte
+Carlo error in the coverage rate for each panel’s number of
+replications.</figcaption>
 </figure>
 <h3 id="block-c3-grouped-durations">6.4 Block C3: Grouped Durations</h3>
 <p><code>person_period</code> expands each subscriber into one row per
 month subscribed, and <code>glm</code> runs the pooled cloglog;
 <code>grouped_mle</code> runs Newton iterations directly on equation
-(22.45) and never builds these rows.</p>
+(22.45) and never builds these rows. In the code, <code>mi</code> is the
+number of rows of a subscriber, which is <span class="math inline">m_i -
+1 + \delta_i</span> in the notation of Section 3.8.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>person_period <span class="ot">&lt;-</span> <span class="cf">function</span>(t, delta, X, cuts) {           <span class="co"># one row per month entered; y = 1 in the exit month</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="fu">length</span>(cuts) <span class="sc">-</span> <span class="dv">1</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  exit_in <span class="ot">&lt;-</span> delta <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> t <span class="sc">&lt;=</span> cuts[M <span class="sc">+</span> <span class="dv">1</span>]               <span class="co"># exits after month M are censored at M</span></span>
@@ -2633,25 +2646,26 @@ correction honestly.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>Dependent censoring is the most dangerous failure in duration
-analysis, because it cannot be seen in the data. CENS.1 requires that
-people who were cut short and people who were not would, with the same
-covariates, have stayed equally long. Administrative censoring such as
-an export date usually satisfies it; censoring of the kind “a user moves
-to a partner platform, the accounts are merged, and the record breaks
-off” does not, since those cut off may be the very users who were about
-to leave. There are three practical responses. First, put variables
-related to censoring (signup month, acquisition channel) among the
-covariates, so that CENS.1 need hold only given them. Second, separate
-administrative censoring from exits for other reasons, which often
-should be modeled as a different outcome (competing risks). Third, run a
-sensitivity analysis on the censoring mechanism, to see how the
-conclusions change under different assumptions, such as “censored users
-leave earlier or later.” A closely related trap is a sample of only
-those still subscribed on some given day: such a sample systematically
-oversamples long durations, which Kiefer calls length-biased sampling.
-The fix is to write the likelihood conditional on still being subscribed
-on the sampling date: the original likelihood contribution of person
-<span class="math inline">i</span>, subscribed for <span
+analysis, because it cannot be seen in the data. CENS.1 requires that,
+among people with the same covariates, those with a short censoring time
+and those with a long one would have stayed equally long if nobody had
+been cut off. Administrative censoring such as an export date usually
+satisfies it; censoring of the kind “a user moves to a partner platform,
+the accounts are merged, and the record breaks off” does not, since
+those cut off may be the very users who were about to leave. There are
+three practical responses. First, put variables related to censoring
+(signup month, acquisition channel) among the covariates, so that CENS.1
+need hold only given them. Second, separate administrative censoring
+from exits for other reasons, which often should be modeled as a
+different outcome (competing risks). Third, run a sensitivity analysis
+on the censoring mechanism, to see how the conclusions change under
+different assumptions, such as “censored users leave earlier or later.”
+A closely related trap is a sample of only those still subscribed on
+some given day: such a sample systematically oversamples long durations,
+which Kiefer calls length-biased sampling. The fix is to write the
+likelihood conditional on still being subscribed on the sampling date:
+the original likelihood contribution of person <span
+class="math inline">i</span>, subscribed for <span
 class="math inline">b_i</span> months by that date, is divided by <span
 class="math inline">S(b_i \mid x_i;\theta)</span>, that is, <span
 class="math inline">\ln S(b_i \mid x_i;\theta)</span> is subtracted from
@@ -2696,14 +2710,14 @@ that of the fee coefficient is, on the contrary, too large. The default
 choice should be the sandwich, which is asymptotically the same as the
 model standard error under correct specification and remains valid under
 misspecification. OPG is likewise right only under correct
-specification, and on C2 its coverage is only 0.5805; even under correct
-specification it often performs poorly in finite samples and should not
-be used on its own. The LR test relies on the information matrix
-equality; when the specification is in doubt, use the robust Wald or LM
-test instead. With person-period data, each row can be treated as an
-independent observation only when dynamic completeness holds; otherwise
-cluster by individual, all the more so when the same person has several
-spells.</p>
+specification, and on C2 its coverage for the shape parameter is only
+0.5805; even under correct specification it often performs poorly in
+finite samples and should not be used on its own. The LR test relies on
+the information matrix equality; when the specification is in doubt, use
+the robust Wald or LM test instead. With person-period data, each row
+can be treated as an independent observation only when dynamic
+completeness holds; otherwise cluster by individual, all the more so
+when the same person has several spells.</p>
 <p>In two-step estimation, the most common mistake is still to treat the
 first step as known. On C4 the coverage rate of the naive interval is
 0.903, and switching to the second-step sandwich gives only 0.905,
@@ -2734,9 +2748,10 @@ unified treatment of CMLE, partial MLE, two-step MLE, and QMLE, and of
 duration analysis; Theorems 1 and 3 of this chapter are its Theorems
 13.1 and 13.2, Theorem 2 is §22.3.2, and Theorem 4 is the application of
 Theorem 14.3 in §14.4.2.</li>
-<li>White (1982, Econometrica). The original source of the QMLE, the
-pseudo-true value, and the sandwich, and also the origin of the
-information matrix test.</li>
+<li>White (1982, Econometrica). The standard reference in econometrics
+for the QMLE, the pseudo-true value, and the sandwich variance of the
+MLE under misspecification (Section 8 of Chapter 7 lists an earlier
+source), and also the origin of the information matrix test.</li>
 <li>Kiefer (1988, Journal of Economic Literature). The classic survey of
 duration analysis in economics.</li>
 <li>Fader and Hardie (2007, Journal of Interactive Marketing). A

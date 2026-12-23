@@ -190,15 +190,15 @@ price rises, and this is a price that should go up. In the mid-range
 sensitive region (price around 5.5), the true elasticity jumps steeply
 to <span class="math inline">-3.585</span>, and this is where the price
 truly cannot rise. At high prices (price around 8) it falls back to
-<span class="math inline">-1.487</span>. A quantity that spans a tenfold
-range from <span class="math inline">-0.37</span> to <span
-class="math inline">-3.59</span> is reported by that constant-elasticity
-model as a single blanket <span class="math inline">-1.584</span>. And
-the analyst’s product happens to be priced in the low-price region,
-where the true elasticity <span class="math inline">-0.37</span> is
-plainly calling for a price increase, yet that <span
-class="math inline">-1.584</span> keeps her standing pat, giving exactly
-the opposite recommendation.</p>
+<span class="math inline">-1.487</span>. A quantity that differs nearly
+tenfold between prices 2 and 5.5, <span class="math inline">-0.37</span>
+against <span class="math inline">-3.59</span>, is reported by that
+constant-elasticity model as a single blanket <span
+class="math inline">-1.584</span>. And the analyst’s product happens to
+be priced in the low-price region, where the true elasticity <span
+class="math inline">-0.37</span> is plainly calling for a price
+increase, yet that <span class="math inline">-1.584</span> keeps her
+standing pat, giving exactly the opposite recommendation.</p>
 <p>That respectable <span class="math inline">R^2 = 0.859</span> is also
 deceptive. Take the residuals of the linear fit and look at them: they
 are not randomly scattered but carry an obvious systematic curvature,
@@ -388,6 +388,11 @@ larger <span class="math inline">h</span>), the larger this bias, of
 order <span class="math inline">h^2</span>,</p>
 <p><span class="math display">\text{Bias}\big(\hat m(x_0)\big) \approx
 \frac{h^2}{2}\, m&#39;&#39;(x_0) \int u^2 K(u)\, du.</span></p>
+<p>At interior points, the formula holds to this order for the local
+linear estimator of Section 3.3, and for Nadaraya-Watson where the
+density of price is flat; where the density is not flat, the bias of
+Nadaraya-Watson has one more term of the same order, described in
+Section 3.3.</p>
 <p>The variance comes from “there are only finitely many points in the
 ring, and their noise has not been averaged away cleanly”: there are
 effectively about <span class="math inline">nh</span> points in the
@@ -543,13 +548,15 @@ structure: kernel methods tune smoothness with the bandwidth <span
 class="math inline">h</span>, and series with the number of terms <span
 class="math inline">K_n</span> (or splines with the number of knots, and
 smoothing splines with the penalty <span
-class="math inline">\lambda</span>). The knobs run in opposite
-directions (a large <span class="math inline">h</span> corresponds to a
-small <span class="math inline">K_n</span>, and both mean more
-smoothing), yet they face the same U-shaped tradeoff. Whichever route
-you take, you cannot avoid the same question in the end: where to set
-this smoothing knob. That is the subject of cross-validation in Section
-4.</p>
+class="math inline">\lambda</span>). The number of terms and the number
+of knots run in the opposite direction to the bandwidth (a large <span
+class="math inline">h</span> corresponds to a small <span
+class="math inline">K_n</span>, and both mean more smoothing), while
+<span class="math inline">\lambda</span> runs in the same direction as
+<span class="math inline">h</span>; all of these knobs face the same
+U-shaped tradeoff. Whichever route you take, you cannot avoid the same
+question in the end: where to set this smoothing knob. That is the
+subject of cross-validation in Section 4.</p>
 <h3 id="the-curse-of-dimensionality">3.5 The Curse of
 Dimensionality</h3>
 <p>So far there has been only one regressor (price). Once the regressors
@@ -560,10 +567,11 @@ is needed.</p>
 dimensions. Kernel methods and kNN both rely on “taking a ring of
 neighbors near the target point,” but in high-dimensional space points
 are on average far from one another, and there simply are not enough
-neighbors nearby. A simple calculation quantifies this: to enclose
-within a <span class="math inline">d</span>-dimensional unit cube a
-small cube containing <span class="math inline">10\%</span> of the data,
-how long must each edge of this small cube be? The answer is <span
+neighbors nearby. A simple calculation quantifies this. Suppose the data
+are spread uniformly over a <span
+class="math inline">d</span>-dimensional unit cube. To enclose a small
+cube containing <span class="math inline">10\%</span> of the data, how
+long must each edge of this small cube be? The answer is <span
 class="math inline">e_d(0.1) = 0.1^{1/d}</span>. In one dimension it is
 0.1 (enclosing a tenth of the price interval suffices), in two it is
 0.32, in five it is 0.63, in ten it is 0.79. That is, in ten dimensions
@@ -585,11 +593,11 @@ origin of the standard normal density of the corresponding dimension
 with a normal kernel and the bandwidth that minimizes the MSE there,
 keeping the relative MSE (the MSE divided by the square of the true
 density value) at or below 0.1, one dimension needs just 4 observations,
-five dimensions need 768, and ten dimensions need 840,000 (see Silverman
-1986; under this criterion the numbers follow directly from the exact
-expression for the MSE under a normal kernel). This is the fearsome face
-of the curse of dimensionality: purely nonparametric methods are
-basically unusable beyond three or four regressors.</p>
+five dimensions need 768, and ten dimensions need about 842,000 (see
+Silverman 1986; under this criterion the numbers follow directly from
+the exact expression for the MSE under a normal kernel). This is the
+fearsome face of the curse of dimensionality: purely nonparametric
+methods are basically unusable beyond three or four regressors.</p>
 <div class="intuition">
 <p>The curse of dimensionality forces a pragmatic division of labor. If
 you have ten regressors but truly care about the effect of only one,
@@ -656,14 +664,17 @@ small.</p>
 rule of thumb, such as Silverman’s <span class="math inline">h \approx
 1.06\,\hat\sigma_x\, n^{-1/5}</span> (where <span
 class="math inline">\hat\sigma_x</span> is the sample standard deviation
-of price <span class="math inline">x</span>), which is suitable for a
-first exploratory look, though formal estimation should still use
-cross-validation. The other is undersmoothing for inference. The optimal
-bandwidth makes the bias and the standard deviation of the same order of
-magnitude, but in a confidence interval that bias pushes the interval
-off center; so for inference one often deliberately sets the bandwidth a
-little below the optimum, suppressing the bias in exchange for honest
-coverage. This leads into the next subsection.</p>
+of price <span class="math inline">x</span>). The rule is derived for
+estimating a normal density with a normal kernel, and it contains
+neither the curvature of <span class="math inline">m</span> nor the
+noise in <span class="math inline">y</span>, so in a regression it
+serves only for a first exploratory look; formal estimation should still
+use cross-validation. The other is undersmoothing for inference. The
+optimal bandwidth makes the bias and the standard deviation of the same
+order of magnitude, but in a confidence interval that bias pushes the
+interval off center; so for inference one often deliberately sets the
+bandwidth a little below the optimum, suppressing the bias in exchange
+for honest coverage. This leads into the next subsection.</p>
 <h3 id="inference-for-nonparametrics">4.2 Inference for
 Nonparametrics</h3>
 <p>Attaching a standard error to a nonparametric estimate is trickier
@@ -692,13 +703,16 @@ is undersmoothing: setting the bandwidth below the optimum makes the
 bias go to zero faster, so that it becomes negligible relative to the
 standard deviation and the interval is honest (at the cost of a slightly
 larger variance and a slightly wider interval). The other is to estimate
-the bias explicitly and correct for it. Moreover, the analytic variance
-of a nonparametric estimator is often hard to write down, so in practice
-standard errors often come from the bootstrap of Chapter 10 (resampling
-with the undersmoothed estimator). The point is that a nonparametric
-confidence interval cannot simply copy the parametric approach: it must
-confront the bias, which is of the same order as the standard deviation,
-or the interval will lie.</p>
+the bias explicitly and correct for it. Moreover, the variance formula
+of Section 3.2 contains the density <span
+class="math inline">f(x_0)</span> and the conditional variance <span
+class="math inline">\sigma^2</span>, which are unknown and must
+themselves be estimated, so in practice standard errors often come from
+the bootstrap of Chapter 10 (resampling with the undersmoothed
+estimator). The point is that a nonparametric confidence interval cannot
+simply copy the parametric approach: it must confront the bias, which is
+of the same order as the standard deviation, or the interval will
+lie.</p>
 <h3 id="semiparametrics-partially-linear-and-robinson">4.3
 Semiparametrics: Partially Linear and Robinson</h3>
 <p>Now we deliver on the promise of Section 3.5: how to escape the curse
@@ -792,10 +806,15 @@ condition in the theorem box (see Newey 1994). So you have neither
 forced a possibly wrong functional form on the price effect (<span
 class="math inline">g</span> bends freely) nor lost parametric precision
 for the advertising coefficient, and the curse of dimensionality is
-sidestepped. Section 6 will show that under repeated sampling, the
-estimate that controls for price linearly averages 0.758 (systematically
-low), while the Robinson double-residual estimate averages 0.800, right
-on the true value.</p>
+sidestepped as long as <span class="math inline">x</span> has few
+components: at the rate of Section 3.5 the first-step error is of order
+<span class="math inline">n^{-2/(4+d)}</span>, which is faster than
+<span class="math inline">n^{-1/4}</span> only for <span
+class="math inline">d &lt; 4</span>, so with four or more components the
+first step needs a smoother curve or more structure. Section 6 will show
+that under repeated sampling, the estimate that controls for price
+linearly averages 0.758 (systematically low), while the Robinson
+double-residual estimate averages 0.800, right on the true value.</p>
 <p>A neighboring family of semiparametric ideas is the single-index
 model, which compresses several regressors (here <span
 class="math inline">x</span> is a vector) into a single linear index
@@ -823,7 +842,8 @@ standard errors; the semiparametric partially linear model uses
 Robinson’s double residuals to partial out the nuisance function
 nonparametrically, so that the <span class="math inline">\beta</span> of
 interest is estimated at the <span class="math inline">\sqrt n</span>
-rate and the curse of dimensionality is avoided.</p>
+rate and, as long as <span class="math inline">x</span> has few
+components, the curse of dimensionality is avoided.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in three papers: one that founded the <span
@@ -906,11 +926,12 @@ and uniform designs, and above all can adapt simultaneously to interior
 points and boundary points. Nadaraya-Watson has large bias at boundaries
 and where the data are uneven, while local linear absorbs these boundary
 and design effects into its slope term and corrects them automatically,
-needing no special boundary treatment. Fan further proves it has good
-efficiency properties, close to minimax optimal over standard smoothness
-classes. This paper, together with Fan and Gijbels (1996), made local
-polynomial smoothing displace Nadaraya-Watson as the modern default
-choice.</p>
+needing no special boundary treatment. Fan further shows that local
+linear regression has high asymptotic efficiency among all linear
+smoothers, including kernel, orthogonal series, and spline methods, and
+that with a suitable kernel and bandwidth the efficiency can reach 100%.
+This paper, together with Fan and Gijbels (1996), made local polynomial
+smoothing displace Nadaraya-Watson as the modern default choice.</p>
 <p>Limitations: local linear has larger variance where data are sparse;
 it too must choose a bandwidth; going up to local quadratic or higher
 order can further reduce bias, but the cost in variance and stability
@@ -1031,10 +1052,11 @@ raise the price), and at 5.5 is <span class="math inline">-3.585</span>
 (elastic, cannot raise the price), so a single number simply cannot
 cover it. The <span class="math inline">R^2</span> of the linear fit is
 0.859, which looks respectable, but the residuals carry a systematic
-curvature, and a RESET-type test returns a <span
-class="math inline">p</span>-value of <span class="math inline">2 \times
-10^{-20}</span>, rejecting “linearity is enough.” The lying elasticity
-of Section 1 is confirmed here.</p>
+curvature, and a RESET-type test (regress the residuals on a cubic
+polynomial in the fitted values and test that all three slopes are zero)
+returns a <span class="math inline">p</span>-value of <span
+class="math inline">2 \times 10^{-20}</span>, rejecting “linearity is
+enough.” The lying elasticity of Section 1 is confirmed here.</p>
 <h3 id="kernel-regression-and-local-linear">6.3 Kernel Regression and
 Local Linear</h3>
 <p>Using a Gaussian kernel to do Nadaraya-Watson and local linear, with
@@ -1088,16 +1110,22 @@ end, interior, and right end:</p>
 </div>
 <p>Kernel regression has an obvious systematic bias at both boundaries
 (low at the left end, high at the right end, both dragged inward), and
-is nearly unbiased in the interior; local linear is nearly zero-bias at
-all three places. This confirms Section 3.3: kernel regression at the
-boundary “only takes averages” and is dragged off by the inner-side
+is nearly unbiased at <span class="math inline">x = 5.0</span>; local
+linear is nearly zero-bias at all three places. Price 5 is the
+inflection point of the true curve, where the second derivative is zero,
+so the curvature bias of Section 3.2 vanishes there for both estimators.
+On either side of price 5, where the curve bends, both estimators carry
+the curvature bias, and Section 6.4 measures it for local linear: the
+slope of the local fit removes the boundary bias, not the curvature
+bias. The two boundary columns confirm Section 3.3: kernel regression at
+the boundary “only takes averages” and is dragged off by the inner-side
 neighbors, while local linear “reads the trend” and extrapolates along
 the slope. On a single dataset this bias is covered by the variance and
 cannot be seen clearly, but repeated sampling brings it out into the
 open, which also restates that bias is a concept about repeated
 sampling.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 777.60 309.60' role="img" aria-label="Left: the true demand curve (red), the linear fit (gold dashed), and the nonparametric fit (navy, GCV smoothing spline). The straight line is too steep in both flat zones and too shallow through the steep drop in the middle, leaving S-shaped residuals; the nonparametric fit almost coincides with the truth, recovering how elasticity varies with price. Right: the bias-variance tradeoff. As the bandwidth h increases, the squared bias (red) rises and the variance (blue) falls, and the mean squared error (navy) is U-shaped, with the cross-validation-chosen bandwidth 0.37 (dotted line) sitting right at the bottom of the U." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 777.60 309.60' role="img" aria-label="Left: the true demand curve (red), the linear fit (gold dashed), and the nonparametric fit (navy, a smoothing spline chosen by generalized cross-validation, GCV). The straight line is too steep in both flat zones and too shallow through the steep drop in the middle, leaving S-shaped residuals; the nonparametric fit almost coincides with the truth, recovering how elasticity varies with price. Right: the bias-variance tradeoff. As the bandwidth h increases, the squared bias (red) rises and the variance (blue) falls, and the mean squared error (navy) is U-shaped, with the cross-validation-chosen bandwidth 0.37 (dotted line) sitting right at the bottom of the U." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1859,22 +1887,23 @@ sampling.</p>
 </g>
 </svg>
 <figcaption aria-hidden="true">Left: the true demand curve (red), the
-linear fit (gold dashed), and the nonparametric fit (navy, GCV smoothing
-spline). The straight line is too steep in both flat zones and too
-shallow through the steep drop in the middle, leaving S-shaped
-residuals; the nonparametric fit almost coincides with the truth,
-recovering how elasticity varies with price. Right: the bias-variance
-tradeoff. As the bandwidth <span class="math inline">h</span> increases,
-the squared bias (red) rises and the variance (blue) falls, and the mean
-squared error (navy) is U-shaped, with the cross-validation-chosen
-bandwidth 0.37 (dotted line) sitting right at the bottom of the
-U.</figcaption>
+linear fit (gold dashed), and the nonparametric fit (navy, a smoothing
+spline chosen by generalized cross-validation, GCV). The straight line
+is too steep in both flat zones and too shallow through the steep drop
+in the middle, leaving S-shaped residuals; the nonparametric fit almost
+coincides with the truth, recovering how elasticity varies with price.
+Right: the bias-variance tradeoff. As the bandwidth <span
+class="math inline">h</span> increases, the squared bias (red) rises and
+the variance (blue) falls, and the mean squared error (navy) is
+U-shaped, with the cross-validation-chosen bandwidth 0.37 (dotted line)
+sitting right at the bottom of the U.</figcaption>
 </figure>
 <h3 id="bias-variance-and-cross-validation">6.4 Bias-Variance and
 Cross-Validation</h3>
-<p>Sweep the bandwidth from very small to very large, and use repeated
-sampling to split the mean squared error into squared bias and
-variance:</p>
+<p>Sweep the bandwidth of the local linear estimator from very small to
+very large. For each bandwidth, draw 250 samples of 600 products and
+split the mean squared error, averaged over 25 prices from 2 to 8, into
+squared bias and variance:</p>
 <div class="table-scroll">
 <table>
 <colgroup>
@@ -1942,11 +1971,16 @@ cross-validation is 0.372, very close to the 0.40 that minimizes the
 true MSE. The data tuned the aperture to be neither too large nor too
 small by “predicting held-out points.” The spline route tells the same
 story: the smoothing spline chosen by generalized cross-validation (GCV)
-has an effective degrees of freedom of 8.3, at which point the MSE
-against the truth is 0.00109, whereas deliberately taking 3 degrees of
-freedom (oversmoothing) worsens the MSE to 0.01859 and taking 30 degrees
-of freedom (overfitting) gives 0.00422, both ends worse, with the
-optimum right in the middle chosen by GCV.</p>
+has 8.3 effective degrees of freedom (the trace of the matrix that turns
+the observed <span class="math inline">y</span> into fitted values; a
+smaller <span class="math inline">\lambda</span> gives more degrees of
+freedom and a more flexible curve). The MSE of the chosen spline against
+the truth, computed on the single Solstice sample and averaged over
+prices from 1 to 9 (so not comparable with the table), is 0.00109,
+whereas deliberately taking 3 degrees of freedom (oversmoothing) worsens
+the MSE to 0.01859 and taking 30 degrees of freedom (overfitting) gives
+0.00422, both ends worse, with the optimum right in the middle chosen by
+GCV.</p>
 <h3 id="semiparametrics-robinson-recovers-the-advertising-effect">6.5
 Semiparametrics: Robinson Recovers the Advertising Effect</h3>
 <p>In the partially linear block, we estimate the coefficient <span
@@ -2136,13 +2170,20 @@ class="math inline">0.1^{1/d}</span>, is: 0.100 in one dimension, 0.316
 in two, 0.631 in five, 0.794 in ten. In ten dimensions you must span
 nearly eight-tenths on every coordinate axis to hold a tenth of the
 data, and “local” is entirely gone. In estimation, with the sample size
-fixed at <span class="math inline">n = 2{,}000</span> and kernel
-regression used to estimate an additive true function at the origin, the
-mean squared error rises from 0.00015 in one dimension to 0.00067 in
-five (about 4.6 times as large), worsening steadily with dimension. This
-is why, with several regressors, one turns to semiparametric methods,
-using parametric structure to hold down the dimensions that do not need
-flexibility.</p>
+fixed at <span class="math inline">n = 2{,}000</span> and
+Nadaraya-Watson with a bandwidth of 0.8 in every dimension used to
+estimate the additive function <span class="math inline">\sum_j
+\sin(x_j)</span> at the origin (regressors independent and uniform on
+<span class="math inline">[-1, 1]</span>, noise standard deviation 0.3,
+200 draws), the mean squared error rises from 0.00015 in one dimension
+to 0.00067 in five (about 4.6 times as large), worsening steadily with
+dimension. In this symmetric design the bias at the origin is zero, so
+the increase is all variance: mainly because each added regressor brings
+another component <span class="math inline">\sin(x_j)</span> that varies
+inside the neighborhood, and to a lesser extent because fewer
+observations receive appreciable weight. This is why, with several
+regressors, one turns to semiparametric methods, using parametric
+structure to hold down the dimensions that do not need flexibility.</p>
 <h3 id="the-full-reconciliation">6.7 The Full Reconciliation</h3>
 <p>Putting the key numbers side by side:</p>
 <div class="table-scroll">
@@ -2166,9 +2207,8 @@ flexibility.</p>
 <td>Price elasticity</td>
 <td>Constant elasticity (single number)</td>
 <td><span class="math inline">-1.584</span></td>
-<td>true value ranges with price from <span
-class="math inline">-0.37</span> to <span
-class="math inline">-3.59</span></td>
+<td>true value <span class="math inline">-0.37 / -3.59 / -1.49</span> @
+2/5.5/8</td>
 </tr>
 <tr>
 <td>Local slope</td>
@@ -2206,30 +2246,31 @@ d=1/5/10</td>
 </table>
 </div>
 <p>The reconciliation of this section can be summarized as follows:
-constant elasticity compresses a true elasticity that varies tenfold
-into a single <span class="math inline">-1.584</span>, which misleads
-pricing; kernel regression and local linear trace out the whole curved
-demand, with local linear nearly unbiased at the boundary and also
-giving the local slope; the bias-variance tradeoff is U-shaped in the
-bandwidth, the cross-validation choice of 0.372 lies very close to the
-optimum of 0.40, and the spline’s GCV behaves likewise; Robinson’s
-double residuals strip out price nonparametrically, pulling the
-advertising coefficient, biased under linear control, from 0.752 back to
-0.789 (repeated-sampling mean 0.800, unbiased) while keeping <span
-class="math inline">\sqrt n</span> precision; the edge length in the
-curse-of-dimensionality calculation rises from 0.10 in one dimension to
-0.79 in ten, confirming that pure nonparametrics fails in high
-dimensions.</p>
+constant elasticity compresses a true elasticity that differs nearly
+tenfold between prices 2 and 5.5 into a single <span
+class="math inline">-1.584</span>, which misleads pricing; kernel
+regression and local linear trace out the whole curved demand, with
+local linear nearly unbiased at the boundary and also giving the local
+slope; the bias-variance tradeoff is U-shaped in the bandwidth, the
+cross-validation choice of 0.372 lies very close to the optimum of 0.40,
+and the spline’s GCV behaves likewise; Robinson’s double residuals strip
+out price nonparametrically, pulling the advertising coefficient, biased
+under linear control, from 0.752 back to 0.789 (repeated-sampling mean
+0.800, unbiased) while keeping <span class="math inline">\sqrt n</span>
+precision; the edge length in the curse-of-dimensionality calculation
+rises from 0.10 in one dimension to 0.79 in ten, confirming that pure
+nonparametrics fails in high dimensions.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>The curves in the simulation were built to order; in real data they
 hide deeper. This section lays out the most common ways things fail and
 how to respond.</p>
 <p>The choice of smoothness is the first and also the most fatal
-judgment. A bandwidth or number of knots chosen too large will smooth
-away the true bends (oversmoothing, large bias), and you will get a
-deceptively smooth curve that mistakes the sensitive region of demand
-for the flat region; chosen too small, it will chase the noise
+judgment. A bandwidth chosen too large, or a number of knots chosen too
+small, will smooth away the true bends (oversmoothing, large bias), and
+you will get a deceptively smooth curve that mistakes the sensitive
+region of demand for the flat region; with a bandwidth chosen too small,
+or a number of knots chosen too large, the estimate will chase the noise
 (undersmoothing, large variance), and you will mistake random
 fluctuation for real structure, reading off a “price kink” that does not
 exist at all. Cross-validation is the default tool for choosing

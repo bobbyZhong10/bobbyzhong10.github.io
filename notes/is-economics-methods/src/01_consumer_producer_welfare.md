@@ -486,16 +486,16 @@ Limitations: log-linear demand puts no cap on valuations, and excluding consumer
 ::: {.case}
 Paper: "Using massive online choice experiments to measure changes in well-being," *PNAS*. Zero-price digital products such as search, social media, and maps leave almost no trace in GDP, yet they clearly bring enormous welfare; how should this welfare be measured?
 
-Method: this chapter's EV. The researchers ask users "how much would we have to pay you to give up a product for a period of time," and the minimum compensation a user will accept leaves her indifferent between "the product without compensation" and "the compensation without the product"; by definition this is the EV of having the product (relative to not having it), that is, the CV of losing it. Summing individual compensations gives the product's total consumer welfare.
+Method: this chapter's EV. The researchers offer each respondent one amount and ask her to choose between keeping a product and giving the product up for a set period in return for that amount; the amount differs across respondents, so the share who keep the product at each amount shows how the minimum acceptable compensation is distributed. The minimum compensation a user will accept leaves her indifferent between "the product without compensation" and "the compensation without the product"; by definition the minimum compensation is the EV of having the product (relative to not having it), that is, the CV of losing it. Summing individual compensations would give the product's total consumer welfare; the paper reports mainly medians.
 
 Data: several rounds of large-scale choice experiments covering digital products such as Facebook, search engines, email, and maps.
 
 Results: users value these zero-price products highly; measured by EV, the consumer welfare of free digital products is vast, and it escapes spending-based GDP entirely.
 
-Limitations: reported compensation demands carry hypothetical bias and the endowment effect, individual valuations are highly dispersed, and extrapolating the median to the population calls for care; these numbers measure private welfare, which need not equal social welfare once externalities and attention costs are counted in.
+Limitations: in the Facebook experiment some respondents' choices were actually carried out, but the survey questions on whole categories such as search, email, and maps were hypothetical and are exposed to hypothetical bias; compensation demands may also contain an endowment effect, individual valuations are highly dispersed, and extrapolating the median to the population calls for care; these numbers measure private welfare, which need not equal social welfare once externalities and attention costs are counted in.
 :::
 
-Together the three papers show that CV and EV are the rigorous way to answer "what is a new product, a larger catalog, or a free service worth"; the first two compute the answer from demand curves, while the third elicits compensation directly in choice experiments, sidestepping functional form at the price of reporting bias.
+Together the three papers show that CV and EV are the rigorous way to answer "what is a new product, a larger catalog, or a free service worth"; the first two compute the answer from demand curves, while the third infers compensation from each respondent's choice at an offered amount, an approach that needs no market prices but is exposed to hypothetical bias wherever the offers are not real.
 
 ## 6 Running Case: Settling Plover's Accounts
 

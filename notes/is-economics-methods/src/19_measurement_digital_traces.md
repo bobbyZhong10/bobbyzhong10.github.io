@@ -231,7 +231,7 @@ Drift monitoring cannot look only at the prediction distribution. At a minimum i
 ::: {.case}
 Paper: "The Selective Labels Problem: Evaluating Algorithmic Predictions in the Presence of Unobservables," KDD.
 
-Method: analyzes the problem of model evaluation when historical human decisions determine whether the outcome is observable, and exploits differences across decision-makers to expand the evaluable region.
+Method: analyzes the problem of model evaluation when historical human decisions determine whether the outcome is observable, and uses the differences in leniency across decision-makers to compare a model with them. Starting from the cases approved by the most lenient decision-maker, the method (contraction) withdraws the approvals that the model rates riskiest until the approval rate equals that of a stricter decision-maker, and then compares the two failure rates without imputing any unobserved outcome. The comparison reaches only approval rates up to that of the most lenient decision-maker.
 
 Data: uses high-stakes settings such as judicial decisions to illustrate the selective-label problem, where outcomes are observed only for those permitted to act.
 
@@ -245,13 +245,13 @@ Limitation: exploiting decision-maker heterogeneity requires a corresponding ass
 ::: {.case}
 Paper: "Methods for Correcting Inference Based on Outcomes Predicted by Machine Learning," Proceedings of the National Academy of Sciences.
 
-Method: uses independent validation data to estimate the relationship between the predicted outcome and the true outcome, and corrects the bias and uncertainty of the downstream regression.
+Method: uses an independent labeled sample (the testing set in the terms of the paper) to estimate the relationship between the predicted outcome and the true outcome, and then uses that relationship to correct the bias and uncertainty of a downstream regression run on data in which the true outcome is not observed (the validation set in the terms of the paper).
 
 Data: the paper uses simulations and applications to show the error propagation when predicted outcomes enter statistical inference directly.
 
-Result: treating predictions as the truth produces biased coefficients and overly narrow intervals; explicitly using validation information can restore valid inference.
+Result: treating predictions as the truth produces biased coefficients and overly narrow intervals; a correction based on the relationship estimated in the labeled sample reduces the bias and improves the estimated standard errors.
 
-Limitation: the correction depends on the comparability of the validation population and the target population, and revalidation is needed under distribution shift.
+Limitation: the correction depends on the comparability of the labeled sample and the target population, and revalidation is needed under distribution shift.
 :::
 
 ### 5.3 Angelopoulos et al. (2023)

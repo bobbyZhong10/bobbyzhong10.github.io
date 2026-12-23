@@ -275,7 +275,14 @@ merchant talent is held fixed”:</p>
 <p><span class="math display">\mathbb{E}[Y_{it} \mid \mathbf{X}_i,
 \alpha_i] = X_{it}&#39;\beta + \alpha_i,</span></p>
 <p>where <span class="math inline">\mathbf{X}_i</span> stacks unit <span
-class="math inline">i</span>’s regressors from all periods. <span
+class="math inline">i</span>’s regressors from all periods, one row per
+period. Other bold symbols with subscript <span
+class="math inline">i</span> stack the periods of unit <span
+class="math inline">i</span> in the same way (for example, <span
+class="math inline">\boldsymbol\varepsilon_i</span> stacks the errors
+and <span class="math inline">\ddot{\mathbf{X}}_i</span> the demeaned
+regressors); without the subscript, a bold symbol stacks all units, and
+a hat on an error marks the residual. <span
 class="math inline">\beta</span> answers this question: when the same
 merchant spends one more unit on promotion, how much higher is its GMV
 that month, on average? The conditioning set contains <span
@@ -763,12 +770,15 @@ autocorrelation of the FD residuals is <span
 class="math inline">-0.5</span>, and under FD.3 it is 0. (iii) If there
 is only contemporaneous exogeneity, <span
 class="math inline">\mathbb{E}[X_{it}\varepsilon_{it}] = 0</span>, and
-<span class="math inline">(X_{it}, \varepsilon_{it})</span> is
+<span class="math inline">(X_{it} - h_i, \varepsilon_{it})</span> is
 stationary and weakly dependent as a time series (the idiosyncratic
-error has no unit root), the inconsistency of FE is <span
-class="math inline">O(1/T)</span>, while the inconsistency of FD does
-not depend on <span class="math inline">T</span> and is generally not
-zero.</p>
+error has no unit root), where <span class="math inline">h_i</span> is
+the time-constant component of <span class="math inline">X_{it}</span>,
+which may be correlated with <span class="math inline">\alpha_i</span>
+but not with <span class="math inline">\varepsilon_{it}</span>, then the
+inconsistency of FE is <span class="math inline">O(1/T)</span>, while
+the inconsistency of FD does not depend on <span
+class="math inline">T</span> and is generally not zero.</p>
 </div>
 <p>The proof sketch has three steps. Step one (FD.1 and FD.2):
 differencing removes <span class="math inline">\alpha_i</span>, and FE.1
@@ -786,8 +796,9 @@ dependence): the asymptotic bias of FE is <span
 class="math inline">\big(T^{-1}\sum_t\mathbb{E}[\ddot X_{it}\ddot
 X_{it}&#39;]\big)^{-1}T^{-1}\sum_t\mathbb{E}[\ddot
 X_{it}\varepsilon_{it}]</span>, whose numerator equals <span
-class="math inline">-\mathbb{E}[\bar X_i\bar\varepsilon_i]</span>; under
-weak dependence <span class="math inline">\mathrm{Var}(\bar X_i)</span>
+class="math inline">-\mathbb{E}[\bar X_i\bar\varepsilon_i] =
+-\mathbb{E}[(\bar X_i - h_i)\bar\varepsilon_i]</span>; under weak
+dependence <span class="math inline">\mathrm{Var}(\bar X_i - h_i)</span>
 and <span class="math inline">\mathrm{Var}(\bar\varepsilon_i)</span> are
 both <span class="math inline">O(1/T)</span>, so by the Cauchy-Schwarz
 inequality the numerator is <span class="math inline">O(1/T)</span>
@@ -933,11 +944,22 @@ the panel is balanced, which gives (i). Likewise, the coefficient on
 <span class="math inline">Y_{it}</span> on <span class="math inline">(1,
 \bar X_i)</span>, which in a balanced panel is the between regression,
 so <span class="math inline">\hat\beta + \hat\xi =
-\hat\beta_{BE}</span>, which is (ii). Step three: repeat the first two
-steps with the month dummies treated as regressors too; what is needed
-is each regressor’s own unit mean. In a balanced panel the unit means of
-the month dummies are constants absorbed by the intercept, while in an
-unbalanced panel they are not, which gives (iii).</p>
+\hat\beta_{BE}</span>, which is (ii). RE gives the same coefficient on
+<span class="math inline">X_{it}</span>: quasi-demeaning turns <span
+class="math inline">X_{it}</span> into <span class="math inline">\ddot
+X_{it}</span> plus a multiple of <span class="math inline">\bar
+X_i</span>, subtracts a unit-level term from <span
+class="math inline">Y_{it}</span>, and multiplies the unit-level
+regressors by a constant for each unit, so <span
+class="math inline">\ddot X_{it}</span> stays orthogonal to every
+unit-level term and its coefficient does not change; in a balanced panel
+the constant is the same for every unit, and <span
+class="math inline">\hat\xi</span> does not change either. Step three:
+repeat the first two steps with the month dummies treated as regressors
+too; what is needed is each regressor’s own unit mean. In a balanced
+panel the unit means of the month dummies are constants absorbed by the
+intercept, while in an unbalanced panel they are not, which gives
+(iii).</p>
 <p>In words: under FE.1 and CRE.1, the <span
 class="math inline">\beta</span> that the Mundlak regression estimates
 is FE’s <span class="math inline">\beta</span>, and RE amounts to
@@ -964,9 +986,9 @@ class="math inline">\hat\xi = 1.0435</span>, the difference between
 1.550 and 0.506, with a merchant-clustered standard error of 0.0369; the
 coefficient of the two-way version, 0.504978, is identical to TWFE’s; on
 the unbalanced panel of block P6 the one-way identity holds exactly as
-well, while the two-way regression that leaves out the month means is
-off by 0.00101. This two-way Mundlak regression is what the ETWFE
-(extended TWFE) of Chapter 21 points back to.</p>
+well, while the two-way regression that leaves out the unit means of the
+month dummies is off by 0.00101. This two-way Mundlak regression is what
+the ETWFE (extended TWFE) of Chapter 21 points back to.</p>
 <p>Mundlak lets <span class="math inline">\alpha_i</span> be correlated
 with the regressors only through <span class="math inline">\bar
 X_i</span>. Chamberlain (1982) relaxes this, writing down the linear
@@ -1266,14 +1288,15 @@ instruments inside the model: some time-varying regressors are unrelated
 to <span class="math inline">\alpha_i</span>, and their unit means can
 serve as instruments for <span class="math inline">W_i</span>. In P4,
 the share of orders shipped through Nimbus fulfillment, <span
-class="math inline">X_{1it}</span>, depends mainly on how far the
-merchant is from a warehouse and is unrelated to talent, while a record
-of Nimbus fulfillment is in turn a prerequisite for applying for
-certification; promotion, <span class="math inline">X_{2it}</span>, is
-correlated with talent. The group subscripts 1 and 2 come first and the
-unit and period last: <span class="math inline">X_{1it}</span> is the
-first group of regressors for unit <span class="math inline">i</span> in
-period <span class="math inline">t</span>.</p>
+class="math inline">X_{1it}</span> (measured in tens of percentage
+points), depends mainly on how far the merchant is from a warehouse and
+is unrelated to talent, while a record of Nimbus fulfillment is in turn
+a prerequisite for applying for certification; promotion, <span
+class="math inline">X_{2it}</span>, is correlated with talent. The group
+subscripts 1 and 2 come first and the unit and period last: <span
+class="math inline">X_{1it}</span> is the first group of regressors for
+unit <span class="math inline">i</span> in period <span
+class="math inline">t</span>.</p>
 <div class="assumption">
 <p><strong>HT.1 (Wooldridge 2010 equation (11.30))</strong> In the model
 <span class="math inline">Y_{it} = X_{1it}&#39;\beta_1 +
@@ -1298,13 +1321,14 @@ class="math inline">W_{2i}</span>.</p>
 </div>
 <p>Two extreme cases help explain HT: when all regressors are unrelated
 to <span class="math inline">\alpha_i</span>, HT reduces to RE; when
-there is no exogenous time-varying regressor at all, <span
-class="math inline">\gamma</span> cannot be identified, and we are back
-to FE. HT.2 is the core of identification, and it is an exclusion
-restriction that cannot be tested on its own. The general order
-condition after equation (11.34) uses the <span
-class="math inline">X_{1it}</span> of all periods as instruments and
-requires only that the number of <span
+every regressor, time-varying or time-invariant, is correlated with
+<span class="math inline">\alpha_i</span>, only the demeaned regressors
+are left as instruments, <span class="math inline">\gamma</span> cannot
+be identified, and we are back to FE. HT.2 is the core of
+identification, and it is an exclusion restriction that cannot be tested
+on its own. The general order condition after equation (11.34) uses the
+<span class="math inline">X_{1it}</span> of all periods as instruments
+and requires only that the number of <span
 class="math inline">X_{1it}</span> times <span
 class="math inline">T</span> be at least the number of <span
 class="math inline">W_{2i}</span>; this chapter uses only the unit
@@ -2283,16 +2307,20 @@ which covers the chapter’s main estimators: <code>model</code> takes
 <code>"fd"</code>, or <code>"between"</code>, and
 <code>effect = "twoways"</code> gives TWFE; <code>phtest(fe, re)</code>
 is the classical Hausman test, and
-<code>phtest(formula, data, method = "aux", vcov = ...)</code> adds
-<span class="math inline">\bar X_i</span> to the RE regression and runs
-a cluster Wald test, which on P1 gives 798.95, the same as this
-chapter’s hand-coded robust test; <code>pwartest</code> and
-<code>pwfdtest</code> test for serial correlation in the FE and FD
-errors; Hausman-Taylor is written
+<code>phtest(formula, data, method = "aux", vcov = ...)</code> adds the
+demeaned regressors <span class="math inline">\ddot X_{it}</span> to the
+quasi-demeaned RE regression (for the test, equivalent to adding <span
+class="math inline">\bar X_i</span>) and runs a Wald test with the
+variance function supplied in <code>vcov</code>, which on P1, with the
+variance clustered by merchant, gives 798.95, the same as this chapter’s
+hand-coded robust test; <code>pwartest</code> and <code>pwfdtest</code>
+test for serial correlation in the FE and FD errors; Hausman-Taylor is
+written
 <code>plm(y ~ x1 + x2 + w | x1 | x2, model = "random", random.method = "ht", inst.method = "baltagi")</code>;
-and <code>pvcm(model = "within")</code> is mean group.
-<code>fixest::feols(y ~ x | id + t, cluster = ~id)</code> is faster with
-many fixed effects, and <code>sandwich::vcovCL</code> and
+and <code>pmg(model = "mg")</code> is mean group, the average of the
+merchant-by-merchant slopes that <code>pvcm(model = "within")</code>
+returns. <code>fixest::feols(y ~ x | id + t, cluster = ~id)</code> is
+faster with many fixed effects, and <code>sandwich::vcovCL</code> and
 <code>clubSandwich::vcovCR</code> provide cluster variances, the latter
 with small-sample corrections such as CR2. The Stata counterparts are
 <code>xtreg, fe</code>, <code>xtreg, re</code>, <code>hausman</code>,
@@ -2348,7 +2376,7 @@ midsize firms.</p>
 <p>Results: after correcting for endogeneity, the IT coefficient is only
 about 10% lower than the unadjusted estimate, implying that the
 endogeneity bias in past studies may not be large; the IT return is
-significantly lower for midsize firms than for Fortune 500 firms; in
+substantially lower for midsize firms than for Fortune 500 firms; in
 large firms the contribution of IT is realized more slowly, while for
 midsize firms the short-run and long-run contributions are similar; the
 marginal product of IT spending from 2000 to 2006 exceeds that of any
@@ -2939,9 +2967,9 @@ class="math inline">-0.056</span>: the estimate falls 5.64 standard
 errors below the truth, which is not sampling error. After attrition on
 talent, merchants are observed for 6.03 months on average, and 9.7% of
 merchants are left with only 1 month; these merchants contribute nothing
-to FE. The two-way Mundlak regression without the month means differs
-from TWFE by 0.00101, a small amount, but it shows which set of
-regressors the identity depends on.</p>
+to FE. The two-way Mundlak regression without the unit means of the
+month dummies differs from TWFE by 0.00101, a small amount, but it shows
+which set of regressors the identity depends on.</p>
 <h3 id="block-p7-the-size-of-the-hausman-test">6.7 Block P7: The Size of
 the Hausman Test</h3>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>both_tests <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>

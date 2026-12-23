@@ -678,8 +678,11 @@ whose <span class="math inline">h(\theta)</span> comes closest to it;
 under MD.1 and MD.2 the optimal weight gives the smallest variance, the
 residual quadratic form is a <span
 class="math inline">\chi^2_{r-k}</span> overidentification test (Theorem
-7), and the estimator is asymptotically equivalent to the corresponding
-two-step GMM (Chapter 9 §3.8). <span
+7); when the moment conditions that give <span
+class="math inline">\hat\pi</span> and the same moment conditions with
+<span class="math inline">h(\theta)</span> substituted in both satisfy
+the conditions of Theorem 3, the estimator is asymptotically equivalent
+to the corresponding two-step GMM (Theorem 8, Chapter 9 §3.8). <span
 class="math inline">\hat\Sigma_\pi</span> must be the full variance of
 <span class="math inline">\hat\pi</span>.</p>
 </div>
@@ -700,12 +703,13 @@ data-label="Cluster-robust variance and the Moulton factor · Chapter 10 §3.4">
 \sum_{g=1}^{G} X_g&#39;\, \hat u_g\, \hat u_g&#39;\, X_g \right)
 (X&#39;X)^{-1}, \qquad \sqrt{1 + (\bar n - 1)\,\rho}</span></p>
 <p>In words: adding the within-cluster cross-covariances back into the
-filling of the sandwich corrects the understatement caused by the iid
-assumption; when the regressor varies only at the cluster level, the
-Moulton factor is the multiple by which within-cluster correlation
-inflates the standard error. The asymptotics are in the number of
-clusters <span class="math inline">G</span>, not the number of
-observations; with few clusters, use <span
+filling of the sandwich corrects the understatement that the iid
+assumption causes when the regressors and the errors are both positively
+correlated within clusters; when the regressor varies only at the
+cluster level, the Moulton factor is the multiple by which
+within-cluster correlation inflates the standard error. The asymptotics
+are in the number of clusters <span class="math inline">G</span>, not
+the number of observations; with few clusters, use <span
 class="math inline">t(G-1)</span>, CR2, or the wild cluster bootstrap
 (Chapter 10 §4.2).</p>
 </div>
@@ -770,11 +774,12 @@ class="math inline">\alpha_i</span> and the regressors, and its standard
 errors are clustered by unit (Theorem 3); RE additionally requires <span
 class="math inline">\mathbb{E}[\alpha_i \mid \mathbf{X}_i] =
 \mathbb{E}[\alpha_i]</span> (RE.1, Chapter 12 §3.2). When only
-contemporaneous exogeneity holds and the series are stationary and
-weakly dependent (no unit root in the idiosyncratic error), the
-inconsistency of FE is <span class="math inline">O(1/T)</span>, while
-that of FD does not vanish as <span class="math inline">T</span> grows
-(Theorem 4, Chapter 12 §3.4).</p>
+contemporaneous exogeneity holds and the series, net of the
+time-constant component of the regressors, are stationary and weakly
+dependent (no unit root in the idiosyncratic error), the inconsistency
+of FE is <span class="math inline">O(1/T)</span>, while that of FD does
+not vanish as <span class="math inline">T</span> grows (Theorem 4,
+Chapter 12 §3.4).</p>
 </div>
 <div class="theorem"
 data-label="Mundlak (CRE) and the robust Hausman test · Chapter 12 §3.6">
@@ -913,8 +918,8 @@ difference of the two groups’ marginal quantiles, and under selection on
 observables (QTE.2) by propensity-score weighting; it is a shift of the
 distribution, and reading it as the individual effect for the units
 ranked at <span class="math inline">\tau</span> also requires rank
-invariance (QTE.3), without which only sign results remain (Theorem
-5).</p>
+invariance (QTE.3), without which only sign results (Theorem 5) and
+bounds on the distribution of individual effects remain.</p>
 </div>
 <div class="theorem"
 data-label="RIF regression and unconditional quantile effects · Chapter 15 §3.6">
@@ -1227,10 +1232,10 @@ data-label="Stayers and the heterogeneous adoption design · Chapter 22 §3.6">
 - \lim_{d \downarrow 0} \mathbb{E}[\Delta Y \mid D_2 \leq
 d]}{\mathbb{E}[D_2]}</span></p>
 <p>In words: when every unit receives a positive dose, quasi-untreated
-units with doses near zero serve as the yardstick, and under A12 and
-bounded effects, the WAS, the average effect per unit of dose with units
-weighted by their dose, is identified (Theorem 6 (ii)); with stayers,
-use stayers with the same baseline dose instead (A11, Theorem 6
+units with doses near zero serve as the yardstick, and under A12 and a
+bounded per-unit effect, the WAS, the average effect per unit of dose
+with units weighted by their dose, is identified (Theorem 6 (ii)); with
+stayers, use stayers with the same baseline dose instead (A11, Theorem 6
 (i)).</p>
 </div>
 <div class="theorem"
@@ -1367,11 +1372,12 @@ data-label="Synthetic control weights and the bias bound · Chapter 24 §3.1">
 weights in the donor pool that sum to one, so that the synthetic unit’s
 pre-period path tracks the treated unit; the post-period gap <span
 class="math inline">Y_{1t} - \sum_j \hat w_j Y_{jt}</span> is the
-effect. Under the factor model and a perfect pre-period fit (A1 to A4),
-the bias has an upper bound, and the bound shrinks to zero as the
-pre-period lengthens but grows with the number of donors (Theorem 1);
-the simplex constraint keeps the synthetic unit inside the convex hull,
-with no extrapolation.</p>
+effect. Under the factor model and a perfect pre-period fit (A1 to A4,
+where A4 counts the unit fixed effect as the loading on a constant
+factor), the bias has an upper bound, and the bound shrinks to zero as
+the pre-period lengthens but grows with the number of donors (Theorem
+1); the simplex constraint keeps the synthetic unit inside the convex
+hull, with no extrapolation.</p>
 </div>
 <div class="theorem" data-label="Synthetic DiD · Chapter 24 §3.3">
 <p><span class="math display">\hat\tau(\omega, \nu) = \Big(\bar
@@ -1548,7 +1554,7 @@ data-label="CUPED (variance reduction) · Chapter 27 §3.2">
 reduces the variance by the factor <span class="math inline">1 -
 \rho^2</span> (equivalent to ANCOVA), and the stronger the correlation,
 the more the effective sample size multiplies; the covariate must be
-measured before the experiment, or it becomes a bad control.</p>
+measured before the experiment, or it can become a bad control.</p>
 </div>
 <div class="theorem" data-label="Rerandomization · Chapter 27 §3.7">
 <p><span class="math display">\operatorname{Var}(\hat\tau \mid
@@ -1678,7 +1684,8 @@ W \big(Z&#39; \xi(\theta_2)\big)</span></p>
 <p>In words: under random coefficients the shares cannot be inverted
 analytically, so for a fixed <span class="math inline">\theta_2</span> a
 contraction mapping is iterated to solve for <span
-class="math inline">\delta_t</span> (its modulus is below 1, so it
+class="math inline">\delta_t</span> (each iteration brings <span
+class="math inline">\delta_t</span> closer to the solution, so it
 converges from any starting value), and GMM is then run on the
 orthogonality between the instruments and <span
 class="math inline">\xi</span> (Chapter 30 §4.3); the inner tolerance
@@ -1755,9 +1762,13 @@ H_2(\theta, X), \qquad Q(\theta) = \sum_y \Big[ \big(P(y) - H_1\big)_-^2
 gives only an interval for the outcome probability (<span
 class="math inline">H_1</span> the lower bound from the
 unique-equilibrium probability, <span class="math inline">H_2</span> the
-upper bound from some equilibrium), the parameters at which the
-criterion function is zero form the identified set, and no assumption
-needs to be imposed on the unknown equilibrium-selection mechanism.</p>
+upper bound from some equilibrium), and no assumption needs to be
+imposed on the unknown equilibrium-selection mechanism. In the criterion
+function, <span class="math inline">P(y)</span>, <span
+class="math inline">H_1</span>, and <span class="math inline">H_2</span>
+are averages over the market and firm characteristics, so the set of
+parameters with <span class="math inline">Q(\theta) = 0</span> contains
+the identified set and can be larger.</p>
 </div>
 <div class="theorem"
 data-label="Bellman and the Rust contraction · Chapter 33 §2, §3.1 to §3.2">
@@ -2897,8 +2908,9 @@ treatment rate in every cell and test A6, and when it fails, report only
 the TC or CIC bounds; when Wald-DID diverges systematically from Wald-TC
 and Wald-CIC, the most likely cause is a changing effect for the
 incumbent treated. In a dose design, do not read the slope as a causal
-response: that reading needs strong parallel trends, and pre-trends have
-no power against its failure; with no zero-dose units, run the
+response: that reading needs strong parallel trends (A10), and
+pre-trends have no power against violations of A10 that leave ordinary
+parallel trends (A9) intact; with no zero-dose units, run the
 quasi-untreated test first. A long-horizon <span
 class="math inline">DID_\ell</span> needs parallel trends over a longer
 window, and an insignificant placebo may only mean low power.</li>
@@ -3038,11 +3050,12 @@ reflection problem, which must be broken using network structure.</li>
 full-information model’s price coefficient is attenuated systematically
 toward zero, and a large sample cannot save it; when the search logs
 show shallow search, it is time to change the model; getting the
-sequential versus fixed-sample protocol wrong makes the likelihood
-wrong, so estimate both and test between them with the prevalence of
-return visits; the exogeneity of the ranking cannot be taken for granted
-and needs a ranking experiment or the quasi-random perturbation from an
-algorithm change; advertising effects are the most easily exaggerated by
+sequential versus fixed-sample protocol wrong misspecifies the simulated
+search process, so estimate both and, when the options look alike before
+search, test between them with the prevalence of return visits; the
+exogeneity of the ranking cannot be taken for granted and needs a
+ranking experiment or the quasi-random perturbation from an algorithm
+change; advertising effects are the most easily exaggerated by
 selection, and an ROI based on observational correlations should be
 discounted heavily.</li>
 <li>AI / technology adoption / algorithms / data (Chapter 36):
@@ -3152,9 +3165,10 @@ treatment can end (Section 4.9 of Chapter 21).</li>
 <li>Flat pre-trends are only low-power supporting evidence; use
 Rambachan-Roth to report the departure needed to overturn the
 conclusion, under both SD and RM (Section 7 of Chapter 21).</li>
-<li>Cluster at the level of treatment assignment; with few treated
-clusters, use CR2, the wild cluster bootstrap, or randomization
-inference (Section 4.7 of Chapter 21).</li>
+<li>Cluster at the level of treatment assignment; with few clusters, use
+CR2 or the wild cluster bootstrap, and when the treated clusters number
+in the single digits, use randomization inference (Section 4.7 of
+Chapter 21).</li>
 <li>Use only pre-treatment values of covariates (Section 4.6 of Chapter
 21); do not control for variables that respond to treatment, and do not
 add a lagged dependent variable to “absorb the trend” (Section 7 of
