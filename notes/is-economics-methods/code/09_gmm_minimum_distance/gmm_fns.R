@@ -26,7 +26,7 @@
 #   moment_var(G) is $\hat S_n(\theta)$; s_stat and the S column of s_set are $\mathcal{S}_n(\theta)$; J is $J$;
 #   df is $r - k$; Lambda (03_gmm_mc.R) is $\hat\Lambda = -(\hat D' W \hat D)^{-1} \hat D' W$ (AGS 2017, the registry's $\Lambda_0$).
 # Helpers: gbar_jac, moment_var, gmm_min, gmm_sandwich, s_stat, cue_global (CUE with one parameter by a
-# global search; block G3); the moment functions g_iv, g_conc,
+# global search; block G3), cue_grid_start (a second starting value for the CUE of block G2); the moment functions g_iv, g_conc,
 # g_pool of blocks G1 to G3 and their data builders iv_data, pool_data; market_slopes; the Tamarind
 # generators gen_G1, gen_G2, gen_G3 (parameters and seeds in 01_dgp.R); pop_moments (closed-form D_0, S_0
 # and asymptotic standard errors of the G2 and G3 designs).
@@ -168,15 +168,17 @@ md_fit <- function(pi_hat, V_pi, h, theta0, W = solve(V_pi), tol = 1e-12, maxit 
 #'   iterated     theta^(j+1) = argmin gbar' S(theta^(j))^-1 gbar from theta^(2), until max |change| < tol (1 + max |theta|)
 #'   cue          argmin gbar(theta)' S(theta)^-1 gbar(theta) (optim BFGS with numDeriv gradients from theta^(2)); with
 #'                the uncentred S this is the minimiser of the Stock-Wright statistic, and the minimiser is the same
-#'                with the centred S (J_c = J_u / (1 - J_u / n)). BFGS is a local search: under weak identification it
-#'                can miss the minimum, and with one parameter cue_global searches the whole line instead
+#'                with the centred S (J_c = J_u / (1 - J_u / n)). BFGS is a local search and can stop at a local minimum
+#'                that is not the lowest. With cue_start given, BFGS also runs from cue_start, and that run is kept when
+#'                its criterion is lower by more than the optimiser's tolerance (relative 1e-8); cue_grid_start supplies
+#'                such a start for block G2. With one parameter cue_global searches the whole line instead
 #' Conventional variance vcov = (D'WD)^-1 / n with D = D_0-hat at the estimate and W the weight used in the last
 #' minimisation: S(theta^(1))^-1 for two_step (Windmeijer's "naive" variance; the gmm package instead re-evaluates S at
 #' theta^(2)), S at the converged estimate for iterated and cue. J = n gbar(theta_hat)' W gbar(theta_hat) with that W;
 #' df = r - k; p its chi^2 p-value. Returns list(theta, vcov, J, df, p, theta1, W, S (moment variance at theta_hat),
 #' D, iter, converged, type, n).
 gmm_fit <- function(gfun, theta0, data, type = c("two_step", "iterated", "cue"), W1 = NULL, centered = FALSE,
-                    tol = 1e-10, maxit = 500) {
+                    tol = 1e-10, maxit = 500, cue_start = NULL) {
   type <- match.arg(type)
   G0 <- as.matrix(gfun(as.numeric(theta0), data))
   n <- nrow(G0)
@@ -213,8 +215,13 @@ gmm_fit <- function(gfun, theta0, data, type = c("two_step", "iterated", "cue"),
       gb <- colMeans(G)
       drop(crossprod(gb, solve(moment_var(G, centered), gb)))
     }
-    op <- optim(theta, crit, gr = function(th) numDeriv::grad(crit, th), method = "BFGS",
-                control = list(reltol = 1e-15, maxit = 5000))
+    bfgs <- function(start) optim(start, crit, gr = function(th) numDeriv::grad(crit, th), method = "BFGS",
+                                  control = list(reltol = 1e-15, maxit = 5000))
+    op <- bfgs(theta)
+    if (!is.null(cue_start)) {
+      op2 <- bfgs(cue_start)
+      if (op2$value < op$value * (1 - 1e-8)) op <- op2
+    }
     theta <- op$par
     converged <- op$convergence == 0
     iter <- iter + as.integer(op$counts[["function"]])
@@ -317,6 +324,20 @@ cue_global <- function(gfun, data, n_grid = 200) {
   D <- gbar_jac(gfun, theta, data)
   list(theta = theta, vcov = solve(crossprod(D, W %*% D)) / n, J = op$objective, df = ncol(G) - 1L, W = W, D = D,
        grid_min = min(S), converged = is.finite(theta) && op$objective <= min(S) * (1 + 1e-12), n = n)
+}
+
+#' Starting value (beta0, theta) for the CUE of the demand equation with an intercept (block G2; d from iv_data): the
+#' lowest point of the CUE criterion on a grid over the plane. theta = tan(a) at n_grid equally spaced angles a covers
+#' the whole real line, as in cue_global. At each theta the intercept takes the values
+#' mean(y) - theta mean(log p) + shift se: shift = 0 sets the intercept moment to zero, and se is the standard error of
+#' the mean residual at that theta. Beyond six standard errors the intercept moment alone puts the criterion
+#' n gbar' S_n^-1 gbar above 36 n / (n + 36), which is 26 at n = 100.
+cue_grid_start <- function(d, n_grid = 100, shift = -6:6) {
+  n <- length(d$y)
+  g <- do.call(rbind, lapply(tan(-pi / 2 + pi * seq_len(n_grid) / n_grid), function(th) {
+    cbind(mean(d$y) - th * mean(d$X[, 2]) + shift * sqrt(mean((d$yc - th * d$pc)^2) / n), th)
+  }))
+  unname(g[which.min(apply(g, 1, function(b) s_stat(g_iv, b, d))), ])
 }
 
 ## =================================================================

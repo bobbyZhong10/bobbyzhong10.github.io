@@ -10,7 +10,8 @@
 # (06_panel.R, block B5), mult (07_multinomial.R, blocks B6 and B7). Conventions:
 #   *_est, *_se          estimate and standard error (APEs: delta method plus the sampling variance of X,
 #                        see avg_effect_inference in bin_fns.R; *_se_delta the delta-method part alone;
-#                        panel_T*_pooled_ape_se also has the covariance of the two parts)
+#                        cs_B3_naive_ape_se, panel_T*_pooled_ape_se and panel_cre_ape_se also have the
+#                        covariance of the two parts)
 #   *_lb, *_ub           95% interval of the same row (est -/+ 1.96 se unless named otherwise:
 #                        *_pct_lb, *_pct_ub are bootstrap percentiles)
 #   *_covers_*           1 when that interval contains the named value, 0 otherwise

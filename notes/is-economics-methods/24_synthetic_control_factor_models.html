@@ -2505,12 +2505,12 @@ tightening its tolerance <code>margin_ipop</code> moves the
 pre-period RMSPE, the gaps, the MSPE ratios, the donor weights, and the
 diagonal of <span class="math inline">\boldsymbol\Omega</span>, while
 leaving the permutation ranking unchanged. The S1 estimate of 0.086 and
-the in-time gap of -0.019 (Section 6.3) are values at the default
-tolerance of the package: another tolerance can move the S1 estimate by
-as much as the versions of SC in Section 6.7 differ from one another,
-and the in-time gap by more than its own size. Tightening the tolerance
-alone does not make the weights sparse either: the sparse exact solution
-requires re-solving at the stored <span
+the <code>tidysynth</code> in-time gap of -0.019 (Section 6.3) are
+values at the default tolerance of the package: another tolerance can
+move the S1 estimate by as much as the versions of SC in Section 6.7
+differ from one another, and the in-time gap by more than its own size.
+Tightening the tolerance alone does not make the weights sparse either:
+the sparse exact solution requires re-solving at the stored <span
 class="math inline">\boldsymbol\Omega</span>.</p>
 <p>To summarize: SC estimation is a simplex-constrained minimum-distance
 weight optimization whose lifeline is the pre-period fit. For inference
@@ -2763,26 +2763,35 @@ same ranking), first among all 21 units, with a permutation p-value of
 0.048. Note that 0.048 is the strongest result 21 units can give (<span
 class="math inline">1/21 = 0.048</span>). For inference with a single
 treated unit, all of the weight rests on this ranking.</p>
-<p>The in-time placebo sets the reform date 8 months before the actual
-reform and re-estimates:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sc_time <span class="ot">&lt;-</span> panel <span class="sc">%&gt;%</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">synthetic_control</span>(<span class="at">outcome =</span> log_gmv, <span class="at">unit =</span> metro, <span class="at">time =</span> month,</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">i_unit =</span> <span class="st">&quot;Aster-Metro&quot;</span>, <span class="at">i_time =</span> <span class="dv">25</span> <span class="sc">-</span> <span class="dv">8</span>, <span class="at">generate_placebos =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_predictor</span>(<span class="at">time_window =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>, <span class="at">mean_pre =</span> <span class="fu">mean</span>(log_gmv)) <span class="sc">%&gt;%</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_predictor</span>(<span class="at">time_window =</span> <span class="dv">6</span>,  <span class="at">gmv_m06 =</span> log_gmv) <span class="sc">%&gt;%</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_predictor</span>(<span class="at">time_window =</span> <span class="dv">12</span>, <span class="at">gmv_m12 =</span> log_gmv) <span class="sc">%&gt;%</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_weights</span>(<span class="at">optimization_window =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate_control</span>()</span></code></pre></div>
-<p>In the window after this fake, not-yet-reformed date and before the
-actual reform, the average gap is -0.019, in size about a fifth of the
-post-reform gap of 0.086 and opposite in sign. The size of this gap
-depends on the solver tolerance (Section 4.3): on the three predictors
-of this placebo Aster-Metro lies inside the donors’ convex hull, so the
-weights that fit the predictors exactly are not unique, and at tighter
-tolerances the gap is sometimes close to zero and sometimes several
-times as large. The gap is negative at every tolerance we tried, the
-opposite sign from the estimated effect, but the size of the gap is not
-informative, and this placebo counts only as supporting evidence.</p>
+<p>The in-time placebo treats month 17, 8 months before the actual
+reform, as the first reform month and re-estimates with the hand-written
+SC. The weights match the 16 outcomes of months 1 to 16 with <span
+class="math inline">\boldsymbol\Omega = \mathbf{I}</span>, the same
+recipe as the hand-written SC of Section 3.1, which matches 24 outcomes
+and estimates 0.076; the <code>tidysynth</code> SC of Section 6.2
+instead matches the pre-period mean and four lags and optimizes <span
+class="math inline">\boldsymbol\Omega</span>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># y1: Aster-Metro&#39;s 36 months; Y0: months x donors</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>w_fake <span class="ot">&lt;-</span> <span class="fu">sc_weights</span>(y1[<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>], Y0[<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>, ], <span class="fu">diag</span>(<span class="dv">16</span>))         <span class="co"># outcomes of months 1-16, Omega = I</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>gap    <span class="ot">&lt;-</span> y1 <span class="sc">-</span> <span class="fu">drop</span>(Y0 <span class="sc">%*%</span> w_fake)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(gap[<span class="dv">17</span><span class="sc">:</span><span class="dv">24</span>])                                             <span class="co"># after the fake date, before the reform</span></span></code></pre></div>
+<p>The 16 outcomes cannot be fitted exactly, and the solution is unique:
+7 donors receive positive weight, and the RMSPE over months 1 to 16 is
+0.006. The average gap over months 17 to 24 is -0.002, against the 0.076
+that the same recipe estimates at the actual reform date, so the placebo
+shows no average gap before the reform comparable to the estimated
+effect. The gaps of individual months scatter in both directions: their
+root mean square is 0.024, about four times the RMSPE over months 1 to
+16 and close to the noise standard deviation of 0.02. The weights have
+fitted part of the noise of months 1 to 16 as well (Section 3.1), so the
+fit error in those months understates the error in months that the
+weights do not match. The <code>tidysynth</code> version of this placebo
+matches three predictors (the mean over months 1 to 16 and the values in
+months 6 and 12) and gives -0.019 at the default tolerance, but the size
+of that gap is not informative: on these three predictors Aster-Metro
+lies inside the donors’ convex hull, so the weights that fit exactly are
+not unique, and the gap changes with the solver tolerance (Section
+4.3).</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 518.40 460.80' role="img" aria-label="Synthetic control for Aster’s single-city fee reform. Top panel: the actual log-GMV trajectory of the treated city Aster-Metro (orange) and the synthetic city (blue dashed), with a vertical line marking the month the reform launched (the first month after T_0); before the reform the two lines nearly coincide (pre-period RMSPE 0.017), and after the reform a gap opens. Bottom panel: the gap plot. The treated city’s gap (orange) stays near zero before the reform and opens to about 0.10 after it; the gray background lines are the in-space placebo gaps obtained by taking each donor in turn as the treated unit, with those whose pre-period RMSPE is more than 5 times the treated city’s dropped, which leaves 3, and the treated city’s average post-reform gap is larger than that of each of them." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -3317,13 +3326,14 @@ of 0.017 (the solver <code>ipop</code> does not reach the exact optimum,
 and the estimate moves with its tolerance; see Section 4.3) to pull the
 estimate back to 0.086, close to the truth of 0.095; the in-space
 placebo ranking supports the conclusion that this gap comes from the
-reform, and the in-time placebo counts only as supporting evidence. On
-S2, SC outside the convex hull gets even the sign wrong, and
-extrapolation and fixed effects each recover part of the effect. On S3,
-selection enters through factor exposure, the DiD family fails in every
-draw, IFE is stable, and MC’s good showing belongs to this one draw
-only. On S4, the pilot is picked in advance from history, and random
-selection followed by DiD has 12.9 times its RMSE.</p>
+reform, and the in-time placebo of the hand-written SC, whose estimate
+is 0.076, finds an average gap of only -0.002 between the fake date and
+the reform. On S2, SC outside the convex hull gets even the sign wrong,
+and extrapolation and fixed effects each recover part of the effect. On
+S3, selection enters through factor exposure, the DiD family fails in
+every draw, IFE is stable, and MC’s good showing belongs to this one
+draw only. On S4, the pilot is picked in advance from history, and
+random selection followed by DiD has 12.9 times its RMSE.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>In a simulation the identifying assumptions are built in, but in real

@@ -82,9 +82,10 @@ cross_partial <- function(beta, X, j, k, link = c("probit", "logit")) {
 #'              cluster means of g_i - mean(g) scaled for clusters (panel data).
 #' se = sqrt(se_delta^2 + se_sample^2) is the standard error for the population APE; ci = est -/+ 1.96 se.
 #' When the model is misspecified, E[s_i | X_i] is not zero and the two pieces are correlated. `infl` then gives the
-#' n x k matrix whose row i is the contribution of observation i to theta-hat (its score times the inverse Hessian;
-#' the cluster sums of its rows have the cross-product V), and se^2 also has twice the covariance of the two pieces:
-#' se^2 = sum_c {sum_{i in c} [(g_i - est) / n + infl_i' G]}^2, the variance of the joint influence function.
+#' n x k matrix whose row i is the contribution of observation i to theta-hat (its score times the inverse Hessian),
+#' and se^2 also has twice the covariance of the two pieces. When V is the sandwich variance, the cross-product of the
+#' cluster sums of the rows of infl, se^2 = sum_c {sum_{i in c} [(g_i - est) / n + infl_i' G]}^2, the variance of the
+#' joint influence function.
 avg_effect_inference <- function(g, theta, V, cluster = NULL, infl = NULL) {
   gi <- g(theta)
   est <- mean(gi)
@@ -260,7 +261,8 @@ ivprobit_mle <- function(y, X_exog, x_endog, Z, start = NULL) {
 #' which estimates the scaled coefficients (xi_0, beta, xi) / sqrt(1 + sigma_a^2). The APE of the j-th
 #' time-varying regressor averages over all (i, t): mean_it beta_aj phi(xi_a0 + X_it'beta_a + Xbar_i'xi_a).
 #' Variance: cluster-robust by unit (the partial-likelihood sandwich of section 15.8.1); the APE standard
-#' error adds the clustered sampling variance of the per-observation effects.
+#' error adds the clustered sampling variance of the per-observation effects and twice the covariance of the two
+#' parts (argument infl of avg_effect_inference), which is not zero when the probit is misspecified.
 #' X: n x k matrix (or vector) of time-varying regressors without a constant. Returns beta (all pooled
 #' coefficients, named), ape (one per column of X), ape_se, ape_ci (list), vcov.
 cre_probit <- function(y, X, id) {
@@ -274,9 +276,10 @@ cre_probit <- function(y, X, id) {
   # cluster-robust variance: A^-1 (sum over units of summed scores) A^-1
   Sc <- rowsum(m$scores, id)
   V <- m$vcov_model %*% crossprod(Sc) %*% m$vcov_model
+  infl <- m$scores %*% m$vcov_model                            # contribution of each row to the coefficients
   apes <- lapply(seq_len(ncol(X)), function(j) {
     jj <- 1 + j
-    avg_effect_inference(function(t) dnorm(drop(R %*% t)) * t[jj], m$coef, V, cluster = id)
+    avg_effect_inference(function(t) dnorm(drop(R %*% t)) * t[jj], m$coef, V, cluster = id, infl = infl)
   })
   names(apes) <- colnames(X)
   list(beta = b, ape = vapply(apes, `[[`, numeric(1), "est"), ape_se = vapply(apes, `[[`, numeric(1), "se"),

@@ -176,6 +176,20 @@ for (i in 1:40) {
   dw <- iv_data(gen_G3(P3$G3)); fw <- cue_global(g_conc, dw)
   stopifnot(fw$converged, abs(fw$J - s_stat(g_conc, fw$theta, dw)) < 1e-10, min(s_set(g_conc, th_fine, dw)$S) >= fw$J - 1e-9)
 }
+## CUE with two parameters and cue_start = cue_grid_start: with strong identification the same estimate as from the
+## two-step start alone; and in the first 40 replications of block G2 at n = 100 no point of a grid over the plane
+## (100 values of theta on the whole line, 41 intercepts at each) has a lower S
+Zc <- cbind(1, z3); d2 <- list(y = y3, X = cbind(1, p3), Z = Zc, Zs = z3, yc = dc$yc, pc = dc$pc)
+stopifnot(identical(gmm_fit(g_iv, c(0, 0), d2, "cue", cue_start = cue_grid_start(d2))$theta, gmm_fit(g_iv, c(0, 0), d2, "cue")$theta))
+set.seed(P3$seed$G2_grid + 1)
+th_plane <- tan(seq(-pi / 2, pi / 2, length.out = 102)[2:101])
+for (i in 1:40) {
+  dw <- iv_data(gen_G2(P3$G2, n = 100))
+  fw <- gmm_fit(g_iv, c(0, 0), dw, "cue", W1 = solve(crossprod(dw$Z) / 100), cue_start = cue_grid_start(dw))
+  S_plane <- vapply(th_plane, function(th) min(vapply(mean(dw$y) - th * mean(dw$X[, 2]) +
+    sd(dw$yc - th * dw$pc) * seq(-1, 1, by = 0.05), function(b0) s_stat(g_iv, c(b0, th), dw), 1)), 1)
+  stopifnot(fw$converged, abs(fw$J - s_stat(g_iv, fw$theta, dw)) < 1e-10, min(S_plane) >= fw$J - 1e-9)
+}
 
 ## =================================================================
 ## data helpers

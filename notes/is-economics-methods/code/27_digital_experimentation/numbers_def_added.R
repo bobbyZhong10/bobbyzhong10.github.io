@@ -44,7 +44,8 @@
 #          placebo outcome x_pre over 200 replications (ri_size_*).
 #   legacy_* old Lumen numbers from the stored .rds files (asserted against the printed values in tests/test_reproduce.R).
 #          legacy_rho, legacy_rho2, legacy_one_minus_rho2 exact from the DGP parameters. legacy_msprt_fprK: type I error
-#          of mSPRT with K equally spaced looks (4,000 A/A experiments, the same for every K), legacy_msprt_fprK_mcse.
+#          of mSPRT with K equally spaced looks, exact (numerical integration over the looks in 04_peeking.R).
+#          legacy_cuped_bias: mean of the 3,000 simulated CUPED estimates minus the true effect (03_cuped.R).
 # Integers (sample sizes, seeds, counts) are registered too.
 # ------------------------------------------------------------------
 
@@ -220,16 +221,14 @@ collect_numbers25_added <- function(dir = ".") {
   put("legacy_cuped_theta", cu$cuped["theta"])
   put("legacy_vr_emp", cu$vr_emp); put("legacy_one_minus_rho2", cu$one_minus_rho2); put("legacy_rho", cu$rho)
   put("legacy_rho2", cu$rho^2)
+  put("legacy_cuped_bias", cu$bias_cv)
   put("legacy_n_plain", cu$n_plain); put("legacy_n_cuped", cu$n_cuped)
   put("legacy_delta", lp$delta); put("legacy_rel_lift", lp$rel_lift); put("legacy_sd_y0", lp$sd_Y0)
   put("legacy_sd_idio", lp$sd_idio)
   pm("legacy_userab_mean", it$userAB["mean"], sd(it$est$userAB) / sqrt(length(it$est$userAB)))
   put("legacy_true_ate", it$true_ate); put("legacy_userab_ratio", it$userAB["mean"] / it$true_ate)
   put("legacy_peek_fpr14", pk$naive_curve$fpr[pk$naive_curve$looks == 14])
-  for (i in seq_len(nrow(pk$msprt_curve))) {
-    key <- paste0("legacy_msprt_fpr", pk$msprt_curve$looks[i])
-    put(key, pk$msprt_curve$fpr[i]); put(paste0(key, "_mcse"), pk$msprt_curve$mcse[i])
-  }
+  for (i in seq_len(nrow(pk$msprt_curve))) put(paste0("legacy_msprt_fpr", pk$msprt_curve$looks[i]), pk$msprt_curve$fpr[i])
   cap <- unique(as.numeric(sub(".*pmin\\(.*, ([0-9.]+)\\).*", "\\1",
                                grep("pmin\\(.*, 0\\.95\\)", readLines(file.path(dir, "05_interference.R")), value = TRUE))))
   if (length(cap) != 1L) stop("collect_numbers25_added: the order-probability cap of 05_interference.R is not unique", call. = FALSE)

@@ -33,7 +33,7 @@
 #                          away in |t|). The earlier version drew B = 1999 random patterns, where such
 #                          ties fell either way: 145 of 1999 (0.0725) in the frozen v2 run and 148 of
 #                          1999 (0.0740) in R 4.6.1. Every other stored v2 value agrees to a relative 1e-10,
-#                          apart from the weak-denominator bootstrap (4,000,000 resamples)
+#                          apart from the two WTP bootstraps (4,000,000 resamples each)
 #                          and cluster_G40_p_iid (t in place of normal).
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------

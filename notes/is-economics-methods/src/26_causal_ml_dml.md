@@ -358,14 +358,33 @@ Four numbers reproduce the opening: naive difference 0.517 (SE 0.015), linear co
 ### 6.3 DML: Orthogonalization plus Cross-Fitting
 
 ```r
-# 5-fold cross-fit, ranger nuisances for l(X)=E[Y|X], m(X)=E[D|X]
-for (k in 1:5) {
-  tr <- fold != k; te <- fold == k
-  lhat[te] <- rf_fit(Y[tr], X[tr, ], X[te, ])
-  mhat[te] <- rf_fit(D[tr], X[tr, ], X[te, ])
+set.seed(1313)
+
+rf_fit <- function(y, Xtr, Xnew, seed = 1313) {
+  df <- data.frame(y = y, Xtr)
+  m  <- ranger(y ~ ., data = df, num.trees = 1000, mtry = 8,
+               min.node.size = 5, seed = seed)
+  predict(m, data.frame(Xnew))$predictions
 }
-Yt <- Y - lhat; Dt <- D - mhat
-theta_cf <- sum(Dt * Yt) / sum(Dt * Dt)                  # 0.147
+
+## ---- (1a) orthogonal moment, NO cross-fitting ---------------------
+# Fit l(X)=E[Y|X], m(X)=E[D|X] on the SAME data used to form residuals.
+lhat_nocf <- rf_fit(Y, X, X)
+mhat_nocf <- rf_fit(D, X, X)
+Yt <- Y - lhat_nocf; Dt <- D - mhat_nocf
+theta_nocf <- sum(Dt * Yt) / sum(Dt * Dt)
+
+## ---- (1b) orthogonal moment WITH 5-fold cross-fitting ------------
+K <- 5
+fold <- sample(rep(1:K, length.out = n))
+lhat <- mhat <- numeric(n)
+for (k in 1:K) {
+  tr <- fold != k; te <- fold == k
+  lhat[te] <- rf_fit(Y[tr], X[tr, ], X[te, ], seed = 1000 + k)
+  mhat[te] <- rf_fit(D[tr], X[tr, ], X[te, ], seed = 2000 + k)
+}
+Yt_cf <- Y - lhat; Dt_cf <- D - mhat
+theta_cf <- sum(Dt_cf * Yt_cf) / sum(Dt_cf * Dt_cf)
 ```
 
 First look at the separate contributions of orthogonalization and cross-fitting. Residualizing both sides but estimating the nuisances on the full sample (orthogonal, not cross-fit) gives 0.140; adding 5-fold cross-fitting gives 0.147 (SE 0.007). Both already pull the pile of wrong numbers from the opening back near the truth, but that does not make overfitting bias harmless or cross-fitting optional. The naive FWL's 0.064 suffers mainly from overfitting (Section 3.3), which orthogonalization by itself does not cure: without cross-fitting, the full-sample $\hat\ell$ and $\hat m$ each memorize a similar part of their own targets, so the two residuals shrink by similar proportions and the shrinkage largely cancels in the ratio, which is why 0.140 lands near the truth. Nothing guarantees that cancellation, while cross-fitting removes the overfitting bias by construction. The DoubleML package's PLR gives 0.149 (SE 0.007), almost identical to the hand-written implementation; its IRM (AIPW, aiming directly at the ATE) gives 0.159 (SE 0.009). Recall Section 2: the PLR estimates the overlap-weighted effect (truth 0.144) and the IRM estimates the ATE (truth 0.137), so the estimand gap alone would put the IRM about 0.007 below the PLR; the actual gap runs the other way: the IRM sits about 2.5 standard errors above 0.137, and its interval does not cover it. Sampling noise and bias from the forest nuisances can each produce such a gap, and the estimates here do not separate them (Section 4.2).
@@ -381,11 +400,16 @@ The 0.147 above comes from a single random fold assignment. How much this number
 ### 6.4 Causal Forest: Estimating CATE and Validating Heterogeneity
 
 ```r
+## ---- honest causal forest ----------------------------------------
 cf <- causal_forest(X, Y, D, num.trees = 4000, honesty = TRUE,
-                    tune.parameters = "all")
-tau_hat <- predict(cf)$predictions              # out-of-bag CATE
-ate     <- average_treatment_effect(cf)         # AIPW ATE
-cal     <- test_calibration(cf)                 # calibration test
+                    tune.parameters = "all", seed = 1313)
+tau_hat <- predict(cf)$predictions          # out-of-bag CATE
+
+## ---- doubly robust ATE (AIPW) ------------------------------------
+ate <- average_treatment_effect(cf, target.sample = "all")
+
+## ---- calibration test --------------------------------------------
+cal <- test_calibration(cf)
 ```
 
 The forest's AIPW ATE is 0.148 (SE 0.007), covering the truth. The estimated $\hat\tau(x)$ has a correlation of 0.938 with the true CATE, so the forest learned the ranking of the heterogeneity quite accurately. The calibration test gives a mean.forest.prediction coefficient of 1.004 and a differential.forest.prediction coefficient of 1.199 ($t = 16.8$), the former saying the overall level is almost perfectly calibrated, the latter significantly greater than zero saying heterogeneity truly exists and its direction is estimated right; it is also about 2.8 standard errors above 1, which indicates that the forest understates the magnitude of the heterogeneity. Projecting the CATE onto size $X_1$ and tenure $X_2$ gives slopes of $-0.080$ and $-0.065$, against $-0.101$ and $-0.061$ when the true CATE is projected in the same way; because the best linear projection is a regression of the AIPW scores, this shrinkage does not pass through to it to first order. Section 4.4 says where the gap in the size slope can come from.

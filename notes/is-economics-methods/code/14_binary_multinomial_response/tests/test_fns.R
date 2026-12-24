@@ -97,6 +97,13 @@ stopifnot(max(abs(unname(cre$beta) - unname(coef(gp)))) < 1e-8,
           abs(cre$ape - mean(dnorm(predict(gp, type = "link"))) * coef(gp)[2]) < 1e-8,
           rel(cre$vcov, unname(sandwich::vcovCL(gp, cluster = id, type = "HC0", cadjust = FALSE))) < 1e-6,
           names(cre$ape) == "x1", length(cre$ape_ci$x1) == 2)
+# its APE standard error: the joint influence function of the APE (sampling of the effects + coefficients), summed by unit
+# before squaring; scores and inverse information from glm, gradient by hand
+Rg <- cbind(1, Xp, xb); bg <- unname(coef(gp)); ug <- drop(Rg %*% bg); pg <- pnorm(ug); dg <- dnorm(ug)
+IFg <- (Rg * ((Yp - pg) * dg / (pg * (1 - pg)))) %*% unname(vcov(gp))
+Gg <- colMeans(-ug * dg * Rg) * bg[2] + c(0, mean(dg), 0)
+psi_g <- (dg * bg[2] - mean(dg * bg[2])) / length(Yp) + drop(IFg %*% Gg)
+stopifnot(rel(unname(cre$ape_se), sqrt(sum(rowsum(psi_g, id)^2))) < 1e-6, isTRUE(all.equal(cre$ape_ci$x1, ci95(cre$ape[[1]], cre$ape_se[[1]]))))
 
 ## ---- fe_logit_cmle = survival::clogit (exact conditional likelihood); T = 2 is a logit on Delta X ---------
 set.seed(1213)
@@ -228,6 +235,15 @@ psi <- (dp * b2[2] - mean(dp * b2[2])) / nrow(dpn) + drop(infl %*% Gh)
 stopifnot(abs(a1i$se - sqrt(sum(rowsum(psi, dpn$id)^2))) < 1e-9, abs(a1i$est - a0i$est) < 1e-15,
           abs(a1i$se_delta - a0i$se_delta) < 1e-15, abs(a1i$se_sample - a0i$se_sample) < 1e-15, abs(a1i$se - a0i$se) > 1e-6,
           isTRUE(all.equal(a1i$ci, ci95(a1i$est, a1i$se))))
+# a cross-section with the model-based variance (the naive probit of block B3): se^2 = delta part + sampling part + twice
+# the covariance of the two parts over the firms, gradient by hand
+d3n <- readRDS("helix_B3.rds"); Xn3 <- cbind(1, d3n$X, d3n$D); mn3 <- binary_mle(d3n$Y, Xn3, "probit"); n3 <- nrow(d3n)
+gn3 <- function(t) dnorm(drop(Xn3 %*% t)) * t[3]; in3 <- mn3$scores %*% mn3$vcov_model
+a3 <- avg_effect_inference(gn3, mn3$coef, mn3$vcov_model, infl = in3)
+u3 <- drop(Xn3 %*% mn3$coef); e3 <- gn3(mn3$coef); G3 <- colMeans(-u3 * dnorm(u3) * Xn3) * mn3$coef[3] + c(0, 0, mean(dnorm(u3)))
+v3 <- drop(t(G3) %*% mn3$vcov_model %*% G3) + var(e3) / n3 + 2 * sum((e3 - mean(e3)) * drop(in3 %*% G3)) / n3
+r3 <- readRDS("res_cs.rds")$B3$naive
+stopifnot(abs(a3$se - sqrt(v3)) < 1e-9, abs(r3$ape_se - sqrt(v3)) < 1e-9, abs(a3$se - sqrt(a3$se_delta^2 + a3$se_sample^2)) > 1e-6)
 
 ## ---- hm_test_stacked: stacked-score (suest-type) Hausman statistic; PSD by construction -------------------
 suppressPackageStartupMessages(library(sandwich))

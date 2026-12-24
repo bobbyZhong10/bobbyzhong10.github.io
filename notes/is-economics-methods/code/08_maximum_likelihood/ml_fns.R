@@ -58,7 +58,7 @@ nll_weibull_cens <- function(par, t, delta, X, by_obs = FALSE) {
   if (by_obs) q else sum(q)
 }
 
-#' A_hat and B_hat of an MLE or QMLE at par (Wooldridge 2010 eqs. 13.31 to 13.33 for the CMLE,
+#' A_hat and B_hat of an MLE or QMLE at par (Wooldridge 2010 eqs. 13.30 to 13.32 for the CMLE,
 #' 13.71 for the QMLE sandwich). nll(par, ..., by_obs = FALSE) must return sum_i q_i and
 #' nll(par, ..., by_obs = TRUE) the n-vector q_i (q_i = -l_i). A_hat = n^-1 sum_i grad^2 q_i is the
 #' numerical Hessian of the sample objective (numDeriv::hessian); B_hat = n^-1 sum_i s_i s_i' with the

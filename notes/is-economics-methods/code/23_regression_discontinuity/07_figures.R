@@ -61,14 +61,16 @@ binned <- d %>% group_by(bin) %>%
   summarise(x = mean(score), y = mean(y_sharp), n = n(), .groups = "drop") %>%
   mutate(side = ifelse(x >= c_cut, "above", "below"))
 
-# local-linear fits within the CCT bandwidth on each side (unweighted; the label prints the
-# triangular-kernel estimate of rdrobust)
+# local-linear fits within the CCT bandwidth on each side, triangular weights as in rdrobust, so
+# the arrow at the cutoff has the length the label prints
 grid_below <- seq(c_cut - bw, c_cut, length.out = 50)
 grid_above <- seq(c_cut, c_cut + bw, length.out = 50)
 fitL <- lm(y_sharp ~ I(score - c_cut),
-           data = subset(d, score >= c_cut - bw & score < c_cut))
+           data = subset(d, score >= c_cut - bw & score < c_cut),
+           weights = pmax(1 - abs(score - c_cut) / bw, 0))
 fitR <- lm(y_sharp ~ I(score - c_cut),
-           data = subset(d, score >= c_cut & score <= c_cut + bw))
+           data = subset(d, score >= c_cut & score <= c_cut + bw),
+           weights = pmax(1 - abs(score - c_cut) / bw, 0))
 lineL <- data.frame(score = grid_below,
                     yhat = predict(fitL, data.frame(score = grid_below)))
 lineR <- data.frame(score = grid_above,

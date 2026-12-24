@@ -568,12 +568,12 @@ hd <- did_had(dfH, outcome = "y", group = "unit", time = "t", treatment = "d",
 ```
 
 ::: {.warning}
-This section uses contdid 0.1.3. The argument dvals only sets the doses at which the curves are reported. The default grid runs from the 10th to the 99th percentile of the treated doses; the grid above runs from the smallest to the largest treated dose, so that the whole curve is reported. On both grids the curves equal those computed directly from the cubic regression of Section 4.2. The package's standard errors are close to those of the city bootstrap: 0.265 versus 0.257 for the overall ATT, and 0.304 versus 0.295 for the overall "ACRT." Below, the overall ATT comes with the package interval and the overall "ACRT" with the city bootstrap interval. The package's standard errors come from a multiplier bootstrap with 9,999 draws, so another seed can change the package intervals in the second decimal, and with them the shares of dose points at which they contain the truth.
+This section uses contdid 0.1.3. The argument dvals only sets the doses at which the curves are reported. The default grid runs from the 10th to the 99th percentile of the treated doses; the grid above runs from the smallest to the largest treated dose, so that the whole curve is reported. On both grids the curves equal those computed directly from the cubic regression of Section 4.2. The package's standard errors are close to those of the city bootstrap: 0.265 versus 0.257 for the overall ATT, and 0.304 versus 0.295 for the overall "ACRT." Below, the overall ATT and the overall "ACRT" both come with the package interval. The package's standard errors come from a multiplier bootstrap with 9,999 draws, so another seed can change the package intervals in the second decimal, and with them the shares of dose points at which they contain the truth.
 
 Readers with a version of contdid before 0.1.3 should update. The earlier versions compute a wrong curve when the grid does not run exactly from the smallest to the largest treated dose, and their standard error for the overall "ACRT" is the correct one multiplied by the share of treated units, so it is too small (package news for version 0.1.3).
 :::
 
-The overall ATT is 4.690, with package interval [4.171, 5.209], covering the true value of 4.858; the binary DiD gives the same point estimate. The pointwise intervals of the curve contain the truth at 0.95 of the 57 dose points; at $d = 1.5$ the estimate is 4.508 with interval [3.967, 5.048], against a true value of 4.51. The slope is another matter: the overall "ACRT" is 3.526 with city bootstrap interval [2.931, 4.070], which covers the slope identifiable under parallel trends, 3.186, but is far from the true $\mathrm{ACRT}^{loc}$ of 1.854. The pointwise intervals of the slope curve contain the true $\mathrm{ACRT}(d \mid d)$ at only 0.11 of the dose points.
+The overall ATT is 4.690, with package interval [4.17, 5.21], covering the true value of 4.858; the binary DiD gives the same point estimate. The pointwise intervals of the curve contain the truth at 0.95 of the 57 dose points; at $d = 1.5$ the estimate is 4.508 with interval [3.97, 5.05], against a true value of 4.51. The slope is another matter: the overall "ACRT" is 3.526 with package interval [2.93, 4.12], which covers the slope identifiable under parallel trends, 3.186, but is far from the true $\mathrm{ACRT}^{loc}$ of 1.854. As a cross-check, the city bootstrap interval is [2.931, 4.070], which also covers 3.186 and excludes 1.854. The pointwise intervals of the slope curve contain the true $\mathrm{ACRT}(d \mid d)$ at only 0.11 of the dose points.
 
 ![Left: the ATT(d | d) curve estimated by contdid with 95% pointwise intervals, against the truth. Right: the slope of the fitted curve, against the slope identifiable under parallel trends (solid line) and the true causal response ACRT(d | d) (dashed line).](assets/fig/fig_22_dose.svg)
 
@@ -633,8 +633,8 @@ The average total effect is 5.113 (SE 0.262) with interval [4.599, 5.626], cover
 | A | Wald-TC | 15.857 | [15.168, 16.578] | LATE 15.857 | Yes |
 | A | Wald-CIC | 15.947 | [15.250, 16.661] | LATE 15.857 | Yes |
 | A′ | Wald-TC | 21.349 | [20.537, 22.242] | LATE 15.857 | No |
-| B | contdid overall ATT | 4.690 | [4.171, 5.209] | ATT 4.858 | Yes |
-| B | contdid overall "ACRT" | 3.526 | [2.931, 4.070] | ACRT 1.854 | No |
+| B | contdid overall ATT | 4.690 | [4.17, 5.21] | ATT 4.858 | Yes |
+| B | contdid overall "ACRT" | 3.526 | [2.93, 4.12] | ACRT 1.854 | No |
 | B | WAOSS | 2.932 | [2.659, 3.206] | WAS 3.038 | Yes |
 | B | TWFE dose regression | 3.152 | [2.919, 3.385] | WAS 3.038 | Yes |
 | B′ | HAD | 2.643 | [1.922, 3.404] | WAS 3.059 | Yes |
@@ -642,7 +642,7 @@ The average total effect is 5.113 (SE 0.262) with interval [4.599, 5.626], cover
 | C | $DID_1$ | 3.628 | [3.120, 4.137] | 3.547 | Yes |
 | C | Average total effect | 5.113 | [4.599, 5.626] | 5.038 | Yes |
 
-Interval types depend on the estimator: the three Wald ratios and the contdid overall "ACRT" use city bootstrap percentile intervals, HAD uses the bias-corrected robust interval, and the rest are the intervals reported by the respective packages or fixest.
+Interval types depend on the estimator: the three Wald ratios use city bootstrap percentile intervals, HAD uses the bias-corrected robust interval, and the rest are the intervals reported by the respective packages or fixest.
 
 To sum up the reconciliation: in block A, with a stable control-group enrollment rate, Wald-TC and Wald-CIC hit the truth while Wald-DID is too low, and once the control group's enrollment rate moves, all three fail. In block B, ordinary parallel trends reliably identifies the height of the ATT, but the slope follows the selection bias, and in this nearly linear world TWFE is close to WAS and far from the ACRT. In block C, TWFE is off by 13.4 standard errors because of mismatched weights and residual effects during pauses, while $DID_\ell$ and the normalized effects cover the truth throughout.
 

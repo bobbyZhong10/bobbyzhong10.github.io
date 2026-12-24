@@ -7,8 +7,9 @@
 # (its studentizer) is distorted along with the denominator; on this sample it
 # excludes the truth 0.20. The percentile interval shows the skew, measured by
 # the distances from the median to the 97.5% and the 2.5% quantile.
-# The main sample uses 4,000 resamples, the weak-denominator sample 4,000,000:
-# few draws lie near its 97.5% quantile, so that quantile needs many more.
+# Both samples use 4,000,000 resamples: with a few thousand, the third decimal
+# of the main sample's intervals would depend on the seed, and in the weak sample
+# few draws would lie near the 97.5% quantile.
 # ============================================================================
 
 H <- readRDS("halcyon.rds")
@@ -30,8 +31,8 @@ wtp_delta <- function(dat) {
 ## A resample matters only through how often it draws each row, so its slopes and its Delta SE
 ## follow from the count-weighted moments of (time, fee, sat): the values wtp_delta() gives on
 ## the resampled rows, without refitting lm. `chunk` resamples are handled at a time; the first
-## n_keep draws are returned for the figure.
-boot_wtp <- function(dat, B = 4000, seed = 1, n_keep = 4000, chunk = 500) {
+## n_keep draws are returned for the figure. `skew = TRUE` adds the moment skewness of all B draws.
+boot_wtp <- function(dat, B = 4e6, seed = 1, skew = FALSE, n_keep = 4000, chunk = 500) {
   stopifnot(B %% chunk == 0, B %% n_keep == 0)
   set.seed(seed); n <- nrow(dat)
   base <- wtp_delta(dat); wtp_hat <- base["wtp"]; se_hat <- base["se"]
@@ -59,20 +60,20 @@ boot_wtp <- function(dat, B = 4000, seed = 1, n_keep = 4000, chunk = 500) {
   mcse_ub <- if (B > n_keep) sd(apply(matrix(wstar, n_keep), 2, quantile, .975)) else NA
   tstar   <- (wstar - wtp_hat) / sstar          # studentized
   ci_pt   <- wtp_hat - quantile(tstar, c(.975, .025)) * se_hat
-  list(wtp_hat = as.numeric(wtp_hat), se_delta = as.numeric(se_hat),
+  c(list(wtp_hat = as.numeric(wtp_hat), se_delta = as.numeric(se_hat),
        se_boot = se_boot, ci_delta = wtp_hat + c(-1,1)*1.96*se_hat,
        ci_perc = ci_perc, ci_pt = ci_pt, med = med,
        tail_ub = ci_perc[[2]] - med, tail_lb = med - ci_perc[[1]],
-       mcse_ub = mcse_ub, B = B, wstar = wstar[seq_len(n_keep)])
+       mcse_ub = mcse_ub, B = B, wstar = wstar[seq_len(n_keep)]),
+    if (skew) list(skew = mean((wstar - mean(wstar))^3) / se_boot^3))
 }
 
 cat("=== WTP = b_time / b_fee  (truth =", truth$WTP, ") ===\n\n")
 
 cat("--- MAIN sample (fee varies a lot: strong denominator) ---\n")
-bm <- boot_wtp(H$wtp_main, seed = 101)
 # moment skewness for the main sample only: in the weak sample a few draws beyond +/-100 decide
 # the size and the sign of the third moment
-bm$skew <- mean((bm$wstar - mean(bm$wstar))^3) / sd(bm$wstar)^3
+bm <- boot_wtp(H$wtp_main, seed = 101, skew = TRUE)
 cat(sprintf("point WTP        = %.4f\n", bm$wtp_hat))
 cat(sprintf("Delta SE         = %.4f\n", bm$se_delta))
 cat(sprintf("bootstrap SE     = %.4f\n", bm$se_boot))
@@ -82,7 +83,7 @@ cat(sprintf("percentile-t 95%% CI=[%.4f, %.4f]\n", bm$ci_pt[1], bm$ci_pt[2]))
 cat(sprintf("bootstrap skewness = %.3f\n", bm$skew))
 
 cat("\n--- WEAK-denominator variant (fee barely varies: b_fee imprecise) ---\n")
-bw <- boot_wtp(H$wtp_weak, B = 4e6, seed = 202)
+bw <- boot_wtp(H$wtp_weak, seed = 202)
 base_w <- wtp_delta(H$wtp_weak)
 cat(sprintf("b_fee estimate   = %.4f (SE %.4f)  <- imprecise denominator\n",
             base_w["bf"], base_w["se_bf"]))

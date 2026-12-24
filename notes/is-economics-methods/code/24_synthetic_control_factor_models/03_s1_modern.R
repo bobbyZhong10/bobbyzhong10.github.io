@@ -6,6 +6,11 @@
 #
 #   SC on outcomes   sc_weights() (sc_fns.R), V = I on the 24 pre-period
 #                    outcomes; the pre-RMSPE recipe 04_hull.R uses on S2
+#   in-time placebo  the same SC with month 17 as the first reform month (8
+#                    months early, the fake date of 02_core.R): V = I on the
+#                    outcomes of months 1-16, gaps over months 17-24, which
+#                    are untreated and not fitted. The script checks that the
+#                    weights are unique
 #   SDID             synthdid::synthdid_estimate (AAHIW 2021); interval
 #                    est -/+ 1.96 x placebo se (synthdid's jackknife and
 #                    bootstrap return NA with one treated unit)
@@ -77,6 +82,23 @@ w_sc <- sc_weights(y1[1:n_pre], Y0[1:n_pre, ], diag(n_pre))
 gap_sc <- y1 - drop(Y0 %*% w_sc)
 sc_hand <- list(est = mean(gap_sc[post]), pre_rmspe = sqrt(mean(gap_sc[1:n_pre]^2)),
                 gap_last = gap_sc[Tt], w = w_sc, n_nonzero = sum(w_sc > 1e-6))
+
+# ---- in-time placebo of the same SC: fake reform 8 months early ------
+T_fake <- S1$meta$T0 - 8                          # 17, as in 02_core.R
+fit_m <- 1:(T_fake - 1); win_m <- T_fake:n_pre    # months 1-16 fitted; 17-24 untreated, not fitted
+X1_f <- y1[fit_m]; X0_f <- Y0[fit_m, ]
+w_fake <- sc_weights(X1_f, X0_f, diag(length(fit_m)))
+gap_fake <- y1 - drop(Y0 %*% w_fake)
+# Uniqueness: all optimal weights give the same fitted path, hence the same KKT multipliers, and
+# put weight only on donors whose multiplier is zero. Here those are the donors in use, and
+# their columns with a row of ones have full column rank, so no other weights are optimal.
+used <- w_fake > 1e-6
+grad <- drop(2 * crossprod(X0_f, X0_f %*% w_fake - X1_f))
+stopifnot(diff(range(grad[used])) < 1e-9, min(grad[!used]) - mean(grad[used]) > 1e-5,
+          qr(rbind(1, X0_f[, used]))$rank == sum(used))
+sc_hand_intime <- list(gap = mean(gap_fake[win_m]), gap_rms = sqrt(mean(gap_fake[win_m]^2)),
+                       pre_rmspe = sqrt(mean(gap_fake[fit_m]^2)), gap_path = gap_fake[1:n_pre],
+                       w = w_fake, n_nonzero = sum(used), T_fake = T_fake)
 
 # ---- legacy naive 2x2 DiD, TWFE and synthdid's DiD -------------------
 pre1 <- 1:n_pre
@@ -153,7 +175,7 @@ res <- list(
   did_identity_gap = did_uniform - naive_did, twfe_identity_gap = twfe - naive_did,
   did_placebo = did_placebo,
   sdid = sdid, sc_synthdid = sc_synthdid, asc = asc,
-  sc_hand = sc_hand, sc_pre_rmspe = sc_hand$pre_rmspe,
+  sc_hand = sc_hand, sc_hand_intime = sc_hand_intime, sc_pre_rmspe = sc_hand$pre_rmspe,
   conformal = conformal, scpi = scpi_res,
   perm_hand = list(ratio = mr$ratio, p = mr$p, rank = mr$rank, n_units = mr$n_units),
   truth = tr$S1
@@ -167,6 +189,8 @@ cat("DiD three ways: legacy 2x2", sprintf("%.10f", naive_did), "| synthdid did_e
 cat("  gaps: did_estimate - 2x2 =", format(res$did_identity_gap, digits = 3), "; TWFE - 2x2 =",
     format(res$twfe_identity_gap, digits = 3), "\n")
 cat("SC (sc_weights, V = I):", f4(sc_hand$est), " pre-RMSPE", f4(sc_hand$pre_rmspe), " donors", sc_hand$n_nonzero, "\n")
+cat("  in-time placebo (fake reform in month", paste0(T_fake, "):"), "average gap", f4(sc_hand_intime$gap), " rms gap",
+    f4(sc_hand_intime$gap_rms), " pre-RMSPE", f4(sc_hand_intime$pre_rmspe), " donors", sc_hand_intime$n_nonzero, "\n")
 cat("SC (synthdid):", f4(sc_synthdid$est), " placebo se", f4(se_scsd), "\n")
 cat("SDID:", f4(sdid$est), " placebo se", f4(se_sdid), " 95% CI [", f4(sdid$ci[1]), ",", f4(sdid$ci[2]), "]\n")
 cat("ASC (ridge):", f4(asc$est), " conformal p", f3(asc$p_conformal), " negative weights", asc$n_neg, "\n")

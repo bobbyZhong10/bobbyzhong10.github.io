@@ -173,7 +173,7 @@ In words: under NH.1, the short probit estimates $\beta/\sqrt{1 + \sigma_a^2}$. 
 
 ### 3.5 Endogenous Regressors: The Control Function and IV Probit
 
-In block B3, a probit run directly on $(X_i, D_i)$ gives an APE of engagement of 0.241, with interval $[0.2325, 0.2496]$, 1.63 times the true 0.1475: firms in a rush to launch are both more active and keener on Pro. The onboarding reminder is randomized, and with a first-stage F statistic of 642.2 the instrument is strong.
+In block B3, a probit run directly on $(X_i, D_i)$ gives an APE of engagement of 0.241, with interval $[0.2324, 0.2496]$, 1.63 times the true 0.1475: firms in a rush to launch are both more active and keener on Pro. The onboarding reminder is randomized, and with a first-stage F statistic of 642.2 the instrument is strong.
 
 ::: {.assumption}
 **CF.1 (Wooldridge 2010 equations (15.39) to (15.41), p. 585)** $Y_i = \mathbf{1}\{X_i'\beta + \beta_D D_i + \varepsilon_i > 0\}$ and $D_i = X_i'\pi_1 + Z_i'\pi_2 + v_i$; $(\varepsilon_i, v_i)$ is bivariate normal with mean zero and independent of $(X_i, Z_i)$, with $\mathrm{Var}(\varepsilon_i) = 1$ and $\mathrm{Var}(v_i) = \sigma_v^2$.
@@ -543,7 +543,7 @@ cat(sprintf("AME (logit MLE)   = %.4f   (oracle %.4f)\n", ame_hat, ame_logit))
 # AME (logit MLE)   = 0.2171   (oracle 0.2156)
 ```
 
-The standard errors of APEs are given by the function below: the Delta-method term conditions on the sample regressors, the other term is the sampling fluctuation of the individual partial effects, and their squares are added, as in Theorem 3 (i); for panels the latter term is clustered by unit. Adding the squares is right when the two terms are uncorrelated, as they are when the score has mean zero given the regressors. The pooled logit of B5 is misspecified, its score does not have mean zero given the regressors, and the two terms are correlated; Section 6.4 therefore also passes `infl`, the contribution of each observation to $\hat\beta$, and the function adds twice their covariance.
+The standard errors of APEs are given by the function below: the Delta-method term conditions on the sample regressors, the other term is the sampling fluctuation of the individual partial effects, and their squares are added, as in Theorem 3 (i); for panels the latter term is clustered by unit. Adding the squares is right when the two terms are uncorrelated, as they are when the score has mean zero given the regressors. The naive probit of B3 and the pooled logit and CRE probit of B5 are misspecified, their scores do not have mean zero given the regressors, and the two terms are correlated; for these three estimators Sections 6.3 and 6.4 therefore also pass `infl`, the contribution of each observation to $\hat\beta$, and the function adds twice the covariance of the two terms. For the naive probit, the Delta-method term takes the inverse of the information matrix as the variance of $\hat\beta$; under misspecification the sandwich is the consistent estimator, and on B3 the two give nearly the same interval.
 
 ```r
 avg_effect_inference <- function(g, theta, V, cluster = NULL, infl = NULL) {    # g(theta): the n per-observation effects
@@ -629,7 +629,8 @@ rv_fit <- function(y, X_exog, x_endog, Z, idx = seq_along(y)) {           # the 
 set.seed(1203); d3 <- gen_B3(P3)
 Xe <- cbind("(Intercept)" = 1, X = d3$X); Xn <- cbind(Xe, D = d3$D)
 mn <- binary_mle(d3$Y, Xn, "probit")                                      # naive probit of Y on (1, X, D)
-naive3 <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, mn$vcov_model)
+infl_n <- mn$scores %*% mn$vcov_model                                     # contribution of each firm to the coefficients
+naive3 <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, mn$vcov_model, infl = infl_n)
 fs <- lm(D ~ X + Z, data = d3)
 fs_F <- unname(coef(fs)["Z"] / sqrt(sandwich::vcovHC(fs, type = "HC0")["Z", "Z"]))^2
 cf <- rivers_vuong(d3$Y, Xe, d3$D, cbind(Z = d3$Z), B = 499, seed = 1233)  # rv_fit on 499 pairs-bootstrap samples
@@ -644,7 +645,7 @@ cat(sprintf("    CF scaled coefficients: X %.4f, D %.4f, v-hat %.4f\n", cf$beta[
 cat(sprintf("    IV-probit MLE: beta_D %.4f [%.4f, %.4f], Corr %.3f, APE %.4f [%.4f, %.4f]; 2SLS %.4f [%.4f, %.4f]\n",
             iv$beta[3], ci95(iv$beta[3], iv$se_beta[3])[1], ci95(iv$beta[3], iv$se_beta[3])[2], iv$r,
             iv_ape$est, iv_ape$ci[1], iv_ape$ci[2], b_iv[3], ci95(b_iv[3], se_iv)[1], ci95(b_iv[3], se_iv)[2]))
-# B3: naive probit APE 0.2410 [0.2325, 0.2496]; CF APE 0.1659 (bootstrap SE 0.0148) [0.1370, 0.1949]; t on v-hat 7.11; first-stage F 642.2
+# B3: naive probit APE 0.2410 [0.2324, 0.2496]; CF APE 0.1659 (bootstrap SE 0.0148) [0.1370, 0.1949]; t on v-hat 7.11; first-stage F 642.2
 #     CF scaled coefficients: X 0.3548, D 0.6474, v-hat 0.4799
 #     IV-probit MLE: beta_D 0.5831 [0.4384, 0.7278], Corr 0.434, APE 0.1660 [0.1357, 0.1962]; 2SLS 0.1559 [0.1259, 0.1860]
 ```
@@ -700,7 +701,8 @@ cre_probit <- function(y, X, id) {                                          # po
   X <- as.matrix(X); R <- cbind(1, X, apply(X, 2, function(x) ave(x, id)))
   m <- binary_mle(y, R, "probit")
   V <- m$vcov_model %*% crossprod(rowsum(m$scores, id)) %*% m$vcov_model   # firm-clustered sandwich
-  a <- avg_effect_inference(function(t) dnorm(drop(R %*% t)) * t[2], m$coef, V, cluster = id)
+  infl <- m$scores %*% m$vcov_model                                        # contribution of each firm-month to the coefficients
+  a <- avg_effect_inference(function(t) dnorm(drop(R %*% t)) * t[2], m$coef, V, cluster = id, infl = infl)
   list(beta = m$coef, ape = a$est, ape_ci = a$ci)
 }
 cre <- cre_probit(d5$Y, cbind(X = d5$X), d5$id)
@@ -822,7 +824,7 @@ Of the six MNL coefficients, Pro's seats coefficient, 0.213, has an interval, $[
 | B1 | Logit slope | 1.0969 | [1.0103, 1.1835] | 1.10 | Yes |
 | B1 | Logit APE | 0.2171 | [0.2054, 0.2289] | 0.2156 | Yes |
 | B2 | Average cross-partial effect | -0.0161 | [-0.0272, -0.0051] | -0.0194 | Yes |
-| B3 | Naive probit APE | 0.2410 | [0.2325, 0.2496] | 0.1475 | No |
+| B3 | Naive probit APE | 0.2410 | [0.2324, 0.2496] | 0.1475 | No |
 | B3 | Control-function APE | 0.1659 | [0.1370, 0.1949] | 0.1475 | Yes |
 | B3 | IV probit $\beta_D$ | 0.583 | [0.438, 0.728] | 0.5 | Yes |
 | B4 | Short-probit coefficient | 0.638 | [0.590, 0.685] | $\beta/\sqrt{1 + \sigma_a^2}$ 0.636 | Yes |

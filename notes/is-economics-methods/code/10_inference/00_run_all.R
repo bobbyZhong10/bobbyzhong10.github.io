@@ -9,8 +9,8 @@
 #   06_figures.R          ../../assets/fig/fig_10_*.svg
 #   07_summary.R          numbers.json, sessionInfo.txt
 #   tests/run_tests.R     test_reproduce, test_numbers_fresh
-# Usage: Rscript 00_run_all.R (from any directory). About 7 minutes on the author's machine,
-# nearly all of it the 4,000,000 resamples of the weak-denominator bootstrap in 02.
+# Usage: Rscript 00_run_all.R (from any directory). About 10 minutes on the author's machine,
+# nearly all of it the two bootstraps of 4,000,000 resamples each in 02.
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------
 local({

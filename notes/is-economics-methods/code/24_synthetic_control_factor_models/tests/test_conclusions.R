@@ -120,6 +120,14 @@ stopifnot(identical(unname(cov), c(0, 0, 24, 6, 14, 24)), sum(scr$per_seed$ife_r
           all(scr$per_seed$twfe_est > tr$S3$att), all(scr$per_seed$cs_est > tr$S3$att))
 # S1: SDID is farther from the truth than the hand-written SC (V = I)
 stopifnot(abs(s1$sdid$est - tr$S1$att_post) > abs(s1$sc_hand$est - tr$S1$att_post))
+# S1: the in-time placebo of the hand-written SC (weights fitted on months 1 to 16, gaps over
+# months 17 to 24, recomputed here from the data block): the average gap is less than a tenth
+# of the estimate at the actual date, while the monthly gaps exceed the fit error of months 1 to 16
+it <- s1$sc_hand_intime; Y1 <- readRDS("aster_S1.rds")$Y
+g16 <- Y1[1, ] - as.numeric(sc_fit(Y1[1, ], t(Y1[-1, ]), T0 = 16))
+stopifnot(it$T_fake == 17, it$n_nonzero == 7L, abs(it$gap - mean(g16[17:24])) < 1e-10,
+          abs(it$gap_rms - sqrt(mean(g16[17:24]^2))) < 1e-10, abs(it$pre_rmspe - sqrt(mean(g16[1:16]^2))) < 1e-10,
+          abs(it$gap) < 0.1 * s1$sc_hand$est, it$gap_rms > 3 * it$pre_rmspe)
 # S2: outside the hull, SC and penalized SC under the holdout rule both get the sign wrong
 stopifnot(s2$sc$est < 0, s2$pen$holdout$est < 0)
 

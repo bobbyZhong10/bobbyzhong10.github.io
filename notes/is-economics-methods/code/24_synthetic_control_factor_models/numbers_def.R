@@ -128,6 +128,11 @@ collect_numbers22 <- function(dir = ".") {
   put("s1_sc_hand_pre_rmspe", s1$sc_hand$pre_rmspe); put("s1_sc_hand_gap_last", s1$sc_hand$gap_last)
   put("s1_sc_hand_n_nonzero", s1$sc_hand$n_nonzero); put_w("s1_sc_hand", s1$sc_hand$w)
   put("s1_sc_pre_rmspe", s1$sc_pre_rmspe)
+  # in-time placebo of the hand-written SC: average and root mean square of the gaps in months
+  # 17-24, RMSPE of the fit on months 1-16 (s1_core_intime_gap is the tidysynth version)
+  it <- s1$sc_hand_intime
+  put("s1_sc_hand_intime_gap", it$gap); put("s1_sc_hand_intime_gap_rms", it$gap_rms)
+  put("s1_sc_hand_intime_pre_rmspe", it$pre_rmspe); put("s1_sc_hand_intime_n_nonzero", it$n_nonzero)
   put("s1_conformal_p", s1$conformal$p); put("s1_conformal_n_perm", s1$conformal$n_perm); put("s1_conformal_q", s1$conformal$q)
   put("s1_conformal_p_moving_block", s1$conformal$p_moving_block)
   put("s1_conformal_p_moving_block_q2", s1$conformal$p_moving_block_q2); put("s1_conformal_n_shifts", s1$conformal$n_shifts)

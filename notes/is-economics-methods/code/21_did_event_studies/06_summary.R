@@ -231,10 +231,9 @@ for (nm in c("e6", "e12")) {
     put(paste0(k, "_lb"), tab$lb[i]); put(paste0(k, "_ub"), tab$ub[i])
   }
   ## breakdown = smallest scanned M (Mbar) whose set contains 0; stored at the scan
-  ## resolution (SD 1e-5, RM 0.005). _grid: first display-grid value whose displayed set (for
-  ## SD the package's) contains 0.
+  ## resolution (SD 1e-5, RM 0.005). _grid: first display-grid value whose set contains 0.
   ## _fine: the M at which the exact SD lower bound is 0. _at_breakdown_*: the set at the
-  ## breakdown (SD: exact minimisation of the half-length; RM: display settings).
+  ## breakdown. All SD sets are exact minimisers of the half-length (sd_exact() in 08).
   for (me in c("SD", "RM")) {
     k <- sprintf("honest_%s_%s", nm, tolower(me))
     put(paste0(k, "_breakdown"), r_hon$breakdown[[nm]][[me]])
@@ -246,8 +245,13 @@ for (nm in c("e6", "e12")) {
     put(paste0(k, "_breakdown_prev"), bs$prev_M)
     put(paste0(k, "_at_breakdown_lb"), bs$lb); put(paste0(k, "_at_breakdown_ub"), bs$ub)
   }
+  ## HonestDiD's own SD sets: the noise of their bounds in M, and the largest distance of a
+  ## bound from the exact one over the displayed M
   jt <- r_hon$meta$sd_jitter[[nm]]
   put(sprintf("honest_%s_sd_bound_noise", nm), max(jt$max_lb_resid, jt$max_ub_resid))
+  pk <- r_hon$sd_package[r_hon$sd_package$target == nm, ]; ex <- tab[tab$method == "SD", ]
+  stopifnot(identical(pk$M, ex$M))
+  put(sprintf("honest_%s_sd_package_max_gap", nm), max(abs(pk$lb - ex$lb), abs(pk$ub - ex$ub)))
 }
 
 ## ---- family (09_family.R) -------------------------------------------

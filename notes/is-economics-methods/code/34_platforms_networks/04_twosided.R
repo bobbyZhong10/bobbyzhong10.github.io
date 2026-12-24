@@ -41,9 +41,9 @@ opt <- optim(c(1, 1), function(p) -profit(p), method = "BFGS")
 p_star <- opt$par
 n_star <- memberships(p_star[1], p_star[2])
 
-## Benchmark: naive one-sided monopoly that ignores the externality
-## (sets alpha1 = alpha2 = 0 when pricing, i.e. treats each side in
-## isolation), for contrast.
+## Benchmark, for contrast: the prices the platform would set if there
+## were no cross-group externality (alpha1 = alpha2 = 0) and the two
+## sides were isolated markets.
 profit_naive_side <- function(p, side) {
   # each side priced as an isolated monopolist against its own demand
   if (side == 1) { n <- a1 + b1 * (-p); return(n * (p - f1)) }
@@ -69,7 +69,7 @@ cat(sprintf("Optimal prices:   merchants p1* = %.3f,  cardholders p2* = %.3f\n",
 cat(sprintf("Memberships:      n1* = %.3f,  n2* = %.3f\n", n_star[1], n_star[2]))
 cat(sprintf("Externality discount on cardholder price alpha1*n1* = %.3f\n",
             alpha1 * n_star[1]))
-cat(sprintf("One-side-blind benchmark prices: p1 = %.3f, p2 = %.3f (isolated monopoly prices, no subsidy)\n",
+cat(sprintf("No-externality benchmark prices: p1 = %.3f, p2 = %.3f (two isolated markets, no subsidy)\n",
             p1_naive, p2_naive))
 cat(sprintf("Isolated benchmark memberships: n1 = %.3f, n2 = %.3f (cardholder price = cost, zero demand)\n",
             z3(n_naive[1]), z3(n_naive[2])))

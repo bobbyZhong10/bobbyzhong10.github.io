@@ -302,7 +302,7 @@ $$\hat S = \frac{1}{n}\sum_{i=1}^n \big(g(w_i,\hat\theta^{(1)}) - \bar g_n\big)\
 
 where $\bar g_n$ is evaluated at $\hat\theta^{(1)}$. When the moment conditions hold, the two are asymptotically equivalent; Hansen (2014) §13.4 recommends the centered version, on the grounds that when the moment conditions fail, the uncentered version mixes $\bar g_n\bar g_n'$ into the weight and weakens the power of the J test. The CUE minimizer is unaffected by this choice.
 
-Iterated GMM converges in 13 iterations in the G2 sample and in 10.4 on average in the Monte Carlo. The CUE criterion is nonlinear in $\theta$ and requires numerical optimization. Under weak moments the criterion can be nearly flat over a wide range of $\theta$, with its minimum far from the two-step estimate, and a local optimizer that starts at the two-step estimate can jump past the minimum. With a single parameter, search globally instead: evaluate the criterion on a grid that covers the whole real line, then refine around the lowest grid point. The CUE estimates of G3 are computed by such a global search, which finds the minimum in all 2,000 replications; those of G2, which has two parameters, come from BFGS, a gradient-based local optimizer, started at the two-step estimate.
+Iterated GMM converges in 13 iterations in the G2 sample and in 10.4 on average in the Monte Carlo. The CUE criterion is nonlinear in $\theta$ and requires numerical optimization. Under weak moments the criterion can be nearly flat over a wide range of $\theta$, with its minimum far from the two-step estimate, and a local optimizer that starts at the two-step estimate can jump past the minimum. With a single parameter, search globally instead: evaluate the criterion on a grid that covers the whole real line, then refine around the lowest grid point. The CUE estimates of G3 are computed by such a global search, which finds the minimum in all 2,000 replications. G2 has two parameters, and in small samples the criterion can have more than one local minimum, so the grid for G2 is two-dimensional: 100 values of the elasticity that cover the whole real line and, for each of them, 13 values of the intercept within six standard errors (of the mean residual) of the value that sets the intercept moment to zero. BFGS, a gradient-based local optimizer, starts once from the two-step estimate and once from the lowest grid point, and the result with the lower criterion is kept. In every replication, at all four sample sizes, the result kept is the global minimum.
 
 ### 4.2 Which Moments to Use: Where Identification Comes From
 
@@ -516,7 +516,7 @@ gmm_min <- function(gfun, theta, d, W, tol = 1e-10) {                         # 
   }
   list(theta = theta, obj = q_cur, D = D)
 }
-gmm_fit <- function(gfun, theta0, d, type = c("two_step", "iterated", "cue"), W1) {
+gmm_fit <- function(gfun, theta0, d, type = c("two_step", "iterated", "cue"), W1, cue_start = NULL) {
   type <- match.arg(type); n <- nrow(gfun(theta0, d))
   s1 <- gmm_min(gfun, theta0, d, W1); theta1 <- s1$theta                     # first step, weight W^(1)
   W <- solve(moment_var(gfun(theta1, d))); s <- gmm_min(gfun, theta1, d, W)  # second step, weight S_n(theta^(1))^-1
@@ -528,8 +528,12 @@ gmm_fit <- function(gfun, theta0, d, type = c("two_step", "iterated", "cue"), W1
   }
   if (type == "cue") {                                                       # weight moves with theta
     crit <- function(th) { G <- gfun(th, d); gb <- colMeans(G); drop(crossprod(gb, solve(moment_var(G), gb))) }
-    op <- optim(theta, crit, gr = function(th) numDeriv::grad(crit, th), method = "BFGS",
-                control = list(reltol = 1e-15, maxit = 5000))
+    bfgs <- function(start) optim(start, crit, gr = function(th) numDeriv::grad(crit, th), method = "BFGS",
+                                  control = list(reltol = 1e-15, maxit = 5000))
+    op <- bfgs(theta)                                                        # local search from the two-step estimate
+    if (!is.null(cue_start)) {                                               # and from cue_start: keep the lower minimum
+      op2 <- bfgs(cue_start); if (op2$value < op$value * (1 - 1e-8)) op <- op2
+    }
     theta <- op$par; W <- solve(moment_var(gfun(theta, d))); D <- gbar_jac(gfun, theta, d); ok <- op$convergence == 0
   } else ok <- TRUE
   gb <- colMeans(gfun(theta, d))
@@ -561,7 +565,7 @@ Household-level two-step GMM and MD differ by $-2.0 \times 10^{-5}$; the first-s
 
 ### 6.4 Block G2: Six Estimators on One Sample
 
-`windmeijer_vcov` applies only to linear moment conditions; `s_stat` is the S statistic, and the S confidence set is found by inversion on a grid.
+`windmeijer_vcov` applies only to linear moment conditions; `s_stat` is the S statistic, and the S confidence set is found by inversion on a grid. `cue_grid_start` returns the lowest point on the two-dimensional grid of Section 4.1, the second starting point of BFGS for CUE.
 
 ```r
 iv_data <- function(df) {
@@ -584,12 +588,19 @@ windmeijer_vcov <- function(gfun, theta1, theta2, d, W1) {                   # l
   V2 + Dw %*% V2 + V2 %*% t(Dw) + Dw %*% V1 %*% t(Dw)
 }
 s_stat <- function(gfun, theta, d) { G <- gfun(theta, d); gb <- colMeans(G); nrow(G) * drop(crossprod(gb, solve(moment_var(G), gb))) }
+cue_grid_start <- function(d, m = 100, shift = -6:6) {                         # lowest point of the CUE criterion on a grid
+  n <- length(d$y)
+  g <- do.call(rbind, lapply(tan(-pi / 2 + pi * (1:m) / m), function(th) {   # theta: the whole line; beta0: near the zero of its moment
+    cbind(mean(d$y) - th * mean(d$X[, 2]) + shift * sqrt(mean((d$yc - th * d$pc)^2) / n), th) }))
+  unname(g[which.min(apply(g, 1, function(b) s_stat(g_iv, b, d))), ])
+}
 fit_all <- function(dl) {
   n <- length(dl$y); r <- ncol(dl$Z); W1 <- solve(crossprod(dl$Z) / n)    # W^(1) = (Z'Z/n)^-1: the first step is 2SLS
   f2 <- gmm_fit(g_iv, c(0, 0), dl, "two_step", W1 = W1)
   V1 <- sandwich_gmm(gbar_jac(g_iv, f2$theta1, dl), W1, moment_var(g_iv(f2$theta1, dl)), n)
   Vw <- windmeijer_vcov(g_iv, f2$theta1, f2$theta, dl, W1)
-  fi <- gmm_fit(g_iv, f2$theta1, dl, "iterated", W1 = W1); fc <- gmm_fit(g_iv, f2$theta1, dl, "cue", W1 = W1)
+  fi <- gmm_fit(g_iv, f2$theta1, dl, "iterated", W1 = W1)
+  fc <- gmm_fit(g_iv, f2$theta1, dl, "cue", W1 = W1, cue_start = cue_grid_start(dl))
   fid <- gmm_min(g_iv, f2$theta1, dl, diag(r))                               # identity weight, recorded units
   V_id <- sandwich_gmm(fid$D, diag(r), moment_var(g_iv(fid$theta, dl)), n)
   rbind(tsls = c(f2$theta1[2], sqrt(V1[2, 2])), identity = c(fid$theta[2], sqrt(V_id[2, 2])),

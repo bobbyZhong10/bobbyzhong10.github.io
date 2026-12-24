@@ -48,10 +48,11 @@
 #  (c) The standard errors come from a multiplier bootstrap, so they depend on
 #      the seed; we use 9999 draws and a fixed seed. They agree with a city
 #      bootstrap of the replication (see $cont$check), for the curves, the
-#      overall ATT and the overall ACRT. $cont$acrt_overall_boot carries the
-#      city-bootstrap interval of the overall ACRT, which the chapter quotes. In
-#      version 0.1.1 the se of the overall ACRT was too small by the share of
-#      treated units, n_treated / n = 0.74.
+#      overall ATT and the overall ACRT. The chapter reports the package interval
+#      of the overall ACRT ($cont$acrt_overall), with the city-bootstrap interval
+#      ($cont$acrt_overall_boot) as a cross-check. In version 0.1.1 the se of the
+#      overall ACRT was too small by the share of treated units,
+#      n_treated / n = 0.74.
 # The "ACRT" curve of contdid is the derivative of the ATT(d|d) fit, i.e.
 # d ATT(d|d)/dd = ACRT(d|d) + selection bias; the causal ACRT(d|d) is NOT
 # identified by parallel trends alone (truth20$B$acrt_overall vs acrt_overall_pt_pop).

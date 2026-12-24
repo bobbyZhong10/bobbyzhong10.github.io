@@ -9,7 +9,8 @@
 #   two_step_naive  two-step efficient GMM, weight S(theta^(1))^-1, conventional SE (D'WD)^-1 / n
 #   windmeijer      the same estimate, Windmeijer (2005) corrected SE (windmeijer_vcov)
 #   iterated        iterated GMM (Hansen, Heaton and Yaron 1996), conventional SE
-#   cue             continuously updated GMM (Hansen, Heaton and Yaron 1996), conventional SE
+#   cue             continuously updated GMM (Hansen, Heaton and Yaron 1996), conventional SE; BFGS from two starting
+#                   values, the two-step estimate and the lowest point of a grid over the plane (cue_grid_start)
 # Also for the sample: OLS (biased by the discretionary promotions), the two-step J test, the AGS (2017)
 # sensitivity Lambda-hat = -(D'WD)^-1 D'W of theta-hat to each moment, and the S statistic over a grid of
 # theta (concentrated moments g_conc, intercept partialled out, 10 degrees of freedom; for figure 3).
@@ -39,7 +40,7 @@ fit_all <- function(dl) {
   f2 <- gmm_fit(g_iv, c(0, 0), dl, "two_step", W1 = W1)
   wv <- windmeijer_vcov(g_iv, f2$theta1, f2$theta, dl, W1)
   fi <- gmm_fit(g_iv, f2$theta1, dl, "iterated", W1 = W1)
-  fc <- gmm_fit(g_iv, f2$theta1, dl, "cue", W1 = W1)
+  fc <- gmm_fit(g_iv, f2$theta1, dl, "cue", W1 = W1, cue_start = cue_grid_start(dl))
   fid <- gmm_min(g_iv, f2$theta1, dl, diag(r))
   V_id <- gmm_sandwich(fid$D, diag(r), moment_var(g_iv(fid$theta, dl)), n)
   V1 <- attr(wv, "V1")

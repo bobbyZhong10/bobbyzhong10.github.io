@@ -9,7 +9,9 @@
 #   B4   short probit on X (attenuated coefficient, APE), the long probit with a_i (infeasible),
 #        the LPM slope
 # APE standard errors: delta method plus the sampling variance of the X_i (avg_effect_inference in
-# bin_fns.R), so that the intervals are for the population APE.
+# bin_fns.R), so that the intervals are for the population APE. The naive probit of B3 is misspecified (Z shifts D,
+# so the error given (X, D) is not normal): the standard error of its APE also has twice the covariance of the two
+# parts (argument infl), with the model-based variance of the coefficients, as in the other fits of this file.
 # Reads helix_B2.rds, helix_B3.rds, helix_B4.rds, truth12.rds.
 # ------------------------------------------------------------------
 local({
@@ -67,7 +69,8 @@ d3 <- readRDS("helix_B3.rds")
 Xe <- cbind("(Intercept)" = 1, X = d3$X)
 Xn <- cbind(Xe, D = d3$D)
 mn <- binary_mle(d3$Y, Xn, "probit")
-naive_inf <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, mn$vcov_model)
+infl_n <- mn$scores %*% mn$vcov_model                        # contribution of each firm to the coefficients
+naive_inf <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, mn$vcov_model, infl = infl_n)
 naive <- list(coef = setNames(mn$coef, colnames(Xn)), se = setNames(sqrt(diag(mn$vcov_model)), colnames(Xn)),
               ape = naive_inf$est, ape_se = naive_inf$se, ape_ci = naive_inf$ci)
 fs <- lm(D ~ X + Z, data = d3)

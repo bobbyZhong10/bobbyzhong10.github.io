@@ -7,7 +7,7 @@
 #   05_figures.R      ../../assets/fig/fig_09_*.svg
 #   06_summary.R      numbers.json, sessionInfo.txt
 #   tests/run_tests.R test_fns, test_dgp, test_conclusions, test_numbers_fresh
-# Usage: Rscript 00_run_all.R (from any directory). About 3 minutes on the author's machine
+# Usage: Rscript 00_run_all.R (from any directory). About 7 minutes on the author's machine
 # (03_gmm_mc.R takes most of it).
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------

@@ -40,7 +40,8 @@
 # firm-clustered sampling variance of the individual effects (se^2 = se_cond^2 + se_sample^2), the pattern of
 # avg_effect_inference in the cross-section blocks. ape_*_se_cond is the conditional part alone. The pooled logit is
 # misspecified (alpha_i depends on X), so its score does not have mean zero given X: the standard error of its APE
-# also has twice the covariance of the two parts (argument infl of avg_effect_inference).
+# also has twice the covariance of the two parts (argument infl of avg_effect_inference). So does the standard error of
+# the CRE probit APE (cre_probit in bin_fns.R): the errors of B5 are logistic, so the probit is misspecified as well.
 # Reads helix_B5.rds, truth12.rds.
 # ------------------------------------------------------------------
 local({

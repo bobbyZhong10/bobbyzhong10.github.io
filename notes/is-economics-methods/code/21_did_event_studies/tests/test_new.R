@@ -127,6 +127,20 @@ for (o in out) {
   }
 }
 
+# the displayed SD sets are the exact ones: the direct minimisation reproduces both bounds at every
+# displayed M, and a displayed set contains 0 exactly when M is at or above the breakdown value
+for (nm in c("e6", "e12")) {
+  x <- h[[nm]][h[[nm]]$method == "SD", ]
+  for (i in seq_len(nrow(x))) {
+    r <- sd_direct(x$M[i], h$meta$targets[[nm]])
+    stopifnot(abs(r$lb - x$lb[i]) < 1e-8, abs(r$ub - x$ub[i]) < 1e-8,
+              has0(x$lb[i], x$ub[i]) == (x$M[i] >= h$breakdown_fine[[nm]]$SD))
+  }
+  # the package sets stored for comparison: bounds within 0.002 of the exact ones
+  p <- h$sd_package[h$sd_package$target == nm, ]
+  stopifnot(identical(p$M, x$M), all(abs(p$lb - x$lb) < 0.002), all(abs(p$ub - x$ub) < 0.002))
+}
+
 # HonestDiD gives the same SD half-length at the breakdown up to its numerical error
 for (nm in c("e6", "e12")) {
   s <- h$breakdown_set[h$breakdown_set$target == nm & h$breakdown_set$method == "SD", ]
