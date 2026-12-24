@@ -264,25 +264,27 @@
     <p>A model that fits well is not the same as a model you can trust. However pretty the in-sample fit, it only says the model has enough degrees of freedom to hug the data in hand; it says nothing about how the model holds up on new data (see Chapter 02, section 2.8, for the related discussion). This section breaks validation into three escalating layers of operation, then discusses one approach unique to platform data and a &ldquo;what to do when validation fails&rdquo; diagnostic tree, and finally gives two operational recipes for bringing experimental variation into estimation.</p>
 
     <h3>Three layers of validation</h3>
-    <p><strong>Layer one, in-sample grouped fit.</strong> Do not fixate on the overall goodness of fit; line up predicted shares against observed shares cell by cell across subgroups. Walk through it with the video-subscription setup: simulate 6000 choice scenarios from the true parameters (monthly fee, ad minutes, and content rating all carry variation), estimate a correctly specified logit by MLE, and compare each option's average predicted share against its observed share. <span class="demo-badge">illustrative data</span></p>
+    <p><strong>Layer one, in-sample grouped fit.</strong> Do not fixate on the overall goodness of fit; line up predicted shares against observed shares cell by cell across subgroups. Walk through it with the video-subscription setup: simulate 6000 choice scenarios from the true parameters (the worked example of layer three gives the design) and estimate two logits by MLE, one correctly specified and one that leaves out the content rating and keeps the constant $\text{ASC}_C$. The last two rows of the table split the scenarios into a high-rating group and a low-rating group by whether the rating of C is above its baseline value of 4.7, and the parentheses give predicted minus observed before rounding, in percentage points. <span class="demo-badge">illustrative data</span></p>
     <div class="table-scroll">
     <table>
       <thead>
-        <tr><th>Subgroup</th><th>Observed share</th><th>Model-predicted share</th><th>Difference (predicted − observed)</th></tr>
+        <tr><th>Option</th><th>Observed share</th><th>Predicted (correct model)</th><th>Predicted (rating left out)</th></tr>
       </thead>
       <tbody>
-        <tr><td>Platform A</td><td>23.02%</td><td>23.10%</td><td>+0.08 pp</td></tr>
-        <tr><td>Platform B</td><td>19.72%</td><td>19.58%</td><td>−0.14 pp</td></tr>
-        <tr><td>Platform C</td><td>5.50%</td><td>5.50%</td><td>0.00 pp</td></tr>
-        <tr><td>Not subscribing (outside)</td><td>51.77%</td><td>51.82%</td><td>+0.05 pp</td></tr>
+        <tr><td>Platform A</td><td>25.00%</td><td>24.63% (−0.37)</td><td>20.08% (−4.92)</td></tr>
+        <tr><td>Platform B</td><td>19.10%</td><td>19.55% (+0.45)</td><td>21.36% (+2.26)</td></tr>
+        <tr><td>Platform C</td><td>5.12%</td><td>5.12% (0.00)</td><td>5.12% (0.00)</td></tr>
+        <tr><td>Not subscribing (outside)</td><td>50.78%</td><td>50.70% (−0.08)</td><td>53.45% (+2.67)</td></tr>
+        <tr><td>C, high-rating group</td><td>6.64%</td><td>6.20% (−0.43)</td><td>5.11% (−1.53)</td></tr>
+        <tr><td>C, low-rating group</td><td>3.67%</td><td>4.08% (+0.41)</td><td>5.13% (+1.45)</td></tr>
       </tbody>
     </table>
     </div>
-    <p>A correctly specified model hugs every subgroup to within 0.14 percentage points. The converse does not hold: <strong>a good fit does not let you conclude the model is right</strong>, especially when you are only watching the totals. The counterexample below makes the point in full.</p>
-    <p>Hand the same data to a misspecified model that leaves out content rating. It shows no crack at all in the totals: platform C's overall share still lands near 5.5%, matching the observed value almost exactly. But slice the scenarios by content rating and the problem appears at once. In the scenarios where C's rating is higher, the actual share choosing C is 6.58% while the model gives only 5.52%, underpredicting by 1.06 percentage points; in the scenarios where C's rating is lower, the actual share is only 4.40% while the model reports 5.48%, overpredicting by 1.08 percentage points. <span class="demo-badge">illustrative data</span> The root cause is that the misspecified model never wrote content rating into utility, so it cannot tell high-rating scenarios from low-rating ones, and its average prediction is almost the same in the two groups. The two directional biases, one positive and one negative, cancel exactly in the total, dressing up a long-misspecified model as a perfect fit.</p>
+    <p>The correctly specified model misses the four options by at most 0.45 percentage points and the two groups by 0.43 and 0.41, and all of these gaps are only sampling error: over the 200 samples of layer three, the gap in the high-rating group averages −0.01, with a standard deviation of 0.29. The converse does not hold: <strong>a good fit does not let you conclude the model is right</strong>, especially when you are only watching the totals.</p>
+    <p>The model that leaves out the content rating is the counterexample. The total share of C matches exactly, but only because the first-order condition of maximum likelihood forces an exact match for any option with a constant (Section 3.7). Split the scenarios by rating and the error appears at once: the model underpredicts the high-rating group by 1.53 percentage points and overpredicts the low-rating group by 1.45. The root cause is that the misspecified model never wrote content rating into utility, so it cannot tell high-rating scenarios from low-rating ones, its average prediction is almost the same in the two groups, and the two directional biases cancel exactly in the total. A and B have no constant, so their total shares miss as well; the missing utility from content is absorbed by the other coefficients, and $\hat\beta_{\text{price}}$ shrinks to −0.034 (true value −0.10) and $\hat\beta_{\text{ad}}$ to 0.001 (true value −0.05). <span class="demo-badge">illustrative data</span></p>
     <div class="intuition-box">
       <div class="box-title">Intuition: an aggregate fit provides cover for a wrong model</div>
-      Picture a class where half the students score too high and half score too low, yet the average lands &ldquo;right on target.&rdquo; Look only at the average and you will never discover that both ends went wrong. The aggregate share is that average: it adds the overpredicted scenarios and the underpredicted ones together, positives and negatives cancel, and so even a wildly misspecified model can produce a total curve that matches the observed one exactly. What grouped fit does is nothing more than sort the students into score bands and look again, letting the systematic biases the average had covered up reveal themselves. So in validating a model, what carries information is never &ldquo;are the totals right&rdquo; but &ldquo;which kind of scenario starts to miss.&rdquo;
+      Picture a class where half the students score too high and half score too low, yet the average lands &ldquo;right on target.&rdquo; Look only at the average and you will never discover that both ends went wrong. For an option with a constant, the aggregate share is that average: it adds the overpredicted scenarios and the underpredicted ones together, positives and negatives cancel, and so even a wildly misspecified model can produce a total curve that matches the observed one exactly. When every platform has a constant, only the groups reveal the error. What grouped fit does is nothing more than sort the students into score bands and look again, letting the systematic biases the average had covered up reveal themselves. So in validating a model, a matching total for an option with a constant carries no information; what carries information is &ldquo;which kind of scenario starts to miss.&rdquo;
     </div>
 
     <p><strong>Layer two, out-of-sample holdout.</strong> Hold back part of the data during estimation, then have the model predict it afterward. How exactly you split depends on which kind of extrapolation you want to test:</p>
@@ -304,38 +306,38 @@
       <div class="worked-title">Worked example: parameter recovery for the video-subscription logit <span class="demo-badge">illustrative data</span></div>
 
       <div class="worked-step">Setup</div>
-      <p>The true parameters are $\beta_{\text{price}}=-0.10$, $\beta_{\text{ad}}=-0.05$, $\beta_{\text{content}}=0.80$, $\text{ASC}_C=0.30$. Generate $N=6000$ choice scenarios; in each scenario the three platforms' monthly fee, ad minutes, and content rating carry a normal perturbation on top of their baseline values (to produce the variation needed to identify the slopes), and the outside option's utility is fixed at 0. Each individual adds an i.i.d. Type I extreme-value shock to every option and then chooses the option with the highest utility.</p>
+      <p>The true parameters are $\beta_{\text{price}}=-0.10$, $\beta_{\text{ad}}=-0.05$, $\beta_{\text{content}}=0.80$, $\text{ASC}_C=0.30$. Generate $N=6000$ choice scenarios; in each scenario the three platforms' monthly fee, ad minutes, and content rating carry independent normal perturbations on top of their baseline values (Section 3.3), with standard deviations of 6 yuan, 6 minutes, and 0.35 rating points (to produce the variation needed to identify the slopes), and the outside option's utility is fixed at 0. Each individual adds an i.i.d. Type I extreme-value shock to every option and then chooses the option with the highest utility. The random seed is (20261223, 122).</p>
 
       <div class="worked-step">A single estimation</div>
-      <p>Run MLE on the simulated data, with standard errors from the inverse of the numerical Hessian. All four parameters land within one standard error of their true values:</p>
+      <p>Run MLE on the sample of layer one, with standard errors from the inverse of the Hessian of the negative log-likelihood. All four estimates are less than 1.4 standard errors from their true values:</p>
       <div class="table-scroll">
       <table>
         <thead><tr><th>Parameter</th><th>True value</th><th>Estimate</th><th>Standard error</th></tr></thead>
         <tbody>
-          <tr><td>$\beta_{\text{price}}$</td><td>−0.100</td><td>−0.0969</td><td>0.0036</td></tr>
-          <tr><td>$\beta_{\text{ad}}$</td><td>−0.050</td><td>−0.0491</td><td>0.0031</td></tr>
-          <tr><td>$\beta_{\text{content}}$</td><td>0.800</td><td>0.7703</td><td>0.0311</td></tr>
-          <tr><td>$\text{ASC}_C$</td><td>0.300</td><td>0.2767</td><td>0.0778</td></tr>
+          <tr><td>$\beta_{\text{price}}$</td><td>−0.100</td><td>−0.1001</td><td>0.0036</td></tr>
+          <tr><td>$\beta_{\text{ad}}$</td><td>−0.050</td><td>−0.0541</td><td>0.0030</td></tr>
+          <tr><td>$\beta_{\text{content}}$</td><td>0.800</td><td>0.8369</td><td>0.0308</td></tr>
+          <tr><td>$\text{ASC}_C$</td><td>0.300</td><td>0.2226</td><td>0.0789</td></tr>
         </tbody>
       </table>
       </div>
 
       <div class="worked-step">200 repetitions</div>
-      <p>The bias in a single estimation may be nothing but sampling fluctuation. Repeat the whole procedure 200 times and examine whether the mean of the estimates equals the true value and whether the 95% confidence interval's coverage is near 95%:</p>
+      <p>The bias in a single estimation may be nothing but sampling fluctuation. Repeat the whole procedure on 200 new samples and examine whether the mean of the estimates equals the true value, whether their standard deviation is close to the average standard error, and whether the 95% confidence interval's coverage is near 95%:</p>
       <div class="table-scroll">
       <table>
-        <thead><tr><th>Parameter</th><th>True value</th><th>Mean over 200</th><th>Bias</th><th>95% coverage</th></tr></thead>
+        <thead><tr><th>Parameter</th><th>True value</th><th>Mean over 200</th><th>Bias</th><th>Std. dev.</th><th>Average s.e.</th><th>95% coverage</th></tr></thead>
         <tbody>
-          <tr><td>$\beta_{\text{price}}$</td><td>−0.100</td><td>−0.0998</td><td>+0.0002</td><td>96.0%</td></tr>
-          <tr><td>$\beta_{\text{ad}}$</td><td>−0.050</td><td>−0.0501</td><td>−0.0001</td><td>95.0%</td></tr>
-          <tr><td>$\beta_{\text{content}}$</td><td>0.800</td><td>0.7990</td><td>−0.0010</td><td>94.5%</td></tr>
-          <tr><td>$\text{ASC}_C$</td><td>0.300</td><td>0.2957</td><td>−0.0043</td><td>94.0%</td></tr>
+          <tr><td>$\beta_{\text{price}}$</td><td>−0.100</td><td>−0.1001</td><td>−0.0001</td><td>0.0033</td><td>0.0036</td><td>96.0%</td></tr>
+          <tr><td>$\beta_{\text{ad}}$</td><td>−0.050</td><td>−0.0503</td><td>−0.0003</td><td>0.0031</td><td>0.0030</td><td>95.0%</td></tr>
+          <tr><td>$\beta_{\text{content}}$</td><td>0.800</td><td>0.8030</td><td>+0.0030</td><td>0.0281</td><td>0.0309</td><td>96.5%</td></tr>
+          <tr><td>$\text{ASC}_C$</td><td>0.300</td><td>0.2993</td><td>−0.0007</td><td>0.0704</td><td>0.0770</td><td>96.0%</td></tr>
         </tbody>
       </table>
       </div>
 
       <div class="worked-step">Reading it off</div>
-      <p>The Monte Carlo bias of all four parameters stays within 0.005, and coverage falls between 94% and 96%: under this one DGP, sample size, and number of repetitions, no obvious finite-sample bias or interval-coverage error shows up. This is not a proof of strict unbiasedness. If coverage systematically departs from 95%, check the standard-error formula, the optimization tolerance, the boundary parameters, and the model specification together; if the mean systematically departs from the true value, distinguish among finite-sample bias, weak identification, simulation error, and a coding error rather than pinning the cause on any one of them directly.</p>
+      <p>The Monte Carlo bias of all four parameters stays within 0.003, the standard deviation differs from the average standard error by at most 9%, and coverage falls between 95.0% and 96.5% (the simulation standard errors of the last two are about 5% and 1.5 percentage points): under this one DGP, sample size, and number of repetitions, no obvious finite-sample bias, standard-error mistake, or interval-coverage error shows up. This is not a proof of strict unbiasedness. If coverage systematically departs from 95%, check the standard-error formula, the optimization tolerance, the boundary parameters, and the model specification together; if the mean systematically departs from the true value, distinguish among finite-sample bias, weak identification, simulation error, and a coding error rather than pinning the cause on any one of them directly.</p>
     </div>
 
     <h3>Platform data: using historical A/B tests as a holdout</h3>
@@ -735,7 +737,7 @@ model.summary()</code></pre>
     <ul>
       <li><strong>Possible causes</strong>: a positive price coefficient (endogeneity untreated or a scale error); inconsistent price units (yuan mixed with thousands of yuan); miscoded shares.</li>
       <li><strong>Checks</strong>: the price coefficient's sign must be negative; verify the price units; confirm that shares lie between 0 and 1 and are of a reasonable magnitude; hand-compute one case with the formula $\eta_{jj}=\beta_{\text{price}}p_j(1-P_j)$ as a cross-check.</li>
-      <li><strong>Fixes</strong>: treat price endogeneity with credible exogenous price variation or IV/BLP, and re-estimate after unifying the price units. A reasonable elasticity magnitude depends on the market definition, the time unit, product durability, the outside option, and the object of study; there is no universal acceptable band of −1 to −5, and it should be checked jointly against evidence from comparable markets, the implications of profit maximization, and supply-side markups. In the illustration, $\eta_{AA}=-2.33$ and $\eta_{CC}=-4.28$ serve only to recheck this book's worked examples. <span class="demo-badge">illustrative data</span></li>
+      <li><strong>Fixes</strong>: treat price endogeneity with credible exogenous price variation or IV/BLP, and re-estimate after unifying the price units. A reasonable elasticity magnitude depends on the market definition, the time unit, product durability, the outside option, and the object of study; there is no universal acceptable band of −1 to −5, and it should be checked jointly against evidence from comparable markets, the implications of profit maximization, and supply-side markups. In the illustration, $\eta_{AA}=-2.33$ (Section 3.4) and $\eta_{CC}=-4.28$ (Section 3.6) serve only to recheck this book's worked examples. <span class="demo-badge">illustrative data</span></li>
     </ul>
 
     <h3>Symptom 4: predicted shares differ widely from actual</h3>

@@ -127,7 +127,7 @@
       Compare it with the true value $P_A = 0.218$ from high-precision numerical integration: with only two points, it is already remarkably close. This is not luck: the two points sit symmetrically on either side of the mean, so the near-linear variation with the coefficient cancels between the plus and minus sides, leaving only a higher-order residual, the very trick that antithetic sampling in Section 5.3 relies on when the integrand is roughly monotone. Had we truly drawn two points at random, the error would have been far larger, and just how large that error is is exactly what we quantify carefully next.</p>
 
       <div class="worked-step">Step 4: The mixing distribution raises platform C's share</div>
-      <p>One more detail is worth pausing on. Ordinary logit (pinning $\beta$ at the mean $-0.1$) gives platform C a share of only $4.8\%$, whereas the mixed logit's true value is $8.3\%$, nearly double. The root cause is that the integrand is convex in $\beta$: $\mathbb{E}[L_C(\beta)] \neq L_C(\mathbb{E}[\beta])$. Platform C, with the highest monthly fee, gets almost no takers among price-sensitive users but captures a sizable share among the few insensitive ones, and once averaged it comes out higher than the number "plug in the mean" produces. This Jensen-style inequality is not making its last appearance; it returns in a different guise in Section 5.4.<span class="demo-badge">illustrative data</span></p>
+      <p>One more detail is worth pausing on. Ordinary logit (pinning $\beta$ at the mean $-0.1$) gives platform C a share of only $4.8\%$, whereas the mixed logit's true value is $8.3\%$, nearly double. The root cause is that the integrand is convex in $\beta$ over almost the whole distribution: $\mathbb{E}[L_C(\beta)] \neq L_C(\mathbb{E}[\beta])$. Platform C, with the highest monthly fee, gets almost no takers among price-sensitive users but captures a sizable share among the few insensitive ones, and once averaged it comes out higher than the number "plug in the mean" produces. This Jensen-style inequality is not making its last appearance; it returns in a different guise in Section 5.4.<span class="demo-badge">illustrative data</span></p>
     </div>
 
     <p>Generalize this hand computation into a formula. For any option, the simulated probability is nothing but the average of the closed-form logit over $R$ draws:</p>
@@ -144,7 +144,7 @@
       </div>
     </div>
 
-    <p>This estimator has a reassuring property: it is <strong>unbiased</strong> for the probability itself, $\mathbb{E}[\hat P_{nj}] = P_{nj}$, for the simple reason that it is nothing more than a sample average of the integrand. Its variance falls as $1/R$ and its standard deviation narrows as $1/\sqrt{R}$. How fast this convergence is, the table below shows with 500 independent replications: each row fixes an $R$, repeatedly draws $R$ pseudo-random draws to compute one $\hat P_A$ each time, and reports the mean and standard deviation of that batch of estimates.<span class="demo-badge">illustrative data</span></p>
+    <p>This estimator has a reassuring property: it is <strong>unbiased</strong> for the probability itself, $\mathbb{E}[\hat P_{nj}] = P_{nj}$, for the simple reason that it is nothing more than a sample average of the integrand. Its variance falls as $1/R$ and its standard deviation narrows as $1/\sqrt{R}$. How fast this convergence is, the table below shows with 500 independent replications: each row fixes an $R$, repeatedly draws $R$ pseudo-random draws to compute one $\hat P_A$ each time, and reports the mean and standard deviation of that batch of estimates. In NumPy, the standard normal draws $z$ behind one row are <code>default_rng([20261223, R]).standard_normal((500, R))</code>, and each price coefficient is $-0.1+0.05z$.<span class="demo-badge">illustrative data</span></p>
 
     <div class="table-scroll">
     <table>
@@ -152,15 +152,15 @@
         <tr><th>Number of draws $R$</th><th>Mean of $\hat P_A$</th><th>SD of $\hat P_A$</th><th>SD reduction vs. previous row</th></tr>
       </thead>
       <tbody>
-        <tr><td>10</td><td>0.2195</td><td>0.0366</td><td>—</td></tr>
-        <tr><td>100</td><td>0.2173</td><td>0.0116</td><td>about 3.2×</td></tr>
-        <tr><td>1000</td><td>0.2180</td><td>0.0039</td><td>about 3.0×</td></tr>
-        <tr><td>10000</td><td>0.2179</td><td>0.0012</td><td>about 3.2×</td></tr>
+        <tr><td>10</td><td>0.2150</td><td>0.0371</td><td>—</td></tr>
+        <tr><td>100</td><td>0.2175</td><td>0.0121</td><td>about 3.1×</td></tr>
+        <tr><td>1000</td><td>0.2181</td><td>0.00377</td><td>about 3.2×</td></tr>
+        <tr><td>10000</td><td>0.2180</td><td>0.00113</td><td>about 3.3×</td></tr>
       </tbody>
     </table>
     </div>
 
-    <p>Read the table: the mean hugs the true value $0.218$ throughout, confirming unbiasedness; the standard deviation, meanwhile, shrinks by about $\sqrt{10}\approx 3.16$ every time $R$ grows tenfold, in line with the theory. This also reminds us that simulation error is by no means a decimal you can wave away. At $R=10$, the standard deviation of a single estimate is as high as $0.037$, roughly $17\%$ of the true value $0.218$; to press this relative fluctuation down to around $1\%$ takes three thousand points, and down to $0.5\%$ takes ten thousand or more (the row with $R=10000$ and standard deviation $0.0012$). Buying one more stable decimal place with ten thousand points or more is a steep price, and the Halton sequence of Section 5.3 exists precisely to reach the same accuracy with far fewer points.</p>
+    <p>Read the table: the mean stays close to the true value $0.2180$ in every row, as unbiasedness implies, and even the largest gap, about $0.003$ at $R=10$, is less than twice the simulation standard error of that mean, $0.0371/\sqrt{500}\approx 0.0017$; the standard deviation, meanwhile, shrinks by a factor of about $\sqrt{10}\approx 3.16$ every time $R$ grows tenfold, in line with the theory. The factors in the last column differ slightly from $3.16$ because, with 500 replications, each standard deviation itself carries a relative standard error of about $3\%$. The table is also a reminder that simulation error is by no means a decimal you can wave away. At $R=10$, the standard deviation of a single estimate is as high as $0.037$, roughly $17\%$ of the true value $0.218$; to press this relative fluctuation down to around $1\%$ takes three thousand points, and down to $0.5\%$ takes ten thousand or more (the row with $R=10000$ and standard deviation $0.00113$). Buying one more stable decimal place with ten thousand points or more is a steep price, and the Halton sequence of Section 5.3 exists precisely to reach the same accuracy with far fewer points.</p>
 
     <div class="intuition-box">
       <div class="box-title">Intuition: outsourcing the integral to a panel of "representatives"</div>
@@ -484,7 +484,7 @@
       <circle cx="632.0" cy="308.1" r="3" style="fill:var(--fig-1)"></circle>
       <circle cx="380.0" cy="222.1" r="3" style="fill:var(--fig-1)"></circle>
     </svg>
-    <div class="figcaption"><span class="fig-label">Figure 5.1</span>The same 64 points covering the unit square. Pseudo-random (left) clumps at random and leaves large voids, oversampling in some places while missing others, which pushes up the integration variance; Halton (right) fills the emptiest spots layer by layer according to a deterministic rule, covering the square evenly, and so reaches the same accuracy with about an order of magnitude fewer points.</div>
+    <div class="figcaption"><span class="fig-label">Figure 5.1</span>The same number of points, 64, covering the unit square. Pseudo-random (left) clumps at random and leaves large voids, oversampling in some places while missing others, which pushes up the integration variance; Halton (right) fills the emptiest spots layer by layer according to a deterministic rule, covering the square evenly, and so reaches the same accuracy with about an order of magnitude fewer points.</div>
     </div>
 
     <h3>Correlation in High Dimensions and Scrambling</h3>
@@ -493,7 +493,7 @@
 
     <h3>Practical Advice and Two More Variance-Reduction Devices</h3>
 
-    <p>For mixed logit, 500 to 1000 Halton draws are usually enough to start, more as the dimension of the random coefficients grows, and do not forget to <strong>report the robustness of the results to the number of draws</strong>: double $R$ and the point estimates and standard errors should barely move, for once they move, $R$ is not yet enough. Beyond this there are two variance-reduction devices that buy a lot for a little. One is <strong>antithetic sampling</strong>: for every $\varepsilon$ drawn, pair it with its negative $-\varepsilon$ (or take $1-U$ on the inverse CDF) and use them together; when the integrand is roughly monotone, the plus and minus errors cancel, and the effective sample size can double or even triple, and the two $\pm$-symmetric points deliberately chosen in the hand computation of Section 5.1 are the plainest form of this trick. The other is <strong>systematic sampling</strong>: take $u_r = (r-1+u)/R$ (where $u\sim\text{Uniform}(0,1)$ is a common random offset) to lay out $[0,1]$ at equal spacing, then apply the inverse-CDF transform, replacing random ups and downs with tidy coverage; it is exactly that random offset that keeps it unbiased for the integral and still able to estimate the simulation variance by replication, and remove it and you fall back to a deterministic quadrature grid.</p>
+    <p>For mixed logit, 500 to 1000 Halton draws are usually enough to start, more as the dimension of the random coefficients grows, and do not forget to <strong>report the robustness of the results to the number of draws</strong>: double $R$ and the point estimates and standard errors should barely move, for once they move, $R$ is not yet enough. Beyond this there are two variance-reduction devices that buy a lot for a little. One is <strong>antithetic sampling</strong>: for every $\varepsilon$ drawn, pair it with its negative $-\varepsilon$ (or take $1-U$ on the inverse CDF) and use them together; when the integrand is roughly monotone, the plus and minus errors largely cancel, and the same number of evaluations gives a smaller variance. The errors cancel completely only if the integrand changes by equal and opposite amounts at $\varepsilon$ and $-\varepsilon$. In the streaming example, at the same number of evaluations, antithetic pairs reduce the variance of the simulated probability by a factor of about 46 for platform A and about 11 for platform B, but by a factor of only about 2.5 for platform C, whose choice probability is convex in the price coefficient over almost the whole distribution and rises much more on one side of the mean than it falls on the other (the factors are computed by numerical integration).<span class="demo-badge">illustrative data</span> The two $\pm$-symmetric points deliberately chosen in the hand computation of Section 5.1 are the plainest form of antithetic sampling. The other device is <strong>systematic sampling</strong>: take $u_r = (r-1+u)/R$ (where $u\sim\text{Uniform}(0,1)$ is a common random offset) to lay out $[0,1]$ at equal spacing, then apply the inverse-CDF transform, replacing random ups and downs with tidy coverage; it is exactly that random offset that keeps it unbiased for the integral and still able to estimate the simulation variance by replication, and remove it and you fall back to a deterministic quadrature grid.</p>
 
     <div class="takeaway-box">
       <div class="box-title">Bottom Line</div>
@@ -539,38 +539,38 @@
       </div>
     </div>
 
-    <p>The formula alone is not enough; let us measure this bias concretely with the streaming example. The true value for platform A is $\ln P_A = -1.5234$. For each $R$, repeatedly simulate $\hat P_A$ and take its log, and see just how far its average departs from the true value.<span class="demo-badge">illustrative data</span></p>
+    <p>The formula alone is not enough; let us measure this bias concretely with the streaming example. The true value for platform A is $\ln P_A = -1.52343$. For each $R$, the table below gives the average of $\ln\hat P_A$ over all possible sets of $R$ independent pseudo-random draws, and the distance between the average and the true value. The average is obtained by numerical integration, so the table contains no simulation error: for a positive random variable $X$, $\mathbb{E}[\ln X]=\int_0^\infty\big(e^{-t}-\mathbb{E}[e^{-tX}]\big)\,dt/t$, and with independent draws $\mathbb{E}[e^{-t\hat P_A}]$ is the $R$-th power of the one-dimensional integral $\mathbb{E}_r[e^{-tL_A(\beta_r)/R}]$.<span class="demo-badge">illustrative data</span></p>
 
     <div class="table-scroll">
     <table>
       <thead>
-        <tr><th>Number of draws $R$</th><th>$\mathbb{E}[\ln \hat P_A]$</th><th>Bias (relative to $\ln P_A=-1.5234$)</th></tr>
+        <tr><th>Number of draws $R$</th><th>$\mathbb{E}[\ln \hat P_A]$</th><th>Bias (relative to $\ln P_A=-1.52343$)</th></tr>
       </thead>
       <tbody>
-        <tr><td>5</td><td>-1.554</td><td>-0.031</td></tr>
-        <tr><td>25</td><td>-1.5288</td><td>-0.005</td></tr>
-        <tr><td>100</td><td>-1.5248</td><td>-0.001</td></tr>
-        <tr><td>1000</td><td>-1.5236</td><td>-0.0002</td></tr>
+        <tr><td>5</td><td>-1.55530</td><td>-0.03187</td></tr>
+        <tr><td>25</td><td>-1.52929</td><td>-0.00586</td></tr>
+        <tr><td>100</td><td>-1.52487</td><td>-0.00144</td></tr>
+        <tr><td>1000</td><td>-1.52357</td><td>-0.00014</td></tr>
       </tbody>
     </table>
     </div>
 
-    <p>The bias in the table is negative throughout and shrinks roughly as $1/R$: from $R=5$ to $R=25$ (a fivefold increase), the bias drops from $-0.031$ to $-0.005$ (about a sixfold shrink); by $R=1000$ only about two ten-thousandths remain, safe to ignore in practice.</p>
+    <p>The bias in the table is negative throughout and shrinks roughly as $1/R$: from $R=5$ to $R=25$ (a fivefold increase), the bias drops from $-0.0319$ to $-0.0059$ (a factor of about 5.4), and from $R=100$ to $R=1000$ the bias shrinks about tenfold; by $R=1000$ only about 1.4 ten-thousandths remain, safe to ignore in practice. The first factor exceeds 5 because the formula above keeps only the leading $1/R$ term: at $R=5$ the formula gives $-0.0287$, smaller in absolute value than the actual $-0.0319$, while at $R=100$ and $R=1000$ the formula and the table agree in every printed digit.</p>
 
     <div class="figure">
     <svg viewBox="0 0 700 340" role="img" aria-label="The MSL log-likelihood bias decays as 1/R with the number of draws R; on log-log axes the four points fall approximately on a line of slope negative one">
       <line class="gr dash" x1="76" y1="52.0" x2="660" y2="52.0"></line><text x="68" y="56.0" text-anchor="end" class="mut lbl-s">0.1</text><line class="gr dash" x1="76" y1="128.0" x2="660" y2="128.0"></line><text x="68" y="132.0" text-anchor="end" class="mut lbl-s">0.01</text><line class="gr dash" x1="76" y1="204.0" x2="660" y2="204.0"></line><text x="68" y="208.0" text-anchor="end" class="mut lbl-s">0.001</text><line class="gr dash" x1="76" y1="280.0" x2="660" y2="280.0"></line><text x="68" y="284.0" text-anchor="end" class="mut lbl-s">0.0001</text>
       <line class="ax" x1="76" y1="284" x2="660" y2="284"></line>
       <line class="ax" x1="76" y1="46" x2="76" y2="284"></line>
-      <polyline points="76.0,75.5 660.0,280.7" style="fill:none;stroke:var(--fig-2);stroke-width:1.6;stroke-dasharray:5 4"></polyline>
-      <polyline points="119.0,90.7 270.2,150.9 400.4,204.0 616.7,257.1" style="fill:none;stroke:var(--fig-1);stroke-width:2"></polyline>
-      <circle cx="119.0" cy="90.7" r="3.5" style="fill:var(--fig-1)"></circle><circle cx="270.2" cy="150.9" r="3.5" style="fill:var(--fig-1)"></circle><circle cx="400.4" cy="204.0" r="3.5" style="fill:var(--fig-1)"></circle><circle cx="616.7" cy="257.1" r="3.5" style="fill:var(--fig-1)"></circle>
+      <polyline points="76.0,74.6 660.0,279.8" style="fill:none;stroke:var(--fig-2);stroke-width:1.6;stroke-dasharray:5 4"></polyline>
+      <polyline points="119.0,89.7 270.2,145.7 400.4,191.9 616.7,268.0" style="fill:none;stroke:var(--fig-1);stroke-width:2"></polyline>
+      <circle cx="119.0" cy="89.7" r="3.5" style="fill:var(--fig-1)"></circle><circle cx="270.2" cy="145.7" r="3.5" style="fill:var(--fig-1)"></circle><circle cx="400.4" cy="191.9" r="3.5" style="fill:var(--fig-1)"></circle><circle cx="616.7" cy="268.0" r="3.5" style="fill:var(--fig-1)"></circle>
       <text x="119.0" y="300" text-anchor="middle" class="mut lbl-s">5</text><text x="270.2" y="300" text-anchor="middle" class="mut lbl-s">25</text><text x="400.4" y="300" text-anchor="middle" class="mut lbl-s">100</text><text x="616.7" y="300" text-anchor="middle" class="mut lbl-s">1000</text>
       <text x="368" y="324" text-anchor="middle" class="mut lbl-s">Number of draws R (log axis)</text>
       <text x="20" y="165" text-anchor="middle" transform="rotate(-90 20 165)" class="mut lbl-s">Absolute bias (log axis)</text>
       <text x="300" y="96" class="lbl-s" style="fill:var(--fig-2);font-weight:700">Reference: slope −1 (∝ 1/R)</text>
     </svg>
-    <div class="figcaption"><span class="fig-label">Figure 5.2</span>The MSL log-likelihood bias decays with the number of draws R (<span class="demo-badge">illustrative data</span>, matching the bias table in Section 5.4). On log-log axes the four points fall approximately on a line of slope −1, the very mark of a bias that shrinks as 1/R: from R=5 to R=1000 the bias drops from about 0.031 to about 0.0002. The bias is always negative (Jensen's inequality) and depends only on R, not on the sample size N, so as N grows R must grow with it, or this bias will sooner or later overtake the ever-shrinking sampling fluctuation.</div>
+    <div class="figcaption"><span class="fig-label">Figure 5.2</span>The MSL log-likelihood bias decays with the number of draws R (<span class="demo-badge">illustrative data</span>, matching the bias table in Section 5.4). On log-log axes the four points fall approximately on a line of slope −1, the very mark of a bias that shrinks as 1/R: from R=5 to R=1000 the bias drops from about 0.032 to about 0.00014. The bias is always negative (Jensen's inequality) and depends only on R, not on the sample size N, so as N grows R must grow with it, or this bias will sooner or later overtake the ever-shrinking sampling fluctuation.</div>
     </div>
 
     <p>This $1/R$ shrink rate is exactly what determines the conditions under which MSL can be trusted. Common sense says that a large enough sample $N$ should make the estimate accurate enough. But the simulation bias has a counterintuitive temperament: it depends only on $R$ and has nothing to do with $N$. The larger the sample, the smaller the estimator's own sampling fluctuation, narrowing as $1/\sqrt{N}$, and the finer the signal you want to discern; the simulation bias, meanwhile, does not budge, clinging to the order of $1/R$. If you keep piling on a large $N$ while letting $R$ stand still, this otherwise negligible bias will sooner or later overtake the ever-shrinking sampling fluctuation and, turning guest into host, become the main source of estimation error. To keep it quietly in a secondary role, $R$ must grow together with $N$, and grow faster than $\sqrt{N}$. $R \gtrsim \sqrt{N}$ is only a floor, not a target: in practice, start with a few hundred to a few thousand Halton draws, use doubling robustness to confirm the estimate has landed in a stable region, and switching to Halton draws can press the required $R$ down further still.</p>
@@ -590,7 +590,7 @@
 
     <p>More worth guarding against than "biased" is that this bias is especially hard to catch. When the draws are too few, a single run converges all the same, the log-likelihood, gradient, and standard errors all look normal, not one red light comes on, yet the result is wrong. This bias is written into no single output, and staring at the screen you will never find it. The way to see the bias is to raise $R$, re-estimate the whole thing, and see whether the result moved. Changing the draws at the same $R$ shows only the simulation noise, because the Jensen bias pushes in the same direction whichever set is drawn.</p>
 
-    <p>The following demonstration is built to catch the kind of estimate that "shows no fault on the surface." Take the same simulated data (true values $\mu=-0.1$, $\sigma=0.05$) to estimate the mean and standard deviation of the price-coefficient distribution, comparing $R=5$ with $R=1000$. For each $R$, re-estimate once on 20 different sets of pseudo-random draws (each set shared by all individuals, as in the code of Section 5.8), and see how widely the estimates scatter across these seeds.<span class="demo-badge">illustrative data</span></p>
+    <p>The following demonstration is built to catch the kind of estimate that "shows no fault on the surface." Take the same simulated data (true values $\mu=-0.1$, $\sigma=0.05$) to estimate the mean and standard deviation of the price-coefficient distribution, comparing $R=5$ with $R=1000$. For each $R$, re-estimate once on 20 different sets of pseudo-random draws (each set shared by all individuals, as in the code of Section 5.8, and generated in NumPy by <code>default_rng(s).standard_normal(R)</code> with seeds $s=1000,\dots,1019$), and see how widely the estimates scatter across these seeds.<span class="demo-badge">illustrative data</span></p>
 
     <div class="table-scroll">
     <table>
@@ -837,7 +837,7 @@ for R in [5, 100, 1000]:
     </table>
     </div>
 
-    <p>At $R=5$, $\hat\mu=-0.117$, clearly too large in absolute value (equivalent to overstating price sensitivity by about $17\%$), but once $R$ is raised past 100 it settles firmly at $\hat\mu\approx-0.097$ and $\hat\sigma\approx0.044$. The small remaining gap from the true values $-0.1$ and $0.05$ is the sampling error inherent in this $N=3000$ sample, not simulation bias, and piling on more $R$ will not erase it. This code uses deterministic Halton draws, so even at $R=5$ it is far steadier than the pseudo-random version of Section 5.4, which is exactly where Halton's value lies.</p>
+    <p>At $R=5$, $\hat\mu=-0.117$, clearly too large in absolute value (equivalent to overstating price sensitivity by about $17\%$), but once $R$ is raised past 100 it settles firmly at $\hat\mu\approx-0.097$ and $\hat\sigma\approx0.044$. The small remaining gap from the true values $-0.1$ and $0.05$ is the sampling error inherent in this $N=3000$ sample, not simulation bias, and piling on more $R$ will not erase it. This code uses deterministic Halton draws. Even at $R=5$, Halton draws give far steadier estimates than the pseudo-random draws of Section 5.4: moving the five Halton points by 20 different random offsets (the randomization of Section 5.3, with offsets <code>default_rng(s).random()</code> for the 20 seeds of Section 5.4) and re-estimating each time gives a standard deviation of $0.014$ for $\hat\mu$ and $0.008$ for $\hat\sigma$, against $0.032$ and $0.025$ for the 20 pseudo-random sets. The steadiness of the estimates at a small $R$ is exactly where the value of Halton draws lies.</p>
 
     <div class="info-box">
       <div class="box-title">Quick reference for draw options in off-the-shelf software</div>
@@ -865,7 +865,7 @@ for R in [5, 100, 1000]:
         </tr>
         <tr>
           <td>"Running the optimizer and contraction mapping at the default tolerance is fine"</td>
-          <td>A too-loose tolerance yields a wrong solution that looks converged, and elasticities can differ several-fold</td>
+          <td>A too-loose tolerance yields a wrong solution that looks converged, and the elasticities can be far off: in a simulated example of Dubé, Fox &amp; Su (2012, Table I, p. 2244; see Section 6.5), an inner tolerance of $10^{-4}$ with an outer tolerance of $10^{-2}$ lets 54% of the runs report convergence, yet the mean own-price elasticity is $-7.49$ against a true $-5.68$</td>
           <td>Tighten the tolerance and run a sensitivity test, recording the tolerance used (Section 5.7)</td>
         </tr>
         <tr>
@@ -896,6 +896,7 @@ for R in [5, 100, 1000]:
     <ul>
       <li>Train, K. E. (2009). <em>Discrete choice methods with simulation</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511805271">https://doi.org/10.1017/CBO9780511805271</a> (Chapter 8 on numerical maximization, Chapter 9 on drawing from densities, Chapter 10 on simulation-assisted estimation, and Chapter 5 on probit involving the GHK simulator)</li>
       <li>Train, K. E. (2000). <em>Halton sequences for mixed logit</em> [Working paper]. Department of Economics, University of California, Berkeley. https://escholarship.org/uc/item/6zs694tp (the practical foundation for using Halton draws in mixed logit)</li>
+      <li>Dubé, J.-P., Fox, J. T., &amp; Su, C.-L. (2012). Improving the numerical performance of static and dynamic aggregate discrete choice random coefficients demand estimation. <em>Econometrica</em>, <em>80</em>(5), 2231–2267. <a href="https://doi.org/10.3982/ECTA8585">https://doi.org/10.3982/ECTA8585</a> (the simulated example of a loose tolerance in Section 5.9)</li>
     </ul>
 
     <h4>Theoretical foundations of simulation estimation</h4>

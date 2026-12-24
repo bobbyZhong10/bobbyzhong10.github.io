@@ -222,7 +222,7 @@
         <tr><td>Direct effect of IAP on app revenue</td><td>Equivalent to a <strong>28%</strong> price cut</td><td>Demand-side equivalent price change</td></tr>
         <tr><td>Direct effect of in-app advertising on app revenue</td><td>Equivalent to an <strong>8%</strong> price increase</td><td>Demand-side equivalent price change</td></tr>
         <tr><td>Revenue-maximizing pricing</td><td>A <strong>50% discount</strong> on paid apps</td><td>The discount that maximizes developer revenue</td></tr>
-        <tr><td>Price sensitivity across platforms</td><td>Google Play's price coefficient is about <strong>7 times</strong> Apple's (−0.807 vs −0.115)</td><td>Comparison of the two stores' mean coefficients</td></tr>
+        <tr><td>Price sensitivity across platforms</td><td>Google Play's price coefficient is about <strong>6 to 7 times</strong> Apple's (−0.807 vs −0.115 with the BLP-type instruments, −0.779 vs −0.126 with the Hausman-type)</td><td>Comparison of the two stores' mean coefficients</td></tr>
         <tr><td>Consumer welfare</td><td>Mobile apps deliver about <strong>33.6 billion dollars</strong> of consumer surplus to US consumers each year</td><td>United States, annual, consumer surplus</td></tr>
       </tbody>
     </table>
@@ -232,7 +232,7 @@
 
     <div class="info-box">
       <div class="box-title">Four traps when you cite this paper</div>
-      <p style="margin-bottom:0">First, it is not standard BLP, nor a simple MNL, but random coefficients on top of a two-level nested logit, with a supply side, estimated by GMM; that nesting structure is exactly what sets it apart from textbook BLP. Second, the widely circulated average own-price elasticities "about −2 for Apple, about −3.7 for Google Play" come from an exercise adapted from this paper in a microeconomics textbook and <strong>do not appear in the original at all</strong>; the sign is right, but the numbers cannot be verified from the available paper or appendix and should not be cited as findings of the study. Third, the basis of the 33.6 billion dollars is United States, annual, consumer surplus, not a global figure, not a monthly figure, and certainly not developer revenue. Fourth, in-app advertising is equivalent to an 8% price increase, not an 8% drop in revenue.</p>
+      <p style="margin-bottom:0">First, it is not standard BLP, nor a simple MNL, but random coefficients on top of a two-level nested logit, with a supply side, estimated by GMM; that nesting structure is exactly what sets it apart from textbook BLP. Second, the average own-price elasticities "about −2 for Apple, about −3.7 for Google Play" are implied by a microeconomics textbook exercise adapted from this paper (the exercise was seen for this chapter only as relayed on answer websites). <strong>The two numbers were not found in the abstract or the Online Appendix</strong>, and the main text of the article was not checked for this chapter. Their sign agrees with the price coefficients in the appendix, but verify the two numbers in the article itself before citing them as findings of the study. Third, the basis of the 33.6 billion dollars is United States, annual, consumer surplus, not a global figure, not a monthly figure, and certainly not developer revenue. Fourth, in-app advertising is equivalent to an 8% price increase, not an 8% drop in revenue.</p>
     </div>
 
     <div class="takeaway-box">
@@ -570,7 +570,7 @@
     <!-- ============================================ -->
     <h2 id="two-sided">11.6 Two-Sided Markets and Network Effects</h2>
 
-    <p>From this section on, four topics take the baton from the close readings, discussing the model specification and common traps for several classes of problem in platform research. Real papers are cited only qualitatively here, and where concrete numbers are needed a reproducible illustrative example is provided instead, tagged with the illustrative-data badge. The first topic is two-sided markets. Its core difficulty is much like "which came first, the chicken or the egg": buyers will come in only once they see sellers massed, and sellers will set up shop only once they see buyers in droves, the two sides each a precondition for the other, and neither able to move first on its own.</p>
+    <p>From this section on, four topics take the baton from the close readings, discussing the model specification and common traps for several classes of problem in platform research. Real papers are cited mostly qualitatively here, and where concrete numbers are needed a reproducible illustrative example is provided instead, tagged with the illustrative-data badge. The first topic is two-sided markets. Its core difficulty is much like "which came first, the chicken or the egg": buyers will come in only once they see sellers massed, and sellers will set up shop only once they see buyers in droves, the two sides each a precondition for the other, and neither able to move first on its own.</p>
 
     <div class="info-box">
       <div class="box-title">Background you'll need: two-sided markets and the reflection problem</div>
@@ -832,7 +832,7 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
     <details>
       <summary>Going deeper: how this confidence interval is drawn</summary>
       <div class="detail-content">
-        <p>The idea of the parametric bootstrap is to let the parameters jitter according to their own estimation uncertainty and see how much the counterfactual conclusion jitters with them. Here we impose illustrative estimation uncertainty on $\alpha$ and $\delta$: set the standard error of $\alpha$ to 0.001 and of each $\delta_j$ to 0.25, and resample 2000 times from these two distributions. For each drawn parameter set, re-solve both the baseline and the counterfactual equilibrium and compute $\Delta CS$ once more; finally take the 2.5% and 97.5% quantiles of the 2000 $\Delta CS$ values as the 95% interval.</p>
+        <p>The idea of the parametric bootstrap is to let the parameters jitter according to their own estimation uncertainty and see how much the counterfactual conclusion jitters with them. Here we impose illustrative estimation uncertainty on $\alpha$ and $\delta$: set the standard error of $\alpha$ to 0.001 and of each $\delta_j$ to 0.25, and draw 2000 parameter sets from independent normal distributions centered on the values of Section 11.8 (NumPy <code>default_rng</code>, seed 2026; each set draws $\alpha$ first, then the three $\delta_j$). For each drawn parameter set, re-solve both the baseline and the counterfactual equilibrium and compute $\Delta CS$ once more; finally take the 2.5% and 97.5% quantiles of the 2000 $\Delta CS$ values as the 95% interval.</p>
       </div>
     </details>
 
@@ -866,7 +866,7 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
     <div class="table-scroll">
     <table>
       <thead>
-        <tr><th>Common wrong claim</th><th>Why it's wrong</th><th>The fact / what to do instead</th></tr>
+        <tr><th>Common wrong or unverified claim</th><th>The problem</th><th>The fact / what to do instead</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -876,13 +876,13 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
         </tr>
         <tr>
           <td>"Ghose &amp; Han's (2014) price elasticities are −2 for Apple and −3.7 for Google"</td>
-          <td>These two numbers come from a textbook exercise adapted from this paper, not from the original</td>
-          <td>Cite only the verifiable signs and coefficients (Apple price coefficient −0.115, Google −0.807)</td>
+          <td>These two numbers are implied by a textbook exercise adapted from this paper (the exercise was seen only as relayed on answer websites); they were not found in the abstract or the Online Appendix, and the main text of the article was not checked</td>
+          <td>Cite the price coefficients in the Online Appendix (Apple −0.115, Google −0.807); verify the two elasticities in the article before citing them</td>
         </tr>
         <tr>
           <td>"Ghose &amp; Han find that a one-star rating increase drives 20% more demand, and review elasticity is +15% for free apps versus +8% for paid"</td>
-          <td>None of these specific numbers can be found in the original or the available appendix; they are sourceless fabrication</td>
-          <td>Rewrite as qualitative conclusions; never write numbers that cannot be confirmed</td>
+          <td>The source of these numbers has not been verified, and the main text of the article was not checked</td>
+          <td>Verify the numbers in the article before citing them; leave them out until they are verified</td>
         </tr>
         <tr>
           <td>"BLP (1995) ran an import-tariff/VER counterfactual"</td>
@@ -908,7 +908,7 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
 
     <p>This chapter carried the earlier chapters' methods back to the research frontier. Four close readings give four research designs you can adopt directly. Ghose and Han (2014) demonstrate how to fill invisible sales back in with a power-law conversion, capture heterogeneous preferences with a random-coefficients nested logit, and cross-check price endogeneity with two instrument sets, with the main results that IAP is equivalent to a 28% price cut, advertising to an 8% price increase, and US annual consumer surplus about 33.6 billion dollars. Ghose, Ipeirotis, and Li's two papers demonstrate how a structural model on observed data and a randomized experiment reinforce each other: the 2012 paper designs a consumer-surplus ranking, and the 2014 paper uses simultaneous equations on archival data of about 970,000 search sessions to estimate that each one-position rise in rank brings clicks +10.07% and conversion +5.63%, then validates this with a randomized experiment on a custom-built search engine, and remember that the randomization is in the 2014 paper, not the 2012 one. BLP (1995), as the methodological source, demonstrates the design of a large choice set, aggregate data, endogenous price, and heterogeneous preferences that is isomorphic to digital markets, with all models elastic and an average markup of about 24%, while the VER counterfactual is in the 1999 sister paper. Jameei Osgouei et al. (2026) demonstrate how a randomized experiment can enter estimation directly: the random ordering of the Independent group pins down the position effect, which is then fixed, and the popularity effect is estimated in the group sorted by popularity; one-step estimation credits the effect of position to popularity. The four topics each set up a framework: the reflection problem and multiple equilibria in two-sided markets, the split between information and correlation in reviews, the double markup of the take rate, and the discipline of bases and intervals in welfare reporting.</p>
 
-    <p>Two disciplines run through the whole chapter. The first is a factual discipline: every number from a real paper must be traceable back to the original, and anything untraceable is rewritten as a qualitative conclusion; the several classic misattributions this chapter corrects (which paper the experiment is in, the source of the elasticity numbers, the attribution of the counterfactual, the data scale) are all forced into place by this discipline. The second is an equilibrium discipline: a platform is a mutually responsive system, so any counterfactual must re-solve the equilibrium, attach an uncertainty interval, and spell out the welfare basis. Hold to these two, and Chapter 12 will gather up the full workflow from research question to paper, model validation, and a working reference.</p>
+    <p>Two disciplines run through the whole chapter. The first is a factual discipline: every number from a real paper must be traceable back to the original, and anything untraceable is rewritten as a qualitative conclusion; the several classic misattributions this chapter corrects (which paper the experiment is in, the attribution of the counterfactual, the data scale) are all forced into place by this discipline. The second is an equilibrium discipline: a platform is a mutually responsive system, so any counterfactual must re-solve the equilibrium, attach an uncertainty interval, and spell out the welfare basis. Hold to these two, and Chapter 12 will gather up the full workflow from research question to paper, model validation, and a working reference.</p>
 
     <!-- ============================================ -->
     <h2 id="readings">Further Reading</h2>
