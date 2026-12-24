@@ -661,7 +661,7 @@
     <!-- ============================================ 6.10 -->
     <h2 id="pyblp">6.10 PyBLP in Practice</h2>
 
-    <p>The hand calculations and formulas have made the principles clear; when it comes to actual estimation, hand it to mature software. PyBLP is the de facto standard library for BLP estimation, with the contraction mapping, GMM, elasticities, and counterfactuals all packaged for you. Its methodology and best practices are in Conlon &amp; Gortmaker (2020, RAND Journal of Economics 51(4), 1108–1161). Below is a core skeleton: read in product and consumer data, define the linear and random coefficients, set up integration and optimization, and after solving, call the elasticity and counterfactual interfaces. As printed, the demographic interactions stay fixed at zero, because PyBLP holds zero entries of <code>pi</code> fixed; to estimate the interactions, give <code>pi</code> nonzero starting values, for example <code>np.full((3, 2), 0.1)</code>.</p>
+    <p>The hand calculations and formulas have made the principles clear; when it comes to actual estimation, hand it to mature software. PyBLP is the de facto standard library for BLP estimation, with the contraction mapping, GMM, elasticities, and counterfactuals all packaged for you. Its methodology and best practices are in Conlon &amp; Gortmaker (2020, RAND Journal of Economics 51(4), 1108–1161). Below is a core skeleton: read in product and consumer data, define the linear and random coefficients, set up integration and optimization, and after solving, call the elasticity and counterfactual interfaces.</p>
 
     <pre><code>import pyblp
 import numpy as np
@@ -670,11 +670,13 @@ import pandas as pd
 pyblp.options.verbose = False
 product_data = pd.read_csv("products.csv")   # market_ids, product_ids, firm_ids,
                                              # shares, prices, x1, x2, and instruments named demand_instruments0, demand_instruments1, ...
-agent_data   = pd.read_csv("agents.csv")     # market_ids, income, age... (demographics; at least 1,000 rows per market, matching the integration size below)
+                                             # (at least 7: the model has 9 parameters, and PyBLP adds only x1 and x2 to the instruments)
+agent_data   = pd.read_csv("agents.csv")     # market_ids, income, age... (demographics; at least 1,000 rows per market in random order: PyBLP uses only the first 1,000, the integration size below)
+                                             # put income and age on a scale of about 1; their distributions must differ across markets to identify pi
 
 # 1. Linear part X1 (with absorbed market fixed effects) and random-coefficient part X2
 X1 = pyblp.Formulation("0 + prices + x1 + x2", absorb="C(market_ids)")
-X2 = pyblp.Formulation("1 + prices + x1")            # these coefficients carry random coefficients
+X2 = pyblp.Formulation("0 + prices + x1")            # these coefficients carry random coefficients; no constant, because the absorbed market effects leave its sigma and pi almost unidentified
 agent_formulation = pyblp.Formulation("0 + income + age")
 integration = pyblp.Integration("halton", size=1000, specification_options={"seed": 0})  # numerical integration: draw over consumers
 
@@ -690,10 +692,10 @@ problem = pyblp.Problem(
 iteration   = pyblp.Iteration("squarem", {"atol": 1e-14})
 optimization = pyblp.Optimization("bfgs", {"gtol": 1e-6})
 
-# 3. Solve (two-step GMM): give starting points for the random-coefficient std dev sigma, and set the demographic interaction pi
+# 3. Solve (two-step GMM): give starting points for the random-coefficient std dev sigma and the demographic interactions pi
 results = problem.solve(
-    sigma=np.diag([0.5, 0.5, 0.3]),          # starting random-coefficient std devs for intercept, price, x1
-    pi=np.zeros((3, 2)),                      # random coefficients × (income, age); PyBLP holds zero entries fixed at zero, so these interactions are not estimated
+    sigma=np.diag([0.5, 0.3]),               # starting random-coefficient std devs for price, x1
+    pi=np.full((2, 2), 0.1),                 # starting values for random coefficients × (income, age); an entry that starts at zero stays fixed at zero, which switches that interaction off
     iteration=iteration,
     optimization=optimization,
     method="2s",
@@ -703,7 +705,7 @@ print(results)
 # 4. Elasticities, markups, marginal costs, counterfactuals
 elasticities = results.compute_elasticities()          # own- and cross-price elasticities
 diversion    = results.compute_diversion_ratios()      # where substitution goes
-markups      = results.compute_markups()               # backed out from the supply-side FOC
+markups      = results.compute_markups()               # (p - mc) / p, backed out from the supply-side FOC
 costs        = results.compute_costs()
 new_prices   = product_data["prices"].values * 1.10    # counterfactual of a 10% across-the-board price increase
 cf_shares    = results.compute_shares(prices=new_prices)</code></pre>
@@ -714,7 +716,7 @@ cf_shares    = results.compute_shares(prices=new_prices)</code></pre>
         <li><strong>absorb fixed effects</strong>: using <code>absorb</code> to soak up fixed effects speeds things up and also folds the unobserved quality at the corresponding level into the intercept. To absorb Nevo's kind of product- or brand-level $\xi_j$, use brand or product fixed effects; market fixed effects instead absorb the common term at the market level, and the two are at different levels.</li>
         <li><strong>inner tolerance $10^{-14}$</strong>: <code>Iteration("squarem", {"atol": 1e-14})</code>, which is also the default in PyBLP 1.3.0 and the tolerance that Conlon &amp; Gortmaker (2020, p. 1134) recommend; do not loosen the tolerance to save time.</li>
         <li><strong>numerical integration must be accurate enough</strong>: with only a few random coefficients, prefer a quadrature product rule; with more of them, prefer sparse grids or scrambled Halton draws (Conlon &amp; Gortmaker 2020, p. 1138). If pure Monte Carlo is used, be sure to draw enough points, fix the random seed, and reuse the same draws throughout the entire outer search, otherwise simulation error seeps into $\theta_2$ and muddies identification.</li>
-        <li><strong>multiple starting points</strong>: nonlinear GMM can have multiple local optima, so re-estimate from several different sigma starting points and check whether they converge to the same place. Conlon &amp; Gortmaker (2020) find multiple local optima to be rare in well-identified problems (p. 1108) and still recommend the check (p. 1143).</li>
+        <li><strong>multiple starting points</strong>: nonlinear GMM can have multiple local optima, so re-estimate from several different starting points for sigma and pi and check whether they converge to the same place. Conlon &amp; Gortmaker (2020) find multiple local optima to be rare in well-identified problems (p. 1108) and still recommend the check (p. 1143).</li>
         <li><strong>sigma boundary check</strong>: if some $\sigma$ shrinks to 0 or takes an excessively large value, it usually means that dimension is underidentified, and you should return to Section 6.7 to diagnose rather than force a report.</li>
         <li><strong>two-step optimal instruments</strong>: first estimate one round with basic instruments, then use <code>compute_optimal_instruments()</code> to generate approximately optimal instruments and re-estimate, improving the identification and efficiency of $\theta_2$.</li>
         <li><strong>zero shares</strong>: a share of 0 for a product in a market makes $\ln(0)$ undefined, so you need to merge markets, adjust the definition, or switch to a specification that can handle zero shares.</li>
