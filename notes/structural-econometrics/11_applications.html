@@ -146,7 +146,7 @@
     <!-- ============================================ -->
     <h2 id="ghose-han">11.2 Close Reading 1: Demand in the App Store (Ghose &amp; Han 2014)</h2>
 
-    <p>Put yourself in the researcher's shoes for a hard problem. You want to estimate demand for mobile apps, and the first thing you need, naturally, is sales. But from its opening day the App Store has kept its lips sealed, never publishing the download count of any single app, and all you can look up is the leaderboard rank that shifts day to day. Sales are the lifeblood of demand estimation, and sales are precisely what you do not have. This is the bind that opens Ghose and Han's (2014) study of mobile-application demand in <em>Management Science</em>. It has since become a template for demand estimation in digital markets, precisely because it handles all three of the previous section's structural difficulties cleanly, not one left out.</p>
+    <p>Put yourself in the researcher's shoes for a hard problem. You want to estimate demand for mobile apps, and the first thing you need, naturally, is sales. But from its opening day the App Store has kept its lips sealed, never publishing the download count of any single app, and all you can look up is the leaderboard rank that shifts day to day. Sales are the lifeblood of demand estimation, and sales are precisely what you do not have. This is the bind that opens Ghose and Han's (2014) study of mobile-application demand in <em>Management Science</em>. It has since become a template for demand estimation in digital markets, precisely because it handles the first two of the previous section's structural difficulties cleanly and models the pricing of developers on the supply side.</p>
 
     <div class="info-box">
       <div class="box-title">Background you'll need: recovering sales and nested logit</div>
@@ -157,7 +157,7 @@
 
     <h3>Engineering around unobserved sales</h3>
 
-    <p>The objects of study are the US Apple App Store and Google Play. The two systems are mutually incompatible: an Android user will not go download an app just because it ranks high on the iOS charts, and on that basis the authors treat the two stores as <strong>two independent markets</strong> and estimate them separately. The real hurdle was flagged above: the App Store publishes only the daily leaderboard rank and keeps download counts under wraps, yet demand estimation cannot do without sales.</p>
+    <p>The objects of study are the US Apple App Store and Google Play. The two systems are mutually incompatible: an Android user will not go download an app just because it ranks high on the iOS charts, and on that basis the authors treat the two stores as <strong>two independent markets</strong>. The main model pools the data of the two stores: a market is one store on one day, and a platform dummy marks the store. Estimating each store separately is a robustness check (Section 5.2.1 of the article). The real hurdle was flagged above: the App Store publishes only the daily leaderboard rank and keeps download counts under wraps, yet demand estimation cannot do without sales.</p>
 
     <p>The authors' way through is to build a ruler first, one that translates rank into sales. Rank and sales are not linearly related: the number-one app's downloads leave number ten far behind, and the further down the chart you go, the smaller the gap in sales between one place and the next. This "steep at the head, flat in the tail" shape is best captured by a power law. Concretely, they partnered with a large third-party app store to obtain paired rank-and-download data on 4,977 apps over 46 weeks and fit a Pareto power law.</p>
 
@@ -179,17 +179,17 @@
 
     <h3>The model: two-level nested random-coefficients demand plus a supply side</h3>
 
-    <p>The demand side is a BLP-style aggregate model, except that the error structure does not take the ordinary Type I extreme-value form but is built as a <strong>two-level nested logit</strong>: the first level splits free versus paid, the second splits app category (games, entertainment, social, multimedia, utilities, education, with lifestyle as the base category). The price coefficient is a random coefficient and also interacts with demographics (price × age, price × gender, both signed so that older and male users are less sensitive). The supply side is modeled alongside: marginal cost is recovered from the first-order condition, and the cost shocks then enter the GMM moment conditions.</p>
+    <p>The demand side is a BLP-style aggregate model, except that the error structure does not take the ordinary Type I extreme-value form but is built as a <strong>two-level nested logit</strong>: the first level splits free versus paid, the second splits the seven app categories (games, entertainment, social, multimedia, utilities, education, lifestyle). The article counts the apps inside a category as a further level and therefore speaks of a three-level nested logit (p. 1475). The price coefficient is a random coefficient and also interacts with demographics (price × age, price × gender, both signed so that older and male users are less sensitive). The supply side is modeled alongside: marginal cost is recovered from the first-order condition, and the cost shocks then enter the GMM moment conditions.</p>
 
     <div class="formula-box">
       <div class="formula-title">Ghose &amp; Han's demand specification (schematic)</div>
-      <div class="formula-math">$$U_{ij} = \underbrace{x_j \beta_i + \alpha_i\, p_j + \xi_j}_{\text{mean util }\delta_j + \text{ random coef.}} \; + \; \underbrace{\zeta_{i,\text{free/paid}} + \zeta_{i,\text{category}} + (1-\rho)\,\varepsilon_{ij}}_{\text{two-level nested error}}$$</div>
+      <div class="formula-math">$$U_{ij} = \underbrace{x_j \beta_i + \alpha_i\, p_j + \xi_j}_{\text{mean util }\delta_j + \text{ random coef.}} \; + \; \underbrace{\zeta_{i,\text{free/paid}} + \lambda_1\,\zeta_{i,\text{category}} + \lambda_1\lambda_2\,\varepsilon_{ij}}_{\text{two-level nested error}}$$</div>
       <div class="formula-explain">
         <table>
           <tr><td class="var-observed">$x_j,\ p_j$</td><td>App attributes and price (including IAP, in-app advertising, file size, review count, etc.)</td></tr>
           <tr><td class="var-estimated">$\alpha_i,\ \beta_i$</td><td>Consumer-varying price and attribute coefficients (random coefficients plus demographic interactions); $\alpha_i$ has a negative mean</td></tr>
           <tr><td class="var-researcher">$\xi_j$</td><td>Unobserved app quality (brand, hidden features, etc.)</td></tr>
-          <tr><td class="var-estimated">$\rho$</td><td>Nesting parameter, which in this box's formula corresponds to Chapter 04's $1-\lambda_k$; one estimated per level (Apple store about $\rho_1=0.252,\ \rho_2=0.329$), merged into a single $\rho$ in the schematic formula</td></tr>
+          <tr><td class="var-estimated">$\lambda_1,\ \lambda_2$</td><td>Nesting parameters of the two levels, between 0 and 1 and read like Chapter 04's $\lambda_k$: the closer to 0, the stronger the correlation within a nest. The main model estimates $\lambda_1=0.236$ and $\lambda_2=0.310$ (Table 2, p. 1480), so preferences are strongly correlated within a group</td></tr>
         </table>
       </div>
     </div>
@@ -202,14 +202,14 @@
 
     <ul>
       <li><strong>BLP-type instruments (sums of other apps' attributes in the same market).</strong> The intuition runs like this: how high an app can price depends on how crowded the competition around it is. The more rivals nearby and the more alike they are, the less it can hold a high price. So rivals' attributes push the app's own price around while staying unrelated to the app's own $\xi_j$.</li>
-      <li><strong>Hausman-type instruments (the prices of comparable apps in other markets).</strong> The intuition runs like this: when costs common across markets rise, development, servers, platform rules, the prices of comparable apps everywhere rise together; meanwhile users' idiosyncratic preferences for a given app are independent across markets. So a price elsewhere can move the local price without touching the app's own demand shock.</li>
+      <li><strong>Hausman-type instruments (prices of the same developer in the other store: the price of the same app and the average price of its same-category apps).</strong> The intuition runs like this: apps that one developer builds in one category share development and maintenance costs, so when these costs rise, the prices in both stores rise together; meanwhile the authors assume that, once developers and consumer demographics are controlled for, users' preferences for a given app are independent across the two stores. So a price in the other store can move the price in this store without touching the app's own demand shock.</li>
     </ul>
 
-    <p><strong>③ When does identification fail?</strong> If these two instrument sets are secretly correlated with the app's own $\xi_j$ as well, identification collapses. Imagine a round of quality upgrades sweeping the whole industry at once: rivals' attributes and out-of-market prices all move with it, the instruments are contaminated by $\xi$, and $\alpha$ is biased all the same. The two instrument sets give fairly close price coefficients (the Apple store's mean price coefficient is <span class="var-estimated">$-0.115$</span> and $-0.126$ respectively, Google Play's is $-0.807$ and $-0.779$), which shows the result is insensitive to the choice between them, and that is useful robustness information; but it cannot prove the exclusion restriction holds, because both instrument sets may be contaminated by the same industry-wide demand shock. Instrument relevance, the exclusion restriction, and the possible channel of common failure still have to be defended separately.</p>
+    <p><strong>③ When does identification fail?</strong> If these two instrument sets are secretly correlated with the app's own $\xi_j$ as well, identification collapses. Imagine a round of quality upgrades sweeping the whole industry at once: rivals' attributes and the prices in the other store all move with it, the instruments are contaminated by $\xi$, and $\alpha$ is biased all the same. The two instrument sets give fairly close mean price coefficients (<span class="var-estimated">$-0.215$</span> and $-0.225$ respectively in the main model, Table 2 of the article; with each store estimated separately, $-0.115$ and $-0.126$ for the Apple store and $-0.807$ and $-0.779$ for Google Play, Tables A.1 and A.2 of the Online Appendix), which shows the result is insensitive to the choice between them, and that is useful robustness information; but it cannot prove the exclusion restriction holds, because both instrument sets may be contaminated by the same industry-wide demand shock. Instrument relevance, the exclusion restriction, and the possible channel of common failure still have to be defended separately.</p>
 
     <h3>The verified results</h3>
 
-    <p>Every number in the table below can be checked line by line in the paper's abstract or the authors' public Online Appendix; none is invented.</p>
+    <p>Every number in the table below comes from the article or the authors' public Online Appendix, at the place given in the last column.</p>
 
     <div class="table-scroll">
     <table>
@@ -217,27 +217,27 @@
         <tr><th>Finding</th><th>Number</th><th>Basis</th></tr>
       </thead>
       <tbody>
-        <tr><td>In-app purchase (IAP) on demand</td><td>Significantly raises it (Apple store mean coefficient +0.506)</td><td>Sign plus coefficient</td></tr>
-        <tr><td>In-app advertising on demand</td><td>Significantly lowers it (Apple store mean coefficient −0.810)</td><td>Sign plus coefficient</td></tr>
-        <tr><td>Direct effect of IAP on app revenue</td><td>Equivalent to a <strong>28%</strong> price cut</td><td>Demand-side equivalent price change</td></tr>
-        <tr><td>Direct effect of in-app advertising on app revenue</td><td>Equivalent to an <strong>8%</strong> price increase</td><td>Demand-side equivalent price change</td></tr>
-        <tr><td>Revenue-maximizing pricing</td><td>A <strong>50% discount</strong> on paid apps</td><td>The discount that maximizes developer revenue</td></tr>
-        <tr><td>Price sensitivity across platforms</td><td>Google Play's price coefficient is about <strong>6 to 7 times</strong> Apple's (−0.807 vs −0.115 with the BLP-type instruments, −0.779 vs −0.126 with the Hausman-type)</td><td>Comparison of the two stores' mean coefficients</td></tr>
-        <tr><td>Consumer welfare</td><td>Mobile apps deliver about <strong>33.6 billion dollars</strong> of consumer surplus to US consumers each year</td><td>United States, annual, consumer surplus</td></tr>
+        <tr><td>In-app purchase (IAP) on demand</td><td>Significantly raises it (mean coefficient +0.384 in the main model, +0.506 for the Apple store alone)</td><td>Sign plus coefficient, BLP-type instruments; Tables 2 and A.1</td></tr>
+        <tr><td>In-app advertising on demand</td><td>Significantly lowers it (mean coefficient −0.128 in the main model, −0.810 for the Apple store alone)</td><td>Sign plus coefficient, BLP-type instruments; Tables 2 and A.1</td></tr>
+        <tr><td>Direct effect of IAP on app revenue</td><td>Equivalent to a <strong>28%</strong> price cut</td><td>Demand-side equivalent price change; Section 5.3.1</td></tr>
+        <tr><td>Direct effect of in-app advertising on app revenue</td><td>Equivalent to an <strong>8%</strong> price increase</td><td>Demand-side equivalent price change; Section 5.3.1</td></tr>
+        <tr><td>Revenue-maximizing pricing</td><td>A <strong>50% discount</strong> on paid apps</td><td>The discount that maximizes developers' revenue from app sales; Section 5.3.2</td></tr>
+        <tr><td>Price sensitivity across platforms</td><td>The expected own-price elasticity is <strong>−3.731</strong> on Google Play and <strong>−1.973</strong> on the Apple App Store; Google Play's price coefficient is about <strong>6 to 7 times</strong> Apple's (−0.807 vs −0.115 with the BLP-type instruments, −0.779 vs −0.126 with the Hausman-type)</td><td>The two stores estimated separately; Section 5.2.1, Tables A.1 and A.2</td></tr>
+        <tr><td>Consumer welfare</td><td>Mobile apps deliver about <strong>33.6 billion dollars</strong> of consumer surplus to US consumers each year</td><td>United States, annual, consumer surplus; Section 5.4</td></tr>
       </tbody>
     </table>
     </div>
 
-    <p>Methodologically, three things here are worth learning. First, unobservable sales can be filled back in with a conversion rule calibrated on separate data. Second, estimating two incompatible platforms separately lets platform competition land on a cross-platform comparison of preference parameters and elasticities, rather than being forced into a shared choice set. Third, the counterfactuals answer how to choose pricing and business model, say whether to use IAP or advertising and how deep to discount. Within that, calling in-app advertising "equivalent to an 8% price increase" is especially deft: it renders a non-price attribute into a price equivalent that consumers can feel, far more legible than a dry statement of how much advertising lowers demand.</p>
+    <p>Methodologically, three things here are worth learning. First, unobservable sales can be filled back in with a conversion rule calibrated on separate data. Second, treating two incompatible platforms as separate markets, and estimating each one separately as a check, lets platform competition land on a cross-platform comparison of preference parameters and elasticities, rather than being forced into a shared choice set. Third, the counterfactuals answer how to choose pricing and business model, say whether to use IAP or advertising and how deep to discount. Within that, expressing in-app advertising as the equivalent of an 8% price increase is especially deft: it renders a non-price attribute into a price equivalent that consumers can feel, far more legible than a dry statement of how much advertising lowers demand.</p>
 
     <div class="info-box">
       <div class="box-title">Four traps when you cite this paper</div>
-      <p style="margin-bottom:0">First, it is not standard BLP, nor a simple MNL, but random coefficients on top of a two-level nested logit, with a supply side, estimated by GMM; that nesting structure is exactly what sets it apart from textbook BLP. Second, the average own-price elasticities "about −2 for Apple, about −3.7 for Google Play" are implied by a microeconomics textbook exercise adapted from this paper (the exercise was seen for this chapter only as relayed on answer websites). <strong>The two numbers were not found in the abstract or the Online Appendix</strong>, and the main text of the article was not checked for this chapter. Their sign agrees with the price coefficients in the appendix, but verify the two numbers in the article itself before citing them as findings of the study. Third, the basis of the 33.6 billion dollars is United States, annual, consumer surplus, not a global figure, not a monthly figure, and certainly not developer revenue. Fourth, in-app advertising is equivalent to an 8% price increase, not an 8% drop in revenue.</p>
+      <p style="margin-bottom:0">First, it is not standard BLP, nor a simple MNL, but random coefficients on top of a two-level nested logit, with a supply side, estimated by GMM; that nesting structure is exactly what sets it apart from textbook BLP. Second, the expected own-price elasticities are <strong>−3.731 for Google Play and −1.973 for the Apple App Store</strong>; the article reports them with the robustness check that estimates each store separately (Section 5.2.1, p. 1482), not with the main model. The article also reports that a 10% price discount raises app demand by 7% on Google Play and by 3% on the Apple App Store (Section 5.1, p. 1480, with the results of the main model; Figure 5, p. 1484, as a counterfactual that cuts the price of one app at a time). The article does not relate the size of these responses to the two elasticities, so do not convert one set of figures into the other, and say which figure you are citing. Third, the basis of the 33.6 billion dollars is United States, annual, consumer surplus, not a global figure, not a monthly figure, and certainly not developer revenue; the authors scale it up from 11.2 billion dollars over the four-month sample period (Section 5.4, p. 1485). Fourth, in-app advertising is equivalent to an 8% price increase, not an 8% drop in revenue. The 28% and the 8% stand in the abstract and in Section 5.3.1, as price equivalents of the direct effects of the two options. The summary that closes Section 5.3 (p. 1485) instead gives the economic benefits of the two options as equal to price discounts of 45% and 13%, and the article does not say how the two pairs of numbers relate, so give the place together with the number.</p>
     </div>
 
     <div class="takeaway-box">
       <div class="box-title">Bottom Line</div>
-      Ghose and Han (2014) is a model of demand estimation in digital markets: a power law fills back in the invisible sales, a random-coefficients nested logit captures heterogeneous preferences, two instrument sets cross-check price endogeneity, and finally IAP and advertising are rendered into price equivalents and an annual consumer surplus is computed. When you cite it, hold to the numbers that have been verified.
+      Ghose and Han (2014) is a model of demand estimation in digital markets: a power law fills back in the invisible sales, a random-coefficients nested logit captures heterogeneous preferences, two instrument sets cross-check price endogeneity, and finally IAP and advertising are rendered into price equivalents and an annual consumer surplus is computed. When you cite it, give the table or section of each number, because the main model, the robustness checks, and the counterfactuals report different ones.
     </div>
 
     <!-- ============================================ -->
@@ -876,13 +876,13 @@ p0=solve(0.20); p1=solve(0.30, p0.copy())   # baseline vs. 30% take rate</code><
         </tr>
         <tr>
           <td>"Ghose &amp; Han's (2014) price elasticities are −2 for Apple and −3.7 for Google"</td>
-          <td>These two numbers are implied by a textbook exercise adapted from this paper (the exercise was seen only as relayed on answer websites); they were not found in the abstract or the Online Appendix, and the main text of the article was not checked</td>
-          <td>Cite the price coefficients in the Online Appendix (Apple −0.115, Google −0.807); verify the two elasticities in the article before citing them</td>
+          <td>The rounding is right, but the claim leaves out the kind of elasticity and its source: they are expected own-price elasticities, reported with the separate estimation of each store, not with the main model</td>
+          <td>Expected own-price elasticities: Apple App Store −1.973, Google Play −3.731 (Section 5.2.1, p. 1482); the mean price coefficient of the main model is −0.215 (Table 2, p. 1480, BLP-type instruments)</td>
         </tr>
         <tr>
           <td>"Ghose &amp; Han find that a one-star rating increase drives 20% more demand, and review elasticity is +15% for free apps versus +8% for paid"</td>
-          <td>The source of these numbers has not been verified, and the main text of the article was not checked</td>
-          <td>Verify the numbers in the article before citing them; leave them out until they are verified</td>
+          <td>The article reports none of these numbers as an effect of ratings or reviews: it gives no percentage effect of ratings or reviews, and no separate effects for free and paid apps</td>
+          <td>What can be cited: user ratings and the number of reviews both raise demand; in the main model the coefficient is 1.935 on the user rating, 0.374 on the log number of reviews, and 0.007 on its squared term (Table 2, p. 1480, BLP-type instruments)</td>
         </tr>
         <tr>
           <td>"BLP (1995) ran an import-tariff/VER counterfactual"</td>
