@@ -105,11 +105,11 @@ The source of the bias is a hidden consequence of the demeaning step. Within dem
 :::
 
 ::: {.assumption}
-**NK.1 (the setting of Nickell 1981)** (a) DC.1 holds; (b) $\varepsilon_{it}$ is independent and identically distributed across $i$ and $t$, with mean zero and variance $\sigma_\varepsilon^2$, and independent of $\alpha_i$; (c) $|\rho| < 1$, and the initial value is drawn from the stationary distribution: $Y_{i0} - \alpha_i/(1-\rho)$ is independent of $\alpha_i$ and of later shocks, with variance $\sigma_\varepsilon^2/(1-\rho^2)$.
+**NK.1 (the setting of Nickell 1981, pp. 1418-1420)** (a) DC.1 holds; (b) $\varepsilon_{it}$ is independent and identically distributed across $i$ and $t$, with mean zero and variance $\sigma_\varepsilon^2$, and independent of $\alpha_i$; (c) $|\rho| < 1$, and the initial value is drawn from the stationary distribution: $Y_{i0} - \alpha_i/(1-\rho)$ is independent of $\alpha_i$ and of later shocks, with variance $\sigma_\varepsilon^2/(1-\rho^2)$.
 :::
 
 ::: {.theorem}
-**Theorem 2 (Nickell bias; Nickell 1981 equation (18); for the general $O(1/T)$ result, see Wooldridge 2010 equation (10.76), p. 323)** Under NK.1, with $\zeta_T = (1 - \rho^T)/(1 - \rho)$, the FE (within) estimator satisfies
+**Theorem 2 (Nickell bias; Nickell 1981 equation (18), p. 1422; for the general $O(1/T)$ result, see Wooldridge 2010 equation (10.76), p. 323)** Under NK.1, with $\zeta_T = (1 - \rho^T)/(1 - \rho)$, the FE (within) estimator satisfies
 
 $$\begin{aligned}
 &\mathrm{plim}_{N \to \infty}(\hat\rho_{FE} - \rho) \\
@@ -122,7 +122,7 @@ The bias is negative and does not vanish with $N$; as $T \to \infty$, $T \cdot \
 
 The proof sketch has four steps. Step one (DC.1): FE is the pooled OLS of the demeaned $Y_{it}$ on the demeaned $Y_{i,t-1}$ (Theorem 3 of Chapter 12), and the numerator of $\hat\rho_{FE} - \rho$ is $N^{-1}\sum_i\big(\sum_t Y_{i,t-1}\varepsilon_{it} - T\,\bar Y_{i,-1}\bar\varepsilon_i\big)$; each $Y_{i,t-1}$ depends only on earlier shocks, so the first term has expectation zero. Step two (NK.1(b) and (c)): the second term is not zero. For $j \le t - 1$, $\mathrm{Cov}(Y_{i,t-1}, \varepsilon_{ij}) = \rho^{t-1-j}\sigma_\varepsilon^2$, and otherwise it is zero; summing over $t$ and $j$ gives $\mathbb{E}[\bar Y_{i,-1}\bar\varepsilon_i] = \sigma_\varepsilon^2\big(1 - \zeta_T/T\big)/\big(T(1-\rho)\big) > 0$, so the numerator converges to $-\sigma_\varepsilon^2(1 - \zeta_T/T)/(1-\rho)$. Step three (NK.1(c) and the law of large numbers): the denominator is the sum of squares of the demeaned lag; summing the lag-$s$ stationary autocovariances $\sigma_\varepsilon^2\rho^{|s|}/(1-\rho^2)$ shows that the denominator converges to the positive number $\frac{(T-1)\sigma_\varepsilon^2}{1-\rho^2}\big[1 - \frac{2\rho}{(1-\rho)(T-1)}\big(1 - \frac{\zeta_T}{T}\big)\big]$; in the ratio $\sigma_\varepsilon^2$ cancels, leaving the expression in the theorem. Step four (expansion): as $T \to \infty$, $\zeta_T \to 1/(1-\rho)$, both brackets are $1 + O(1/T)$, and the bias equals $-(1+\rho)/T + O(T^{-2})$.
 
-The first factor of the exact expression is often singled out as the leading term of Nickell bias:
+The first factor of the exact expression is often singled out as the leading term of Nickell bias; Nickell (1981, equation (19), p. 1422) uses it as an approximation when $T$ is reasonably large:
 
 $$\mathrm{plim}_{N \to \infty}\,(\hat\rho_{FE} - \rho) \approx -\,\frac{1 + \rho}{T - 1}.$$
 
@@ -870,7 +870,7 @@ The reconciliation of this section can be summed up as follows: the FE that reco
 
 The problems in the simulation are manufactured, and in real panels they are better hidden. Below we lay out the most common failure modes and the responses to them.
 
-Nickell bias lurks in any short panel with a lagged dependent variable, and no number of merchants can help. In any setup with a lagged outcome on the right-hand side and a $T$ that is not large, the FE estimate of persistence cannot be trusted directly. There is a hidden variant. Even if what you care about is not persistence but the effect of some covariate, as long as a lagged dependent variable is included in the model to control for dynamics, the bias will seep along the correlation into that covariate's coefficient: in D3, even with feedback switched off, the promotion effect estimated by FE in the large sample of a hundred thousand merchants is only 0.466. "Adding a lagged dependent variable to control for dynamics a bit" is not a harmless move.
+Nickell bias lurks in any short panel with a lagged dependent variable, and no number of merchants can help. In any setup with a lagged outcome on the right-hand side and a $T$ that is not large, the FE estimate of persistence cannot be trusted directly. There is a hidden variant. Even if what you care about is not persistence but the effect of some covariate, as long as a lagged dependent variable is included in the model to control for dynamics, the bias will seep along the correlation into that covariate's coefficient (for exogenous covariates, see Nickell 1981, equation (26), p. 1424): in D3, even with feedback switched off, the promotion effect estimated by FE in the large sample of a hundred thousand merchants is only 0.466. "Adding a lagged dependent variable to control for dynamics a bit" is not a harmless move.
 
 When the dynamics are misspecified, the lagged instruments fail. If the error is serially correlated, say because shocks persist, $Y_{i,t-2}$ is no longer clean. $m_2$ is the gatekeeper, but its power is limited: in Arellano and Bond's own simulations, the test rejects only half the time when the autocorrelation is weak, and Chung, Kim and Park stress this point as well. The response is to make the dynamics more flexible (add one more lag) and to check whether the estimate is stable when the instruments start from more distant lags.
 
