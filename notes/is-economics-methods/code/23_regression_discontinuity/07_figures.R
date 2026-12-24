@@ -3,7 +3,7 @@
 # SVG figures of chapter 23 (ggplot2 + svglite, house style of fig_23_rdd.svg), written to
 # ../../assets/fig/:
 #   fig_23_rdd.svg       R1: binned means, local-linear fits inside the CCT bandwidth, the
-#                        jump (legacy 05_figures.R code; inputs now aster_R1.rds, res_core.rds)
+#                        jump (inputs aster_R1.rds, res_core.rds)
 #   fig_23_discrete.svg  R2: means at the 21 support points with the local-linear fits, and
 #                        the six 95% intervals for the jump with their Monte Carlo coverage
 #   fig_23_kink.svg      R3: the commission schedule and binned log GMV around the USD 1,500
@@ -46,7 +46,7 @@ save_fig <- function(p, name, width = 7.2, height = 4.6) {
 }
 
 # =====================================================================
-# FIGURE 1 -- RDD (legacy code; only the two input files changed)
+# FIGURE 1 -- RDD (R1)
 # =====================================================================
 rdd  <- readRDS(file.path(in_dir, "aster_R1.rds"))
 d    <- rdd$dat
@@ -55,13 +55,14 @@ res_core <- readRDS(file.path(in_dir, "res_core.rds"))
 tr <- readRDS(file.path(in_dir, "truth21.rds"))
 bw <- res_core$sharp$h
 
-# binned means (bin width 2 points)
-d$bin <- cut(d$score, breaks = seq(45, 100, by = 2), include.lowest = TRUE)
+# binned means (bin width 2 points; 80 is a bin edge, so no bin crosses the cutoff)
+d$bin <- cut(d$score, breaks = seq(44, 100, by = 2), right = FALSE, include.lowest = TRUE)
 binned <- d %>% group_by(bin) %>%
   summarise(x = mean(score), y = mean(y_sharp), n = n(), .groups = "drop") %>%
   mutate(side = ifelse(x >= c_cut, "above", "below"))
 
-# local-linear fits within the CCT bandwidth on each side
+# local-linear fits within the CCT bandwidth on each side (unweighted; the label prints the
+# triangular-kernel estimate of rdrobust)
 grid_below <- seq(c_cut - bw, c_cut, length.out = 50)
 grid_above <- seq(c_cut, c_cut + bw, length.out = 50)
 fitL <- lm(y_sharp ~ I(score - c_cut),
@@ -171,7 +172,7 @@ rows2 <- rbind(
   ci_df("Conventional (rdrobust)", rd2$conv$est, rd2$conv$ci, tau2, pct(cov2$cover_conv)),
   ci_df("Robust bias-corrected", rd2$robust$est, rd2$robust$ci, tau2, pct(cov2$cover_robust)),
   ci_df("Clustered by support point", rd2$crv$est, rd2$crv$ci, tau2, pct(cov2$cover_crv)),
-  ci_df(sprintf("Honest, M = %.2f (true bound)", rd2$honest$M), rd2$honest$est, rd2$honest$ci, tau2, pct(cov2$cover_honest)),
+  ci_df(sprintf("Honest, M = %.2f (valid bound)", rd2$honest$M), rd2$honest$est, rd2$honest$ci, tau2, pct(cov2$cover_honest)),
   ci_df(sprintf("Bias-aware, M = %.2f (data lower bound)", rd2$honest_lb$M), rd2$honest_lb$est, rd2$honest_lb$ci, tau2,
         paste0(pct(cov2$cover_honest_lb), "*")),
   ci_df(sprintf("Local randomization [%.1f, %.1f]", rd2$locrand$window[1], rd2$locrand$window[2]), rd2$locrand$est, rd2$locrand$ci, tau2, paste0(pct(cov2$cover_lr), "**")))

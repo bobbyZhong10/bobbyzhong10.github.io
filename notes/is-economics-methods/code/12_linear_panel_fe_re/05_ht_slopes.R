@@ -1,13 +1,16 @@
 # ------------------------------------------------------------------
 # 05_ht_slopes.R -- blocks P4, P5 and P5b.
 #   P4   Hausman-Taylor (plm, random.method = "ht", inst.method = "baltagi"; Wooldridge 2010 §11.3)
-#        against RE, FE and pooled OLS for the effect gamma of Nimbus Verified status; the same
+#        against RE, FE and pooled OLS for the effect gamma of Nimbus Certified status; the same
 #        coefficients from ht_iv() (IV on quasi-demeaned data); the unit-level first stage of W_i on
 #        Xbar_1i.
 #   P5   random slopes correlated with the within-merchant promotion variability: FE converges to the
 #        within-variance-weighted average slope beta_* (truth10 P5$fe_plim), the mean-group estimator to
 #        the average slope; tests of correlated random slopes (Wooldridge 2010 §11.7.4).
 #   P5b  random slopes correlated with the level Xbar_i only: FE covers the average slope.
+# Standard errors and intervals: classical (vcov) for ht, re, ht_beta1, ht_beta2 and re_beta2 of P4; re_cl is the
+# RE estimate with the cluster-robust one; the other rows are cluster-robust by merchant (CR0), and the
+# mean-group row uses sd / sqrt(N) of the merchant slopes.
 # Reads nimbus_P4.rds, nimbus_P5.rds, nimbus_P5b.rds, truth10.rds; writes res_p45.rds.
 # ------------------------------------------------------------------
 local({

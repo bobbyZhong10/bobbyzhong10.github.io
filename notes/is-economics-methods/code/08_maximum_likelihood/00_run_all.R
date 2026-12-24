@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 00_run_all.R -- rebuild everything for chapter 8 (maximum likelihood), then run the tests.
-#   01_dgp.R          Sorrel data (C1 to C4) and truth06.rds (incl. the C2 pseudo-true value on 2e6 draws)
+#   01_dgp.R          Sorrel data (C1 to C4) and truth06.rds (incl. the C2 pseudo-true value, by quadrature)
 #   02_censoring.R    block C1: naive OLS against the censored-data Weibull MLE; A = B; W, LR, LM -> res_cens.rds
 #   03_qmle.R         block C2: Weibull QMLE of a log-logistic mixture; Vuong; Monte Carlo -> res_qmle.rds
 #   04_grouped.R      block C3: pooled cloglog = grouped-duration MLE                      -> res_grouped.rds

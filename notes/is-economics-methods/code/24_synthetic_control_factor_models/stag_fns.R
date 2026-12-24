@@ -24,8 +24,8 @@
 #   fit_mc_refit(p, lambda, nboots, seed)
 #                                     fect MC at a given lambda with CV = FALSE, tol =
 #                                     1e-7, max.iteration = 50000 (fect runs its CV, and
-#                                     its final MC fit after CV, at tol >= 1e-3; Task 9
-#                                     report 7.1, Ruling S6a)
+#                                     its final IFE or MC fit after CV, at tol >= 1e-3;
+#                                     Task 9 report 7.1, Ruling S6a)
 #   fit_multisynth(p, seed)           augsynth::multisynth(log_gmv ~ treat_it, unit, month)
 #                                     with defaults; summary() (bootstrap, seeded); row
 #                                     Level "Average", Time NA

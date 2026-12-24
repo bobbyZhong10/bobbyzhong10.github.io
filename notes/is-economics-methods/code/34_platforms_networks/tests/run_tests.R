@@ -19,7 +19,7 @@ local({
 })
 source("../../tools/R/chapter_kit.R")
 
-known <- c("test_duopoly_fns.R", "test_duopoly.R", "test_numbers_added_fresh.R")
+known <- c("test_duopoly_fns.R", "test_duopoly.R", "test_state_dependence.R", "test_numbers_added_fresh.R")
 found <- sort(list.files("tests", pattern = "^test_.*\\.R$"))
 files <- c(intersect(known, found), setdiff(found, known))
 missing <- setdiff(known, found)

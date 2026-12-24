@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 00_run_all.R -- rebuild everything for chapter 1 (consumer and producer theory, welfare, uncertainty),
+# 00_run_all.R -- rebuild blocks W0 to W3 of chapter 1 (consumer and producer theory, welfare, uncertainty),
 # then run the tests.
 #   01_dgp.R            Plover data (W1, W1g, W2 and its Bronars choosers), block W0 by hand, truth01.rds
 #   02_welfare.R        blocks W1, W1g: dCS, Willig, Vartia CV, representative consumer,
@@ -8,7 +8,10 @@
 #   04_risk.R           block W3: protection choice under CARA, Rabin-type calibration -> res_risk.rds
 #   05_figures.R        figures/fig_01_*.svg (Ruling P2)
 #   06_summary.R        numbers.json, sessionInfo.txt
-#   tests/run_tests.R   test_fns, test_dgp, test_inherit, test_conclusions, test_numbers_fresh
+#   tests/run_tests.R   every tests/test_*.R
+# Block W4 is rebuilt by 00_run_added.R. In a folder without res_w4.rds and numbers_added.json, run
+# 07_behavioral.R and 08_summary_added.R before this script; otherwise test_w4 and
+# test_numbers_added_fresh fail.
 # Usage: Rscript 00_run_all.R (from any directory). About 15 seconds on the author's machine.
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------

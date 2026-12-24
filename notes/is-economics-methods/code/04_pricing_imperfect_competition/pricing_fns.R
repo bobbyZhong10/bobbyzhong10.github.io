@@ -10,6 +10,8 @@
 #   joint_max_logit(delta, alpha, c)   -> prices that maximise the joint profit of all products (nleqslv)
 #   price_leader(delta, alpha, c)      -> c(p1, p2): sequential pricing in a logit duopoly, product 1 leads
 #   bundle_opt(vals)                   -> list(price, rev, dwl): optimal pure-bundle price at zero marginal cost
+#   bundle_uniform(J)                  -> list(price, rev, dwl, share_buy, cs): the same bundle when the J values are
+#                                         independent U[0, 1], from the exact distribution of their sum
 #   bbm_segment(values, probs)         -> list(segments, profit, uniform_profit, total, efficient_total): the
 #                                         consumer-optimal segmentation of Bergemann, Brooks and Morris (2015)
 # Helpers:
@@ -18,6 +20,7 @@
 #   passthrough_logit                  the equilibrium pass-through matrix dp_k / dc_j (implicit function theorem)
 #   logit_profit                       (p - c) s per unit of market size
 #   opt_price                          the profit-maximising single price on an empirical distribution of values
+#   unif_sum_density                   the density of a sum of independent U[0, 1] variables
 #   linear_pd                          uniform price against third-degree discrimination, linear segment demands
 #   gen_C1, gen_C2, gen_C3             the data generators of blocks C1 to C3 (01_dgp.R)
 #   c1_equilibria                      Bertrand and joint prices and shares in every C1 market
@@ -39,7 +42,7 @@
 #     on the best response is b'(p1) = s1 s2 / (1 - s2); the leader (product 1) maximises
 #     (p1 - c1) s1(p1, b(p1)), with first-order condition alpha m1 [(1 - s1) - s1 s2^2 / (1 - s2)] = 1.
 #   Bundling and BBM: unit demand, zero marginal cost (information goods); a consumer buys when her value is at
-#     least the price. bundle_opt's rev and dwl are per consumer.
+#     least the price. The rev and dwl of bundle_opt and bundle_uniform are per consumer.
 #   BBM greedy construction: on the support S of the remaining mass, the extremal market x^S makes the seller
 #     indifferent among all prices in S: Pr(v >= v_k) = min(S) / v_k. Put the largest weight on it that leaves no
 #     negative mass, drop the values whose mass is used up, repeat. Each segment is priced at its lowest value
@@ -176,6 +179,32 @@ bundle_opt <- function(vals) {
   price <- opt_price(v, 0)
   buy <- v >= price
   list(price = price, rev = price * mean(buy), dwl = sum(v[!buy]) / length(v))
+}
+
+#' The density B_n of a sum of n independent U[0, 1] variables at x, x - 1, ..., x - floor(x) (x >= 0), by the
+#' recursion B_n(x) = [x B_{n-1}(x) + (n - x) B_{n-1}(x - 1)] / (n - 1), B_1 = 1 on [0, 1). Every nonzero
+#' term is positive, so nothing cancels and the values are exact to rounding error for every n.
+unif_sum_density <- function(x, n) {
+  y <- x - seq(0, floor(x))
+  b <- as.numeric(y < 1)
+  for (m in seq_len(n)[-1]) b <- (y * b + (m - y) * c(b[-1], 0)) / (m - 1)
+  b
+}
+
+#' Optimal pure bundle of J goods at zero marginal cost when the values are independent U[0, 1], computed from the
+#' exact distribution of the bundle value S (no simulation). B_{n+1}(x) is the integral of B_n over [x - 1, x], so
+#'   F_J(p) = Pr(S < p) = sum_k B_{J+1}(p - k)  and  int_0^p F_J = sum_k (k + 1) B_{J+2}(p - k),  k = 0, 1, ...
+#' The price solves 1 - F_J(p) = p f_J(p), f_J = B_J. The solution is unique (f_J is log-concave, so its hazard rate
+#' increases) and lies in (0, J / 2]. dwl = E[S; S < p] = p F_J(p) - int_0^p F_J. rev, dwl and cs are per consumer.
+bundle_uniform <- function(J) {
+  cdf <- function(p) sum(unif_sum_density(p, J + 1))
+  foc <- function(p) 1 - cdf(p) - p * unif_sum_density(p, J)[1]
+  price <- stats::uniroot(foc, c(0, J / 2), tol = 1e-13)$root
+  share_buy <- 1 - cdf(price)
+  int_cdf <- sum(seq_len(floor(price) + 1) * unif_sum_density(price, J + 2))
+  rev <- price * share_buy
+  dwl <- price * cdf(price) - int_cdf
+  list(price = price, rev = rev, dwl = dwl, share_buy = share_buy, cs = J / 2 - rev - dwl)
 }
 
 #' Consumer-optimal segmentation of a discrete value distribution (Bergemann, Brooks and Morris 2015), built

@@ -1,11 +1,13 @@
 # ------------------------------------------------------------------
 # numbers_def_added.R -- collect_numbers32_added(dir = "."): every quotable number of the duopoly block of
-# chapter 34, section 2.3 (05_twosided_duopoly.R), and the old numbers of 2.1 that the new text may quote again,
-# as a flat named list of finite numeric scalars. 06_summary_added.R writes it to numbers_added.json with
+# chapter 34, section 2.3 (05_twosided_duopoly.R), the old numbers of 2.1 that the new text may quote again, and
+# the numbers of the state-dependence example (sections 1, 3, 4 and 6; 01_dgp.R and 02_estimate.R), as a flat
+# named list of finite numeric scalars. 06_summary_added.R writes it to numbers_added.json with
 # chapter_kit.R's write_numbers_json(..., file = "numbers_added.json"); tests/test_numbers_added_fresh.R checks
 # the file against it. Chapter 34 has no numbers.json; no old file is touched.
 #
-# Reads res32_duopoly.rds (05_twosided_duopoly.R) and res24_twosided.rds (04_twosided.R, the frozen 2.1 example).
+# Reads res32_duopoly.rds (05_twosided_duopoly.R), res24_twosided.rds (04_twosided.R, the frozen 2.1 example),
+# truth24.rds (01_dgp.R) and res24_estimate.rds (02_estimate.R).
 #
 # Name scheme. d32_<block>_<item>; groups 1 = merchants, 2 = cardholders; fees are the closed forms (the numerical
 # checks are in the .rds, not registered).
@@ -24,17 +26,26 @@
 #           surplus per member before (cs1_pre, cs2_pre) and after (cs1_post, cs2_post) at stand-alone value v;
 #           totals over the two sides (cs_pre, cs_post); changes dcs1, dcs2, dcs; income = total fee income net of
 #           cost (equal before and after); t_cross = alpha_1 + alpha_2 (consumer surplus rises iff t < t_cross)
-#   legacy_ old 2.1 numbers read from res24_twosided.rds: alpha1, alpha2, f1, f2, merchant demand a1, b1 (not
-#           printed in 2.1), monopoly fees mono_p1, mono_p2 and members mono_n1, mono_n2, isolated fees iso_p1,
+#   sd34_   state dependence in the Cadence panel. true_ design values beta, delta, sigma_theta, sc; stay_rate,
+#           switch_rate and share_A observed in the panel (months 2 to 10); stay_none, stay_het, stay_sd, stay_both
+#           the exact stay rates with neither channel, heterogeneity only, state dependence only, both channels;
+#           per estimator m in {naive, re, cre}: m_delta, m_se (naive clustered by merchant; re and cre from the
+#           full Hessian), m_lo and m_hi (delta -/+ 1.96 se), m_beta, m_sc, m_rel_pct = 100 (delta / true - 1),
+#           and for re and cre m_sigma, the sd of the random intercept. sc = delta / |beta|, dollars per month
+#   legacy_ old 2.1 numbers read from res24_twosided.rds: alpha1, alpha2, f1, f2, merchant demand a1, b1,
+#           monopoly fees mono_p1, mono_p2 and members mono_n1, mono_n2, isolated fees iso_p1,
 #           iso_p2, externality discounts ext_merchant (alpha_2 n_2*) and ext_cardholder (alpha_1 n_1*), markups
 #           markup_merchant, markup_cardholder, iso_markup_merchant
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
 collect_numbers32_added <- function(dir = ".") {
   p <- file.path(dir, "res32_duopoly.rds"); q <- file.path(dir, "res24_twosided.rds")
+  tf <- file.path(dir, "truth24.rds"); ef <- file.path(dir, "res24_estimate.rds")
   if (!file.exists(p)) stop("res32_duopoly.rds is missing: run 05_twosided_duopoly.R first")
   if (!file.exists(q)) stop("res24_twosided.rds is missing: run 04_twosided.R first")
-  r <- readRDS(p); L <- readRDS(q)
+  if (!file.exists(tf)) stop("truth24.rds is missing: run 01_dgp.R first")
+  if (!file.exists(ef)) stop("res24_estimate.rds is missing: run 02_estimate.R first")
+  r <- readRDS(p); L <- readRDS(q); D <- readRDS(tf); E <- readRDS(ef)
 
   nums <- list()
   put <- function(name, value) {
@@ -86,6 +97,21 @@ collect_numbers32_added <- function(dir = ".") {
     put(k("cs_pre"), m$cs_total_pre); put(k("cs_post"), m$cs_total_post)
     put(k("dcs1"), m$dcs[1]); put(k("dcs2"), m$dcs[2]); put(k("dcs"), m$dcs_total)
     put(k("income"), m$income_pre)
+  }
+
+  ## ---- state dependence in the Cadence panel (sections 1, 3, 4 and 6) ----
+  put("sd34_true_beta", D$beta); put("sd34_true_delta", D$delta)
+  put("sd34_true_sigma_theta", D$sigma_theta); put("sd34_true_sc", D$sc_dollars)
+  put("sd34_stay_rate", D$stay_rate); put("sd34_switch_rate", 1 - D$stay_rate); put("sd34_share_A", D$share_A)
+  put("sd34_stay_none", D$stay_neither); put("sd34_stay_het", D$stay_no_sd)
+  put("sd34_stay_sd", D$stay_no_hetero); put("sd34_stay_both", D$stay_full)
+  rows <- c(naive = "Naive pooled logit", re = "RE logit (no IC fix)", cre = "Wooldridge CRE logit")
+  for (m in names(rows)) {
+    i <- which(E$tab$model == rows[[m]]); k <- function(x) paste0("sd34_", m, "_", x)
+    d <- E$tab$delta[i]; se <- E$tab$delta_se[i]
+    put(k("delta"), d); put(k("se"), se); put(k("lo"), d - 1.96 * se); put(k("hi"), d + 1.96 * se)
+    put(k("beta"), E$tab$beta[i]); put(k("sc"), E$tab$sc_dollars[i]); put(k("rel_pct"), 100 * (d / D$delta - 1))
+    if (m != "naive") put(k("sigma"), E$tab$sigma_theta[i])
   }
 
   ## ---- legacy: 2.1's example, read from the frozen res24_twosided.rds ----

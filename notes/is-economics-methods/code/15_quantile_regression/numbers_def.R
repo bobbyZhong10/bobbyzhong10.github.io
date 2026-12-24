@@ -169,6 +169,9 @@ collect_numbers13 <- function(dir = ".") {
     a <- Q3$qr_tab[j, ]; put_ci(paste0("iv_qr_", tg), a$est, a$se, a$lo, a$hi)
     b <- Q3$iv_tab[j, ]; put_ci(paste0("iv_ivqr_", tg), b$est, NULL, b$lo, b$hi)
     put(paste0("iv_ivqr_", tg, "_connected"), as.numeric(b$connected)); put(paste0("iv_ivqr_", tg, "_n_accepted"), b$n_accepted)
+    put(paste0("iv_ivqr_", tg, "_n_hull"), b$n_hull)
+    # the values of b where the coefficient on Z is zero, in increasing order (three at tau = 0.5)
+    for (m in seq_along(Q3$iv_zeros[[j]])) put(paste0("iv_ivqr_", tg, "_zero", m), Q3$iv_zeros[[j]][m])
     # IV-QR (Chernozhukov-Hansen, rank similarity) targets the structural effect beta_D(tau) for the whole
     # population, so its coverage is stored against beta_D(tau) at every tau (_covers_struct). The LQTE is the
     # complier effect, a different object; the two coincide only at tau = 0.5, where the symmetric design makes

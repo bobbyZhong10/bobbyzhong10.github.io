@@ -985,13 +985,12 @@ bundling shrinks; when marginal cost is positive, goods that go unused
 still cost something, so the conclusion of Bakos and Brynjolfsson (1999)
 applies mainly to information goods. Testing it needs exogenous changes
 in bundle size and buyer-level purchase data. Cirrus’s numbers: in C3,
-fifty thousand consumers value 100 information goods independently, each
-valuation drawn from the uniform distribution on <span
-class="math inline">[0, 1]</span>, with mean 1/2; sold separately,
-revenue per good is 0.249 and DWL is 0.254 of the efficient surplus;
-with 20 goods bundled the figures are 0.375 and 0.060, and with 100
-goods 0.432 and 0.026, while the share buying the whole bundle rises
-from 0.497 to 0.970.</p>
+consumers value 100 information goods independently, each valuation
+drawn from the uniform distribution on <span class="math inline">[0,
+1]</span>, with mean 1/2; sold separately, revenue per good is 1/4 and
+DWL is 1/4 of the efficient surplus; with 20 goods bundled the figures
+are 0.376 and 0.059, and with 100 goods 0.432 and 0.024, while the share
+buying the whole bundle rises from 1/2 to 0.973.</p>
 <h3 id="versioning-designing-quality-menus-for-information-goods">3.5
 Versioning: Designing Quality Menus for Information Goods</h3>
 <p>In this subsection <span class="math inline">q</span> is quality, not
@@ -2788,9 +2787,9 @@ that begin with <code>#</code> copy what the run printed.
 <code>cournot_n</code>, <code>linear_pd</code>,
 <code>bertrand_logit</code>, <code>joint_max_logit</code>,
 <code>passthrough_logit</code>, <code>price_leader</code>,
-<code>bundle_opt</code>, and <code>bbm_segment</code> implement the
-formulas of Sections 2 to 4 directly, <code>gen_C1</code> to
-<code>gen_C3</code> generate data under the settings described below,
+<code>bundle_uniform</code>, and <code>bbm_segment</code> implement the
+formulas of Sections 2 to 4 directly, <code>gen_C1</code> and
+<code>gen_C2</code> generate data under the settings described below,
 and <code>pd_run</code> carries out C2’s fitting, segmentation, pricing,
 and evaluation.</p>
 <h3 id="c0-the-hand-computed-cirrus-market">6.1 C0: The Hand-Computed
@@ -2957,8 +2956,9 @@ buys and has to estimate demand first. The analyst fits log willingness
 to pay by OLS on the training half, splits merchants into <span
 class="math inline">K</span> segments by quantiles of the predicted
 values, prices each segment at the single price that is most profitable
-for that segment on the training half, and then evaluates on the other
-half: <span class="math inline">K = 1</span> is the uniform price, <span
+for that segment on the training half (the highest one when several
+prices are equally profitable), and then evaluates on the other half:
+<span class="math inline">K = 1</span> is the uniform price, <span
 class="math inline">K = 4</span> coarse segmentation, and <span
 class="math inline">K = 50</span> fine segmentation, that is,
 “personalization.”</p>
@@ -2993,35 +2993,37 @@ class="math inline">K = 50</span> fine segmentation, that is,
 <p>In this draw, fine segmentation’s profit is 18.2% higher than the
 uniform price’s, its consumer surplus lower by 7.3%, and the share
 served rises from 0.550 to 0.686; merchant by merchant, 60.6% are
-offered a price below the uniform price, 38.1% are better off, and 18.8%
-are newly served. Over 200 redraws of the population and the split, fine
-segmentation’s profit gain averages 19.3% (the middle 95% of
-replications runs from 17.4% to 21.2%), consumer surplus falls 12.4% on
-average (<span class="math inline">-19.7\%</span> to <span
-class="math inline">-5.5\%</span>), and total surplus usually rises: by
-3.3% on average, positive in 95.5% of replications, with a range of
-<span class="math inline">-0.6\%</span> to 6.9%. Coarse and fine
-segmentation fall inside the triangle of Theorem 4, and the
+offered a price below the uniform price, 38.1% are better off, 18.8% are
+newly served, and 5.3% are no longer served. Over 200 redraws of the
+population and the split, fine segmentation’s profit gain averages 19.3%
+(the middle 95% of replications runs from 17.4% to 21.2%), consumer
+surplus falls 12.4% on average (<span class="math inline">-19.7\%</span>
+to <span class="math inline">-5.5\%</span>), and total surplus usually
+rises: by 3.3% on average, positive in 95.5% of replications, with a
+range of <span class="math inline">-0.6\%</span> to 6.9%. Coarse and
+fine segmentation fall inside the triangle of Theorem 4, and the
 uniform-price point lies slightly below the floor because its price is
 set out of sample (the figure in Section 3.3).</p>
 <h3 id="c3-bundling">6.4 C3: Bundling</h3>
-<p>Fifty thousand consumers value 100 information goods independently,
-each valuation drawn from the uniform distribution on <span
-class="math inline">[0, 1]</span>, with zero marginal cost; for <span
-class="math inline">J \in \{1, 2, 5, 20, 100\}</span> we compute the
-optimal pure-bundle price:</p>
+<p>Consumers value 100 information goods independently, each valuation
+drawn from the uniform distribution on <span class="math inline">[0,
+1]</span>, with zero marginal cost; for <span class="math inline">J \in
+\{1, 2, 5, 20, 100\}</span> we compute the optimal pure-bundle price
+from the exact distribution of the sum of <span
+class="math inline">J</span> valuations, so the results carry no
+simulation error:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>J <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">20</span>, <span class="dv">100</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4103</span>); B <span class="ot">&lt;-</span> <span class="fu">gen_C3</span>(<span class="fu">list</span>(<span class="at">N =</span> <span class="dv">50000</span>, <span class="at">J =</span> J))       <span class="co"># bundle values: sums of independent U[0, 1] values</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">seq_along</span>(J), <span class="cf">function</span>(k) {</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> B[, k]; b <span class="ot">&lt;-</span> <span class="fu">bundle_opt</span>(v)                           <span class="co"># optimal pure-bundle price at zero marginal cost</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">J =</span> J[k], <span class="at">rev_per_good =</span> b<span class="sc">$</span>rev <span class="sc">/</span> J[k], <span class="at">dwl_share =</span> b<span class="sc">$</span>dwl <span class="sc">/</span> <span class="fu">mean</span>(v), <span class="at">share_buy =</span> <span class="fu">mean</span>(v <span class="sc">&gt;=</span> b<span class="sc">$</span>price))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(J, <span class="cf">function</span>(j) {</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># price p solves 1 - F(p) = p f(p), with F and f the exact distribution of the sum of j independent U[0, 1] values</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">bundle_uniform</span>(j)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">J =</span> j, <span class="at">rev_per_good =</span> b<span class="sc">$</span>rev <span class="sc">/</span> j, <span class="at">dwl_share =</span> b<span class="sc">$</span>dwl <span class="sc">/</span> (j <span class="sc">/</span> <span class="dv">2</span>), <span class="at">share_buy =</span> b<span class="sc">$</span>share_buy)</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>})), <span class="dv">3</span>)</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">#        J rev_per_good dwl_share share_buy</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># [1,]   1        0.249     0.254     0.497</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># [2,]   2        0.272     0.189     0.657</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># [3,]   5        0.311     0.113     0.820</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># [4,]  20        0.375     0.060     0.922</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># [5,] 100        0.432     0.026     0.970</span></span></code></pre></div>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># [1,]   1        0.250     0.250     0.500</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># [2,]   2        0.272     0.181     0.667</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># [3,]   5        0.311     0.121     0.808</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># [4,]  20        0.376     0.059     0.923</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># [5,] 100        0.432     0.024     0.973</span></span></code></pre></div>
 <p>Revenue per good climbs from a quarter toward a half, and the DWL
 share falls from a quarter toward zero, just as Theorem 5 predicts;
 convergence is not fast, and with 100 goods bundled, revenue per good

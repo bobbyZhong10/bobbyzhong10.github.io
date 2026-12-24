@@ -86,7 +86,9 @@ collect_numbers06 <- function(dir = ".") {
   for (i in 1:4) put(paste0("dgp_C2_pseudo_", pn[i], "_se_large"), tr$C2$large$se_sand[i])
   put("dgp_C2_quad_kappa", tr$C2$quad$kappa)
   for (i in 1:4) put(paste0("dgp_C2_quad_", pn[i]), tr$C2$quad$par[i])
-  put("dgp_C2_pseudo_minus_quad_kappa", tr$C2$pseudo - tr$C2$quad$kappa)
+  k_large <- exp(tr$C2$large$par[4])                                      # the check: Weibull MLE on N_large draws
+  put("dgp_C2_large_kappa", k_large); put("dgp_C2_large_kappa_se", k_large * tr$C2$large$se_sand[4])
+  put("dgp_C2_large_minus_quad_kappa", k_large - tr$C2$quad$kappa)
   put("dgp_C2_large_share_cens", tr$C2$large$share_cens)
   put("dgp_C2_median_fee60", tr$C2$median_fee60); put("dgp_C2_share_cens_pop", tr$C2$share_cens_pop)
   hz <- tr$C2$hazard_fee60

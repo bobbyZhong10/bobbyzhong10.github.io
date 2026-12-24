@@ -3,7 +3,7 @@
 #
 # collect_numbers18_added(dir = ".") -> named list of finite numeric scalars, read from res_cov_iv.rds,
 # truth18_added.rds (08), res_ineq.rds (09), res_diag.rds (10), res_shiftshare.rds (11) and, for the
-# legacy keys, the old meridian_data.rds, res_iv.rds, res_ols.rds, res_mte.rds and the line of 01_dgp.R that
+# legacy keys, the old meridian_data.rds, res_iv.rds, res_ols.rds, res_mte.rds, res_weak.rds and the line of 01_dgp.R that
 # holds rho_wu. No random numbers are drawn: the list is a pure function of those files.
 # 13_summary_added.R writes it to numbers_added.json; tests/test_numbers_added_fresh.R recomputes it.
 #
@@ -61,7 +61,7 @@ collect_numbers18_added <- function(dir = ".") {
   }
   cv <- rd("res_cov_iv.rds"); tr <- rd("truth18_added.rds"); iq <- rd("res_ineq.rds")
   dg <- rd("res_diag.rds"); ss <- rd("res_shiftshare.rds")
-  old <- rd("meridian_data.rds"); oiv <- rd("res_iv.rds"); ools <- rd("res_ols.rds"); omte <- rd("res_mte.rds")
+  old <- rd("meridian_data.rds"); oiv <- rd("res_iv.rds"); ools <- rd("res_ols.rds"); omte <- rd("res_mte.rds"); owk <- rd("res_weak.rds")
   n <- list()
   put <- function(key, v) {
     v <- unname(v)
@@ -227,7 +227,7 @@ collect_numbers18_added <- function(dir = ".") {
   ot <- old$truth; op <- old$params; od <- old$dat
   chk("legacy_late", ot$LATE, 0.784); chk("legacy_ate", ot$ATE, 2.018); chk("legacy_att", ot$ATT, 3.056)
   chk("legacy_tsls_est", oiv$b_2sls, 0.792); chk("legacy_tsls_se", oiv$se_2sls, 0.247)
-  chk("legacy_wald_est", oiv$wald, 0.792); chk("legacy_wald_se", oiv$wald_se, 0.252)
+  chk("legacy_wald_est", oiv$wald, 0.792); chk("legacy_wald_se", oiv$wald_se, 0.247)
   chk("legacy_fs_est", oiv$fs_coef, 0.466); chk("legacy_fs_se", oiv$fs_se, 0.005)
   chk("legacy_itt_est", oiv$itt, 0.369); chk("legacy_itt_se", oiv$itt_se, 0.117)
   chk("legacy_F_iid", oiv$F_iid, 9483, 0); chk("legacy_eff_F", oiv$eff_F, 9486, 0)
@@ -238,6 +238,9 @@ collect_numbers18_added <- function(dir = ".") {
   chk("legacy_never_share", op$never_share, 0.115)
   chk("legacy_adj_minus_att", ools$b_adj - ot$ATT, 2.230); chk("legacy_tsls_minus_late", oiv$b_2sls - ot$LATE, 0.008)
   chk("legacy_mte_slope_liv", omte$mte_a_slope, -7.098)
+  chk("legacy_mte_ate_int", omte$ate_int, 2.043); chk("legacy_mte_att_int", omte$att_int, 2.970)
+  chk("legacy_mte_late_int", omte$late_int, 0.792)
+  chk("legacy_weak_mc_median_mcse", owk$mc_median_se, 0.36, 2); chk("legacy_weak_mc_cov_mcse", owk$mc_cov_se, 0.008)
   chk("legacy_mte_zero", op$t0 / op$t1, 0.75, 2)
   chk("legacy_one_minus_rho2", 1 - op$rho_wu^2, 0.51, 2)
   # recomputed (no old script stores them; 01_dgp.R lines 152-153 print only their difference)

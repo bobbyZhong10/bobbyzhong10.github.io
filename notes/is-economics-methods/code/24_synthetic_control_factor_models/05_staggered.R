@@ -12,7 +12,8 @@
 #   twfe         fixest two-way FE, clustered by metro
 #   cs           Callaway-Sant'Anna, never-treated controls, "simple"
 #   cs_nyt       the same with not-yet-treated controls (extra)
-#   ife          fect interactive FE, CV over r in 0..4
+#   ife          fect interactive FE, CV over r in 0..4 (the fit fect returns
+#                after CV, which stops at tol >= 1e-3)
 #   mc           fect matrix completion: CV over lambda (fect defaults),
 #                then a refit at the CV lambda with CV = FALSE, tol 1e-7,
 #                max.iteration 50000 (Ruling S6a: fect's default fit after

@@ -1181,8 +1181,10 @@ variance blows up, a point Section 7 details. In Section 6 the IRM gives
 PLR’s 0.149. The PLR aims at the overlap-weighted effect (truth 0.144)
 and the IRM at the ATE (truth 0.137), so the estimands alone would put
 the IRM about 0.007 below the PLR; it lands 0.010 above instead, about
-2.5 standard errors above its own truth. This is estimation error, and
-inverting the propensity is exactly what makes the IRM noisier.</p>
+2.5 standard errors above its own truth. The gap can come from sampling
+noise, which is larger for the IRM because it inverts the propensity, or
+from bias left by the errors of the forest nuisances (Section 3.3); this
+one estimate does not separate the two sources.</p>
 <h3 id="causal-forest">4.3 Causal Forest</h3>
 <p>To estimate the CATE, use a causal forest. In R the grf package’s
 causal_forest grows one in a single line; internally it automatically
@@ -1224,11 +1226,13 @@ class="math inline">-0.101</span> and <span
 class="math inline">-0.061</span> when the true CATE is projected in the
 same way: both directions are right, the tenure slope is almost on
 target, and the size slope lies about 2.3 standard errors closer to zero
-than the truth. This is not the forest’s shrinkage at work: when the
-propensity is estimated well, the correction term of the AIPW score
-cancels the error of <span class="math inline">\hat\tau</span> in
-expectation, so the gap in the size slope comes from estimation error in
-the AIPW scores themselves in this particular draw.</p>
+than the truth. To first order, the forest’s shrinkage does not pass
+through to the slope: when the propensity is estimated well, the
+correction term of the AIPW score cancels the error of <span
+class="math inline">\hat\tau</span> in expectation. The gap in the size
+slope can come from the sampling noise of the AIPW scores or from bias
+left by the errors of the estimated nuisances, the propensity included;
+one sample does not separate the two sources.</p>
 <p>There is also a tool devoted to answering “is targeting actually
 worth it,” RATE (rank-weighted average treatment effect; Yadlowsky et
 al. 2025). Along the path of “treating more people in order of <span
@@ -1435,7 +1439,15 @@ of estimates on these data; in Section 6.3, the forests of the
 hand-written cross-fitting and the 300 repeated draws have fixed seeds
 of their own. Every number cited in these subsections comes from the
 actual run output of this code; Section 6.6 states its own R version and
-seeds. The data are 10000 merchants and 20 covariates, adoption is
+seeds. The causal forest of Section 6.4 is sensitive even to rounding in
+the last digit of the data. On the stored data, the script returns the
+printed values under R 4.6.1 with grf 2.6.1 (the grf version of the
+original run is not on record). Data generated anew under R 4.6.1 differ
+from the stored data by less than <span
+class="math inline">10^{-15}</span>, a difference large enough to change
+some printed digits of Section 6.4, those of the group effects and the
+calibration test among them. Another version of grf can change printed
+digits too. The data are 10000 merchants and 20 covariates, adoption is
 driven by a nonlinear propensity, the true SATE is 0.137, and the effect
 decreases with size and tenure.</p>
 <h3 id="dgp">6.1 DGP</h3>
@@ -1476,9 +1488,10 @@ is ample.</p>
 Estimates: Reproducing the Four Wrong Numbers</h3>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dim <span class="ot">&lt;-</span> <span class="fu">mean</span>(Y[D <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Y[D <span class="sc">==</span> <span class="dv">0</span>])                 <span class="co"># 0.517</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ols <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(Y <span class="sc">~</span> D <span class="sc">+</span> X))[<span class="st">&quot;D&quot;</span>]                          <span class="co"># 0.450</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>rf  <span class="ot">&lt;-</span> <span class="fu">ranger</span>(Y <span class="sc">~</span> ., <span class="fu">data.frame</span>(Y, D, X), <span class="at">mtry =</span> <span class="dv">8</span>)      <span class="co"># plug-in</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>plugin <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">1</span>, X))<span class="sc">$</span>pred <span class="sc">-</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>               <span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">0</span>, X))<span class="sc">$</span>pred)   <span class="co"># 0.170</span></span></code></pre></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>rf  <span class="ot">&lt;-</span> <span class="fu">ranger</span>(Y <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">data.frame</span>(Y, D, X), <span class="at">num.trees =</span> <span class="dv">1000</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">mtry =</span> <span class="dv">8</span>, <span class="at">min.node.size =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">1313</span>)  <span class="co"># plug-in</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>plugin <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">1</span>, X))<span class="sc">$</span>pred <span class="sc">-</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>               <span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">0</span>, X))<span class="sc">$</span>pred)   <span class="co"># 0.170</span></span></code></pre></div>
 <p>Four numbers reproduce the opening: naive difference 0.517 (SE
 0.015), linear control 0.450 (SE 0.014), forest plug-in 0.170, and the
 naive FWL of first residualizing <span class="math inline">Y</span> and
@@ -1520,9 +1533,10 @@ implementation; its IRM (AIPW, aiming directly at the ATE) gives 0.159
 (SE 0.009). Recall Section 2: the PLR estimates the overlap-weighted
 effect (truth 0.144) and the IRM estimates the ATE (truth 0.137), so the
 estimand gap alone would put the IRM about 0.007 below the PLR; the
-actual gap runs the other way and is estimation error: the IRM sits
-about 2.5 standard errors above 0.137, and its interval does not cover
-it.</p>
+actual gap runs the other way: the IRM sits about 2.5 standard errors
+above 0.137, and its interval does not cover it. Sampling noise and bias
+from the forest nuisances can each produce such a gap, and the estimates
+here do not separate them (Section 4.2).</p>
 <p>A single estimate is only one point. To see whether DML
 systematically debiases, run the whole procedure once each on 300
 independent draws (4000 merchants each time, with a lighter forest to
@@ -1620,12 +1634,16 @@ the warning box of Section 3.3 flags, made visible: the forest learns
 the interaction-plus-curvature confounding of Section 1 not fast enough,
 and the second-order term has not been pushed below <span
 class="math inline">n^{-1/2}</span>. The single estimate in the first
-half of this section uses the full sample of 10000, and only then does
-the point estimate land back near the truth (0.147 versus 0.137); for
-the interval to reach nominal coverage too, one needs a larger sample or
-faster-converging nuisance learners. Debiasing is not a guarantee of
-removing bias, it lowers the order of the bias, and the rest still has
-to be delivered by sample size.</p>
+half of this section uses the full sample of 10000 and lies close to the
+truth (0.147, against a SATE of 0.137 and a PLR target of 0.144), but
+closeness in one sample is not evidence about the estimator: in any one
+sample, bias and sampling error can offset each other. This chapter does
+not measure how often the forest’s interval covers the truth at 10000
+merchants: the 300 draws above have 4000 merchants each, and the Monte
+Carlo of Section 6.6, with 10000 merchants, uses xgboost as the learner.
+Debiasing is not a guarantee of removing bias, it lowers the order of
+the bias, and the rest depends on how accurately the nuisances are
+learned at the sample size at hand.</p>
 <p>The 0.147 above comes from a single random fold assignment. How much
 this number moves under another fold assignment is a question Section
 6.6 answers by repeating the fold assignment 20 times.</p>
@@ -1655,8 +1673,8 @@ class="math inline">-0.065</span>, against <span
 class="math inline">-0.101</span> and <span
 class="math inline">-0.061</span> when the true CATE is projected in the
 same way; because the best linear projection is a regression of the AIPW
-scores, this shrinkage does not pass through to it to first order, and
-the gap in the size slope has another source (see Section 4.4).</p>
+scores, this shrinkage does not pass through to it to first order.
+Section 4.4 says where the gap in the size slope can come from.</p>
 <p>GATES splits merchants into five groups by estimated CATE and
 computes an AIPW group effect for each group:</p>
 <div class="table-scroll">
@@ -2789,16 +2807,18 @@ dashed line is the target of 0.144.</figcaption>
 <p>One sample cannot show the sampling properties of aggregation. So 200
 new samples are drawn from the same DGP, each with 10000 merchants and
 20 fold assignments; to keep the run time down, the learner in this
-Monte Carlo is xgboost, not the forest of Section 6.3, and the target is
-the population overlap-weighted effect of 0.142. With only the first
-fold assignment, the coverage of the interval is 0.945 (Monte Carlo SE
-0.016); after median aggregation it is 0.960 (0.014), and the two ways
-of writing the standard error give the same coverage. The difference in
-coverage between aggregation and a single split, computed with the
-samples paired, is 0.015 (Monte Carlo SE 0.009), less than two standard
-errors, so this design shows no sign that aggregation significantly
-raises coverage. What aggregation does is make the reported number no
-longer depend on the seed of one particular fold assignment.</p>
+Monte Carlo is xgboost, not the forest of Section 6.3, so the coverage
+rates below describe the PLR with xgboost nuisances and do not carry
+over to the forest. The target is the population overlap-weighted effect
+of 0.142. With only the first fold assignment, the coverage of the
+interval is 0.945 (Monte Carlo SE 0.016); after median aggregation it is
+0.960 (0.014), and the two ways of writing the standard error give the
+same coverage. The difference in coverage between aggregation and a
+single split, computed with the samples paired, is 0.015 (Monte Carlo SE
+0.009), less than two standard errors, so this design shows no sign that
+aggregation significantly raises coverage. What aggregation does is make
+the reported number no longer depend on the seed of one particular fold
+assignment.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_stacking.rds&quot;</span>)             <span class="co"># stored: out-of-fold predictions, outer folds from seed 243101</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>h  <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;halcyon.rds&quot;</span>); nu <span class="ot">&lt;-</span> <span class="fu">halcyon_nuisance</span>(<span class="fu">as.matrix</span>(h[, <span class="fu">paste0</span>(<span class="st">&quot;X&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>)]))</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(st<span class="sc">$</span>coef, colMeans), <span class="dv">2</span>)           <span class="co"># NNLS weights for l and m, mean over the 5 outer folds</span></span>

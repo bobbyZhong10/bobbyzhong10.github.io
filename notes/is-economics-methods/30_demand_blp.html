@@ -614,16 +614,18 @@ class="math inline">\sigma_p</span>, is another matter, and it is
 famously the hardest parameter to identify in BLP: price is itself
 endogenous, and the exogenous variation available to identify it is very
 limited. Section 6 will show that even with rival costs and
-differentiation instruments in the instrument set, <span
-class="math inline">\sigma_p</span> is barely pinned down in Selva: its
-point estimate is near zero, and its standard error is far larger than
-the point estimate. This is not a bug in the code but a faithful
-reflection of how hard the price random coefficient is to identify. The
-honest course is to report this uncertainty rather than pretend the
-parameter was estimated precisely. Fortunately, the substitution pattern
-is governed mainly by <span class="math inline">\sigma_{x_1}</span>, so
-an imprecise <span class="math inline">\sigma_p</span> does not ruin the
-elasticity and substitution structure this chapter must deliver.</p>
+differentiation instruments in the instrument set, the estimate of <span
+class="math inline">\sigma_p</span> in Selva cannot be told apart from
+zero: the point estimate is near zero, and the standard error is far
+larger than the point estimate. The imprecision is not a bug in the
+code; it reflects how hard the price random coefficient is to identify,
+and Section 6.4 explains what the size of the standard error does and
+does not show. The honest course is to report this uncertainty rather
+than pretend the parameter was estimated precisely. Fortunately, the
+substitution pattern is governed mainly by <span
+class="math inline">\sigma_{x_1}</span>, so an imprecise <span
+class="math inline">\sigma_p</span> does not ruin the elasticity and
+substitution structure this chapter must deliver.</p>
 <h3 id="nonparametric-identification-berry-haile">3.6 Nonparametric
 identification: Berry-Haile</h3>
 <p>All the identification above hangs on functional forms like “utility
@@ -1119,11 +1121,20 @@ class="math inline">0.281</span>), and the price random coefficient
 class="math inline">0.15</span>, SE <span
 class="math inline">0.601</span>). Note that the standard error of <span
 class="math inline">\sigma_p</span> is far larger than the point
-estimate, so the parameter is barely identified. This faithfully
-reflects the difficulty of identifying the price random coefficient
-discussed in Section 3.5. But the quantities that really must be
-delivered are estimated quite accurately: the median own-price
-elasticity is <span class="math inline">-4.7</span> (truth <span
+estimate: the data cannot tell <span class="math inline">\sigma_p</span>
+apart from zero, nor from the true value <span
+class="math inline">0.15</span>. The reason is the difficulty of
+identifying the price random coefficient discussed in Section 3.5. The
+size of the standard error overstates that difficulty, and it does not
+show that the data carry almost no information about <span
+class="math inline">\sigma_p</span>: the taste draws are roughly
+symmetric around zero, so near <span class="math inline">\sigma_p =
+0</span> the shares respond to <span class="math inline">\sigma_p</span>
+almost only through <span class="math inline">\sigma_p^2</span>, and the
+derivative from which the standard error is computed carries little
+information there. But the quantities that really must be delivered are
+estimated quite accurately: the median own-price elasticity is <span
+class="math inline">-4.7</span> (truth <span
 class="math inline">-4.3</span>), and the backed-out median marginal
 cost is <span class="math inline">5.94</span> dollars (truth <span
 class="math inline">5.81</span>), with none negative.</p>
@@ -1422,11 +1433,15 @@ class="math inline">\alpha</span> and the elasticities, and IIA flattens
 near-neighbor substitution. Full BLP both cures endogeneity and relaxes
 substitution: the price coefficient, elasticities, and marginal costs
 are all close to the truth, and the substitution pattern recovers the
-near-neighbor structure that logit throws away. These differences all
-come from model specification and identification strategy, not from
-sample noise. These backed-out marginal costs and this substitution
-structure are exactly the raw material for the next chapter’s
-supply-side analysis.</p>
+near-neighbor structure that logit throws away. The distance of the two
+logit rows from the truth comes from model specification and
+identification strategy, not from sample noise. The small gap that
+remains between full BLP and the truth is of the size of sampling error:
+the estimated price coefficient <span class="math inline">0.751</span>
+differs from <span class="math inline">0.70</span> by less than one
+standard error (<span class="math inline">0.075</span>). These
+backed-out marginal costs and this substitution structure are exactly
+the raw material for the next chapter’s supply-side analysis.</p>
 <h2 id="failure-modes-and-robustness-of-identification">7 Failure modes
 and robustness of identification</h2>
 <p>In the simulation the identifying assumptions are constructed, while
@@ -1453,14 +1468,15 @@ product characteristics have insufficient cross-market variation, or a
 differentiation instrument is lacking, <span
 class="math inline">\sigma</span> collapses toward zero and quietly
 pulls the model back to IIA. The random coefficient on price <span
-class="math inline">\sigma_p</span> is especially hard, and in Selva its
-standard error is far larger than its point estimate, barely identified.
-The honest thing is to report <span class="math inline">\sigma</span>’s
-standard error and the strength of the instrument identifying it, rather
-than only a point estimate that looks nonzero. If <span
-class="math inline">\sigma</span> really cannot be identified, frankly
-admitting the data only support logit-level substitution conclusions is
-better than forcing an untrustworthy random coefficient.</p>
+class="math inline">\sigma_p</span> is especially hard, and in Selva the
+estimate of <span class="math inline">\sigma_p</span> cannot be told
+apart from zero. The honest thing is to report <span
+class="math inline">\sigma</span>’s standard error and the strength of
+the instrument identifying it, rather than only a point estimate that
+looks nonzero. If <span class="math inline">\sigma</span> really cannot
+be identified, frankly admitting the data only support logit-level
+substitution conclusions is better than forcing an untrustworthy random
+coefficient.</p>
 <p>Many-instrument and many-weak-instrument bias is a hidden trap in
 market-level BLP. To identify the random coefficients, people tend to
 stuff many functions of rival characteristics into the instrument set,

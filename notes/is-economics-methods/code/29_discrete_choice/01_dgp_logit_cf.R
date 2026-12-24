@@ -1,10 +1,11 @@
 # ============================================================
 # Chapter 29 - Discrete choice: DGP (PANEL), plain logit MLE, control function
 # Running case: "Selva" food-delivery platform, order-level choice.
-# Each user places T orders over the window (panel), which is what identifies
-# the mixing distribution in the mixed logit (Chapter 29, sec 4.4).
+# Each user places T orders over the window (panel), which strengthens the
+# identification of the mixing distribution in the mixed logit
+# (Chapter 29, sec 3.5 and 4.4).
 # Truth = random-coefficients logit: heterogeneous price sensitivity alpha_i
-#         and a within-nest (cuisine-family) taste lam_i, plus price
+#         and a taste lam_i for nest 1 (Western), plus price
 #         endogeneity (price correlated with unobserved quality xi).
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
@@ -35,6 +36,7 @@ grid[, xi := rnorm(.N, 0, sigma_xi)]               # unobserved quality
 price_base <- c(16, 13, 15, 12)
 grid[, price := price_base[j] + 1.6*w + 2.2*xi + 0.8*(rating - 4.0) + rnorm(.N, 0, 0.6)]
 cat("corr(price, xi) =", round(cor(grid$price, grid$xi), 3),
+    " | corr(price, rating) =", round(cor(grid$price, grid$rating), 3),
     " | price range =", round(range(grid$price),1), "\n")
 
 ## ---- users and their random coefficients ------------------

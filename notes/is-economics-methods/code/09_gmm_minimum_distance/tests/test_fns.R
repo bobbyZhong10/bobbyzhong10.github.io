@@ -165,6 +165,17 @@ stopifnot(is.data.frame(ss), identical(names(ss), c("theta", "S", "p", "in_set")
 ## CUE with the uncentred S_n(theta) minimises the S statistic: its J is the minimum of S over theta
 fcc <- gmm_fit(g_conc, 0, dc, "cue")
 stopifnot(abs(fcc$J - s_stat(g_conc, fcc$theta, dc)) < 1e-10, all(ss$S >= fcc$J - 1e-10), fcc$df == 2)
+## cue_global: the same estimate, J and variance as gmm_fit's CUE when identification is strong
+fcg <- cue_global(g_conc, dc)
+stopifnot(fcg$converged, fcg$df == 2, abs(fcg$theta - fcc$theta) < 1e-6, abs(fcg$J - fcc$J) < 1e-10, rel(fcg$vcov, fcc$vcov) < 1e-5)
+## and with weak moments (the first 40 replications of block G3) no theta on a fine grid of the whole line has a lower S
+P3 <- readRDS("truth07.rds")$params
+set.seed(P3$seed$G3_mc)
+th_fine <- tan(seq(-pi / 2, pi / 2, length.out = 2002)[2:2001])
+for (i in 1:40) {
+  dw <- iv_data(gen_G3(P3$G3)); fw <- cue_global(g_conc, dw)
+  stopifnot(fw$converged, abs(fw$J - s_stat(g_conc, fw$theta, dw)) < 1e-10, min(s_set(g_conc, th_fine, dw)$S) >= fw$J - 1e-9)
+}
 
 ## =================================================================
 ## data helpers

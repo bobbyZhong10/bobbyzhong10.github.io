@@ -17,6 +17,9 @@ stopifnot(identical(n$legacy_pnash, old$pNash), identical(n$legacy_pmon, old$pMo
           identical(n$legacy_delta_mean_pct, 100 * old$Delta_mean),
           n$legacy_n_sessions == length(old$pbars), n$legacy_n_supra == sum(old$Delta_vec > 0.1),
           n$legacy_m == old$m, n$legacy_tmax == old$Tmax)
+gr <- readRDS("res26_genreg.rds")
+stopifnot(identical(n$legacy_genreg_se_eiv, gr$se_eiv), n$legacy_genreg_boot_draws == gr$B,
+          identical(n$legacy_genreg_se_ratio, gr$se_eiv / gr$se_naive))
 
 ## ---- (d) rounded, they are the values printed in the frozen chapter (partI_gates/legacy/34_ai_algorithms_data.zh.md;
 ##      the English copy has the same numbers on the same lines) ----

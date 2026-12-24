@@ -75,13 +75,17 @@ cross_partial <- function(beta, X, j, k, link = c("probit", "logit")) {
 
 #' Inference for a sample-average effect mean_i g_i(theta) whose target is the population average
 #' E[g(X_i, theta_0)]. g: function(theta) returning the n per-observation effects; theta: estimate;
-#' V: its estimated variance. Two pieces (asymptotically uncorrelated when E[s_i | X_i] = 0):
+#' V: its estimated variance. Two pieces, asymptotically uncorrelated when E[s_i | X_i] = 0 (s_i the score):
 #'   se_delta   delta method, sqrt(G V G'), G = d mean_i g_i / d theta' (numDeriv): the variance
 #'              conditional on the X_i, as marginaleffects reports it;
 #'   se_sample  sd of g_i / sqrt(n): the sampling variation of the X_i. With `cluster`, the sd of the
 #'              cluster means of g_i - mean(g) scaled for clusters (panel data).
 #' se = sqrt(se_delta^2 + se_sample^2) is the standard error for the population APE; ci = est -/+ 1.96 se.
-avg_effect_inference <- function(g, theta, V, cluster = NULL) {
+#' When the model is misspecified, E[s_i | X_i] is not zero and the two pieces are correlated. `infl` then gives the
+#' n x k matrix whose row i is the contribution of observation i to theta-hat (its score times the inverse Hessian;
+#' the cluster sums of its rows have the cross-product V), and se^2 also has twice the covariance of the two pieces:
+#' se^2 = sum_c {sum_{i in c} [(g_i - est) / n + infl_i' G]}^2, the variance of the joint influence function.
+avg_effect_inference <- function(g, theta, V, cluster = NULL, infl = NULL) {
   gi <- g(theta)
   est <- mean(gi)
   G <- numDeriv::grad(function(t) mean(g(t)), theta)
@@ -92,7 +96,9 @@ avg_effect_inference <- function(g, theta, V, cluster = NULL) {
     tot <- rowsum(gi - est, cluster)
     se_sample <- sqrt(sum(tot^2)) / length(gi)
   }
-  se <- sqrt(se_delta^2 + se_sample^2)
+  id <- if (is.null(cluster)) seq_along(gi) else cluster
+  cov_ds <- if (is.null(infl)) 0 else sum(rowsum(gi - est, id) * rowsum(drop(infl %*% G), id)) / length(gi)
+  se <- sqrt(se_delta^2 + se_sample^2 + 2 * cov_ds)
   list(est = est, se = se, se_delta = se_delta, se_sample = se_sample,
        ci = c(est - qnorm(0.975) * se, est + qnorm(0.975) * se), grad = G)
 }
@@ -559,6 +565,32 @@ b5_quadrature <- function(p, Tm, n = 120L) {
   }
   list(ape = sum(w * p$beta * dlogis(al + p$beta * X)), rate = sum(w * pr), pooled_int = b[1], pooled_plim = b[2],
        pooled_ape_plim = sum(w * dlogis(b[1] + b[2] * X)) * b[2])
+}
+
+#' Exact probability limits of the pooled CRE probit (cre_probit) in block B5: the probit of Y_it on (1, X_it, m_i), m_i the
+#' mean of X over the K months of the panel used, when alpha_i is built on the mean of the Tm months of the DGP (K = Tm: the
+#' whole panel; K = 4, Tm = 8: months 1 to 4 of the T = 8 panel). With X_it = m_i + u_it, u_it ~ N(0, 1 - 1 / K) is
+#' independent of (m_i, alpha_i), m_i ~ N(0, v_m) with v_m = sigma_c^2 + 1 / K, and alpha_i = xi0 + b m_i + e_i with
+#' b = xi (sigma_c^2 + 1 / Tm) / v_m and e_i ~ N(0, xi^2 (sigma_c^2 + 1 / Tm) + sigma_a^2 - b^2 v_m) independent of m_i
+#' (b = xi and Var e_i = sigma_a^2 when K = Tm). Three-dimensional Gauss-Hermite rule with n nodes per dimension; the limit is
+#' the maximiser of the expected probit log likelihood (scoring iterations on the population score). p as in b5_quadrature.
+#' Returns cre_probit_plim (intercept, X, m) and cre_probit_ape_plim, the APE of X at the limit.
+b5_cre_quadrature <- function(p, Tm, K = Tm, n = 60L) {
+  vm <- p$sigma_c^2 + 1 / K; ca <- p$xi * (p$sigma_c^2 + 1 / Tm); b_m <- ca / vm
+  ve <- p$xi * ca + p$sigma_a^2 - b_m^2 * vm
+  g <- gauss_hermite_normal(n); G <- expand.grid(i = seq_len(n), j = seq_len(n)); w <- g$w[G$i] * g$w[G$j]
+  m <- sqrt(vm) * g$z[G$i]; X <- m + sqrt(1 - 1 / K) * g$z[G$j]
+  pr <- drop(plogis(outer(p$xi0 + b_m * m + p$beta * X, sqrt(ve) * g$z, "+")) %*% g$w)     # P(Y = 1 | X, m)
+  R <- cbind(1, X, m); b <- c(0, 0, 0)
+  for (it in 1:500) {
+    u <- drop(R %*% b)
+    h <- exp(dnorm(u, log = TRUE) - pnorm(u, log.p = TRUE) - pnorm(-u, log.p = TRUE))        # phi / {Phi (1 - Phi)}
+    sc <- colSums(w * (pr - pnorm(u)) * h * R)
+    if (max(abs(sc)) < 1e-14) break
+    b <- b + solve(crossprod(R, R * (w * h * dnorm(u))), sc)
+  }
+  stopifnot(max(abs(sc)) < 1e-12)
+  list(cre_probit_plim = unname(b), cre_probit_ape_plim = sum(w * dnorm(drop(R %*% b))) * unname(b[2]))
 }
 
 #' Quadrature nodes for a standard normal variable: an equally spaced grid on [-lim, lim] with weights

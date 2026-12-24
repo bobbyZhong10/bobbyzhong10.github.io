@@ -1134,8 +1134,10 @@ conditional variances of treatment status, <span
 class="math inline">e(X)(1 - e(X))</span>, weights that pile onto units
 with propensity near 1/2, with no policy interpretation. In Northwind,
 the <span class="math inline">D</span> coefficient of this additive OLS
-is 0.184, which actually lands near the ATE or even lower; it is not the
-ATT.</p>
+is 0.184, near the ATE of 0.200 and well below the ATT of 0.254. The
+variance weights by themselves would put the coefficient slightly above
+the ATE in this design; that 0.184 falls below 0.200 is sampling
+noise.</p>
 <p>To truly aim at the ATT, you have to let the effect vary with
 covariates, that is, run a regression fully interacting <span
 class="math inline">D</span> with <span class="math inline">X</span>,
@@ -1850,15 +1852,15 @@ Naive Comparison and Regression Adjustment</h3>
 <p>The naive difference in means is 0.575 (SE 0.019), and subtracting
 the true ATT of 0.254 leaves a selection bias as large as 0.322,
 confirming the suspicious number from Section 1. The additive OLS <span
-class="math inline">D</span> coefficient is 0.184, a variance-weighted
-average of the heterogeneous effects that lands near the ATE, not the
-ATT. Once all covariates (including the industry dummies) are centered
-at their adopter-group means and <span class="math inline">D</span> is
-fully interacted with them, the <span class="math inline">D</span>
-coefficient reads an ATT of 0.239 (SE 0.016), correctly returning near
-the true ATT. The 0.184 and the 0.239 are two different quantities, and
-this is the confusion most easily tripped over in regression
-adjustment.</p>
+class="math inline">D</span> coefficient is 0.184; it estimates a
+variance-weighted average of the heterogeneous effects, and in this
+design that average lies near the ATE, not near the ATT. Once all
+covariates (including the industry dummies) are centered at their
+adopter-group means and <span class="math inline">D</span> is fully
+interacted with them, the <span class="math inline">D</span> coefficient
+reads an ATT of 0.239 (SE 0.016), correctly returning near the true ATT.
+The 0.184 and the 0.239 are two different quantities, and this is the
+confusion most easily tripped over in regression adjustment.</p>
 <h3 id="the-propensity-score-and-overlap">6.4 The Propensity Score and
 Overlap</h3>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ps_fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(D <span class="sc">~</span> size <span class="sc">+</span> dig <span class="sc">+</span> eff <span class="sc">+</span> ind, <span class="at">data =</span> obs, <span class="at">family =</span> binomial)</span>
@@ -2087,7 +2089,7 @@ ATT exactly.” In direction and magnitude, the teaching point that “the
 naive is far above the truth, and after adjustment it is roughly the
 ATT” holds cleanly.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 547.20 331.20' role="img" aria-label="Point estimates and 95 percent confidence intervals for each estimator, against the true ATT (dashed) and ATE (dotted). The naive difference sits far to the right, while the randomized pilot and the adjusted estimators cluster near the truth." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 547.20 331.20' role="img" aria-label="Point estimates and 95 percent confidence intervals for the estimators in the table above (Horvitz-Thompson IPW is not drawn), against the true ATT (dashed) and ATE (dotted). The naive difference sits far to the right, while the randomized pilot and the adjusted estimators cluster near the truth." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -2183,10 +2185,10 @@ ATT” holds cleanly.</p>
 </g>
 </svg>
 <figcaption aria-hidden="true">Point estimates and 95 percent confidence
-intervals for each estimator, against the true ATT (dashed) and ATE
-(dotted). The naive difference sits far to the right, while the
-randomized pilot and the adjusted estimators cluster near the
-truth.</figcaption>
+intervals for the estimators in the table above (Horvitz-Thompson IPW is
+not drawn), against the true ATT (dashed) and ATE (dotted). The naive
+difference sits far to the right, while the randomized pilot and the
+adjusted estimators cluster near the truth.</figcaption>
 </figure>
 <p>The real alarm bell rings in the last step. Change the selection so
 that it additionally attaches to the unobserved <span
@@ -2219,8 +2221,8 @@ Placebo</h3>
 the order set out in Section 4.6, balance should have been checked
 before any outcome was examined. The data are those of Section 6.1; the
 seed 150901 in the code block generates the pre-treatment outcome, and
-the two bootstrap standard errors use separate seeds, 150701 and
-150902.</p>
+the bootstraps for entropy balancing and for the placebo use separate
+seeds, 150701 and 150902.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>smd <span class="ot">&lt;-</span> <span class="cf">function</span>(x, d, <span class="at">w =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">length</span>(x))) {     <span class="co"># denominator: raw pooled SD, held fixed</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x[d <span class="sc">==</span> <span class="dv">1</span>], w[d <span class="sc">==</span> <span class="dv">1</span>]); m0 <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(x[d <span class="sc">==</span> <span class="dv">0</span>], w[d <span class="sc">==</span> <span class="dv">0</span>])</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  (m1 <span class="sc">-</span> m0) <span class="sc">/</span> <span class="fu">sqrt</span>((<span class="fu">var</span>(x[d <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">+</span> <span class="fu">var</span>(x[d <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> <span class="dv">2</span>)</span>

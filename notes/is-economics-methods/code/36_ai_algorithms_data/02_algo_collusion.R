@@ -88,7 +88,7 @@ Delta_mean <- mean(Delta_vec)
 cat("== Algorithmic pricing: two Q-learners, Bertrand-logit ==\n")
 cat(sprintf("Bertrand-Nash price = %.3f, monopoly price = %.3f\n", pNash, pMon))
 cat(sprintf("Grid: %d prices from %.3f to %.3f\n", m, p_lo, p_hi))
-cat(sprintf("Sessions: %d, converged prices = %s\n", length(seeds),
+cat(sprintf("Sessions: %d, mean prices over the last 5%% of periods = %s\n", length(seeds),
             paste(sprintf("%.3f", pbars), collapse = ", ")))
 cat(sprintf("Collusion index per session = %s\n",
             paste(sprintf("%.3f", Delta_vec), collapse = ", ")))

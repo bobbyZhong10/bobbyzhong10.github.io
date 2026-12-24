@@ -51,10 +51,10 @@ stopifnot(abs(mean(C2$deal_true[C2$referred == 0]) - plogis(P2$g0)) < 0.03,
 # the mixture's latent survival function is right (share of t* > 6 months among fee 60, not referred)
 sel2 <- C2$fee_usd == 60 & C2$referred == 0
 stopifnot(abs(mean(C2$t_star_true[sel2] > 6) - c2_surv(6, 60, 0, P2)) < 0.04)
-# pseudo-true value: large sample (the card's definition) against quadrature of the population objective
+# pseudo-true value: quadrature of the population objective, checked against a large sample
 stopifnot(tr$C2$large$N >= 1e6, tr$C2$large$converged, fin(tr$C2$pseudo_vec, 4L), fin(tr$C2$quad$par, 4L),
           abs(tr$C2$pseudo - exp(tr$C2$pseudo_vec[4])) < 1e-12, abs(tr$C2$pseudo_fee - tr$C2$pseudo_vec[2]) < 1e-15,
-          all(abs(tr$C2$pseudo_vec - tr$C2$quad$par) < 4 * tr$C2$large$se_sand))
+          identical(tr$C2$pseudo_vec, tr$C2$quad$par), all(abs(tr$C2$pseudo_vec - tr$C2$large$par) < 4 * tr$C2$large$se_sand))
 q20 <- pseudo_true_weibull(P2, n_gl = 20)                                            # quadrature is stable
 stopifnot(q20$converged, max(abs(q20$par - tr$C2$quad$par)) < 1e-7)
 # misspecification shows: the pseudo-true shape says "hazard falls with tenure", while the reference

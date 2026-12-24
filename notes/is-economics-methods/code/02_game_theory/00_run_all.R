@@ -2,7 +2,7 @@
 # 00_run_all.R -- rebuild everything for chapter 2 (game theory), then run the tests.
 #   01_dgp.R            Osprey-Boreal data (G1 to G4), block G0 by hand, truth02.rds
 #   02_qre.R            block G1: QRE inversion by OLS on group log-odds (unique, pooled,
-#                       by market) and its Monte Carlo coverage                    -> res_qre.rds
+#                       by market), Monte Carlo mean and range of the estimates    -> res_qre.rds
 #   03_green_porter.R   block G2: on-path price wars, one-shot deviation checks     -> res_gp.rds
 #   04_learning.R       block G3: regret matching, fictitious play                  -> res_learn.rds
 #   05_global_game.R    block G4: thresholds as noise shrinks, uniqueness bound     -> res_gg.rds

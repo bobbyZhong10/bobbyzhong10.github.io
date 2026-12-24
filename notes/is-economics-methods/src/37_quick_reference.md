@@ -375,7 +375,7 @@ In words: before running a regression, fix the eight design objects, and in part
 ::: {.theorem data-label="Prediction-powered rectification · Chapter 19 §3.3"}
 $$\widehat\theta_{PPI}=\widehat\theta_{pred,all}+\big(\widehat\theta_{gold,labeled}-\widehat\theta_{pred,labeled}\big)$$
 
-In words: a large volume of machine predictions supplies precision when they are informative (with nearly uninformative predictions, basic PPI is even wider than gold-only, and PPI++ is needed), and a random gold sample estimates the bias between prediction and truth in the target estimating equation; the expression above is the simplified form for linear regression, and in general the rectifier is built inside the same estimating equation. Validity comes from the validation design, not from treating model accuracy as a guarantee of unbiasedness.
+In words: a large volume of machine predictions supplies precision when they are informative (with nearly uninformative predictions, basic PPI is even wider than gold-only, and PPI++ is needed), and a random gold sample estimates the bias between prediction and truth in the target estimating equation; the expression above is the estimator for linear regression, and in general the rectifier is built inside the estimating equation. Validity comes from the validation design, not from treating model accuracy as a guarantee of unbiasedness.
 :::
 
 ::: {.theorem data-label="IV assumptions and Wald / LATE · Chapter 20 §3.4"}
@@ -849,7 +849,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | 2SLS and weak instruments (11) | `ivreg::ivreg`, `fixest::feols`, `ivmodel::AR.test` | `linearmodels` IV2SLS | `ivregress 2sls`, `ivreg2`, `weakiv` |
 | SUR, 3SLS (11) | `systemfit::systemfit` | `linearmodels` SUR, IV3SLS | `sureg`, `reg3` |
 | FE, RE, FD, CRE, and Hausman (12) | `plm::plm`, `plm::phtest` | `linearmodels` PanelOLS, RandomEffects, FirstDifferenceOLS | `xtreg`, `hausman`, `xthtaylor` |
-| Dynamic panel GMM (13) | `plm::pgmm`, `plm::mtest` | `pydynpd` | `xtabond2`, `xtabond`, `xtdpdsys` |
+| Dynamic panel GMM (13) | `plm::pgmm`, `plm::mtest` (difference GMM; system GMM: Chapter 13 §4.3) | `pydynpd` | `xtabond2`, `xtabond`, `xtdpdsys` |
 | Binary response and APEs (14) | `glm`, `marginaleffects::avg_slopes` | `statsmodels` Probit, get_margeff | `probit`, `logit`, `margins` |
 | Control function and IV probit (14) |  |  | `ivprobit` |
 | FE logit, bias correction, and CRE (14) | `survival::clogit`, `alpaca::feglm`, `alpaca::biasCorr`, `bife::bife` | `statsmodels` ConditionalLogit | `clogit`, `xtlogit, fe`, `xtprobit, re` |

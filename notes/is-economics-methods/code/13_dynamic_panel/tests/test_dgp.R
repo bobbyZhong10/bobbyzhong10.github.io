@@ -80,6 +80,13 @@ stopifnot(abs(cor(d$x, d$eps_true)) < 0.03, cor(lead_x, d$eps_true, use = "compl
 stopifnot(tr$D3$large$N >= 1e5, abs(tr$D3$large$fe_beta - P3$beta) > 0.05, abs(tr$D3$large$fe_rho - P3$rho) > 0.1,
           fin(tr$D3$large$fe_beta_nofeedback), fin(tr$D3$large$fe_rho_nofeedback))
 
+# the exact FE limits (fe_plim_D3) and the large sample agree, with the feedback and without
+stopifnot(max(abs(c(tr$D3$fe_rho_plim, tr$D3$fe_beta_plim) - fe_plim_D3(P3))) < 1e-15,
+          max(abs(c(tr$D3$fe_rho_nofeedback_plim, tr$D3$fe_beta_nofeedback_plim) - fe_plim_D3(P3, feedback = 0))) < 1e-15,
+          abs(tr$D3$large$fe_rho - tr$D3$fe_rho_plim) < 0.005, abs(tr$D3$large$fe_beta - tr$D3$fe_beta_plim) < 0.005,
+          abs(tr$D3$large$fe_rho_nofeedback - tr$D3$fe_rho_nofeedback_plim) < 0.005,
+          abs(tr$D3$large$fe_beta_nofeedback - tr$D3$fe_beta_nofeedback_plim) < 0.005)
+
 ## ---- D4: an onboarding cohort that starts below its long-run level -----------------------------------
 d <- D$D4; P4 <- P$D4
 stopifnot(P4$start_share < 1, tr$D4$rho == P4$rho, all(d$y_stat_true > 0),

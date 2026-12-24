@@ -134,7 +134,7 @@ Hence, as $J \to \infty$, the expected revenue per good of the optimal pure bund
 
 The proof sketch has three steps. Step one (independent and identically distributed, finite variance): a buyer buys the whole bundle if and only if the average valuation $J^{-1}\sum_j v_{ij}$ is no lower than $\mathbb{E}[v_{ij}](1 - \gamma)$; by Chebyshev's inequality, the probability of not buying is at most $\operatorname{Var}(v_{ij})/\big(J\gamma^2\mathbb{E}[v_{ij}]^2\big)$. Step two (unit demand): revenue per good equals the price divided by $J$, times the probability of purchase, and substituting gives the lower bound; as $J \to \infty$ it tends to $\mathbb{E}[v_{ij}](1 - \gamma)$; $\gamma$ can be arbitrarily small, while revenue per good can never exceed the buyers' average valuation $\mathbb{E}[v_{ij}]$, so the revenue per good of the optimal pure bundle tends to $\mathbb{E}[v_{ij}]$. Step three (zero marginal cost): on each good, revenue, consumer surplus, and DWL add up to $\mathbb{E}[v_{ij}]$; revenue tends to it, so the other two tend to zero together.
 
-In words: under these conditions, a large bundle makes each buyer's average valuation of the package predictable, so the seller can sell to almost everyone at a price slightly below the mean; revenue and efficiency rise together, and the remaining consumer surplus and DWL tend to zero together. The speed of convergence is set by the ratio of the standard deviation to the mean of the valuation distribution (the coefficient of variation): the larger it is, the more goods are needed. When valuations are positively correlated (a common taste factor), the average valuation no longer converges to a constant and the advantage of bundling shrinks; when marginal cost is positive, goods that go unused still cost something, so the conclusion of Bakos and Brynjolfsson (1999) applies mainly to information goods. Testing it needs exogenous changes in bundle size and buyer-level purchase data. Cirrus's numbers: in C3, fifty thousand consumers value 100 information goods independently, each valuation drawn from the uniform distribution on $[0, 1]$, with mean 1/2; sold separately, revenue per good is 0.249 and DWL is 0.254 of the efficient surplus; with 20 goods bundled the figures are 0.375 and 0.060, and with 100 goods 0.432 and 0.026, while the share buying the whole bundle rises from 0.497 to 0.970.
+In words: under these conditions, a large bundle makes each buyer's average valuation of the package predictable, so the seller can sell to almost everyone at a price slightly below the mean; revenue and efficiency rise together, and the remaining consumer surplus and DWL tend to zero together. The speed of convergence is set by the ratio of the standard deviation to the mean of the valuation distribution (the coefficient of variation): the larger it is, the more goods are needed. When valuations are positively correlated (a common taste factor), the average valuation no longer converges to a constant and the advantage of bundling shrinks; when marginal cost is positive, goods that go unused still cost something, so the conclusion of Bakos and Brynjolfsson (1999) applies mainly to information goods. Testing it needs exogenous changes in bundle size and buyer-level purchase data. Cirrus's numbers: in C3, consumers value 100 information goods independently, each valuation drawn from the uniform distribution on $[0, 1]$, with mean 1/2; sold separately, revenue per good is 1/4 and DWL is 1/4 of the efficient surplus; with 20 goods bundled the figures are 0.376 and 0.059, and with 100 goods 0.432 and 0.024, while the share buying the whole bundle rises from 1/2 to 0.973.
 
 ### 3.5 Versioning: Designing Quality Menus for Information Goods
 
@@ -382,7 +382,7 @@ Together, the three papers mark where this chapter's theory meets the data: the 
 
 ## 6 Running Case: Pricing and Competition in the Cirrus Market
 
-The code below runs under R 4.6.1. Only the key statements are shown, with several statements merged onto one line; every number in the text comes from the output of an actual run, and the result lines in the code that begin with `#` copy what the run printed. `cournot_n`, `linear_pd`, `bertrand_logit`, `joint_max_logit`, `passthrough_logit`, `price_leader`, `bundle_opt`, and `bbm_segment` implement the formulas of Sections 2 to 4 directly, `gen_C1` to `gen_C3` generate data under the settings described below, and `pd_run` carries out C2's fitting, segmentation, pricing, and evaluation.
+The code below runs under R 4.6.1. Only the key statements are shown, with several statements merged onto one line; every number in the text comes from the output of an actual run, and the result lines in the code that begin with `#` copy what the run printed. `cournot_n`, `linear_pd`, `bertrand_logit`, `joint_max_logit`, `passthrough_logit`, `price_leader`, `bundle_uniform`, and `bbm_segment` implement the formulas of Sections 2 to 4 directly, `gen_C1` and `gen_C2` generate data under the settings described below, and `pd_run` carries out C2's fitting, segmentation, pricing, and evaluation.
 
 ### 6.1 C0: The Hand-Computed Cirrus Market
 
@@ -495,7 +495,7 @@ The true values are the averages over the 500 markets of the equilibrium pass-th
 
 ### 6.3 C2: Personalized Pricing of Cirrus Pro
 
-Cirrus Pro is a monthly data-analytics and promotion tool for merchants; it is software, with zero marginal cost. Twenty thousand merchants each subscribe to at most one copy a month; the log of willingness to pay is 3.2 plus 0.45 times standardized sales, plus 0.15 times standardized store age, plus 0.2 for electronics, minus 0.15 for home goods, plus noise with standard deviation 0.5. The median for the baseline merchant (apparel, average sales and store age) is about USD 24.5, and the overall median about USD 25; the characteristics explain about half of the variance; willingness to pay is recorded in whole dollars. A random half is the training half: Cirrus once ran a survey eliciting willingness to pay, and these merchants' willingness to pay is on record; in reality a platform usually sees only whether a merchant buys and has to estimate demand first. The analyst fits log willingness to pay by OLS on the training half, splits merchants into $K$ segments by quantiles of the predicted values, prices each segment at the single price that is most profitable for that segment on the training half, and then evaluates on the other half: $K = 1$ is the uniform price, $K = 4$ coarse segmentation, and $K = 50$ fine segmentation, that is, "personalization."
+Cirrus Pro is a monthly data-analytics and promotion tool for merchants; it is software, with zero marginal cost. Twenty thousand merchants each subscribe to at most one copy a month; the log of willingness to pay is 3.2 plus 0.45 times standardized sales, plus 0.15 times standardized store age, plus 0.2 for electronics, minus 0.15 for home goods, plus noise with standard deviation 0.5. The median for the baseline merchant (apparel, average sales and store age) is about USD 24.5, and the overall median about USD 25; the characteristics explain about half of the variance; willingness to pay is recorded in whole dollars. A random half is the training half: Cirrus once ran a survey eliciting willingness to pay, and these merchants' willingness to pay is on record; in reality a platform usually sees only whether a merchant buys and has to estimate demand first. The analyst fits log willingness to pay by OLS on the training half, splits merchants into $K$ segments by quantiles of the predicted values, prices each segment at the single price that is most profitable for that segment on the training half (the highest one when several prices are equally profitable), and then evaluates on the other half: $K = 1$ is the uniform price, $K = 4$ coarse segmentation, and $K = 50$ fine segmentation, that is, "personalization."
 
 ```r
 P2 <- list(N = 20000, beta = c(const = 3.2, sales = 0.45, tenure = 0.15, electronics = 0.2, home = -0.15),
@@ -528,25 +528,25 @@ round(t(apply(draws, 1, function(x) c(mean = mean(x), lo = quantile(x, 0.025, na
 # served_fine  0.120  0.070  0.157     1.000
 ```
 
-In this draw, fine segmentation's profit is 18.2% higher than the uniform price's, its consumer surplus lower by 7.3%, and the share served rises from 0.550 to 0.686; merchant by merchant, 60.6% are offered a price below the uniform price, 38.1% are better off, and 18.8% are newly served. Over 200 redraws of the population and the split, fine segmentation's profit gain averages 19.3% (the middle 95% of replications runs from 17.4% to 21.2%), consumer surplus falls 12.4% on average ($-19.7\%$ to $-5.5\%$), and total surplus usually rises: by 3.3% on average, positive in 95.5% of replications, with a range of $-0.6\%$ to 6.9%. Coarse and fine segmentation fall inside the triangle of Theorem 4, and the uniform-price point lies slightly below the floor because its price is set out of sample (the figure in Section 3.3).
+In this draw, fine segmentation's profit is 18.2% higher than the uniform price's, its consumer surplus lower by 7.3%, and the share served rises from 0.550 to 0.686; merchant by merchant, 60.6% are offered a price below the uniform price, 38.1% are better off, 18.8% are newly served, and 5.3% are no longer served. Over 200 redraws of the population and the split, fine segmentation's profit gain averages 19.3% (the middle 95% of replications runs from 17.4% to 21.2%), consumer surplus falls 12.4% on average ($-19.7\%$ to $-5.5\%$), and total surplus usually rises: by 3.3% on average, positive in 95.5% of replications, with a range of $-0.6\%$ to 6.9%. Coarse and fine segmentation fall inside the triangle of Theorem 4, and the uniform-price point lies slightly below the floor because its price is set out of sample (the figure in Section 3.3).
 
 ### 6.4 C3: Bundling
 
-Fifty thousand consumers value 100 information goods independently, each valuation drawn from the uniform distribution on $[0, 1]$, with zero marginal cost; for $J \in \{1, 2, 5, 20, 100\}$ we compute the optimal pure-bundle price:
+Consumers value 100 information goods independently, each valuation drawn from the uniform distribution on $[0, 1]$, with zero marginal cost; for $J \in \{1, 2, 5, 20, 100\}$ we compute the optimal pure-bundle price from the exact distribution of the sum of $J$ valuations, so the results carry no simulation error:
 
 ```r
 J <- c(1, 2, 5, 20, 100)
-set.seed(4103); B <- gen_C3(list(N = 50000, J = J))       # bundle values: sums of independent U[0, 1] values
-round(t(sapply(seq_along(J), function(k) {
-  v <- B[, k]; b <- bundle_opt(v)                           # optimal pure-bundle price at zero marginal cost
-  c(J = J[k], rev_per_good = b$rev / J[k], dwl_share = b$dwl / mean(v), share_buy = mean(v >= b$price))
+round(t(sapply(J, function(j) {
+  # price p solves 1 - F(p) = p f(p), with F and f the exact distribution of the sum of j independent U[0, 1] values
+  b <- bundle_uniform(j)
+  c(J = j, rev_per_good = b$rev / j, dwl_share = b$dwl / (j / 2), share_buy = b$share_buy)
 })), 3)
 #        J rev_per_good dwl_share share_buy
-# [1,]   1        0.249     0.254     0.497
-# [2,]   2        0.272     0.189     0.657
-# [3,]   5        0.311     0.113     0.820
-# [4,]  20        0.375     0.060     0.922
-# [5,] 100        0.432     0.026     0.970
+# [1,]   1        0.250     0.250     0.500
+# [2,]   2        0.272     0.181     0.667
+# [3,]   5        0.311     0.121     0.808
+# [4,]  20        0.376     0.059     0.923
+# [5,] 100        0.432     0.024     0.973
 ```
 
 Revenue per good climbs from a quarter toward a half, and the DWL share falls from a quarter toward zero, just as Theorem 5 predicts; convergence is not fast, and with 100 goods bundled, revenue per good still reaches only 86.5% of the mean.

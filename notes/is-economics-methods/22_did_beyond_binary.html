@@ -319,14 +319,15 @@ D) \mid D &gt; 0]</span> and <span
 class="math inline">\mathrm{ACRT}^{loc} = \mathbb{E}[\mathrm{ACRT}(D
 \mid D) \mid D &gt; 0]</span>; the same average of <span
 class="math inline">\mathrm{ACRT}(D)</span> gives <span
-class="math inline">\mathrm{ACRT}^{glob}</span>. The true values in
-Tessera’s block B are <span class="math inline">\mathrm{ATT}^{loc} =
-4.858</span> and <span class="math inline">\mathrm{ACRT}^{loc} =
-1.854</span>. The two are in different units: the first is the total
-effect of a bonus averaging about $1.60, the second the effect of $1
-more on top of the existing dose. The slope is far smaller than “total
-effect divided by dose” because the dose response is concave: the
-initial bonus does the most, and each further increment adds less.</p>
+class="math inline">\mathrm{ACRT}^{glob}</span>. Averaged over the 370
+treated cities of Tessera’s block B, the true values are <span
+class="math inline">\mathrm{ATT}^{loc} = 4.858</span> and <span
+class="math inline">\mathrm{ACRT}^{loc} = 1.854</span>. The two are in
+different units: the first is the total effect of a bonus averaging
+about $1.60, the second the effect of $1 more on top of the existing
+dose. The slope is far smaller than “total effect divided by dose”
+because the dose response is concave: the initial bonus does the most,
+and each further increment adds less.</p>
 <p>Dividing the height by the dose gives two other common summary
 measures (de Chaisemartin, D’Haultfœuille, Pasquier, Sow and
 Vazquez-Bare, 2026; hereafter dCDH-PSV). When everyone has zero dose in
@@ -823,21 +824,24 @@ in which the non-enrolled couriers with the highest order levels enroll,
 raising the enrollment rate from 0.301 to 0.402. A3’ still holds; A6
 fails. Now <span class="math inline">W_{TC} = 21.349</span> and <span
 class="math inline">W_{CIC} = 22.283</span>, 5.493 and 6.426 above the
-truth, and both intervals are far from it; in a large-sample simulation
-<span class="math inline">W_{TC}</span> is about 21.147, so this is not
-noise. The two rulers reveal the root of the problem: the high-volume
-couriers leave the control group’s non-enrolled cell, so <span
-class="math inline">\delta_0</span> falls from 3.933 to 1.116 and the
-trend in <span class="math inline">Y(0)</span> is badly underestimated;
-they join the enrolled cell, and <span
+truth, and both intervals are far from it; the population value of <span
+class="math inline">W_{TC}</span>, computed by numerical integration, is
+21.181 against a population <span
+class="math inline">\mathrm{LATE}_{sw}</span> of 15.868, so the gap is
+not noise. The two rulers reveal the root of the problem: the
+high-volume couriers leave the control group’s non-enrolled cell, so
+<span class="math inline">\delta_0</span> falls from 3.933 to 1.116 and
+the trend in <span class="math inline">Y(0)</span> is badly
+underestimated; they join the enrolled cell, and <span
 class="math inline">\delta_1</span> rises to 13.003. Decomposing the
-bias with large-sample cell means, “the change in composition of the
-non-enrolled cell” contributes 5.460 and “the change in composition of
-the enrolled cell” contributes <span class="math inline">-0.156</span>.
-In A′ the outcome is unbounded and the control group’s untreated share
-is falling, so the TC bounds are infinite; the bounding distribution
-functions for <span class="math inline">d = 0</span> used to construct
-the CIC bounds are also missing some probability mass (the later <span
+bias of the population <span class="math inline">W_{TC}</span>, “the
+change in composition of the non-enrolled cell” contributes 5.488 and
+“the change in composition of the enrolled cell” contributes <span
+class="math inline">-0.175</span>. In A′ the outcome is unbounded and
+the control group’s untreated share is falling, so the TC bounds are
+infinite; the bounding distribution functions for <span
+class="math inline">d = 0</span> used to construct the CIC bounds are
+also missing some probability mass (the later <span
 class="math inline">Y(0)</span> of the couriers who left the untreated
 cell is not observed; see dCDH 2018, the discussion after Theorem 4).
 This chapter infers from it that, on an unbounded support, this mass can
@@ -953,11 +957,13 @@ class="math inline">1 + 0.3(d - 1.6)</span>. At <span
 class="math inline">d = 1.5</span>, the slope that parallel trends
 identifies is 3.529, of which the true causal response <span
 class="math inline">\mathrm{ACRT}(d \mid d)</span> is only 2.134, with
-local selection bias accounting for 1.395. Averaged over all treated
-cities, the identifiable slope is 3.186, whereas <span
-class="math inline">\mathrm{ACRT}^{loc}</span> is only 1.854. Section
-6.3 shows that contdid’s overall “ACRT” estimate is 3.526, with an
-interval that covers 3.186 but excludes 1.854.</p>
+local selection bias accounting for 1.395. Averaged over the dose
+distribution of the treated cities, the identifiable slope is 3.186 in
+the population, whereas <span
+class="math inline">\mathrm{ACRT}^{loc}</span> is only 1.845 (1.854
+among the 370 treated cities of the sample). Section 6.3 shows that
+contdid’s overall “ACRT” estimate is 3.526, with an interval that covers
+3.186 but excludes 1.854.</p>
 <div class="warning">
 <p>A dose slope estimated under ordinary parallel trends is not a causal
 response: it equals <span class="math inline">\mathrm{ACRT}(d \mid
@@ -2023,28 +2029,38 @@ Curve, AS, WAS, and HAD</h3>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>hd <span class="ot">&lt;-</span> <span class="fu">did_had</span>(dfH, <span class="at">outcome =</span> <span class="st">&quot;y&quot;</span>, <span class="at">group =</span> <span class="st">&quot;unit&quot;</span>, <span class="at">time =</span> <span class="st">&quot;t&quot;</span>, <span class="at">treatment =</span> <span class="st">&quot;d&quot;</span>,</span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>              <span class="at">effects =</span> <span class="dv">1</span>, <span class="at">placebo =</span> <span class="dv">0</span>, <span class="at">yatchew =</span> <span class="cn">TRUE</span>, <span class="at">graph_off =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <div class="warning">
-<p>Two practical notes on contdid 0.1.1. First, the evaluation grid for
-the curve must run exactly from the smallest to the largest treated
-dose; otherwise the curve is built on a different set of basis functions
-and comes out wrong (the overall ATT and the overall slope are
-unaffected), which is why the grid above is constructed by hand. Second,
-the package’s standard error for the overall “ACRT” is too narrow
-(0.228, against 0.295 from the city bootstrap), so for the overall
-“ACRT” we report the city bootstrap interval below; the package’s
-standard error for the overall ATT agrees with the city bootstrap (0.261
-versus 0.257), and we use the package’s interval as is.</p>
+<p>This section uses contdid 0.1.3. The argument dvals only sets the
+doses at which the curves are reported. The default grid runs from the
+10th to the 99th percentile of the treated doses; the grid above runs
+from the smallest to the largest treated dose, so that the whole curve
+is reported. On both grids the curves equal those computed directly from
+the cubic regression of Section 4.2. The package’s standard errors are
+close to those of the city bootstrap: 0.265 versus 0.257 for the overall
+ATT, and 0.304 versus 0.295 for the overall “ACRT.” Below, the overall
+ATT comes with the package interval and the overall “ACRT” with the city
+bootstrap interval. The package’s standard errors come from a multiplier
+bootstrap with 9,999 draws, so another seed can change the package
+intervals in the second decimal, and with them the shares of dose points
+at which they contain the truth.</p>
+<p>Readers with a version of contdid before 0.1.3 should update. The
+earlier versions compute a wrong curve when the grid does not run
+exactly from the smallest to the largest treated dose, and their
+standard error for the overall “ACRT” is the correct one multiplied by
+the share of treated units, so it is too small (package news for version
+0.1.3).</p>
 </div>
-<p>The overall ATT is 4.690, with package interval [4.178, 5.202],
+<p>The overall ATT is 4.690, with package interval [4.171, 5.209],
 covering the true value of 4.858; the binary DiD gives the same point
-estimate. The curve’s pointwise coverage over the 57 dose points is
-0.95; at <span class="math inline">d = 1.5</span> the estimate is 4.508
-with interval [3.972, 5.043], against a true value of 4.51. The slope is
-another matter: the overall “ACRT” is 3.526 with city bootstrap interval
-[2.931, 4.070], which covers the slope identifiable under parallel
-trends, 3.186, but is far from the true <span
+estimate. The pointwise intervals of the curve contain the truth at 0.95
+of the 57 dose points; at <span class="math inline">d = 1.5</span> the
+estimate is 4.508 with interval [3.967, 5.048], against a true value of
+4.51. The slope is another matter: the overall “ACRT” is 3.526 with city
+bootstrap interval [2.931, 4.070], which covers the slope identifiable
+under parallel trends, 3.186, but is far from the true <span
 class="math inline">\mathrm{ACRT}^{loc}</span> of 1.854. The pointwise
-coverage of the slope curve relative to the true <span
-class="math inline">\mathrm{ACRT}(d \mid d)</span> is only 0.11.</p>
+intervals of the slope curve contain the true <span
+class="math inline">\mathrm{ACRT}(d \mid d)</span> at only 0.11 of the
+dose points.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="Left: the ATT(d | d) curve estimated by contdid with 95% pointwise intervals, against the truth. Right: the slope of the fitted curve, against the slope identifiable under parallel trends (solid line) and the true causal response ACRT(d | d) (dashed line)." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -2081,19 +2097,19 @@ class="math inline">\mathrm{ACRT}(d \mid d)</span> is only 0.11.</p>
   </clipPath>
 </defs>
 <g clip-path='url(#g2_cpMjcuNTJ8MjkxLjM3fDIyLjQwfDI3NC45MQ==)'>
-<polyline points='27.52,238.39 291.37,238.39 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='27.52,190.47 291.37,190.47 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='27.52,142.56 291.37,142.56 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='27.52,94.64 291.37,94.64 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='27.52,46.73 291.37,46.73 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='27.52,238.38 291.37,238.38 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='27.52,190.46 291.37,190.46 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='27.52,142.54 291.37,142.54 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='27.52,94.63 291.37,94.63 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='27.52,46.71 291.37,46.71 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='107.97,274.91 107.97,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='194.24,274.91 194.24,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='280.52,274.91 280.52,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polygon points='39.51,231.22 43.27,228.67 47.58,225.72 51.89,222.44 56.21,218.96 60.52,215.20 64.84,211.23 69.15,207.26 73.46,203.24 77.78,199.32 82.09,195.30 86.40,191.29 90.72,187.46 95.03,183.76 99.34,180.07 103.66,176.59 107.97,173.17 112.28,169.77 116.60,166.54 120.91,163.32 125.23,160.21 129.54,157.17 133.85,154.02 138.17,150.96 142.48,147.91 146.79,144.86 151.11,141.73 155.42,138.65 159.73,135.52 164.05,132.48 168.36,129.33 172.68,126.14 176.99,123.04 181.30,119.98 185.62,116.93 189.93,113.74 194.24,110.65 198.56,107.53 202.87,104.49 207.18,101.47 211.50,98.49 215.81,95.49 220.13,92.62 224.44,89.67 228.75,86.68 233.07,83.66 237.38,80.50 241.69,77.25 246.01,73.69 250.32,69.78 254.63,65.67 258.95,61.01 263.26,56.05 267.57,50.58 271.89,44.59 276.20,38.63 279.38,33.87 279.38,84.91 276.20,85.50 271.89,86.68 267.57,87.71 263.26,89.14 258.95,90.98 254.63,93.02 250.32,95.49 246.01,98.09 241.69,100.95 237.38,104.03 233.07,107.14 228.75,110.31 224.44,113.46 220.13,116.59 215.81,119.75 211.50,122.74 207.18,125.71 202.87,128.61 198.56,131.47 194.24,134.23 189.93,137.00 185.62,139.68 181.30,142.48 176.99,145.29 172.68,148.07 168.36,150.77 164.05,153.55 159.73,156.46 155.42,159.32 151.11,162.26 146.79,165.21 142.48,168.30 138.17,171.45 133.85,174.65 129.54,177.84 125.23,181.22 120.91,184.61 116.60,187.98 112.28,191.44 107.97,194.83 103.66,198.32 99.34,201.87 95.03,205.32 90.72,208.90 86.40,212.46 82.09,216.01 77.78,219.68 73.46,223.61 69.15,227.59 64.84,231.79 60.52,236.18 56.21,240.93 51.89,246.16 47.58,251.77 43.27,257.90 39.51,263.43 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0072B2; fill-opacity: 0.18;' />
-<polyline points='39.51,231.22 43.27,228.67 47.58,225.72 51.89,222.44 56.21,218.96 60.52,215.20 64.84,211.23 69.15,207.26 73.46,203.24 77.78,199.32 82.09,195.30 86.40,191.29 90.72,187.46 95.03,183.76 99.34,180.07 103.66,176.59 107.97,173.17 112.28,169.77 116.60,166.54 120.91,163.32 125.23,160.21 129.54,157.17 133.85,154.02 138.17,150.96 142.48,147.91 146.79,144.86 151.11,141.73 155.42,138.65 159.73,135.52 164.05,132.48 168.36,129.33 172.68,126.14 176.99,123.04 181.30,119.98 185.62,116.93 189.93,113.74 194.24,110.65 198.56,107.53 202.87,104.49 207.18,101.47 211.50,98.49 215.81,95.49 220.13,92.62 224.44,89.67 228.75,86.68 233.07,83.66 237.38,80.50 241.69,77.25 246.01,73.69 250.32,69.78 254.63,65.67 258.95,61.01 263.26,56.05 267.57,50.58 271.89,44.59 276.20,38.63 279.38,33.87 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
-<polyline points='279.38,84.91 276.20,85.50 271.89,86.68 267.57,87.71 263.26,89.14 258.95,90.98 254.63,93.02 250.32,95.49 246.01,98.09 241.69,100.95 237.38,104.03 233.07,107.14 228.75,110.31 224.44,113.46 220.13,116.59 215.81,119.75 211.50,122.74 207.18,125.71 202.87,128.61 198.56,131.47 194.24,134.23 189.93,137.00 185.62,139.68 181.30,142.48 176.99,145.29 172.68,148.07 168.36,150.77 164.05,153.55 159.73,156.46 155.42,159.32 151.11,162.26 146.79,165.21 142.48,168.30 138.17,171.45 133.85,174.65 129.54,177.84 125.23,181.22 120.91,184.61 116.60,187.98 112.28,191.44 107.97,194.83 103.66,198.32 99.34,201.87 95.03,205.32 90.72,208.90 86.40,212.46 82.09,216.01 77.78,219.68 73.46,223.61 69.15,227.59 64.84,231.79 60.52,236.18 56.21,240.93 51.89,246.16 47.58,251.77 43.27,257.90 39.51,263.43 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
-<polyline points='39.51,247.33 43.27,243.29 47.58,238.74 51.89,234.30 56.21,229.95 60.52,225.69 64.84,221.51 69.15,217.43 73.46,213.42 77.78,209.50 82.09,205.65 86.40,201.88 90.72,198.18 95.03,194.54 99.34,190.97 103.66,187.46 107.97,184.00 112.28,180.61 116.60,177.26 120.91,173.96 125.23,170.71 129.54,167.50 133.85,164.33 138.17,161.20 142.48,158.10 146.79,155.04 151.11,152.00 155.42,148.98 159.73,145.99 164.05,143.01 168.36,140.05 172.68,137.10 176.99,134.16 181.30,131.23 185.62,128.30 189.93,125.37 194.24,122.44 198.56,119.50 202.87,116.55 207.18,113.59 211.50,110.61 215.81,107.62 220.13,104.60 224.44,101.56 228.75,98.50 233.07,95.40 237.38,92.27 241.69,89.10 246.01,85.89 250.32,82.64 254.63,79.34 258.95,76.00 263.26,72.60 267.57,69.15 271.89,65.64 276.20,62.06 279.38,59.39 ' style='stroke-width: 1.49; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='39.51,229.46 43.27,227.41 47.58,224.99 51.89,222.50 56.21,219.94 60.52,217.32 64.84,214.63 69.15,211.89 73.46,209.09 77.78,206.23 82.09,203.33 86.40,200.37 90.72,197.37 95.03,194.33 99.34,191.24 103.66,188.12 107.97,184.95 112.28,181.76 116.60,178.54 120.91,175.28 125.23,172.00 129.54,168.70 133.85,165.38 138.17,162.04 142.48,158.69 146.79,155.32 151.11,151.94 155.42,148.56 159.73,145.17 164.05,141.77 168.36,138.38 172.68,134.99 176.99,131.61 181.30,128.23 185.62,124.87 189.93,121.52 194.24,118.18 198.56,114.86 202.87,111.56 207.18,108.29 211.50,105.05 215.81,101.83 220.13,98.64 224.44,95.49 228.75,92.37 233.07,89.29 237.38,86.26 241.69,83.27 246.01,80.32 250.32,77.43 254.63,74.58 258.95,71.80 263.26,69.06 267.57,66.39 271.89,63.78 276.20,61.24 279.38,59.41 ' style='stroke-width: 1.49; stroke: #404040; stroke-linecap: butt;' />
+<polygon points='39.51,231.21 43.27,228.72 47.58,225.48 51.89,222.23 56.21,218.68 60.52,214.95 64.84,211.05 69.15,207.08 73.46,203.22 77.78,199.23 82.09,195.31 86.40,191.45 90.72,187.62 95.03,183.98 99.34,180.41 103.66,176.87 107.97,173.48 112.28,170.08 116.60,166.72 120.91,163.56 125.23,160.28 129.54,157.08 133.85,153.99 138.17,150.87 142.48,147.77 146.79,144.72 151.11,141.63 155.42,138.49 159.73,135.35 164.05,132.19 168.36,128.97 172.68,125.83 176.99,122.68 181.30,119.57 185.62,116.45 189.93,113.30 194.24,110.25 198.56,107.17 202.87,104.13 207.18,101.23 211.50,98.29 215.81,95.36 220.13,92.45 224.44,89.54 228.75,86.63 233.07,83.62 237.38,80.46 241.69,77.18 246.01,73.77 250.32,69.97 254.63,65.75 258.95,61.36 263.26,56.38 267.57,50.97 271.89,45.17 276.20,38.83 279.38,33.87 279.38,84.87 276.20,85.26 271.89,86.06 267.57,87.29 263.26,88.78 258.95,90.59 254.63,92.90 250.32,95.27 246.01,97.97 241.69,100.98 237.38,104.04 233.07,107.14 228.75,110.33 224.44,113.56 220.13,116.72 215.81,119.84 211.50,122.91 207.18,125.92 202.87,128.94 198.56,131.80 194.24,134.59 189.93,137.41 185.62,140.12 181.30,142.86 176.99,145.62 172.68,148.35 168.36,151.10 164.05,153.81 159.73,156.60 155.42,159.45 151.11,162.34 146.79,165.33 142.48,168.42 138.17,171.51 133.85,174.66 129.54,177.90 125.23,181.12 120.91,184.34 116.60,187.78 112.28,191.10 107.97,194.51 103.66,198.02 99.34,201.51 95.03,205.08 90.72,208.71 86.40,212.29 82.09,215.98 77.78,219.75 73.46,223.61 69.15,227.76 64.84,231.96 60.52,236.41 56.21,241.19 51.89,246.35 47.58,252.00 43.27,257.84 39.51,263.43 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0072B2; fill-opacity: 0.18;' />
+<polyline points='39.51,231.21 43.27,228.72 47.58,225.48 51.89,222.23 56.21,218.68 60.52,214.95 64.84,211.05 69.15,207.08 73.46,203.22 77.78,199.23 82.09,195.31 86.40,191.45 90.72,187.62 95.03,183.98 99.34,180.41 103.66,176.87 107.97,173.48 112.28,170.08 116.60,166.72 120.91,163.56 125.23,160.28 129.54,157.08 133.85,153.99 138.17,150.87 142.48,147.77 146.79,144.72 151.11,141.63 155.42,138.49 159.73,135.35 164.05,132.19 168.36,128.97 172.68,125.83 176.99,122.68 181.30,119.57 185.62,116.45 189.93,113.30 194.24,110.25 198.56,107.17 202.87,104.13 207.18,101.23 211.50,98.29 215.81,95.36 220.13,92.45 224.44,89.54 228.75,86.63 233.07,83.62 237.38,80.46 241.69,77.18 246.01,73.77 250.32,69.97 254.63,65.75 258.95,61.36 263.26,56.38 267.57,50.97 271.89,45.17 276.20,38.83 279.38,33.87 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='279.38,84.87 276.20,85.26 271.89,86.06 267.57,87.29 263.26,88.78 258.95,90.59 254.63,92.90 250.32,95.27 246.01,97.97 241.69,100.98 237.38,104.04 233.07,107.14 228.75,110.33 224.44,113.56 220.13,116.72 215.81,119.84 211.50,122.91 207.18,125.92 202.87,128.94 198.56,131.80 194.24,134.59 189.93,137.41 185.62,140.12 181.30,142.86 176.99,145.62 172.68,148.35 168.36,151.10 164.05,153.81 159.73,156.60 155.42,159.45 151.11,162.34 146.79,165.33 142.48,168.42 138.17,171.51 133.85,174.66 129.54,177.90 125.23,181.12 120.91,184.34 116.60,187.78 112.28,191.10 107.97,194.51 103.66,198.02 99.34,201.51 95.03,205.08 90.72,208.71 86.40,212.29 82.09,215.98 77.78,219.75 73.46,223.61 69.15,227.76 64.84,231.96 60.52,236.41 56.21,241.19 51.89,246.35 47.58,252.00 43.27,257.84 39.51,263.43 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='39.51,247.32 43.27,243.28 47.58,238.74 51.89,234.29 56.21,229.94 60.52,225.68 64.84,221.51 69.15,217.42 73.46,213.42 77.78,209.49 82.09,205.64 86.40,201.87 90.72,198.17 95.03,194.53 99.34,190.96 103.66,187.45 107.97,183.99 112.28,180.59 116.60,177.25 120.91,173.95 125.23,170.70 129.54,167.49 133.85,164.32 138.17,161.19 142.48,158.09 146.79,155.02 151.11,151.98 155.42,148.97 159.73,145.97 164.05,143.00 168.36,140.04 172.68,137.09 176.99,134.15 181.30,131.22 185.62,128.29 189.93,125.36 194.24,122.42 198.56,119.48 202.87,116.54 207.18,113.57 211.50,110.60 215.81,107.60 220.13,104.59 224.44,101.55 228.75,98.48 233.07,95.38 237.38,92.25 241.69,89.08 246.01,85.87 250.32,82.62 254.63,79.32 258.95,75.98 263.26,72.58 267.57,69.13 271.89,65.62 276.20,62.04 279.38,59.37 ' style='stroke-width: 1.49; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='39.51,229.46 43.27,227.41 47.58,224.98 51.89,222.49 56.21,219.93 60.52,217.31 64.84,214.62 69.15,211.88 73.46,209.08 77.78,206.22 82.09,203.32 86.40,200.36 90.72,197.36 95.03,194.32 99.34,191.23 103.66,188.10 107.97,184.94 112.28,181.75 116.60,178.52 120.91,175.27 125.23,171.99 129.54,168.69 133.85,165.37 138.17,162.03 142.48,158.67 146.79,155.31 151.11,151.93 155.42,148.54 159.73,145.15 164.05,141.76 168.36,138.37 172.68,134.98 176.99,131.59 181.30,128.22 185.62,124.85 189.93,121.50 194.24,118.16 198.56,114.85 202.87,111.55 207.18,108.28 211.50,105.03 215.81,101.81 220.13,98.62 224.44,95.47 228.75,92.35 233.07,89.28 237.38,86.24 241.69,83.25 246.01,80.30 250.32,77.41 254.63,74.57 258.95,71.78 263.26,69.05 267.57,66.37 271.89,63.76 276.20,61.22 279.38,59.39 ' style='stroke-width: 1.49; stroke: #404040; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#g2_cpMC4wMHw1NzYuMDB8MC4wMHwzNDUuNjA=)'>
 </g>
@@ -2103,20 +2119,20 @@ class="math inline">\mathrm{ACRT}(d \mid d)</span> is only 0.11.</p>
   </clipPath>
 </defs>
 <g clip-path='url(#g2_cpMzA2LjY3fDU3MC41MnwyMi40MHwyNzQuOTE=)'>
-<polyline points='306.67,266.34 570.52,266.34 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='306.67,205.39 570.52,205.39 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='306.67,144.44 570.52,144.44 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='306.67,83.50 570.52,83.50 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='306.67,22.55 570.52,22.55 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='306.67,264.46 570.52,264.46 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='306.67,204.10 570.52,204.10 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='306.67,143.73 570.52,143.73 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='306.67,83.37 570.52,83.37 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='306.67,23.01 570.52,23.01 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='387.12,274.91 387.12,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='473.39,274.91 473.39,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='559.67,274.91 559.67,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polygon points='318.66,33.87 322.42,43.49 326.73,53.80 331.05,63.50 335.36,72.87 339.67,81.33 343.99,89.67 348.30,97.78 352.61,105.05 356.93,111.66 361.24,117.73 365.55,123.24 369.87,127.89 374.18,131.73 378.49,134.49 382.81,136.76 387.12,138.57 391.44,139.67 395.75,140.43 400.06,141.15 404.38,141.57 408.69,141.94 413.00,142.35 417.32,142.60 421.63,143.04 425.94,143.78 430.26,144.38 434.57,145.19 438.89,146.14 443.20,147.07 447.51,148.19 451.83,149.45 456.14,150.57 460.45,151.93 464.77,152.82 469.08,153.51 473.39,153.89 477.71,153.88 482.02,153.00 486.34,151.19 490.65,148.86 494.96,145.69 499.28,141.71 503.59,137.33 507.90,132.27 512.22,126.54 516.53,120.59 520.84,114.33 525.16,107.03 529.47,99.58 533.78,91.90 538.10,83.30 542.41,74.28 546.73,64.90 551.04,55.10 555.35,44.88 558.53,37.00 558.53,263.43 555.35,258.60 551.04,252.37 546.73,246.36 542.41,240.58 538.10,234.97 533.78,229.58 529.47,224.92 525.16,220.28 520.84,215.61 516.53,211.78 512.22,208.06 507.90,204.38 503.59,201.17 499.28,198.44 494.96,195.92 490.65,194.01 486.34,192.75 482.02,191.81 477.71,191.62 473.39,192.09 469.08,192.76 464.77,193.55 460.45,194.35 456.14,195.42 451.83,196.05 447.51,196.63 443.20,196.87 438.89,196.74 434.57,196.42 430.26,195.77 425.94,194.72 421.63,193.61 417.32,192.01 413.00,190.02 408.69,188.00 404.38,185.75 400.06,183.34 395.75,181.05 391.44,178.60 387.12,176.30 382.81,174.50 378.49,172.99 374.18,171.75 369.87,171.41 365.55,171.68 361.24,172.62 356.93,173.93 352.61,175.58 348.30,177.70 343.99,180.46 339.67,183.25 335.36,185.98 331.05,189.41 326.73,192.99 322.42,196.98 318.66,200.93 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0072B2; fill-opacity: 0.18;' />
-<polyline points='318.66,33.87 322.42,43.49 326.73,53.80 331.05,63.50 335.36,72.87 339.67,81.33 343.99,89.67 348.30,97.78 352.61,105.05 356.93,111.66 361.24,117.73 365.55,123.24 369.87,127.89 374.18,131.73 378.49,134.49 382.81,136.76 387.12,138.57 391.44,139.67 395.75,140.43 400.06,141.15 404.38,141.57 408.69,141.94 413.00,142.35 417.32,142.60 421.63,143.04 425.94,143.78 430.26,144.38 434.57,145.19 438.89,146.14 443.20,147.07 447.51,148.19 451.83,149.45 456.14,150.57 460.45,151.93 464.77,152.82 469.08,153.51 473.39,153.89 477.71,153.88 482.02,153.00 486.34,151.19 490.65,148.86 494.96,145.69 499.28,141.71 503.59,137.33 507.90,132.27 512.22,126.54 516.53,120.59 520.84,114.33 525.16,107.03 529.47,99.58 533.78,91.90 538.10,83.30 542.41,74.28 546.73,64.90 551.04,55.10 555.35,44.88 558.53,37.00 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
-<polyline points='558.53,263.43 555.35,258.60 551.04,252.37 546.73,246.36 542.41,240.58 538.10,234.97 533.78,229.58 529.47,224.92 525.16,220.28 520.84,215.61 516.53,211.78 512.22,208.06 507.90,204.38 503.59,201.17 499.28,198.44 494.96,195.92 490.65,194.01 486.34,192.75 482.02,191.81 477.71,191.62 473.39,192.09 469.08,192.76 464.77,193.55 460.45,194.35 456.14,195.42 451.83,196.05 447.51,196.63 443.20,196.87 438.89,196.74 434.57,196.42 430.26,195.77 425.94,194.72 421.63,193.61 417.32,192.01 413.00,190.02 408.69,188.00 404.38,185.75 400.06,183.34 395.75,181.05 391.44,178.60 387.12,176.30 382.81,174.50 378.49,172.99 374.18,171.75 369.87,171.41 365.55,171.68 361.24,172.62 356.93,173.93 352.61,175.58 348.30,177.70 343.99,180.46 339.67,183.25 335.36,185.98 331.05,189.41 326.73,192.99 322.42,196.98 318.66,200.93 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
-<polyline points='318.66,117.40 322.42,120.23 326.73,123.39 331.05,126.46 335.36,129.42 339.67,132.29 343.99,135.06 348.30,137.74 352.61,140.31 356.93,142.79 361.24,145.18 365.55,147.46 369.87,149.65 374.18,151.74 378.49,153.74 382.81,155.63 387.12,157.43 391.44,159.13 395.75,160.74 400.06,162.25 404.38,163.66 408.69,164.97 413.00,166.19 417.32,167.30 421.63,168.32 425.94,169.25 430.26,170.08 434.57,170.80 438.89,171.44 443.20,171.97 447.51,172.41 451.83,172.75 456.14,172.99 460.45,173.14 464.77,173.19 469.08,173.14 473.39,172.99 477.71,172.75 482.02,172.41 486.34,171.97 490.65,171.44 494.96,170.80 499.28,170.08 503.59,169.25 507.90,168.32 512.22,167.30 516.53,166.19 520.84,164.97 525.16,163.66 529.47,162.25 533.78,160.74 538.10,159.13 542.41,157.43 546.73,155.63 551.04,153.74 555.35,151.74 558.53,150.21 ' style='stroke-width: 1.49; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='318.66,192.48 322.42,190.45 326.73,188.20 331.05,186.03 335.36,183.94 339.67,181.93 343.99,180.01 348.30,178.17 352.61,176.41 356.93,174.73 361.24,173.13 365.55,171.62 369.87,170.19 374.18,168.84 378.49,167.58 382.81,166.39 387.12,165.29 391.44,164.27 395.75,163.33 400.06,162.48 404.38,161.71 408.69,161.02 413.00,160.41 417.32,159.88 421.63,159.44 425.94,159.08 430.26,158.80 434.57,158.60 438.89,158.49 443.20,158.46 447.51,158.51 451.83,158.64 456.14,158.85 460.45,159.15 464.77,159.53 469.08,159.99 473.39,160.54 477.71,161.16 482.02,161.87 486.34,162.66 490.65,163.53 494.96,164.49 499.28,165.53 503.59,166.65 507.90,167.85 512.22,169.13 516.53,170.50 520.84,171.95 525.16,173.48 529.47,175.09 533.78,176.79 538.10,178.57 542.41,180.43 546.73,182.37 551.04,184.40 555.35,186.50 558.53,188.11 ' style='stroke-width: 1.49; stroke: #404040; stroke-linecap: butt;' />
-<polyline points='318.66,199.80 322.42,199.25 326.73,198.68 331.05,198.16 335.36,197.69 339.67,197.28 343.99,196.92 348.30,196.62 352.61,196.37 356.93,196.18 361.24,196.04 365.55,195.96 369.87,195.94 374.18,195.96 378.49,196.04 382.81,196.18 387.12,196.37 391.44,196.62 395.75,196.92 400.06,197.28 404.38,197.69 408.69,198.16 413.00,198.68 417.32,199.25 421.63,199.88 425.94,200.57 430.26,201.31 434.57,202.11 438.89,202.96 443.20,203.86 447.51,204.82 451.83,205.84 456.14,206.91 460.45,208.03 464.77,209.21 469.08,210.44 473.39,211.73 477.71,213.08 482.02,214.48 486.34,215.93 490.65,217.44 494.96,219.00 499.28,220.62 503.59,222.29 507.90,224.02 512.22,225.80 516.53,227.64 520.84,229.53 525.16,231.48 529.47,233.48 533.78,235.54 538.10,237.65 542.41,239.82 546.73,242.04 551.04,244.32 555.35,246.65 558.53,248.40 ' style='stroke-width: 1.49; stroke: #D55E00; stroke-dasharray: 7.97,7.97; stroke-linecap: butt;' />
+<polygon points='318.66,33.87 322.42,42.72 326.73,52.79 331.05,62.46 335.36,71.98 339.67,80.62 343.99,88.91 348.30,96.86 352.61,104.05 356.93,110.59 361.24,116.75 365.55,122.20 369.87,126.89 374.18,130.66 378.49,133.77 382.81,136.24 387.12,137.83 391.44,138.93 395.75,139.52 400.06,139.94 404.38,140.36 408.69,140.75 413.00,141.02 417.32,141.48 421.63,141.84 425.94,142.40 430.26,142.96 434.57,143.79 438.89,144.83 443.20,145.88 447.51,146.85 451.83,148.04 456.14,149.26 460.45,150.36 464.77,151.34 469.08,152.25 473.39,152.73 477.71,152.85 482.02,152.04 486.34,150.67 490.65,148.58 494.96,145.73 499.28,141.80 503.59,137.53 507.90,132.27 512.22,126.28 516.53,119.90 520.84,113.23 525.16,106.09 529.47,98.37 533.78,90.46 538.10,82.01 542.41,73.32 546.73,63.62 551.04,53.55 555.35,43.12 558.53,35.46 558.53,263.43 555.35,258.80 551.04,252.32 546.73,246.01 542.41,239.87 538.10,234.55 533.78,229.28 529.47,224.35 525.16,219.43 520.84,214.89 516.53,210.63 512.22,206.46 507.90,202.49 503.59,199.07 499.28,196.44 494.96,193.95 490.65,192.35 486.34,191.32 482.02,190.82 477.71,190.68 473.39,191.29 469.08,192.06 464.77,193.06 460.45,193.94 456.14,194.75 451.83,195.49 447.51,196.01 443.20,196.11 438.89,196.10 434.57,195.89 430.26,195.28 425.94,194.19 421.63,192.93 417.32,191.26 413.00,189.51 408.69,187.37 404.38,185.16 400.06,182.79 395.75,180.22 391.44,177.63 387.12,175.36 382.81,173.38 378.49,172.10 374.18,171.26 369.87,170.89 365.55,171.25 361.24,172.17 356.93,173.61 352.61,175.24 348.30,177.32 343.99,179.97 339.67,182.77 335.36,185.73 331.05,189.38 326.73,192.98 322.42,196.78 318.66,200.03 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0072B2; fill-opacity: 0.18;' />
+<polyline points='318.66,33.87 322.42,42.72 326.73,52.79 331.05,62.46 335.36,71.98 339.67,80.62 343.99,88.91 348.30,96.86 352.61,104.05 356.93,110.59 361.24,116.75 365.55,122.20 369.87,126.89 374.18,130.66 378.49,133.77 382.81,136.24 387.12,137.83 391.44,138.93 395.75,139.52 400.06,139.94 404.38,140.36 408.69,140.75 413.00,141.02 417.32,141.48 421.63,141.84 425.94,142.40 430.26,142.96 434.57,143.79 438.89,144.83 443.20,145.88 447.51,146.85 451.83,148.04 456.14,149.26 460.45,150.36 464.77,151.34 469.08,152.25 473.39,152.73 477.71,152.85 482.02,152.04 486.34,150.67 490.65,148.58 494.96,145.73 499.28,141.80 503.59,137.53 507.90,132.27 512.22,126.28 516.53,119.90 520.84,113.23 525.16,106.09 529.47,98.37 533.78,90.46 538.10,82.01 542.41,73.32 546.73,63.62 551.04,53.55 555.35,43.12 558.53,35.46 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='558.53,263.43 555.35,258.80 551.04,252.32 546.73,246.01 542.41,239.87 538.10,234.55 533.78,229.28 529.47,224.35 525.16,219.43 520.84,214.89 516.53,210.63 512.22,206.46 507.90,202.49 503.59,199.07 499.28,196.44 494.96,193.95 490.65,192.35 486.34,191.32 482.02,190.82 477.71,190.68 473.39,191.29 469.08,192.06 464.77,193.06 460.45,193.94 456.14,194.75 451.83,195.49 447.51,196.01 443.20,196.11 438.89,196.10 434.57,195.89 430.26,195.28 425.94,194.19 421.63,192.93 417.32,191.26 413.00,189.51 408.69,187.37 404.38,185.16 400.06,182.79 395.75,180.22 391.44,177.63 387.12,175.36 382.81,173.38 378.49,172.10 374.18,171.26 369.87,170.89 365.55,171.25 361.24,172.17 356.93,173.61 352.61,175.24 348.30,177.32 343.99,179.97 339.67,182.77 335.36,185.73 331.05,189.38 326.73,192.98 322.42,196.78 318.66,200.03 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='318.66,116.95 322.42,119.75 326.73,122.88 331.05,125.92 335.36,128.86 339.67,131.70 343.99,134.44 348.30,137.09 352.61,139.64 356.93,142.10 361.24,144.46 365.55,146.72 369.87,148.89 374.18,150.96 378.49,152.94 382.81,154.81 387.12,156.60 391.44,158.28 395.75,159.87 400.06,161.36 404.38,162.76 408.69,164.06 413.00,165.26 417.32,166.37 421.63,167.38 425.94,168.30 430.26,169.12 434.57,169.84 438.89,170.47 443.20,171.00 447.51,171.43 451.83,171.77 456.14,172.01 460.45,172.15 464.77,172.20 469.08,172.15 473.39,172.01 477.71,171.77 482.02,171.43 486.34,171.00 490.65,170.47 494.96,169.84 499.28,169.12 503.59,168.30 507.90,167.38 512.22,166.37 516.53,165.26 520.84,164.06 525.16,162.76 529.47,161.36 533.78,159.87 538.10,158.28 542.41,156.60 546.73,154.81 551.04,152.94 555.35,150.96 558.53,149.45 ' style='stroke-width: 1.49; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='318.66,191.31 322.42,189.30 326.73,187.07 331.05,184.92 335.36,182.85 339.67,180.86 343.99,178.95 348.30,177.13 352.61,175.39 356.93,173.73 361.24,172.15 365.55,170.65 369.87,169.23 374.18,167.89 378.49,166.64 382.81,165.47 387.12,164.38 391.44,163.37 395.75,162.44 400.06,161.59 404.38,160.83 408.69,160.14 413.00,159.54 417.32,159.02 421.63,158.58 425.94,158.22 430.26,157.95 434.57,157.75 438.89,157.64 443.20,157.61 447.51,157.66 451.83,157.79 456.14,158.00 460.45,158.30 464.77,158.67 469.08,159.13 473.39,159.67 477.71,160.29 482.02,160.99 486.34,161.77 490.65,162.64 494.96,163.59 499.28,164.61 503.59,165.72 507.90,166.91 512.22,168.18 516.53,169.54 520.84,170.97 525.16,172.49 529.47,174.09 533.78,175.77 538.10,177.53 542.41,179.37 546.73,181.30 551.04,183.30 555.35,185.39 558.53,186.98 ' style='stroke-width: 1.49; stroke: #404040; stroke-linecap: butt;' />
+<polyline points='318.66,198.55 322.42,198.01 326.73,197.44 331.05,196.93 335.36,196.47 339.67,196.06 343.99,195.71 348.30,195.41 352.61,195.16 356.93,194.97 361.24,194.84 365.55,194.75 369.87,194.73 374.18,194.75 378.49,194.84 382.81,194.97 387.12,195.16 391.44,195.41 395.75,195.71 400.06,196.06 404.38,196.47 408.69,196.93 413.00,197.44 417.32,198.01 421.63,198.64 425.94,199.32 430.26,200.05 434.57,200.84 438.89,201.68 443.20,202.58 447.51,203.53 451.83,204.53 456.14,205.59 460.45,206.71 464.77,207.87 469.08,209.10 473.39,210.37 477.71,211.70 482.02,213.09 486.34,214.53 490.65,216.02 494.96,217.57 499.28,219.17 503.59,220.83 507.90,222.54 512.22,224.31 516.53,226.13 520.84,228.00 525.16,229.93 529.47,231.91 533.78,233.95 538.10,236.04 542.41,238.19 546.73,240.39 551.04,242.64 555.35,244.95 558.53,246.69 ' style='stroke-width: 1.49; stroke: #D55E00; stroke-dasharray: 7.97,7.97; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#g2_cpMC4wMHw1NzYuMDB8MC4wMHwzNDUuNjA=)'>
 </g>
@@ -2145,16 +2161,16 @@ class="math inline">\mathrm{ACRT}(d \mid d)</span> is only 0.11.</p>
 <text x='387.12' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>1</text>
 <text x='473.39' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
 <text x='559.67' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='301.74' y='269.49' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='301.74' y='208.54' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='301.74' y='147.59' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='301.74' y='86.65' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='301.74' y='25.70' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>8</text>
-<text x='22.59' y='241.54' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text x='22.59' y='193.62' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>2.5</text>
-<text x='22.59' y='145.71' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>5.0</text>
-<text x='22.59' y='97.79' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>7.5</text>
-<text x='22.59' y='49.88' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>10.0</text>
+<text x='301.74' y='267.61' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='301.74' y='207.25' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='301.74' y='146.88' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='301.74' y='86.52' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='301.74' y='26.16' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='22.59' y='241.53' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.0</text>
+<text x='22.59' y='193.61' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>2.5</text>
+<text x='22.59' y='145.69' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>5.0</text>
+<text x='22.59' y='97.78' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>7.5</text>
+<text x='22.59' y='49.86' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>10.0</text>
 <text x='299.02' y='298.60' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='116.19px' lengthAdjust='spacingAndGlyphs'>Dose d (USD per order)</text>
 <line x1='76.15' y1='326.00' x2='89.98' y2='326.00' style='stroke-width: 1.49; stroke: #0072B2; stroke-linecap: butt;' />
 <line x1='205.55' y1='326.00' x2='219.37' y2='326.00' style='stroke-width: 1.49; stroke: #404040; stroke-linecap: butt;' />
@@ -2172,7 +2188,7 @@ trends (solid line) and the true causal response ACRT(d | d) (dashed
 line).</figcaption>
 </figure>
 <p>The right panel illustrates Theorem 5 (ii): the pointwise intervals
-of the estimated slope contain the gray solid line at 0.93 of the dose
+of the estimated slope contain the gray solid line at 0.96 of the dose
 points, although the estimated curve itself is imprecise and does not
 reproduce the shape of the gray line; the distance between the two true
 curves is the selection bias. The stayer estimators give AOSS (that is,
@@ -2658,7 +2674,7 @@ and the dose-weighted true per-tier effect (dotted line).</figcaption>
 <td>B</td>
 <td>contdid overall ATT</td>
 <td>4.690</td>
-<td>[4.178, 5.202]</td>
+<td>[4.171, 5.209]</td>
 <td>ATT 4.858</td>
 <td>Yes</td>
 </tr>

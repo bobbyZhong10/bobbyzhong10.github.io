@@ -78,8 +78,10 @@ p3 <- ggplot(est, aes(alpha, method)) +
   geom_errorbar(aes(xmin = lo, xmax = hi), orientation = "y", width = 0.15,
                 colour = okabe["blue"], linewidth = 0.5, na.rm = TRUE) +
   geom_point(size = 2.6, colour = okabe["blue"]) +
-  geom_text(aes(label = sprintf("%.4f", alpha)), vjust = -1.1, size = 3.2) +
-  scale_x_continuous(limits = c(0.022, 0.038)) +
+  ## the SMM label ends at its point, clear of the dashed line
+  geom_text(aes(label = sprintf("%.4f", alpha)), vjust = -1.1, size = 3.2,
+            hjust = c(0.5, 0.5, 1)) +
+  scale_x_continuous(limits = c(0.022, 0.040)) +
   scale_y_discrete(limits = levels(est$method)) +   # keep row order fixed
   labs(x = "Estimated price coefficient  alpha", y = NULL) +
   theme_minimal(base_size = 11) +
@@ -90,3 +92,7 @@ ggsave(file.path(fig_dir, "fig_35_estimates.svg"), p3,
 
 cat("Saved figures: fig_35_prominence.svg, fig_35_depth.svg, fig_35_estimates.svg\n")
 cat(sprintf("P(buy) by position: %s\n", paste(round(prom$buy, 3), collapse = ", ")))
+cat(sprintf("P(buy | inspected) by position: %s\n",
+            paste(round(prom$buy / prom$insp, 3), collapse = ", ")))
+cat(sprintf("Number of inspections by position: %s\n",
+            paste(log_dt[, sum(inspected), by = position]$V1, collapse = ", ")))

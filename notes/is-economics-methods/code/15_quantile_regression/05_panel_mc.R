@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
 # 05_panel_mc.R -- block Q4: panel QR with merchant fixed effects (chapter 15)
 # Ruling 17: a finite-sample Monte Carlo illustration, NOT a demonstration of an asymptotic theorem.
-# Kato, Galvao and Montes-Rojas (2012) need n^2 (log n)^3 / \mathcal{T} -> 0 for asymptotic normality of the
-# dummy-variable QR estimator, and Canay's (2011) rate condition (n / \mathcal{T}^s -> 0) is disputed
-# (Besstremyannaya and Golovan 2019); with \mathcal{T} in {5, 20} neither theorem is being checked.
+# Kato, Galvao and Montes-Rojas (2012) use the sufficient condition n^2 (log n)^3 / \mathcal{T} -> 0 for
+# asymptotic normality of the dummy-variable QR estimator, and Canay's (2011) rate condition
+# (n / \mathcal{T}^s -> 0) is disputed (Besstremyannaya and Golovan 2019); with \mathcal{T} in {5, 20} neither theorem is being checked.
 # Estimators of beta(tau) at every tau, for \mathcal{T} = 5 and 20 (N = 200 merchants):
 #   pooled   QR of Y_it on (1, X_it), ignoring alpha_i (biased: X is correlated with alpha_i)
 #   dummies  QR with one dummy per merchant (fe_dummy_qr, Koenker 2004 without penalty)

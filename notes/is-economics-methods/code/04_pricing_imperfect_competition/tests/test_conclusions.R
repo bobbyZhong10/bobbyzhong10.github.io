@@ -78,6 +78,14 @@ stopifnot(c2$mc$R == tr$params$C2$R_mc, tr$params$C2$R_mc >= 200,
 stopifnot(identical(c3$J, tr$C3$J), all(diff(c3$rev_per_good) > 0), all(diff(c3$dwl_share) < 0),
           abs(c3$rev_per_good[1] - 1/4) < 0.005, abs(c3$dwl_share[1] - 1/4) < 0.01, all(c3$rev_per_good < 1/2),
           all(diff(1/2 - c3$rev_per_good) < 0), all(diff(c3$share_buy) > 0))
+# at the exact price, the simulated bundle values of cirrus_C3.rds give the exact share buying and deadweight loss up
+# to simulation error (4 standard errors)
+B <- readRDS("cirrus_C3.rds")
+for (k in seq_along(c3$J)) {
+  buy <- B[, k] >= c3$price[k]; lost <- B[, k] * !buy; n <- nrow(B)
+  stopifnot(covers(mean(buy) + c(-4, 4) * stats::sd(buy) / sqrt(n), c3$share_buy[k]),
+            covers(mean(lost) + c(-4, 4) * stats::sd(lost) / sqrt(n), c3$dwl[k]))
+}
 
 ## ---- C4: price leadership ----------------------------------------------------------------------------------------
 # whoever leads, both prices exceed the simultaneous prices and both firms earn more (the leader can always

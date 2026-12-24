@@ -294,7 +294,7 @@ This formula yields a sobering number. With two-sided $\alpha = 0.05$ and power 
 
 In observational data the first idea is usually regression. Run $Y = \beta_0 + \beta D + \gamma' X + v$ and use the coefficient $\hat\beta$ as the effect. Under conditional mean independence $\mathbb{E}(v \mid D, X) = \mathbb{E}(v \mid X)$, if either $\mathbb{E}(v \mid X)$ or $e(X)$ is linear in $X$, this $\hat\beta$ consistently estimates the (constant) effect; if both are nonlinear, it is generally inconsistent. OLS can be seen as a special case of matching (approximating the conditional mean with a linear model).
 
-The pitfall is heterogeneous effects. The additive specification above implicitly makes the treatment effect a constant. When the effect really varies with $X$, the OLS $\hat\beta$ is no longer a clean ATE or ATT but (when $X$ is saturated or $e(X)$ is linear in $X$) a weighted average whose weights are the conditional variances of treatment status, $e(X)(1 - e(X))$, weights that pile onto units with propensity near 1/2, with no policy interpretation. In Northwind, the $D$ coefficient of this additive OLS is 0.184, which actually lands near the ATE or even lower; it is not the ATT.
+The pitfall is heterogeneous effects. The additive specification above implicitly makes the treatment effect a constant. When the effect really varies with $X$, the OLS $\hat\beta$ is no longer a clean ATE or ATT but (when $X$ is saturated or $e(X)$ is linear in $X$) a weighted average whose weights are the conditional variances of treatment status, $e(X)(1 - e(X))$, weights that pile onto units with propensity near 1/2, with no policy interpretation. In Northwind, the $D$ coefficient of this additive OLS is 0.184, near the ATE of 0.200 and well below the ATT of 0.254. The variance weights by themselves would put the coefficient slightly above the ATE in this design; that 0.184 falls below 0.200 is sampling noise.
 
 To truly aim at the ATT, you have to let the effect vary with covariates, that is, run a regression fully interacting $D$ with $X$, then center all covariates (including the industry dummies) at their adopter-group means, so that the $D$ coefficient reads as the average effect on adopters. The "all" here brooks no discount: if you leave even one covariate uncentered (say leaving the industry dummies untouched), the $D$ coefficient reads only a conditional effect in the reference industry, at the means of the remaining covariates, not the ATT. In Northwind this fully centered interacted specification gives 0.239, higher than the additive OLS's 0.184, correctly landing back near the ATT of 0.254. The additive coefficient 0.184 and the interacted ATT 0.239 are two different quantities, and conflating them is a common mistake.
 
@@ -516,7 +516,7 @@ m_int <- lm(Y ~ D * (size_c + dig_c + eff_c + indB_c + indC_c + indD_c),
             data = oc)                                       # interaction + full centering -> ATT
 ```
 
-The naive difference in means is 0.575 (SE 0.019), and subtracting the true ATT of 0.254 leaves a selection bias as large as 0.322, confirming the suspicious number from Section 1. The additive OLS $D$ coefficient is 0.184, a variance-weighted average of the heterogeneous effects that lands near the ATE, not the ATT. Once all covariates (including the industry dummies) are centered at their adopter-group means and $D$ is fully interacted with them, the $D$ coefficient reads an ATT of 0.239 (SE 0.016), correctly returning near the true ATT. The 0.184 and the 0.239 are two different quantities, and this is the confusion most easily tripped over in regression adjustment.
+The naive difference in means is 0.575 (SE 0.019), and subtracting the true ATT of 0.254 leaves a selection bias as large as 0.322, confirming the suspicious number from Section 1. The additive OLS $D$ coefficient is 0.184; it estimates a variance-weighted average of the heterogeneous effects, and in this design that average lies near the ATE, not near the ATT. Once all covariates (including the industry dummies) are centered at their adopter-group means and $D$ is fully interacted with them, the $D$ coefficient reads an ATT of 0.239 (SE 0.016), correctly returning near the true ATT. The 0.184 and the 0.239 are two different quantities, and this is the confusion most easily tripped over in regression adjustment.
 
 ### 6.4 The Propensity Score and Overlap
 
@@ -582,7 +582,7 @@ Lining up all the estimators to reconcile against the target, the CIA arm's true
 
 The conclusion is clean: the naive difference of 0.575 is absurdly high, and every adjusted estimator pulls it back to between 0.22 and 0.25, hovering around the true ATT of 0.254. To be honest about it, these adjusted values all sit slightly below the ATT, landing between the ATE of 0.200 and the ATT of 0.254, and this is finite-sample sampling variation, not bias; we cannot claim any estimator "hits the ATT exactly." In direction and magnitude, the teaching point that "the naive is far above the truth, and after adjustment it is roughly the ATT" holds cleanly.
 
-![Point estimates and 95 percent confidence intervals for each estimator, against the true ATT (dashed) and ATE (dotted). The naive difference sits far to the right, while the randomized pilot and the adjusted estimators cluster near the truth.](assets/fig/fig_17_estimators.svg)
+![Point estimates and 95 percent confidence intervals for the estimators in the table above (Horvitz-Thompson IPW is not drawn), against the true ATT (dashed) and ATE (dotted). The naive difference sits far to the right, while the randomized pilot and the adjusted estimators cluster near the truth.](assets/fig/fig_17_estimators.svg)
 
 The real alarm bell rings in the last step. Change the selection so that it additionally attaches to the unobserved $U$ (the CIA-failure arm), and the true ATT becomes 0.311. Run the same procedure once more:
 
@@ -599,7 +599,7 @@ The naive difference is 0.835 (biased by 0.524). This time the same exquisite OL
 
 ### 6.8 Design-Stage Diagnostics: Balance, Subclassification, CEM, and Placebo
 
-Return to the CIA arm and run the tools of Section 3.10 and Sections 4.6 and 4.7. Sections 6.3 through 6.6 looked at the outcomes first; by the order set out in Section 4.6, balance should have been checked before any outcome was examined. The data are those of Section 6.1; the seed 150901 in the code block generates the pre-treatment outcome, and the two bootstrap standard errors use separate seeds, 150701 and 150902.
+Return to the CIA arm and run the tools of Section 3.10 and Sections 4.6 and 4.7. Sections 6.3 through 6.6 looked at the outcomes first; by the order set out in Section 4.6, balance should have been checked before any outcome was examined. The data are those of Section 6.1; the seed 150901 in the code block generates the pre-treatment outcome, and the bootstraps for entropy balancing and for the placebo use separate seeds, 150701 and 150902.
 
 ```r
 smd <- function(x, d, w = rep(1, length(x))) {     # denominator: raw pooled SD, held fixed

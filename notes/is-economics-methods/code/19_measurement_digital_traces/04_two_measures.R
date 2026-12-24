@@ -27,7 +27,7 @@
 # they use the same eps, u1 and the same independent draw e2, so they differ only in how u2 is
 # built from them); 173100 + r, r = 1..1000, for the Monte Carlo (x* resampled with replacement
 # from the 20,000 stored values, then the same generator). 173101..174100 stay inside the
-# NN3xxx range of the plan; no old seed (1111, 1112, 11) is used.
+# NN3xxx range of the plan; no old seed (1111, 1112) is used.
 #
 # Theory (classical errors-in-variables, y = a + beta x* + eps, m = x* + u):
 #   OLS slope plim = cov(m, y) / var(m) = beta var(x*) / (var(x*) + var(u1)) = lambda beta,

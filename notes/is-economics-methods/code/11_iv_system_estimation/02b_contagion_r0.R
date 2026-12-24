@@ -5,8 +5,9 @@
 # 02_system.R shows that in S1m (the seller equation omits coupon x buyers) 3SLS is inconsistent for the buyer
 # coefficient n_sellers while 2SLS of the buyer equation is not. That contagion runs through the same
 # corr(coupon, fee) = -0.7 as the 3SLS efficiency gain of S1: the coupon is the seller equation's excluded
-# shifter whose moment condition is violated, and 3SLS passes the violation on to the buyer equation only for the
-# coefficients that the coupon helps to identify. With corr(coupon, fee) = 0 the coupon says nothing about the
+# shifter whose moment condition is violated, and 3SLS passes the violation on to the buyer equation: to its coupon
+# coefficient under either value of the correlation, and to n_sellers only when the coupon is correlated with the fee
+# (the ad_budget coefficient shifts slightly as well). With corr(coupon, fee) = 0 the coupon says nothing about the
 # first stage of n_sellers (3SLS = 2SLS for n_sellers, see pop_avar$se_ratio_independent in 01_dgp.R), so the
 # n_sellers limit is clean and the contamination lands on the buyer equation's own coupon coefficient.
 #

@@ -34,6 +34,9 @@ stopifnot(covers(dz$stat$aoss, tr$B$as), covers(dz$stat$waoss, tr$B$was), covers
 # contdid's overall ACRT recovers the parallel-trends-only slope, not the true ACRT^o
 a <- dz$cont$acrt_overall$est
 stopifnot(abs(a - tr$B$acrt_overall_pt_pop) < abs(a - tr$B$acrt_overall))
+# the standard errors of contdid agree with the city bootstrap, and its curves do not depend on the evaluation grid
+stopifnot(abs(dz$cont$check$se_ratio_overall_att - 1) < 0.1, abs(dz$cont$check$se_ratio_overall_acrt - 1) < 0.1,
+          dz$cont$check$default_grid_max_gap < 1e-9)
 # the estimated ATT(d|d) curve is stored on a dose grid inside the support of the true curve
 stopifnot(is.data.frame(dz$cont$curve), all(c("dose", "est", "lo", "hi") %in% names(dz$cont$curve)),
           all(dz$cont$curve$dose >= min(tr$B$att_curve$dose)), all(dz$cont$curve$dose <= max(tr$B$att_curve$dose)))

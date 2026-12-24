@@ -9,7 +9,8 @@
 # checks), helix (04_helix.R, inherited block B1), cs (05_cross_section.R, blocks B2 to B4), panel
 # (06_panel.R, block B5), mult (07_multinomial.R, blocks B6 and B7). Conventions:
 #   *_est, *_se          estimate and standard error (APEs: delta method plus the sampling variance of X,
-#                        see avg_effect_inference in bin_fns.R; *_se_delta the delta-method part alone)
+#                        see avg_effect_inference in bin_fns.R; *_se_delta the delta-method part alone;
+#                        panel_T*_pooled_ape_se also has the covariance of the two parts)
 #   *_lb, *_ub           95% interval of the same row (est -/+ 1.96 se unless named otherwise:
 #                        *_pct_lb, *_pct_ub are bootstrap percentiles)
 #   *_covers_*           1 when that interval contains the named value, 0 otherwise
@@ -29,7 +30,8 @@
 # B5 truths are EXACT 2-D Gauss-Hermite quadrature values (controller ruling 44): because (X_it, alpha_i) has the same
 # law in every month, dgp_B5_T8first4_{ape,rate,pooled_plim,pooled_ape_plim} equal the dgp_B5_T8_* / dgp_B5_ape values;
 # dgp_B5_*_draw are the large-draw CHECKS of the same quantities (Monte Carlo error: about 0.003 for the pooled limit,
-# 0.00013 for the APE); the CRE-probit limits and the share of movers are large-draw values.
+# 0.00013 for the APE). The CRE-probit limits dgp_B5_*_cre_probit_plim_* and dgp_B5_*_cre_probit_ape_plim are exact 3-D
+# quadrature values (b5_cre_quadrature), with their own *_draw checks; the share of movers is a large-draw value.
 # B5 key meanings: panel_T*_ape_fe and panel_T*_ape_bc are the all-firm APEs (over all firm-months; alpaca::getAPEs' delta
 # already divides by nobs.full, the never/always-adopting firms count as zero effects); *_ape_fe_kept is the movers-only
 # APE of the FE MLE (delta / share_kept, compared with ape_true_movers; there is no movers-only bias-corrected APE);
@@ -45,6 +47,8 @@
 # h(Y*) = -exp(-Y*), CONDITIONAL on the covariates (the unconditional E[h | G] is minus infinity: lognormal bill).
 # B7: mult_B7_iia_* / mult_B7_nested_* with hm = the Hausman-McFadden test (hm_test = mlogit::hmftest, drop Free);
 # *_suest_* = the stacked-score (suest-type, PSD) contrast on the same samples and Monte Carlo draws.
+# mult_B7_iia_mc_median_abs_eigen_ratio = median over draws of |smallest| / largest eigenvalue of V_r - V_f;
+# mult_B7_iia_mc_median_eigen_ratio is the median of the signed ratio.
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
 collect_numbers12 <- function(dir = ".") {
@@ -130,6 +134,8 @@ collect_numbers12 <- function(dir = ".") {
     for (k in c("ape", "rate", "pooled_plim", "pooled_ape_plim")) put(paste0("dgp_B5_", tt, "_", k, "_draw"), L$draw[[k]])   # large-draw checks
     for (k in c("rate", "pooled_plim", "pooled_ape_plim", "cre_probit_ape_plim", "share_movers")) put(paste0("dgp_B5_", tt, "_", k), L[[k]])
     put_vec(paste0("dgp_B5_", tt, "_cre_probit_plim"), L$cre_probit_plim, c("int", "X", "Xbar"))
+    put_vec(paste0("dgp_B5_", tt, "_cre_probit_plim"), L$draw$cre_probit_plim, c("int_draw", "X_draw", "Xbar_draw"))  # large-draw checks
+    put(paste0("dgp_B5_", tt, "_cre_probit_ape_plim_draw"), L$draw$cre_probit_ape_plim)
     put(paste0("dgp_B5_", tt, "_pooled_bias"), L$pooled_plim - P5$beta)
   }
 
@@ -325,7 +331,8 @@ collect_numbers12 <- function(dir = ".") {
   put("mult_B7_iia_hm_stat_mlogit", I$hm_stat_mlogit)
   put("mult_B7_iia_hm_ent_stat", I$hm_ent_stat); put("mult_B7_iia_hm_ent_p", I$hm_ent_p)
   for (k in c("mc_R", "mc_reject", "mc_reject01", "mc_reject10", "mc_neg_share", "mc_mean_stat", "mc_median_stat",
-              "mc_mean_stat_pos", "mc_mcse", "mc_nonpsd_share", "mc_median_eigen_ratio")) put(paste0("mult_B7_iia_", k), I[[k]])
+              "mc_mean_stat_pos", "mc_mcse", "mc_nonpsd_share", "mc_median_eigen_ratio", "mc_median_abs_eigen_ratio"))
+    put(paste0("mult_B7_iia_", k), I[[k]])
   # stacked-score (suest-type) contrast: single IIA sample and the same Monte Carlo draws
   su <- I$suest
   put("mult_B7_iia_suest_stat", su$hm_stat); put("mult_B7_iia_suest_df", su$hm_df); put("mult_B7_iia_suest_p", su$hm_p)

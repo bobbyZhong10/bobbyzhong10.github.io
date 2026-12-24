@@ -21,6 +21,7 @@ L("single-fit MSE vs truth (h=%.1f): NW = %.5f  local-linear = %.5f", rk$h, rk$m
 L("local-linear slope at 2/5.5/8 = %.3f / %.3f / %.3f",
   rk$ll_slopes[1], rk$ll_slopes[2], rk$ll_slopes[3])
 cat("MC bias (NW row / LL row) at left / interior / right:\n"); print(round(rk$bias_tbl, 4))
+cat("simulation standard errors of these entries:\n"); print(signif(rk$bias_se, 2))
 
 cat("\n--- bias-variance and cross-validation ---\n")
 cat("bias^2 / variance / MSE vs bandwidth h:\n"); print(round(rc$bv, 5))
@@ -37,7 +38,7 @@ L("MC: linear-in-x = %.4f ; Robinson = %.4f ; Robinson SD = %.4f",
 cat("\n--- curse of dimensionality ---\n")
 L("edge length e_d(0.1) for d=1/2/5/10 = %.3f / %.3f / %.3f / %.3f",
   rcu$edge[1], rcu$edge[2], rcu$edge[3], rcu$edge[4])
-L("NW MSE at x=0 vs d=1/2/3/5 (n=2000) = %.5f / %.5f / %.5f / %.5f ; d5/d1 = %.1f",
+L("NW MSE at x=0 vs d=1/2/3/5 (n=2000) = %.6f / %.6f / %.6f / %.6f ; d5/d1 = %.1f",
   rcu$mse_dim[1], rcu$mse_dim[2], rcu$mse_dim[3], rcu$mse_dim[4],
   rcu$mse_dim[4] / rcu$mse_dim[1])
 cat("\n================================================================\n")

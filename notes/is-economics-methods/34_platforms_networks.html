@@ -209,14 +209,14 @@ monthly fee difference between A and B, <span
 class="math inline">L_{i,t-1} \in \{-1, +1\}</span> marks which platform
 was chosen last month, and <span class="math inline">\Lambda</span> is
 the logistic function. The result is <span
-class="math inline">\hat\delta_{\text{naive}} = 1.357</span> (SE 0.012),
-with a fee coefficient <span class="math inline">\hat\beta =
--0.424</span>. Converting state dependence into money, <span
-class="math inline">\hat\delta / |\hat\beta| = 3.20</span>, the naive
-estimate says merchants face a switching cost of about $3.20 per month.
-Written into a report to the platform, the conclusion would read
-“merchants are firmly locked in, switching is expensive, and the
-incumbency advantage is secure.”</p>
+class="math inline">\hat\delta_{\text{naive}} = 1.357</span> (SE 0.015,
+clustered by merchant), with a fee coefficient <span
+class="math inline">\hat\beta = -0.424</span>. Converting state
+dependence into money, <span class="math inline">\hat\delta /
+|\hat\beta| = 3.20</span>, the naive estimate says merchants face a
+switching cost of about $3.20 per month. Written into a report to the
+platform, the conclusion would read “merchants are firmly locked in,
+switching is expensive, and the incumbency advantage is secure.”</p>
 <p>The problem is that we know the truth is <span
 class="math inline">\delta = 0.90</span>, about $1.64 in money terms.
 The naive estimate overstates the switching cost by fully 51%, nearly
@@ -313,15 +313,19 @@ cardholders (group 2) obtain an external benefit <span
 class="math inline">\alpha_2 = 0.6</span> from each merchant (one more
 store that accepts cards is a nice extra for a cardholder), and both
 groups have a unit connection cost of 1.0. Solving for the monopoly
-platform’s optimal prices under linear membership demand gives <span
+platform’s optimal prices under the linear membership demand <span
+class="math inline">n_i = a_i + b_i(\alpha_i n_j - p_i)</span>, with
+intercepts <span class="math inline">a_1 = 0.6</span> and <span
+class="math inline">a_2 = 0.5</span> and slopes <span
+class="math inline">b_1 = b_2 = 0.5</span>, gives <span
 class="math inline">p_1^\ast = 1.384</span> for merchants and <span
 class="math inline">p_2^\ast = 0.684</span> for cardholders, with group
 sizes <span class="math inline">n_1^\ast = 0.263</span> and <span
 class="math inline">n_2^\ast = 0.237</span>. The cardholder side’s price
 of 0.684 is below its connection cost of 1.0, so it is subsidized; the
 merchant side’s price of 1.384 is above cost, so it is taxed. For
-comparison, if the platform ignored the cross-group externality and
-priced the two sides as isolated markets, it would obtain <span
+comparison, if there were no cross-group externality and the two sides
+were isolated markets, the platform would set <span
 class="math inline">p_1 = 1.100</span> and <span class="math inline">p_2
 = 1.000</span>, with neither side priced below cost and neither side
 subsidized. Note, however, that the cardholder side’s isolated price
@@ -1460,12 +1464,12 @@ centrality rankings.</p>
 class="math inline">\delta</span></h3>
 <p>Since observing where users sit at a given moment cannot separate
 lock-in from preference, identifying <span
-class="math inline">\delta</span> must rely on variation, specifically
-exogenous price variation that can push users to switch. Imagine a
-merchant who moves to B in a month when A’s fee is temporarily high,
-after which A’s fee returns to its usual level. If <span
-class="math inline">\delta = 0</span>, the merchant’s choice this month
-depends only on <span class="math inline">\theta_i</span> and this
+class="math inline">\delta</span> must rely on changes over time, and
+the most convincing are exogenous price changes that can push users to
+switch. Imagine a merchant who moves to B in a month when A’s fee is
+temporarily high, after which A’s fee returns to its usual level. If
+<span class="math inline">\delta = 0</span>, the merchant’s choice this
+month depends only on <span class="math inline">\theta_i</span> and this
 month’s fee; having been on B last month leaves no trace, and the
 merchant returns to A with the same probability as before the fee rise.
 This round trip of “being pushed away by price and switching back” is
@@ -1482,9 +1486,12 @@ degree of that persistence calibrates <span
 class="math inline">\delta</span>, and <span
 class="math inline">\beta</span> converts it into <span
 class="math inline">\delta / |\beta|</span> dollars. This is why the fee
-difference in the Cadence data-generating process varies month to month;
-without this variation, <span class="math inline">\delta</span> cannot
-be identified.</p>
+difference in the Cadence data-generating process varies month to month.
+Without this variation, <span class="math inline">\beta</span> and the
+dollar value <span class="math inline">\delta / |\beta|</span> cannot be
+identified, and <span class="math inline">\delta</span> is identified
+only from the order of choices, under the logit form and the conditional
+independence of Section 3.4.</p>
 <p>Dubé, Hitsch and Rossi (2010) also use a permutation test to check
 whether their heterogeneity specification is adequate. Suppose each
 household’s purchase sequence is randomly reshuffled. The persistence
@@ -1540,20 +1547,24 @@ individual to absorb persistent preference:</p>
 L_{i,t-1}\big), \qquad \theta_i \sim \mathcal{N}(0,
 \sigma_\theta^2)</span></p>
 <p>Estimation integrates over <span class="math inline">\theta_i</span>
-according to its normal distribution (numerically via a Laplace
-approximation, nAGQ=1), which is the standard random-effects logit. It
-gathers most of the persistent heterogeneity into <span
-class="math inline">\theta_i</span>, so <span
-class="math inline">\hat\delta</span> falls substantially. But it does
-not handle the initial conditions problem of Section 3.3: the model
-assumes <span class="math inline">\theta_i</span> is independent of the
-initial choice <span class="math inline">y_{i0}</span>, while in reality
-the two are correlated (a merchant that prefers A is initially more
-likely to be at A). This ignored correlation leaves <span
+according to its normal distribution, which is the standard
+random-effects logit. The integral is computed by adaptive Gauss-Hermite
+quadrature with 25 nodes (nAGQ=25); the Laplace approximation that glmer
+uses by default (nAGQ=1) is too coarse with only 9 binary choices per
+merchant and pushes <span class="math inline">\hat\delta</span> upward
+here. The random intercept gathers most of the persistent heterogeneity
+into <span class="math inline">\theta_i</span>, so <span
+class="math inline">\hat\delta</span> falls substantially. But the
+random intercept does not handle the initial conditions problem of
+Section 3.3: the model assumes <span class="math inline">\theta_i</span>
+is independent of the initial choice <span
+class="math inline">y_{i0}</span>, while in reality the two are
+correlated (a merchant that prefers A is initially more likely to be at
+A). This ignored correlation leaves <span
 class="math inline">\hat\delta</span> still slightly too high. In
-Cadence it estimates 0.978, about 9% above the truth of 0.90, already a
+Cadence it estimates 0.950, about 6% above the truth of 0.90, already a
 huge improvement over the naive 1.357 but not yet on target, and <span
-class="math inline">\hat\sigma_\theta = 1.257</span> also understates
+class="math inline">\hat\sigma_\theta = 1.327</span> also understates
 the true 1.40, because part of the heterogeneity is still misassigned
 elsewhere.</p>
 <h3 id="the-wooldridge-cre-logit-handling-initial-conditions">4.3 The
@@ -1602,18 +1613,22 @@ sidestepping the initial conditions problem. Its cost is a parametric
 assumption: <span class="math inline">\theta_i</span> is normal given
 <span class="math inline">(y_{i0}, \bar{x}_i)</span>. Under this
 assumption <span class="math inline">\hat\delta</span> is consistent. In
-Cadence it estimates 0.893 (SE 0.014), almost exactly the truth of 0.90,
-and in money $1.66 against the truth of $1.64, a negligible error. The
-standard deviation of the random intercept is now estimated at <span
-class="math inline">\hat\sigma_u = 1.180</span>. This measures the
+Cadence it estimates 0.873 (SE 0.016), 3% below the truth of 0.90, and
+in money $1.61 against the truth of $1.64. The estimate of <span
+class="math inline">\delta</span> is about 1.7 standard errors below the
+truth: its 95% interval, 0.841 to 0.904, still covers 0.90, though only
+just, and the gap is within sampling error. The standard deviation of
+the random intercept is now estimated at <span
+class="math inline">\hat\sigma_u = 1.230</span>. This measures the
 conditional heterogeneity (a conditional standard deviation) given the
 initial choice, so it is naturally smaller than the unconditional RE
 version and should not be compared directly with the truth of 1.40; what
-really matters is that <span class="math inline">\delta</span> is now
-essentially unbiased. Taking the three steps in order, from the naive
-1.357 to the RE 0.978 to the CRE 0.893, one can clearly see that each
-added layer of treatment for heterogeneity and initial conditions peels
-off one more layer of the spurious part of state dependence.</p>
+really matters is that the upward bias in <span
+class="math inline">\hat\delta</span> has been removed. Taking the three
+steps in order, from the naive 1.357 to the RE 0.950 to the CRE 0.873,
+one can clearly see that each added layer of treatment for heterogeneity
+and initial conditions peels off one more layer of the spurious part of
+state dependence.</p>
 <h3 id="honoré-kyriazidou-no-distributional-assumption">4.4
 Honoré-Kyriazidou: No Distributional Assumption</h3>
 <p>Wooldridge’s solution requires a parametric assumption on the
@@ -2056,12 +2071,13 @@ class="math inline">U^\ast_{it} &gt; 0</span>.</p>
 generated by <span class="math inline">\theta_i</span> plus noise,
 correlated with persistent preference, which deliberately creates the
 initial conditions problem of Section 3.3. Second, the fee difference
-varies from month to month, which supplies what identification needs:
-exogenous variation that temporarily pushes merchants to switch. The
-truth is recorded as follows: <span class="math inline">\delta =
-0.90</span>, a monetized switching cost of about $1.64 per month; and
-the overall share of merchants choosing A over months 2 through 10 is
-0.466.</p>
+varies from month to month, which supplies exogenous variation that
+temporarily pushes merchants to switch; without this variation, <span
+class="math inline">\beta</span> and the dollar value could not be
+identified. The truth is recorded as follows: <span
+class="math inline">\delta = 0.90</span>, a monetized switching cost of
+about $1.64 per month; and the overall share of merchants choosing A
+over months 2 through 10 is 0.466.</p>
 <h3 id="the-observed-inertia">6.2 The Observed Inertia</h3>
 <p>First look at the persistence in the data. Compare each merchant’s
 choice this month with last month’s:</p>
@@ -2069,54 +2085,68 @@ choice this month with last month’s:</p>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>stay_rate <span class="ot">&lt;-</span> est[, <span class="fu">mean</span>(choiceA <span class="sc">==</span> lagA)]     <span class="co"># 0.792</span></span></code></pre></div>
 <p>79.2% of observations stay with the same platform, a switch rate of
 20.8%. Viewed in isolation, this high inertia looks like evidence of
-deep lock-in. Section 6.5 uses counterfactual simulations to see how
+deep lock-in. Section 6.5 computes counterfactual stay rates to see how
 much of it each of the two channels can support.</p>
 <h3 id="the-naive-and-random-effects-estimates">6.3 The Naive and
 Random-Effects Estimates</h3>
 <p>The naive pooled logit, making no distinction between
 individuals:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m_naive <span class="ot">&lt;-</span> <span class="fu">glm</span>(choiceA <span class="sc">~</span> dfee <span class="sc">+</span> Lprev, <span class="at">family =</span> binomial, <span class="at">data =</span> est)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m_naive <span class="ot">&lt;-</span> <span class="fu">glm</span>(choiceA <span class="sc">~</span> dfee <span class="sc">+</span> Lprev, <span class="at">family =</span> binomial, <span class="at">data =</span> est)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>se_naive <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcovCL</span>(m_naive, <span class="at">cluster =</span> <span class="sc">~</span>merchant,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                             <span class="at">type =</span> <span class="st">&quot;HC0&quot;</span>, <span class="at">cadjust =</span> <span class="cn">FALSE</span>)))</span></code></pre></div>
 <p>gives <span class="math inline">\hat\delta_{\text{naive}} =
-1.357</span> (SE 0.012), <span class="math inline">\hat\beta =
+1.357</span> (SE 0.015, clustered by merchant, because the 9 choices of
+one merchant are not independent), <span class="math inline">\hat\beta =
 -0.424</span>, a monetized switching cost of $3.20. This is the number
 that did not sit right in Section 1, 51% above the truth. Add a random
 intercept to absorb persistent preference, but do not handle initial
 conditions:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m_re <span class="ot">&lt;-</span> <span class="fu">glmer</span>(choiceA <span class="sc">~</span> dfee <span class="sc">+</span> Lprev <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> merchant),</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">family =</span> binomial, <span class="at">data =</span> est, <span class="at">nAGQ =</span> <span class="dv">1</span>)</span></code></pre></div>
-<p><span class="math inline">\hat\delta_{\text{RE}} = 0.978</span> (SE
-0.014), <span class="math inline">\hat\sigma_\theta = 1.257</span>,
-monetized $1.87. A substantial drop from the naive 1.357, but still
-about 9% above the truth of 0.90, because the correlation between the
-initial choice and <span class="math inline">\theta_i</span> is not
-handled, and this correlation keeps pushing <span
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ctrl <span class="ot">&lt;-</span> <span class="fu">glmerControl</span>(<span class="at">optimizer =</span> <span class="st">&quot;bobyqa&quot;</span>, <span class="at">calc.derivs =</span> <span class="cn">TRUE</span>)  <span class="co"># keep the Hessian</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>m_re <span class="ot">&lt;-</span> <span class="fu">glmer</span>(choiceA <span class="sc">~</span> dfee <span class="sc">+</span> Lprev <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> merchant),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">family =</span> binomial, <span class="at">data =</span> est, <span class="at">nAGQ =</span> <span class="dv">25</span>, <span class="at">control =</span> ctrl)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>se_re <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">as.matrix</span>(<span class="fu">vcov</span>(m_re, <span class="at">use.hessian =</span> <span class="cn">TRUE</span>))))</span></code></pre></div>
+<p><span class="math inline">\hat\delta_{\text{RE}} = 0.950</span> (SE
+0.017), <span class="math inline">\hat\sigma_\theta = 1.327</span>,
+monetized $1.79. The standard error comes from the full Hessian, so it
+counts the uncertainty in the standard deviation of the random intercept
+(the standard error of the next model is computed in the same way). The
+estimate is a substantial drop from the naive 1.357, but still about 6%
+above the truth of 0.90, because the correlation between the initial
+choice and <span class="math inline">\theta_i</span> is not handled, and
+this correlation keeps pushing <span
 class="math inline">\hat\delta</span> upward.</p>
 <h3 id="the-wooldridge-cre">6.4 The Wooldridge CRE</h3>
 <p>Add the initial choice initA as an auxiliary regressor to handle
 initial conditions:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>m_cre <span class="ot">&lt;-</span> <span class="fu">glmer</span>(choiceA <span class="sc">~</span> dfee <span class="sc">+</span> Lprev <span class="sc">+</span> initA <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> merchant),</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">family =</span> binomial, <span class="at">data =</span> est, <span class="at">nAGQ =</span> <span class="dv">1</span>)</span></code></pre></div>
-<p><span class="math inline">\hat\delta_{\text{CRE}} = 0.893</span> (SE
-0.014), <span class="math inline">\hat\beta = -0.537</span>, <span
-class="math inline">\hat\sigma_u = 1.180</span>, a monetized switching
-cost of $1.66. These are almost exactly the true values of 0.90 and
-$1.64. The three-step progression is plain to see: naive 1.357, RE
-0.978, CRE 0.893, and each layer of confounding handled peels off one
-more layer of spurious state dependence.</p>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">family =</span> binomial, <span class="at">data =</span> est, <span class="at">nAGQ =</span> <span class="dv">25</span>, <span class="at">control =</span> ctrl)</span></code></pre></div>
+<p><span class="math inline">\hat\delta_{\text{CRE}} = 0.873</span> (SE
+0.016), <span class="math inline">\hat\beta = -0.542</span>, <span
+class="math inline">\hat\sigma_u = 1.230</span>, a monetized switching
+cost of $1.61. The true values are 0.90 and $1.64: <span
+class="math inline">\hat\delta_{\text{CRE}}</span> is 3% too low, and
+the gap is within sampling error, because the 95% interval still covers
+0.90. The three-step progression is plain to see: naive 1.357, RE 0.950,
+CRE 0.873, and each layer of confounding handled peels off one more
+layer of spurious state dependence.</p>
 <h3 id="decomposing-the-inertia-what-each-channel-holds-up">6.5
 Decomposing the Inertia: What Each Channel Holds Up</h3>
 <p>How much of the 79.2% inertia actually comes from genuine switching
-costs? A simulation cannot give a unique split, but it can show how much
+costs? The model cannot give a unique split, but it can show how much
 each channel supports on its own: turn off one channel at a time, hold
-the rest of the structure fixed, re-simulate, and see where the inertia
-drops to.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sim_stay <span class="ot">&lt;-</span> <span class="cf">function</span>(delta_c, sigma_c, seed) { ... }  <span class="co"># re-simulate stay rate</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>stay_full      <span class="ot">&lt;-</span> <span class="fu">sim_stay</span>(delta_true, sigma_theta, <span class="dv">20</span>)  <span class="co"># 0.790  both</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>stay_no_sd     <span class="ot">&lt;-</span> <span class="fu">sim_stay</span>(<span class="dv">0</span>,          sigma_theta, <span class="dv">20</span>)  <span class="co"># 0.628  heterogeneity only</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>stay_no_hetero <span class="ot">&lt;-</span> <span class="fu">sim_stay</span>(delta_true, <span class="dv">0</span>,           <span class="dv">20</span>)  <span class="co"># 0.708  state dep only</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>stay_neither   <span class="ot">&lt;-</span> <span class="fu">sim_stay</span>(<span class="dv">0</span>,          <span class="dv">0</span>,           <span class="dv">20</span>)  <span class="co"># 0.509  fees + noise only</span></span></code></pre></div>
+the rest of the structure and the fee path fixed, compute the expected
+stay rate, and see where the inertia drops to. Given <span
+class="math inline">\theta_i</span>, a merchant’s choices form a
+two-state Markov chain, so the stay rate is computed exactly, by a
+recursion over months and an integral over <span
+class="math inline">\theta_i</span>, without simulation.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>stay_exact <span class="ot">&lt;-</span> <span class="cf">function</span>(delta_c, sigma_c) { ... }       <span class="co"># recursion and integral</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>stay_full      <span class="ot">&lt;-</span> <span class="fu">stay_exact</span>(delta_true, sigma_theta)  <span class="co"># 0.794  both</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>stay_no_sd     <span class="ot">&lt;-</span> <span class="fu">stay_exact</span>(<span class="dv">0</span>,          sigma_theta)  <span class="co"># 0.634  heterogeneity only</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>stay_no_hetero <span class="ot">&lt;-</span> <span class="fu">stay_exact</span>(delta_true, <span class="dv">0</span>)            <span class="co"># 0.710  state dep only</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>stay_neither   <span class="ot">&lt;-</span> <span class="fu">stay_exact</span>(<span class="dv">0</span>,          <span class="dv">0</span>)            <span class="co"># 0.511  fees + noise only</span></span></code></pre></div>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 547.20 331.20' role="img" aria-label="Decomposing the inertia: the stay rate in four counterfactual worlds. With only fees and noise the baseline is about 0.509; turning on heterogeneity alone raises it to 0.628, turning on state dependence alone raises it to 0.708, and both together reach 0.790. The observed high inertia is supported jointly by the two forces, and dropping either one causes a marked decline." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 547.20 331.20' role="img" aria-label="Decomposing the inertia: the stay rate in four counterfactual worlds. With only fees and noise the baseline is about 0.511; turning on heterogeneity alone raises it to 0.634, turning on state dependence alone raises it to 0.710, and both together reach 0.794. The observed high inertia is supported jointly by the two forces, and dropping either one causes a marked decline." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -2156,15 +2186,15 @@ drops to.</p>
 <polyline points='35.56,169.34 541.72,169.34 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='35.56,109.21 541.72,109.21 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='35.56,49.08 541.72,49.08 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<rect x='68.10' y='136.63' width='79.54' height='152.97' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #666666;' />
-<rect x='188.62' y='100.67' width='79.54' height='188.94' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='309.13' y='76.77' width='79.54' height='212.84' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #009E73;' />
-<rect x='429.64' y='52.04' width='79.54' height='237.56' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D55E00;' />
-<text x='107.87' y='133.07' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.509</text>
-<text x='228.39' y='97.10' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.628</text>
-<text x='348.90' y='73.21' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.708</text>
-<text x='469.41' y='48.48' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.790</text>
-<line x1='35.56' y1='136.63' x2='541.72' y2='136.63' style='stroke-width: 0.85; stroke: #666666; stroke-dasharray: 1.14,3.41; stroke-linecap: butt;' />
+<rect x='68.10' y='135.85' width='79.54' height='153.76' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #666666;' />
+<rect x='188.62' y='98.95' width='79.54' height='190.65' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='309.13' y='76.14' width='79.54' height='213.47' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #009E73;' />
+<rect x='429.64' y='50.96' width='79.54' height='238.64' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D55E00;' />
+<text x='107.87' y='132.29' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.16px' lengthAdjust='spacingAndGlyphs'>0.511</text>
+<text x='228.39' y='95.39' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.634</text>
+<text x='348.90' y='72.58' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.710</text>
+<text x='469.41' y='47.40' text-anchor='middle' style='font-size: 9.96px; font-family: "Arial";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>0.794</text>
+<line x1='35.56' y1='135.85' x2='541.72' y2='135.85' style='stroke-width: 0.85; stroke: #666666; stroke-dasharray: 1.14,3.41; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#g2_cpMC4wMHw1NDcuMjB8MC4wMHwzMzEuMjA=)'>
 <text x='30.63' y='292.75' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.0</text>
@@ -2185,27 +2215,27 @@ drops to.</p>
 </svg>
 <figcaption aria-hidden="true">Decomposing the inertia: the stay rate in
 four counterfactual worlds. With only fees and noise the baseline is
-about 0.509; turning on heterogeneity alone raises it to 0.628, turning
-on state dependence alone raises it to 0.708, and both together reach
-0.790. The observed high inertia is supported jointly by the two forces,
+about 0.511; turning on heterogeneity alone raises it to 0.634, turning
+on state dependence alone raises it to 0.710, and both together reach
+0.794. The observed high inertia is supported jointly by the two forces,
 and dropping either one causes a marked decline.</figcaption>
 </figure>
 <p>The figure above draws the four counterfactual worlds together. With
-only fees and noise, the baseline stay rate is 0.509, the repetition
+only fees and noise, the baseline stay rate is 0.511, the repetition
 produced by random fluctuation alone in a world with neither persistent
 preference nor lock-in. Turning on persistent heterogeneity alone raises
-it to 0.628; turning on state dependence alone raises it to 0.708; both
-together reach 0.790, agreeing with the observed inertia of 0.792
-computed directly from the panel in Section 6.2 (the two come from two
-simulation paths of the same data-generating process with slightly
-different random-number sequences, so they differ slightly in the third
-decimal). The meaning is clear: the observed high inertia is not the
-work of any single mechanism. Heterogeneity and state dependence each
+it to 0.634; turning on state dependence alone raises it to 0.710; both
+together reach 0.794, agreeing with the observed inertia of 0.792
+computed directly from the panel in Section 6.2 (0.794 is the expected
+value under the data-generating process on the same fee path, and 0.792
+comes from the one simulated panel, so the two differ by sampling
+error). The meaning is clear: the observed high inertia is not the work
+of any single mechanism. Heterogeneity and state dependence each
 contribute a sizable piece, and dropping either one makes inertia fall
 markedly. The two pieces do not simply add up, however, and the size of
 each depends on which channel is switched on first; what the
 decomposition shows is therefore that no single channel can support
-0.790 on its own, not what exact share is lock-in. This makes the
+0.794 on its own, not what exact share is lock-in. This makes the
 question Dubé-Hitsch-Rossi set out to answer concrete on Cadence, and it
 explains why a 79% inertia number, viewed statically, can be read
 neither directly as lock-in nor directly as preference.</p>
@@ -2240,29 +2270,29 @@ neither directly as lock-in nor directly as preference.</p>
 <tr>
 <td>Naive pooled logit</td>
 <td>1.357</td>
-<td>0.012</td>
+<td>0.015</td>
 <td>3.20</td>
 <td>+51%</td>
 </tr>
 <tr>
 <td>RE logit (no IC fix)</td>
-<td>0.978</td>
-<td>0.014</td>
-<td>1.87</td>
-<td>+9%</td>
+<td>0.950</td>
+<td>0.017</td>
+<td>1.79</td>
+<td>+6%</td>
 </tr>
 <tr>
 <td>Wooldridge CRE logit</td>
-<td>0.893</td>
-<td>0.014</td>
-<td>1.66</td>
-<td>-1%</td>
+<td>0.873</td>
+<td>0.016</td>
+<td>1.61</td>
+<td>-3%</td>
 </tr>
 </tbody>
 </table>
 </div>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="The three estimates of state dependence \delta against the truth (dashed line, 0.90). The naive pooled logit lies far above the truth, random effects fall back significantly but remain too high, and the Wooldridge CRE is almost exactly on target. Error bars are 95% confidence intervals." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="The three estimates of state dependence \delta against the truth (dashed line, 0.90). The naive pooled logit lies far above the truth, random effects fall back significantly but remain too high, and the Wooldridge CRE is slightly below the truth, with an interval that still covers the truth. Error bars are 95% confidence intervals." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -2306,21 +2336,21 @@ neither directly as lock-in nor directly as preference.</p>
 <polyline points='477.36,213.30 477.36,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <line x1='174.56' y1='213.30' x2='174.56' y2='5.48' style='stroke-width: 1.07; stroke: #666666; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
 <text x='177.96' y='187.76' style='font-size: 9.39px;fill: #666666; font-family: "Arial";' textLength='68.08px' lengthAdjust='spacingAndGlyphs'>true delta = 0.90</text>
-<polyline points='465.58,49.64 465.58,39.25 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='465.58,44.45 437.25,44.45 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='437.25,49.64 437.25,39.25 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='238.69,114.59 238.69,104.20 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='238.69,109.39 205.50,109.39 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='205.50,114.59 205.50,104.20 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='187.23,179.53 187.23,169.14 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='187.23,174.34 153.85,174.34 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='153.85,179.53 153.85,169.14 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='468.85,49.64 468.85,39.25 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='468.85,44.45 433.98,44.45 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='433.98,49.64 433.98,39.25 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='224.58,114.59 224.58,104.20 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='224.58,109.39 185.26,109.39 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='185.26,114.59 185.26,104.20 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='176.89,179.53 176.89,169.14 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='176.89,174.34 139.10,174.34 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='139.10,179.53 139.10,169.14 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='451.41' cy='44.45' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<circle cx='222.10' cy='109.39' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<circle cx='170.54' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='204.92' cy='109.39' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='157.99' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <text x='451.41' y='37.52' text-anchor='middle' style='font-size: 9.67px; font-family: "Arial";' textLength='24.19px' lengthAdjust='spacingAndGlyphs'>1.357</text>
-<text x='222.10' y='102.47' text-anchor='middle' style='font-size: 9.67px; font-family: "Arial";' textLength='24.19px' lengthAdjust='spacingAndGlyphs'>0.978</text>
-<text x='170.54' y='167.41' text-anchor='middle' style='font-size: 9.67px; font-family: "Arial";' textLength='24.19px' lengthAdjust='spacingAndGlyphs'>0.893</text>
+<text x='204.92' y='102.47' text-anchor='middle' style='font-size: 9.67px; font-family: "Arial";' textLength='24.19px' lengthAdjust='spacingAndGlyphs'>0.950</text>
+<text x='157.99' y='167.41' text-anchor='middle' style='font-size: 9.67px; font-family: "Arial";' textLength='24.19px' lengthAdjust='spacingAndGlyphs'>0.873</text>
 </g>
 <g clip-path='url(#g3_cpMC4wMHw1MzIuODB8MC4wMHwyNDQuODA=)'>
 <text x='89.39' y='177.49' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='83.91px' lengthAdjust='spacingAndGlyphs'>Wooldridge CRE logit</text>
@@ -2338,25 +2368,26 @@ neither directly as lock-in nor directly as preference.</p>
 <span class="math inline">\delta</span> against the truth (dashed line,
 0.90). The naive pooled logit lies far above the truth, random effects
 fall back significantly but remain too high, and the Wooldridge CRE is
-almost exactly on target. Error bars are 95% confidence
-intervals.</figcaption>
+slightly below the truth, with an interval that still covers the truth.
+Error bars are 95% confidence intervals.</figcaption>
 </figure>
 <p>The figure above draws the three estimates together with their 95%
 confidence intervals, with the dashed line at the truth of 0.90. The
 naive estimate’s point and interval both lie far to the right of the
 truth, random effects pull it back a good deal but the interval still
-does not cover the truth, and the Wooldridge CRE’s point falls almost on
-the dashed line with its interval firmly covering the truth.</p>
+does not cover the truth, and the Wooldridge CRE’s point lies slightly
+to the left of the dashed line, with the truth just inside the upper end
+of its interval.</p>
 <p>The reconciliation of this section can be summarized as follows: on
 the same data, with the price variation needed for identification
 available, the naive logit overstates the switching cost by 51% by
 ignoring heterogeneity, random effects correct most of it but still run
-9% high by missing initial conditions, and the Wooldridge CRE is
-essentially unbiased once it patches initial conditions; the observed
-79% inertia, through counterfactual decomposition, is seen to be
-supported jointly by persistent heterogeneity and genuine state
-dependence, and separating the two is exactly the purpose of the whole
-chapter.</p>
+6% high by missing initial conditions, and the Wooldridge CRE, which
+patches initial conditions, ends 3% low, within sampling error of the
+truth; the observed 79% inertia, through counterfactual decomposition,
+is seen to be supported jointly by persistent heterogeneity and genuine
+state dependence, and separating the two is exactly the purpose of the
+whole chapter.</p>
 <h2 id="failure-modes-of-identification-and-robustness">7 Failure Modes
 of Identification and Robustness</h2>
 <p>In the simulation, persistent heterogeneity and state dependence are
@@ -2383,7 +2414,7 @@ class="math inline">\hat\delta</span> also contains heterogeneity.</p>
 especially true in short panels, since the shorter the panel the greater
 the weight of the initial period, and the larger the bias from ignoring
 its correlation with <span class="math inline">\theta_i</span>. Cadence
-has only 10 periods, and the gap between RE and CRE (0.978 versus 0.893)
+has only 10 periods, and the gap between RE and CRE (0.950 versus 0.873)
 comes mainly from this initial-conditions term. In practice, as long as
 the panel is not long, one should default to Wooldridge’s approach and
 put the initial choice in, at almost zero cost yet eliminating a
@@ -2403,15 +2434,20 @@ quietly handing it to <span class="math inline">\delta</span>.</p>
 a fulcrum. As Section 3.6 explained, <span
 class="math inline">\delta</span> is calibrated with price variation
 that temporarily pushes users to switch, by seeing whether they stay
-once the push has passed. If prices hardly move, or price changes are
-themselves endogenous responses to demand, identification hangs in the
-air. The diagnostic is to check how many price-driven switches there
-actually are in the data, and whether the source of price variation is
-credibly exogenous (a platform’s pricing experiment, a regulatory shock,
-or cost pass-through are relatively clean sources). When variation is
-too scarce, the honest thing is to admit that the switching cost can
-only be bounded within a wide interval, rather than to report a precise
-but fragile point estimate.</p>
+once the push has passed. If prices hardly move, <span
+class="math inline">\beta</span> and the dollar value have nothing to
+rest on, and <span class="math inline">\delta</span> can be identified
+only through the logit form and conditional independence; if price
+changes are themselves endogenous responses to demand, the estimates of
+<span class="math inline">\beta</span> and <span
+class="math inline">\delta</span> are both biased. The diagnostic is to
+check how many price-driven switches there actually are in the data, and
+whether the source of price variation is credibly exogenous (a
+platform’s pricing experiment, a regulatory shock, or cost pass-through
+are relatively clean sources). When variation is too scarce, the honest
+thing is to admit that the switching cost can only be bounded within a
+wide interval, rather than to report a precise but fragile point
+estimate.</p>
 <p>The reflection problem shadows research on network and peer effects
 on platforms. If the research question is not the history dependence of
 a single user but the spillovers among users (whether one merchant’s

@@ -151,9 +151,11 @@ iia <- list(coef = B, se = seB, ci_lb = B - qnorm(0.975) * seB, ci_ub = B + qnor
             mc_mean_stat = mean(M7[, "stat"]), mc_median_stat = median(M7[, "stat"]),
             mc_mean_stat_pos = mean(M7[M7[, "stat"] >= 0, "stat"]), mc_stats = M7[, "stat"],
             mc_mcse = sqrt(0.05 * 0.95 / nrow(M7)),
-            # why the classic test over-rejects: V_r - V_f is near-singular (smallest over largest eigenvalue, median
-            # over draws) and not positive semidefinite in a share of the draws
+            # why the classic test over-rejects: V_r - V_f is near-singular (smallest over largest eigenvalue) and not
+            # positive semidefinite in a share of the draws. The ratio changes sign across draws, so its size is the
+            # median of the absolute ratio; mc_median_eigen_ratio is the median of the signed ratio
             mc_nonpsd_share = mean(M7[, "min_eigen"] < 0), mc_median_eigen_ratio = median(M7[, "min_eigen"] / M7[, "max_eigen"]),
+            mc_median_abs_eigen_ratio = median(abs(M7[, "min_eigen"]) / M7[, "max_eigen"]),
             # contrast: stacked-score (suest-type) statistic on the same draws; PSD by construction, never negative
             suest = list(hm_stat = hs_iia$stat, hm_df = hs_iia$df, hm_p = hs_iia$p,
                          mc_R = nrow(M7), mc_reject01 = mean(M7[, "s_p"] < 0.01), mc_reject = mean(M7[, "s_p"] < 0.05),

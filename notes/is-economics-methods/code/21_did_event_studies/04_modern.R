@@ -32,7 +32,8 @@ cat("\nSun-Abraham event-study coefficients at selected horizons:\n")
 print(sa_es[e %in% c(-6, -3, 0, 3, 6, 9), .(e, estimate = round(estimate, 4), se = round(se, 4))])
 
 ## ---- (2) Callaway-Sant'Anna via did::att_gt ----------------------
-## Fixed seed so the multiplier-bootstrap SEs/CIs reproduce exactly.
+## The seed fixes the multiplier-bootstrap SEs/CIs for given package
+## versions (sessionInfo.txt); the point estimates do not depend on it.
 set.seed(11)
 cs <- att_gt(yname = "lgmv", tname = "month", idname = "city_id",
              gname = "g", data = dt, control_group = "notyettreated",

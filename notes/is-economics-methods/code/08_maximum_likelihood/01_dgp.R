@@ -37,7 +37,7 @@
 # coefficient on the usage index).
 #
 # Seeds (every random block its own set.seed, nothing inherited): C1 6101, C2 6102, C2 large-sample
-# pseudo-true value 6112, C4 6104; the Monte Carlo seeds used by 03 and 05 are stored here too
+# check of the pseudo-true value 6112, C4 6104; the Monte Carlo seeds used by 03 and 05 are stored here too
 # (C2 6122, C4 6124). C3 has no random draws.
 # ------------------------------------------------------------------
 local({
@@ -47,7 +47,7 @@ local({
 source("ml_fns.R")
 
 # Seeds were fixed before any result was seen and are not tuned afterwards (Phase 3 ruling 25). With these
-# draws the C2 sample's sandwich interval for kappa_* misses the pseudo-true value (kappa_hat is 2.14
+# draws the C2 sample's sandwich interval for kappa_* misses the pseudo-true value (kappa_hat is 2.15
 # sandwich SEs below it), an ordinary 5% event. Ruling 29 keeps seed 6102 and replaces the card assertion
 # covers(c2$qmle$ci, tr$C2$pseudo) by its Monte Carlo counterpart (03_qmle.R carries the coverage claim).
 seed <- list(C1 = 6101, C2 = 6102, C2_large = 6112, C4 = 6104, C2_mc = 6122, C4_mc = 6124)
@@ -94,9 +94,9 @@ truth_C1 <- list(beta = P1$beta[2], beta_vec = P1$beta, shape = P1$kappa, beta_a
 ## rescales time in both segments, a = median exp(-0.02 (fee - 60)). The analyst fits the Weibull PH
 ## model with x = (1, fee_usd, referred). No Weibull is the truth: the QMLE converges to the
 ## pseudo-true value theta_* that minimises the expected Kullback-Leibler divergence for this
-## censoring design (White 1982). truth06$C2$pseudo is kappa_* from the Weibull MLE on 2,000,000
-## draws (the card's definition); the quadrature of the population objective (c2_cells,
-## pseudo_true_weibull) is the check. Monte Carlo (03_qmle.R): R_mc = 2000 replications.
+## censoring design (White 1982). truth06$C2$pseudo is kappa_* from the minimiser of the population
+## objective, whose expectation is computed by quadrature (c2_cells, pseudo_true_weibull): no simulation
+## error. The Weibull MLE on 2,000,000 draws is the check. Monte Carlo (03_qmle.R): R_mc = 2000 replications.
 P2 <- list(n = 8000, months = months, growth = growth, fees = fees, p_fee = p_fee, p_ref = 0.30,
            g0 = -0.5, g_ref = -1.0, med_deal = 1.5, p_deal = 0.5, med_reg = 12, p_reg = 5,
            theta_fee = 0.02, fee_ref = 60, N_large = 2e6, R_mc = 2000)
@@ -116,7 +116,7 @@ cells2 <- expand.grid(c = seq_len(months), fee = fees, ref = 0:1)
 cells2$w <- p_c[cells2$c] * p_fee[match(cells2$fee, fees)] * ifelse(cells2$ref == 1, P2$p_ref, 1 - P2$p_ref)
 med_ref2 <- uniroot(function(s) c2_surv(s, 60, 0, P2) - 0.5, c(0.01, 100), tol = 1e-12)$root
 hg <- c2_hazard(seq(0.25, 36, by = 0.25), 60, 0, P2)
-truth_C2 <- list(pseudo = exp(fl$par[4]), pseudo_vec = fl$par, pseudo_fee = fl$par[2],
+truth_C2 <- list(pseudo = qd$kappa, pseudo_vec = qd$par, pseudo_fee = qd$par[2],
                  large = list(N = P2$N_large, par = fl$par, se_sand = sqrt(diag(fl$V_sand)), converged = fl$converged,
                               share_cens = share_cens_large),
                  quad = list(par = qd$par, kappa = qd$kappa, value = qd$value, converged = qd$converged),
@@ -172,10 +172,10 @@ saveRDS(tr, "truth06.rds")
 
 cat(sprintf("C1: %d subscribers; censored %.3f (population %.3f); median tenure (60 USD, no referral) %.2f months\n",
             nrow(C1), 1 - mean(C1$delta), truth_C1$share_cens_pop, truth_C1$median_fee60))
-cat(sprintf("C2: %d subscribers; censored %.3f; deal-seekers %.3f; pseudo-true kappa_* %.4f (2e6 draws) %.4f (quadrature)\n",
-            nrow(C2), 1 - mean(C2$delta), mean(C2$deal_true), truth_C2$pseudo, truth_C2$quad$kappa))
-cat(sprintf("    pseudo-true theta_* (large sample): %s; quadrature: %s\n",
-            paste(sprintf("%.5f", fl$par), collapse = " "), paste(sprintf("%.5f", qd$par), collapse = " ")))
+cat(sprintf("C2: %d subscribers; censored %.3f; deal-seekers %.3f; pseudo-true kappa_* %.4f (quadrature) %.4f (2e6 draws)\n",
+            nrow(C2), 1 - mean(C2$delta), mean(C2$deal_true), truth_C2$pseudo, exp(fl$par[4])))
+cat(sprintf("    pseudo-true theta_* (quadrature): %s; large sample: %s\n",
+            paste(sprintf("%.5f", qd$par), collapse = " "), paste(sprintf("%.5f", fl$par), collapse = " ")))
 cat(sprintf("C3: %d person-period rows, %d exits in months 1 to 24 (fewest in a month: %d)\n",
             nrow(C3), sum(C3$y), min(tapply(C3$y, C3$m, sum))))
 cat(sprintf("C4: %d subscribers; mean first-week check-ins %.3f (population %.3f); censored %.3f\n",

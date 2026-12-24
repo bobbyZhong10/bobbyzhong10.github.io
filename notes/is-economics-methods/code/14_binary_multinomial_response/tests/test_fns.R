@@ -213,6 +213,22 @@ ai_c <- avg_effect_inference(function(t) gi * t, 1, matrix(0.01), cluster = cl_i
 ai_u <- avg_effect_inference(function(t) gi * t, 1, matrix(0.01))
 stopifnot(abs(sampling_se_clustered(gi, cl_id) - ai_c$se_sample) < 1e-12, abs(sampling_se_clustered(gi) - ai_u$se_sample) < 1e-12)
 
+## ---- avg_effect_inference with infl: the covariance of the two parts (misspecified pooled logit, clustered) ------
+plg <- glm(Y ~ X, data = dpn, family = binomial("logit"), control = glm.control(epsilon = 1e-12, maxit = 100))
+Vg <- unname(sandwich::vcovCL(plg, cluster = dpn$id, type = "HC0", cadjust = FALSE))
+infl <- unname(sandwich::estfun(plg) %*% vcov(plg))
+stopifnot(rel(unname(crossprod(rowsum(infl, dpn$id))), Vg) < 1e-8)                   # firm sums of infl have the cross-product V
+gfun <- function(t) dlogis(drop(cbind(1, dpn$X) %*% t)) * t[2]
+a0i <- avg_effect_inference(gfun, unname(coef(plg)), Vg, cluster = dpn$id)
+a1i <- avg_effect_inference(gfun, unname(coef(plg)), Vg, cluster = dpn$id, infl = infl)
+# independent route: the joint influence function, both parts added before the firm sums are squared; gradient by hand
+b2 <- unname(coef(plg)); p2 <- plogis(drop(cbind(1, dpn$X) %*% b2)); dp <- p2 * (1 - p2); ddp <- dp * (1 - 2 * p2)
+Gh <- c(mean(ddp) * b2[2], mean(dp) + mean(ddp * dpn$X) * b2[2])
+psi <- (dp * b2[2] - mean(dp * b2[2])) / nrow(dpn) + drop(infl %*% Gh)
+stopifnot(abs(a1i$se - sqrt(sum(rowsum(psi, dpn$id)^2))) < 1e-9, abs(a1i$est - a0i$est) < 1e-15,
+          abs(a1i$se_delta - a0i$se_delta) < 1e-15, abs(a1i$se_sample - a0i$se_sample) < 1e-15, abs(a1i$se - a0i$se) > 1e-6,
+          isTRUE(all.equal(a1i$ci, ci95(a1i$est, a1i$se))))
+
 ## ---- hm_test_stacked: stacked-score (suest-type) Hausman statistic; PSD by construction -------------------
 suppressPackageStartupMessages(library(sandwich))
 hs <- hm_test_stacked(hE)                                                         # hE: drop "Enterprise", base Free
@@ -269,4 +285,20 @@ for (Tm in c(8, 4)) {
   stopifnot(abs(qq$ape - sum(w2 * P5q$beta * dlogis(al2 + P5q$beta * X2))) < 1e-8, abs(qq$rate - sum(w2 * pp)) < 1e-8,
             abs(qq$pooled_plim - fit$par[2]) < 1e-5, abs(qq$pooled_int - fit$par[1]) < 1e-5,
             abs(qq$pooled_ape_plim - sum(w2 * dlogis(fit$par[1] + fit$par[2] * X2)) * fit$par[2]) < 1e-5)
+}
+
+## ---- CRE-probit limits of block B5 by quadrature (b5_cre_quadrature) against an independent route ------------------
+## trapezoid grids in three independent standard normals and a Cholesky factor of the covariance matrix of (m, X, alpha), m the
+## mean of X over the K months of the panel used, alpha built on the mean of the Tm months of the DGP
+ng3 <- normal_grid(121L, 7); g3 <- expand.grid(i = seq_along(ng3$z), j = seq_along(ng3$z)); w3 <- ng3$w[g3$i] * ng3$w[g3$j]
+for (d in list(c(8, 8), c(4, 4), c(8, 4))) {
+  Tm <- d[1]; K <- d[2]; vK <- P5q$sigma_c^2 + 1 / K; vT <- P5q$sigma_c^2 + 1 / Tm
+  C3 <- chol(matrix(c(vK, vK, P5q$xi * vT, vK, P5q$sigma_c^2 + 1, P5q$xi * vT, P5q$xi * vT, P5q$xi * vT, P5q$xi^2 * vT + P5q$sigma_a^2), 3))
+  Z3 <- cbind(ng3$z[g3$i], ng3$z[g3$j]) %*% C3[1:2, ]                             # rows (m, X, E[alpha | m, X] - xi0)
+  pp3 <- drop(plogis(outer(P5q$xi0 + Z3[, 3] + P5q$beta * Z3[, 2], C3[3, 3] * ng3$z, "+")) %*% ng3$w)
+  ll3 <- function(b) { u <- b[1] + b[2] * Z3[, 2] + b[3] * Z3[, 1]; -sum(w3 * (pp3 * pnorm(u, log.p = TRUE) + (1 - pp3) * pnorm(-u, log.p = TRUE))) }
+  o3 <- optim(c(-0.1, 0.4, 0.5), ll3, method = "BFGS", control = list(reltol = 1e-16, maxit = 2000))$par
+  q3 <- b5_cre_quadrature(P5q, Tm, K = K)
+  stopifnot(max(abs(q3$cre_probit_plim - o3)) < 1e-5,
+            abs(q3$cre_probit_ape_plim - sum(w3 * dnorm(o3[1] + o3[2] * Z3[, 2] + o3[3] * Z3[, 1])) * o3[2]) < 1e-5)
 }

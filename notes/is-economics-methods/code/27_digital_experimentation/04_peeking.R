@@ -4,7 +4,8 @@
 #   - naive fixed-0.05 peeking: type-I error inflates with # looks
 #   - mSPRT (Johari-Pekelis-Walsh-Koomen): an always-valid test whose
 #     type-I error stays <= alpha under continuous monitoring
-#   - power / expected stopping time of mSPRT under the true effect
+#   - power / median stopping sample size of mSPRT under the true effect
+#     (runs without a rejection count as n_max)
 # Writes res_peek.rds
 # ------------------------------------------------------------------
 set.seed(1414)
@@ -43,14 +44,15 @@ naive_fpr <- function(K, R = 4000) {
 naive_curve <- sapply(c(1, 2, 5, 10, 14), naive_fpr)
 
 ## ---- mSPRT type-I error under continuous monitoring (A/A) --------
-msprt_run <- function(R = 4000, effect = 0, seed = 99) {
+# lk: sample sizes per arm at the looks (default: the n_looks daily looks)
+msprt_run <- function(R = 4000, effect = 0, seed = 99, lk = looks) {
   set.seed(seed)
   reject <- logical(R); stop_n <- rep(n_max, R)
   for (r in 1:R) {
     d <- gen(2 * n_max)
     yT <- d$Y0[1:n_max] + effect; yC <- d$Y0[(n_max + 1):(2 * n_max)]
     hit <- FALSE
-    for (nk in looks) {
+    for (nk in lk) {
       db <- mean(yT[1:nk]) - mean(yC[1:nk])
       if (msprt_lambda(db, nk, tau2 = tau2) >= 1 / alpha) {
         hit <- TRUE; stop_n[r] <- nk; break
@@ -60,8 +62,12 @@ msprt_run <- function(R = 4000, effect = 0, seed = 99) {
   }
   list(rej = mean(reject), stop_med = median(stop_n))
 }
-msprt_aa <- msprt_run(effect = 0)               # type-I error
+msprt_aa <- msprt_run(effect = 0)               # type-I error, n_looks looks
 msprt_ab <- msprt_run(effect = delta, seed = 100)  # power + stopping
+# type-I error vs number of looks, on the same R A/A experiments (seed 99);
+# the point at n_looks = 14 looks is msprt_aa
+msprt_curve <- c(sapply(c(1, 2, 5, 10), function(K)
+  msprt_run(lk = round(seq(n_max / K, n_max, length.out = K)))$rej), msprt_aa$rej)
 
 ## for reference: naive fixed-0.05 peeking rejection under the effect
 naive_ab_pow <- {
@@ -83,6 +89,8 @@ naive_ab_pow <- {
 res_peek <- list(
   n_max = n_max, n_looks = n_looks, tau2 = tau2, alpha = alpha,
   naive_curve = data.frame(looks = c(1, 2, 5, 10, 14), fpr = naive_curve),
+  msprt_curve = data.frame(looks = c(1, 2, 5, 10, 14), fpr = msprt_curve,
+                           mcse = sqrt(msprt_curve * (1 - msprt_curve) / 4000)),  # R = 4000
   msprt_typeI = msprt_aa$rej,
   msprt_power = msprt_ab$rej, msprt_stop_median = msprt_ab$stop_med,
   naive_power_peek = naive_ab_pow
@@ -91,6 +99,8 @@ saveRDS(res_peek, "res_peek.rds")
 
 cat("Naive fixed-0.05 peeking, type-I error vs number of looks (A/A):\n")
 print(res_peek$naive_curve)
+cat("\nmSPRT, type-I error vs number of looks (A/A):\n")
+print(res_peek$msprt_curve)
 cat(sprintf("\nmSPRT type-I error under continuous monitoring (A/A) = %.3f\n",
             msprt_aa$rej))
 cat(sprintf("mSPRT power under the true effect = %.3f (median stop n = %d/arm)\n",

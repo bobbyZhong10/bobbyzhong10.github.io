@@ -35,6 +35,18 @@ for (v in c("sync", "async_rerun")) for (k in 1:6) {
             abs(sum(cnt * outer(s$grid, s$grid, "+") / 2) / sum(cnt) - s[[v]]$pbar[k]) < 1e-9)
 }
 
+## ---- collusion index on profits, recomputed from the tail counts and the logit profits ----
+prof1 <- function(p, r) (p - 1) * exp((2 - p) / 0.25) / (exp((2 - p) / 0.25) + exp((2 - r) / 0.25) + 1)
+stopifnot(abs(s$pi_nash - prof1(s$pNash, s$pNash)) < 1e-12, abs(s$pi_mon - prof1(s$pMon, s$pMon)) < 1e-12,
+          s$pi_mon > s$pi_nash)
+for (v in c("sync", "async_rerun")) for (k in 1:6) {
+  cnt <- s[[v]]$tail_cnt[[k]]
+  own <- outer(s$grid, s$grid, prof1)                                        # firm 1: own price in rows
+  pibar <- sum(cnt * (own + t(own)) / 2) / sum(cnt)
+  stopifnot(abs(s[[v]]$pibar[k] - pibar) < 1e-12,
+            abs(s[[v]]$delta_profit[k] - (pibar - s$pi_nash) / (s$pi_mon - s$pi_nash)) < 1e-10)
+}
+
 ## ---- one-shot benchmark on the grid (descriptive; added after the first formal run) ----
 source("added_fns.R"); env <- ql_env()
 for (j in s$grid_ne) stopifnot(which.max(env$PI[, j]) == j)                  # j is a static best response to j

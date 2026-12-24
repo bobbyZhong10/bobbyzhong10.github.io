@@ -49,15 +49,15 @@ cat(sprintf("  implied pooled-OLS beta plim = beta + Cov(x,a)/Var(x) = %.3f\n",
 #   P2   FE vs FD: the same promotions and monthly shocks, iid errors vs random-walk errors;
 #        Monte Carlo (04_fe_fd_feedback.R) for the sampling SDs.                      nimbus_P2.rds
 #   P3   feedback: promotions respond to last month's shock (strict exogeneity fails). nimbus_P3.rds
-#   P4   Hausman-Taylor: time-invariant Nimbus Verified status correlated with alpha_i,
+#   P4   Hausman-Taylor: time-invariant Nimbus Certified status correlated with alpha_i,
 #        fulfilment share an exogenous time-varying regressor (its mean is the instrument). nimbus_P4.rds
 #   P5   random slopes correlated with the within-merchant promotion variability.    nimbus_P5.rds
 #   P5b  random slopes correlated with the level Xbar_i only.                         nimbus_P5b.rds
 #   P6   unbalanced panel: attrition on alpha_i vs attrition on the shock.            nimbus_P6.rds
 #   P7   heteroskedastic, serially correlated errors (RE.1 holds, RE.3 fails); one sample here,
 #        the size Monte Carlo of the classical and robust Hausman tests in 07_mc_hausman.R. nimbus_P7.rds
-#   truth10.rds   list(P1, P2, P3, P4, P5, P5b, P6, P7, params): truth, closed-form probability limits,
-#                 large-sample checks, parameters and seeds.
+#   truth10.rds   list(P1, P2, P3, P4, P5, P5b, P6, P7, params): truth, probability limits (closed form; P6 by
+#                 numerical integration), large-sample checks, parameters and seeds.
 # Columns ending in _true are simulation truth, not observable data.
 #
 # Notation (notation_v3.md 1.8): Y_it, X_it, alpha_i, eps_it; T_i observed periods; varphi the RE
@@ -146,7 +146,7 @@ rm(big)
 ## =================================================================
 ## 2,000 merchants, 6 months. alpha_i ~ N(0, 2^2). mu1_i ~ N(0, 1) is how close the merchant is to a Nimbus
 ## warehouse (geography, unrelated to alpha_i). x1_it = 5 + mu1_i + N(0, 0.6^2): the share of orders shipped
-## by Nimbus Fulfilment, in tens of percentage points (50% on average). Nimbus Verified status needs a
+## by Nimbus Fulfilment, in tens of percentage points (50% on average). Nimbus Certified status needs a
 ## fulfilment record, and better merchants apply more: W_i = 1{1.2 mu1_i + 0.35 alpha_i + v_i > 0.3}, v ~ N(0, 1)
 ## (about 43% certified). x2_it = 6 + 0.3 alpha_i + N(0, 1) is promotion spend. Y_it = 8 + 0.3 x1_it + 0.5 x2_it
 ## + 1.5 W_i + alpha_i + eps_it, eps ~ N(0, 1.5^2): certification adds gamma = 1,500 USD of monthly GMV.
@@ -202,12 +202,13 @@ rm(big)
 ## s_alpha: from month 2 an active merchant leaves with probability pnorm(-1.5 - 0.4 alpha_i) (about 18% a
 ##          month at alpha_i = -1.5, 2% at alpha_i = 1.5): weaker merchants leave, FE stays consistent.
 ## s_eps:   a merchant leaves in the first month t >= 2 in which its GMV falls below 9,500 USD and does not
-##          report that month: selection on eps_it through Y_it, FE is inconsistent.
+##          report that month: selection on eps_it through Y_it, FE is inconsistent. Its probability limit
+##          fe_eps_plim is computed by numerical integration (fe_plim_P6 in panel_fns.R).
 P6 <- list(N = 4000, T = 8, alpha_sd = 1.5, x_mean = 6, x_alpha = 0.5, beta = 0.5, mu0 = 9, sigma_e = 1.5,
            haz0 = -1.5, haz_alpha = -0.4, floor = 9.5)
 set.seed(seed$P6)
 dP6 <- gen_P6(P6)
-truth_P6 <- list(beta = P6$beta)
+truth_P6 <- list(beta = P6$beta, fe_eps_plim = fe_plim_P6(P6))
 set.seed(seed$P6_large)
 big <- gen_P6(modifyList(P6, list(N = 1e5)))
 ka <- big$s_alpha == 1; ke <- big$s_eps == 1
@@ -249,6 +250,6 @@ cat(sprintf("P3 plims: FE %.4f FD %.4f; large sample FE %.4f FD %.4f\n",
             tr$P3$fe_plim, tr$P3$fd_plim, tr$P3$large$fe, tr$P3$large$fd))
 cat(sprintf("P4: certified share %.3f; P5: avg slope %.3f, FE plim %.4f (large %.4f, MG %.4f); P5b large FE %.4f\n",
             mean(dP4$w[dP4$t == 1]), tr$P5$avg_slope, tr$P5$fe_plim, tr$P5$large$fe, tr$P5$large$mg, tr$P5b$large$fe))
-cat(sprintf("P6: kept %.3f (alpha) %.3f (shock); large-sample FE %.4f (alpha) %.4f (shock)\n",
-            mean(dP6$s_alpha), mean(dP6$s_eps), tr$P6$large$fe_alpha, tr$P6$large$fe_eps))
+cat(sprintf("P6: kept %.3f (alpha) %.3f (shock); FE plim %.4f (shock); large-sample FE %.4f (alpha) %.4f (shock)\n",
+            mean(dP6$s_alpha), mean(dP6$s_eps), tr$P6$fe_eps_plim, tr$P6$large$fe_alpha, tr$P6$large$fe_eps))
 cat("Saved nimbus_P2.rds ... nimbus_P7.rds, truth10.rds\n")

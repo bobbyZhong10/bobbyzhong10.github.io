@@ -70,18 +70,20 @@ qtile_root <- function(cdf, t, lo, hi) uniroot(function(q) cdf(q) - t, c(lo, hi)
 ## =================================================================
 ## Q1: the AutoPrice experiment (revenue in USD thousands)
 ## =================================================================
-## 5,002 merchants, complete randomisation: AutoPrice (D = 1) for exactly 2,501 (both arms odd, so
-## every within-arm sample quantile is unique). X ~ N(0, 1) is the standardised log of last year's
-## revenue. Without the tool log Y(0) = m + b X + s e: median 10 (USD 10,000 a month), log sd
-## sqrt(v) = 0.5 (v = b^2 + s^2). With the tool Y(1) = c Y(0)^k, k = 1.4: AutoPrice raises prices
-## where demand is strong and cuts them where it is thin, so revenue moves away from the middle;
+## 5,002 merchants, complete randomisation: AutoPrice (D = 1) for exactly 2,501 (2,501 per arm:
+## n tau is not an integer at any of the 19 levels, so every within-arm sample quantile is unique).
+## X ~ N(0, 1) is the standardised log of last year's revenue. Without the tool
+## log Y(0) = m + b X + s e: median 10 (USD 10,000 a month), log sd sqrt(v) = 0.5 (v = b^2 + s^2).
+## With the tool Y(1) = c Y(0)^k, k = 1.4: AutoPrice raises prices where demand is strong and cuts them
+## where it is thin, so revenue moves away from the middle;
 ## c is chosen so that E[Y(1)] = E[Y(0)] (ATE = 0 exactly):
 ##   E[Y(0)] = exp(m + v / 2),  E[Y(1)] = c exp(k m + k^2 v / 2),  log c = (1 - k) m + (1 - k^2) v / 2.
 ## Marginal quantiles: F^{-1}_{Y(0)}(tau) = exp(m + sqrt(v) z_tau), F^{-1}_{Y(1)}(tau) = c F^{-1}_{Y(0)}(tau)^k,
 ##   QTE(tau) = c q0^k - q0 (USD thousands; about -1.65 at tau = 0.1 and +2.77 at tau = 0.9).
 ## Rank invariance holds (Y(1) is increasing in Y(0)), so QTE(tau) is the effect on the merchant at
 ## rank tau; the individual effect tau_i = c Y0^k - Y0 is U-shaped in Y0 (smallest near Y0 = 5.8), so
-## even here the quantiles of tau_i are not the QTE (they coincide only when QTE(u) is monotone in u).
+## even here the quantiles of tau_i are not the QTE at every level (they coincide at every level when QTE(u)
+## is increasing in u; here they coincide only where the effect is positive).
 ## Log scale: QTE in log points = log c + (k - 1)(m + sqrt(v) z_tau); conditional on X = x the
 ## tau-quantile of log Y(d) is linear in x, and the conditional QTE at X = 0 is
 ## log c + (k - 1)(m + s z_tau): smaller in absolute value, because the within-X spread s < sqrt(v).
@@ -121,8 +123,8 @@ truth_Q1 <- list(taus = taus, qte = qte_Q1(taus), ate = 0, ate_check = ate_check
 ## =================================================================
 ## The same 5,002 merchants, X, D and Y(0); Y(1) has exactly Q1's marginal distribution but is tied to
 ## Y(0) through a Gaussian copula with correlation rho_r = 0.5: the tool reshuffles merchants' ranks.
-## The data of an experiment (one potential outcome per merchant) have the same distribution in Q1 and
-## Q1r, so no estimator can tell them apart; the QTE is identical, the distribution of tau_i is not.
+## The distribution of (Y, D) (one potential outcome per merchant) is the same in Q1 and Q1r, so no
+## estimator that uses only (Y, D) can tell them apart; the QTE is identical, the distribution of tau_i is not.
 ## Joint law: (log Y0, log Y1r) bivariate normal; given Y0 = exp(m + sqrt(v) z0),
 ##   log Y1r ~ N(log c + k (m + sqrt(v) rho_r z0), k^2 v (1 - rho_r^2)), and
 ##   P(tau_i <= t) = E[ Phi((log(t + Y0) - mu_{1|0}) / sigma_{1|0}) 1{t + Y0 > 0} ] (one-dimensional integral).
@@ -208,11 +210,12 @@ truth_Q2$pct_cf <- exp(truth_Q2$cf - truth_Q2$q) - 1          # proportional cha
 ## The complier band (1 - pi1, 1 - pi0] = (0.3, 0.7] is symmetric around 0.5, so Z_U | complier is
 ## symmetric around 0; with X symmetric and independent, every complier distribution of log Y(d) is
 ## symmetric around mu0 + d dmu and LQTE(0.5) = dmu = beta_D(0.5) exactly (lqte_median). Away from the
-## median the complier QTE and beta_D(tau) differ (compliers' ranks are concentrated in the middle).
+## median the complier QTE and beta_D(tau) differ (compliers' ranks are concentrated in the middle, and the
+## LQTE is not conditional on X).
 ## Complier cdf: P(log Y(d) <= y | C) = int_a^b Phi((y - mu_d - s_d rho v) / sigma_d) phi(v) dv / (Phi(b) - Phi(a)),
 ##   a = qnorm(1 - pi1), b = qnorm(1 - pi0), sigma_d^2 = s_d^2 (1 - rho^2) + bx^2.
 P3 <- list(n = 6002, n_z1 = 3001, mu0 = log(8000), dmu = 0.10, s0 = 0.5, s1 = 0.6, bx = 0.3, rho = 0.5,
-           pi0 = 0.3, pi1 = 0.7, tau = 0.5, n_pop = 1e6, grid_step = 0.002)
+           pi0 = 0.3, pi1 = 0.7, tau = 0.5, n_pop = 1e6, grid_step = 0.0002)
 set.seed(seed$Q3)
 Q3 <- gen_Q3(P3)
 aC <- qnorm(1 - P3$pi1); bC <- qnorm(1 - P3$pi0)
@@ -250,9 +253,9 @@ rm(pop, cp)
 ## (0.016 at tau = 0.1, 0.784 at tau = 0.9). truth13$Q4$beta_tau is beta(0.9).
 ## The Monte Carlo (05_panel_mc.R, R = 1000 replications, seed 134000 + r) compares QR with merchant
 ## dummies and Canay's two-step estimator at \mathcal{T} = 5 and 20. Ruling 17: this is a finite-sample
-## illustration, not a check of an asymptotic theorem: Kato, Galvao and Montes-Rojas (2012) need
-## n^2 (log n)^3 / \mathcal{T} -> 0 for asymptotic normality of the dummy-variable estimator and Canay's (2011)
-## rate condition is disputed (Besstremyannaya and Golovan 2019).
+## illustration, not a check of an asymptotic theorem: Kato, Galvao and Montes-Rojas (2012) use the
+## sufficient condition n^2 (log n)^3 / \mathcal{T} -> 0 for asymptotic normality of the dummy-variable
+## estimator, and Canay's (2011) rate condition is disputed (Besstremyannaya and Golovan 2019).
 P4 <- list(N = 200, T_short = 5, T_long = 20, mu = log(8000), sa = 0.6, cx = 0.5, beta = 0.4, sig = 0.3, gam = 1,
            tau = 0.9, R = 1000)
 set.seed(seed$Q4_T5)
@@ -297,9 +300,9 @@ rm(pop, c11)
 ## in the launch region 10% adopted in a beta before the launch (always-takers), 60% adopt in the
 ## holiday quarter (switchers), 30% never adopt; in the control region a stable 15% use an older
 ## version (always-takers). Adopters have higher ranks: z = mu_S + sd_S (rho Z_V + sqrt(1 - rho^2) eta),
-## rho = 0.4, type from Phi(Z_V). dCDH (2018) Assumptions 1, 2, 6 (stable control-group rate), 7
+## rho = 0.4, type from Phi(Z_V). dCDH (2018) Assumptions 1, 2 (stable control-group rate), 3, 7
 ## (Y(d) = h_d(U_d, T) with h_0 = h, h_1 = (1 + delta) h, ranks time-invariant within group and type)
-## and 8 (support) hold, so Theorem 2.3 identifies the switchers' period-1 distributions of Y(0) and
+## and 8 (support) hold, so Theorem 3 identifies the switchers' period-1 distributions of Y(0) and
 ## Y(1) and LQTE_sw(tau) = delta h(mu1 + sd1 w_tau, 1), with w_tau the tau-quantile of
 ## rho Z_V + sqrt(1 - rho^2) eta given Z_V in (qnorm(0.3), qnorm(0.9)]. truth13$Q5$lqte is LQTE_sw(0.5);
 ## late_sw = delta E[h(z, 1) | switcher] is the switchers' LATE (chapter 22's W_CIC target).

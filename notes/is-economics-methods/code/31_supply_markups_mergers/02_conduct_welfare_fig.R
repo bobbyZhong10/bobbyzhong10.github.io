@@ -46,7 +46,7 @@ cat("Collusion Q =",format(Qc,digits=4),"\n")
 cat("preferred conduct:", ifelse(Qb<Qc,"Bertrand (correct)","Collusion"),
     " ; ratio Qc/Qb =",round(Qc/Qb,1),"\n")
 
-## ---- efficiency offset: mc reduction on merged brands that neutralizes brand-2 price rise ----
+## ---- efficiency offset: mc reduction on merged brands that sets the median brand-2 price change to zero ----
 H1<-diag(J);H1[1,2]<-1;H1[2,1]<-1
 solve_merger_t<-function(a_t,x1_t,H,mc,p0){p<-p0
   for(it in 1:300){sh<-shares_t(a_t,x1_t,p);s<-sh$s;sij<-sh$sij;ai<-alpha-sigp*nu_p
@@ -54,17 +54,18 @@ solve_merger_t<-function(a_t,x1_t,H,mc,p0){p<-p0
     for(j in 1:J)for(k in 1:J)Gam[j,k]<-mean(ai*sij[,j]*sij[,k])
     eta<-p-mc;etan<-(s+(H*Gam)%*%eta)/Lam;pn<-mc+as.numeric(etan)
     if(max(abs(pn-p))<1e-11){p<-pn;break};p<-0.5*p+0.5*pn};p}
-# find efficiency e in {0..0.3} making median brand-2 post price ~ pre
-effs<-seq(0,0.30,by=0.02); dP2e<-numeric(length(effs))
-for(ei in seq_along(effs)){e<-effs[ei];d2<-numeric(Tm)
+# median over markets of the brand-2 price change when the mc of brands 1 and 2 falls by the share e in every market
+med_dP2<-function(e){d2<-numeric(Tm)
   for(t in 1:Tm){a_t<-a_blp[,t];x1_t<-X1[,t];p<-Pobs[,t]
     sh<-shares_t(a_t,x1_t,p);mc<-p-solve(diag(J)*Delta_t(sh$sij),sh$s)
     mc[1:2]<-mc[1:2]*(1-e)
     p1<-solve_merger_t(a_t,x1_t,H1,mc,p);d2[t]<-p1[2]/p[2]-1}
-  dP2e[ei]<-median(d2)}
-e_star<-approx(dP2e,effs,xout=0)$y
+  median(d2)}
+# a grid brackets the efficiency e* at which this median is zero; uniroot then solves for e* inside the bracket
+effs<-seq(0,0.30,by=0.02); dP2e<-sapply(effs,med_dP2)
+hi<-which(dP2e<0)[1]; e_star<-uniroot(med_dP2,effs[c(hi-1,hi)],tol=1e-8)$root
 cat("\n=== efficiency offset ===\n")
-cat("mc reduction on merged brands needed to neutralize brand-2 price rise: e* =",
+cat("mc reduction on merged brands that sets the median brand-2 price change to zero: e* =",
     round(100*e_star,1),"%\n")
 
 saveRDS(list(mc_bert=mc_bert,mc_coll=mc_coll,Qb=Qb,Qc=Qc,e_star=e_star,

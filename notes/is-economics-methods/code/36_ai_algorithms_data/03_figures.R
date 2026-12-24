@@ -5,7 +5,7 @@
 #                          (naive attenuated / gold-only / corrected).
 #   fig_36_collusion.svg : Q-learning price path: it starts near the mean
 #                          of the price grid, drifts down, then rises and
-#                          settles between the Bertrand-Nash price and the
+#                          ends between the Bertrand-Nash price and the
 #                          monopoly price.
 # ------------------------------------------------------------------
 library(data.table)

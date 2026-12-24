@@ -2,9 +2,10 @@
 # 05_interference.R -- SUTVA violation in a marketplace and how cluster
 #                      / switchback designs fix it, Module 14.
 #
-# Mechanism: each market-slot has a fixed courier capacity C and N users.
+# Mechanism: each market-slot has a courier capacity C and N users.
 # The feature raises a user's order propensity (p0 -> p1). Orders share
-# capacity: if demand exceeds C, every wanter is served with prob C/demand.
+# capacity: if demand exceeds C, every wanter is served with prob C/demand,
+# so C orders are served on average (not exactly C in every slot).
 # A user-level A/B splits users within a slot, so treated users' extra
 # demand cannibalizes capacity from control users -> the naive
 # treated-minus-control gap OVERSTATES the global rollout effect.
@@ -24,10 +25,11 @@ p1      <- 0.35       # treated order propensity
 r       <- 1.0        # value of a served order
 
 ## slot-level congestion multiplier (some slots busy, some quiet) -----
+# largest order propensity 0.35 * 1.6 = 0.56, so the caps at 0.95 below never bind
 draw_mult <- function() matrix(runif(M * Tslots, 0.6, 1.6), M, Tslots)
 
 ## serve one slot: given wanter count, everyone served w.p. min(1,C/dem)
-# returns per-slot average realized outcome given each user's want-prob
+# returns the vector of realized outcomes, one per user, given their want-probs
 slot_outcome <- function(want_prob_vec) {
   wants  <- rbinom(length(want_prob_vec), 1, want_prob_vec)
   demand <- sum(wants)

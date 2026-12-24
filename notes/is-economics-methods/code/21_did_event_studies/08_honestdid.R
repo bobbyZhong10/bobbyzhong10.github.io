@@ -45,25 +45,31 @@
 # (all FALSE). RM bounds are inner approximations on the grid, accurate to
 # the step 0.0002: quote at most three decimals.
 #
-# ---- Breakdown values (fix 2) ----------------------------------------
+# ---- Breakdown values --------------------------------------------------
 # Breakdown = the smallest M (Mbar) on a fine scan grid whose robust set
 # contains 0 (lb <= 0 <= ub); the scan runs from 0 to the first display-grid
-# value that contains 0. Scan steps (= the resolution of the stored value):
-# SD 1e-5, RM 0.005. The fixed-length-CI (FLCI) behind DeltaSD is NOT
-# monotone in M at fine scale for e = 6: the lower bound jumps by up to about
-# 0.001 between neighbouring M (lb at M = 0.000155: +0.00006; 0.00016:
-# -0.00007; 0.000165: +0.00071; 0.00017: -0.00035; 0.000175: +0.00044;
-# 0.00017656: +0.00056; 0.00017666: -0.00054; 0.000185: +0.00039), so the
-# sets are not nested at that scale and a bisection landed on a noise-driven
-# crossing (0.000177). The smallest scanned M is stable: 0.00016 on the 1e-5
-# scan, 0.000157 on a 1e-6 re-scan of the last 1e-5 (`breakdown_fine`). The
-# e = 12 SD sets and all RM sets are smooth. `breakdown_reversals` counts
-# scanned M above the breakdown whose set again excludes 0, and `sd_jitter`
-# records the SD bound noise: the largest absolute deviation of lb (ub) from
-# the straight line through the five evaluations at M * (1, 1 -/+ 0.5%,
-# 1 -/+ 1%), over the displayed M > 0 (a smooth function would give about 0).
-# Quote SD bounds to two decimals only; quote breakdowns to the stated
-# resolution.
+# value whose set contains 0 (SD: whose exact set does). Scan steps (= the
+# resolution of the stored value): SD 1e-5, RM 0.005.
+#
+# The SD scan minimises the half-length of the fixed-length CI (FLCI) behind
+# DeltaSD exactly (sd_exact below), because HonestDiD minimises the
+# half-length numerically and takes the critical value from 1e6 simulated
+# draws. The half-length is flat near its minimum, so the package half-length
+# is within 0.0001 of the exact one, but the package centre, and with the
+# centre the two bounds, can be off by more than 0.001 and jumps between
+# neighbouring M.
+# The exact lower bound is continuous in M, so its zero is found by
+# root-finding inside the last scan step (`breakdown_fine`): 0.000206 for
+# e = 6 and 0.000852 for e = 12. For e = 6 the package set displayed at
+# M = 0.0002 already contains 0 (lb = -0.0013; exact lb = +0.0001).
+#
+# The displayed SD sets are the package's. `sd_jitter` records the noise of
+# their bounds: the largest absolute deviation of lb (ub) from the straight
+# line through the five evaluations at M * (1, 1 -/+ 0.5%, 1 -/+ 1%), over the
+# displayed M > 0 (a smooth function would give about 0). Quote SD bounds to
+# two decimals only; quote breakdowns to the stated resolution.
+# `breakdown_reversals` counts the scanned M above the breakdown (up to the
+# first display value containing 0) whose set again excludes 0.
 #
 # The scan evaluates RM with a 7-point theta grid (same step, centred on 0,
 # so it shares the points near 0 with the display grid; the decision "0
@@ -80,11 +86,12 @@
 #               truncated); `point` is the original CS estimate theta-hat(e)
 #   $breakdown  list(e6 = list(SD, RM), e12 = ...): smallest scanned M
 #   $breakdown_resolution  same shape: the scan step
-#   $breakdown_fine        same shape: SD 1e-6 re-scan result (RM: NA)
+#   $breakdown_fine        same shape: the M at which the exact SD lower
+#               bound is 0 (RM: NA)
 #   $breakdown_grid        same shape: smallest display-grid M containing 0
 #   $breakdown_reversals   same shape: scanned M > breakdown excluding 0
 #   $breakdown_set  data.frame(target, method, M, lb, ub, point, prev_M):
-#               sets at the breakdown computed with the display settings
+#               sets at the breakdown (SD exact, RM with the display settings)
 #   $orig       conventional CIs from HonestDiD::constructOriginalCS
 #   $es, $beta, $V   coefficients, SEs, estimate vector and covariance used
 #   $meta       grids, steps, RM grid, jitter, versions, warning tally, ...
@@ -106,7 +113,6 @@ targets  <- c(e6 = 6, e12 = 12)
 Mvec     <- c(0, 0.0001, 0.0002, 0.0005, 0.001, 0.0015, 0.002)
 Mbarvec  <- c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1)
 step_scan     <- c(SD = 1e-5, RM = 0.005)   # breakdown scan steps = resolution
-step_sd_fine  <- 1e-6
 rm_step_theta <- 0.0002                      # RM theta-grid step
 rm_L0         <- 0.6                         # initial theta-grid half-width
 jitter_rel    <- c(-0.01, -0.005, 0.005, 0.01)
@@ -181,6 +187,47 @@ rm_eval <- function(Mbar, tg, L)             # theta grid: step rm_step_theta, c
     bound = "deviation from parallel trends", method = "C-LF", Mbarvec = Mbar,
     l_vec = basis(tg), alpha = alpha,
     grid.lb = -L, grid.ub = L, gridPoints = grid_points(L))
+## The shortest DeltaSD(M) interval for theta(tg), exactly. The estimator is
+## betahat_tg + sum_s l_s betahat_s over the pre-periods s. A bend of the trend
+## at event time c enters it with weight d_c = sum_s l_s (c - s)_+ for c < 0 and
+## tg - c for 0 <= c < tg. Unbiasedness under a linear trend fixes d_{-1} = tg + 1;
+## the other d_c are free. With bends of at most M the largest bias is
+## M * (tg (tg + 1) / 2 + sum_c |d_c|), and the half-length is sd * cv(bias / sd),
+## cv(t) being the 1 - alpha quantile of |N(t, 1)|. The half-length increases in
+## the variance and in sum |d_c|, so its minimiser also minimises
+## variance / 2 + lam * sum |d_c| for some lam >= 0. For a given lam the minimiser
+## is found by trying every sign pattern of d; lam is then chosen by a
+## one-dimensional search.
+cv_fold <- function(t)
+  uniroot(function(q) pnorm(q - t) - pnorm(-q - t) - (1 - alpha), c(0, t + 5), tol = 1e-14)$root
+sd_exact <- function(M, tg) {
+  pre   <- which(ev < 0); k <- which(ev == tg); free <- seq_len(npre - 1)
+  bends <- outer(-npre:-1, ev[pre], function(c, s) pmax(c - s, 0))    # d = bends %*% l
+  A     <- solve(bends)                                               # l = A %*% d
+  l0    <- A[, npre] * (tg + 1)                                       # l when the free d_c are 0
+  Q     <- crossprod(A[, free], V[pre, pre] %*% A[, free])
+  q     <- drop(crossprod(A[, free], V[pre, pre] %*% l0 + V[pre, k]))
+  v0    <- drop(crossprod(l0, V[pre, pre] %*% l0)) + 2 * sum(l0 * V[pre, k]) + V[k, k]
+  signs <- as.matrix(expand.grid(rep(list(c(-1, 0, 1)), npre - 1)))
+  d_of  <- function(lam) {
+    for (i in seq_len(nrow(signs))) {
+      sg <- signs[i, ]; on <- sg != 0; d <- numeric(npre - 1)
+      if (any(on)) d[on] <- -solve(Q[on, on, drop = FALSE], q[on] + lam * sg[on])
+      if (all(sign(d[on]) == sg[on]) && all(abs((Q %*% d + q)[!on]) <= lam * (1 + 1e-10))) return(d)
+    }
+    stop("sd_exact: no sign pattern satisfies the optimality conditions")
+  }
+  half  <- function(d) {
+    sd <- sqrt(v0 + 2 * sum(q * d) + drop(crossprod(d, Q %*% d)))
+    sd * cv_fold(M * (sum(seq_len(tg)) + tg + 1 + sum(abs(d))) / sd)
+  }
+  lam_max <- max(abs(q))                                              # all free d_c are 0 from here on
+  lams  <- c(0, optimize(function(lam) half(d_of(lam)), c(0, lam_max), tol = 1e-14)$minimum, lam_max)
+  halfs <- vapply(lams, function(lam) half(d_of(lam)), 0)
+  d     <- d_of(lams[which.min(halfs)])
+  ctr   <- beta[k] + sum((l0 + A[, free] %*% d) * beta[pre])
+  list(M = M, lb = ctr - min(halfs), ub = ctr + min(halfs), method = "FLCI, exact")
+}
 rm_L_scan <- 3 * rm_step_theta               # 7-point grid with the display grid's points near 0
 has0 <- function(lb, ub) lb <= tol0 & ub >= -tol0
 
@@ -221,7 +268,7 @@ scan_breakdown <- function(tg, method, hi) {
   step <- step_scan[[method]]
   Ms   <- round(seq(0, hi, by = step), 10)
   stopifnot(abs(tail(Ms, 1) - hi) < 1e-9)
-  f <- if (method == "SD") function(M) sd_eval(M, tg) else function(M) rm_eval(M, tg, rm_L_scan)
+  f <- if (method == "SD") function(M) sd_exact(M, tg) else function(M) rm_eval(M, tg, rm_L_scan)
   tab <- rows_of(par_map(Ms, f), method)
   hit <- has0(tab$lb, tab$ub)
   stopifnot(!hit[1], any(hit))               # M = 0 excludes 0 and the scan reaches 0
@@ -252,7 +299,8 @@ for (nm in names(targets)) {
   ## smallest display-grid value containing 0, and the fine scans
   bd_grid[[nm]] <- list(SD = tab_sd[has0(lb, ub)][1, M], RM = tab_rm[has0(lb, ub)][1, M])
   t0 <- Sys.time()
-  sc <- list(SD = scan_breakdown(tg, "SD", bd_grid[[nm]]$SD),
+  ex_sd <- rows_of(lapply(tab_sd$M, sd_exact, tg = tg), "SD")   # exact sets at the displayed M
+  sc <- list(SD = scan_breakdown(tg, "SD", ex_sd[has0(lb, ub)][1, M]),
              RM = scan_breakdown(tg, "RM", bd_grid[[nm]]$RM))
   scans[[nm]] <- sc
   for (me in c("SD", "RM")) {
@@ -260,23 +308,19 @@ for (nm in names(targets)) {
     bd_res[[nm]][[me]] <- sc[[me]]$step
     bd_rev[[nm]][[me]] <- sc[[me]]$reversals
   }
-  ## consistency with the display tables at every M on both grids
-  for (me in c("SD", "RM")) {
-    d  <- if (me == "SD") tab_sd else tab_rm
-    st <- sc[[me]]$tab
-    for (i in seq_len(nrow(d))) {
-      j <- which(abs(st$M - d$M[i]) < 1e-9)
-      if (length(j) == 1) {
-        stopifnot(has0(d$lb[i], d$ub[i]) == has0(st$lb[j], st$ub[j]))
-        if (me == "SD") stopifnot(abs(d$lb[i] - st$lb[j]) < 1e-9, abs(d$ub[i] - st$ub[j]) < 1e-9)
-      }
-    }
+  ## RM: the scan agrees with the display table at every Mbar on both grids
+  st <- sc$RM$tab
+  for (i in seq_len(nrow(tab_rm))) {
+    j <- which(abs(st$M - tab_rm$M[i]) < 1e-9)
+    if (length(j) == 1) stopifnot(has0(tab_rm$lb[i], tab_rm$ub[i]) == has0(st$lb[j], st$ub[j]))
   }
-  ## SD: 1e-6 re-scan of the last 1e-5 before the breakdown
-  Mf <- round(seq(max(0, bd[[nm]]$SD - step_scan[["SD"]]), bd[[nm]]$SD, by = step_sd_fine), 10)
-  ft <- rows_of(par_map(Mf, function(M) sd_eval(M, tg)), "SD")
-  bd_fine[[nm]] <- list(SD = Mf[which(has0(ft$lb, ft$ub))[1]], RM = NA_real_)
-  cat(sprintf("scans: %.0f s; SD breakdown %.5f (step %g; 1e-6 re-scan %.6f; reversals %d); RM breakdown %.3f (step %g; reversals %d)\n",
+  ## SD: the package sets are close to the exact ones (half-length 1e-4, bounds 0.002)
+  stopifnot(abs((tab_sd$ub - tab_sd$lb) - (ex_sd$ub - ex_sd$lb)) / 2 < 1e-4,
+            abs(tab_sd$lb - ex_sd$lb) < 0.002, abs(tab_sd$ub - ex_sd$ub) < 0.002)
+  ## SD: the zero of the exact lower bound, inside the last scan step
+  bd_fine[[nm]] <- list(SD = uniroot(function(M) sd_exact(M, tg)$lb,
+                                     bd[[nm]]$SD - c(step_scan[["SD"]], 0), tol = 1e-12)$root, RM = NA_real_)
+  cat(sprintf("scans: %.0f s; SD breakdown %.5f (step %g; root %.7f; reversals %d); RM breakdown %.3f (step %g; reversals %d)\n",
               as.numeric(Sys.time() - t0, units = "secs"),
               bd[[nm]]$SD, step_scan[["SD"]], bd_fine[[nm]]$SD, bd_rev[[nm]]$SD,
               bd[[nm]]$RM, step_scan[["RM"]], bd_rev[[nm]]$RM))
@@ -294,8 +338,8 @@ for (nm in names(targets)) {
   jit[[nm]] <- list(by_M = as.data.frame(jj[, .(M, lb_resid, ub_resid)]),
                     max_lb_resid = max(jj$lb_resid), max_ub_resid = max(jj$ub_resid))
 
-  ## the sets at the breakdown, with the display settings (RM: full theta grid)
-  st_sd <- sd_eval(bd[[nm]]$SD, tg)
+  ## the sets at the breakdown (SD: exact; RM: full theta grid)
+  st_sd <- sd_exact(bd[[nm]]$SD, tg)
   st_rm <- rm_eval(bd[[nm]]$RM, tg, rm_L[[nm]])
   bd_set[[nm]] <- data.frame(target = nm, method = c("SD", "RM"),
                              M = c(bd[[nm]]$SD, bd[[nm]]$RM),
@@ -320,7 +364,7 @@ bd_set <- do.call(rbind, bd_set); rownames(bd_set) <- NULL
 for (nm in names(res_tab)) with(res_tab[[nm]], {
   stopifnot(all(lb <= point & point <= ub), !any(truncated))
 })
-cat("\nBreakdown sets (display settings):\n"); print(bd_set, digits = 4)
+cat("\nBreakdown sets:\n"); print(bd_set, digits = 4)
 
 if (length(warn_tally)) {
   cat("\nPackage warnings (tally):\n"); print(warn_tally)
@@ -333,7 +377,7 @@ saveRDS(list(e6 = res_tab$e6, e12 = res_tab$e12,
              breakdown_grid = bd_grid, breakdown_reversals = bd_rev, breakdown_set = bd_set,
              orig = orig, es = es_used, beta = beta, V = V,
              meta = list(alpha = alpha, targets = targets, Mvec = Mvec, Mbarvec = Mbarvec,
-                         step_scan = step_scan, step_sd_fine = step_sd_fine,
+                         step_scan = step_scan,
                          rm_grid = list(half_width = unlist(rm_L), step = rm_step_theta,
                                         gridPoints = vapply(rm_L, grid_points, 1)),
                          sd_jitter = jit, npre = npre, npost = npost, n_clusters = n,

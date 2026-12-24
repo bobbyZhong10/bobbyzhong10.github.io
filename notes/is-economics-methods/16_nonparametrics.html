@@ -203,7 +203,7 @@ standing pat, giving exactly the opposite recommendation.</p>
 deceptive. Take the residuals of the linear fit and look at them: they
 are not randomly scattered but carry an obvious systematic curvature,
 and a RESET-type specification test returns <span class="math inline">p
-= 2 \times 10^{-20}</span>, decisively rejecting “linearity is enough.”
+= 3 \times 10^{-21}</span>, decisively rejecting “linearity is enough.”
 The data are shouting through the structure in the residuals: the true
 curve is bent, and your straight line failed to keep up.</p>
 <div class="intuition">
@@ -824,8 +824,8 @@ class="math inline">n^{-1/4}</span> only for <span class="math inline">d
 &lt; 4</span>, so with four or more components the first step needs a
 smoother curve or more structure. Section 6 will show that under
 repeated sampling, the estimate that controls for price linearly
-averages 0.758 (systematically low), while the Robinson double-residual
-estimate averages 0.800, right on the true value.</p>
+averages 0.755 (systematically low), while the Robinson double-residual
+estimate averages 0.798, very close to the true value of 0.8.</p>
 <p>A neighboring family of semiparametric ideas is the single-index
 model, which compresses several regressors (here <span
 class="math inline">x</span> is a vector) into a single linear index
@@ -922,8 +922,8 @@ nonparameterize the nuisance that gets in the way, and then “partial
 out” to separate the two cleanly. The double residuals of Section 4.3 of
 this chapter are its core. On Solstice, Robinson’s estimator pulls the
 advertising coefficient, biased under linear control, from 0.752 back to
-0.789 (repeated-sampling mean 0.800, unbiased), which is exactly the
-payoff of this logic.</p>
+0.789 (repeated-sampling mean 0.798, nearly unbiased), which is exactly
+the payoff of this logic.</p>
 <h3 id="fan-1992">5.2 Fan (1992)</h3>
 <div class="case">
 <p>Paper: “Design-Adaptive Nonparametric Regression,” Journal of the
@@ -1029,7 +1029,13 @@ code below uses R 4.6.1. The random seed of the data-generating process
 is fixed at 848, and each Monte Carlo experiment sets its own seed (9,
 31, 55 and 72, in scripts 03 to 06 of
 <code>code/16_nonparametrics/</code>); every number quoted in the text
-comes from the actual output of this code.</p>
+comes from the actual output of this code. Scripts 03, 04, and 06 draw
+only the regressors in their Monte Carlo experiments: given the
+regressors, each estimate is a weighted sum of the outcomes, so the
+average over the noise is computed exactly (and, in script 06, so is the
+average over the signs of the regressors). To reduce the simulation
+error further, script 04 uses Latin hypercube draws, which spread the
+price of each product evenly over its range across the samples.</p>
 <h3 id="the-data-generating-process">6.1 The Data-Generating
 Process</h3>
 <p>We design two blocks of data with one seed. In the demand block, log
@@ -1070,10 +1076,10 @@ raise the price), and at 5.5 is <span class="math inline">-3.585</span>
 (elastic, cannot raise the price), so a single number simply cannot
 cover it. The <span class="math inline">R^2</span> of the linear fit is
 0.859, which looks respectable, but the residuals carry a systematic
-curvature, and a RESET-type test (regress the residuals on a cubic
-polynomial in the fitted values and test that all three slopes are zero)
-returns a <span class="math inline">p</span>-value of <span
-class="math inline">2 \times 10^{-20}</span>, rejecting “linearity is
+curvature, and a RESET-type test (add the square and the cube of the
+fitted values to the linear regression and test that both coefficients
+are zero) returns a <span class="math inline">p</span>-value of <span
+class="math inline">3 \times 10^{-21}</span>, rejecting “linearity is
 enough.” The lying elasticity of Section 1 is confirmed here.</p>
 <h3 id="kernel-regression-and-local-linear">6.3 Kernel Regression and
 Local Linear</h3>
@@ -1087,13 +1093,14 @@ the bandwidth first taken as 0.6.</p>
 gives the slope on the side: the slopes it estimates at prices 2 / 5.5 /
 8 are <span class="math inline">-0.249 / -0.620 / -0.198</span>, against
 the true values <span class="math inline">-0.186 / -0.652 /
--0.186</span>, and it captures especially that steep <span
-class="math inline">-0.62</span> in the sensitive region. The most
-important difference between kernel regression and local linear is at
-the boundary, and boundary bias is a systematic (repeated-sampling)
-property, so a simulation is needed to see it clearly. Resample the DGP
-400 times and look at the average bias of the two estimators at the left
-end, interior, and right end:</p>
+-0.186</span>, so local linear recovers the contrast between the steep
+sensitive region and the two flat zones, although a bandwidth of 0.6
+flattens the steepest stretch somewhat. The most important difference
+between kernel regression and local linear is at the boundary, and
+boundary bias is a systematic (repeated-sampling) property, so a
+simulation is needed to see it clearly. At the left end, in the
+interior, and at the right end, draw 100,000 samples of 600 products
+each and look at the average bias of the two estimators:</p>
 <div class="table-scroll">
 <table>
 <colgroup>
@@ -1113,35 +1120,37 @@ end, interior, and right end:</p>
 <tbody>
 <tr>
 <td>Nadaraya-Watson bias</td>
-<td><span class="math inline">-0.0657</span></td>
-<td><span class="math inline">-0.0026</span></td>
-<td><span class="math inline">+0.0637</span></td>
+<td><span class="math inline">-0.066</span></td>
+<td><span class="math inline">0.000</span></td>
+<td><span class="math inline">+0.066</span></td>
 </tr>
 <tr>
 <td>Local linear bias</td>
-<td><span class="math inline">+0.0020</span></td>
-<td><span class="math inline">-0.0016</span></td>
-<td><span class="math inline">-0.0027</span></td>
+<td><span class="math inline">+0.001</span></td>
+<td><span class="math inline">0.000</span></td>
+<td><span class="math inline">-0.001</span></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Kernel regression has an obvious systematic bias at both boundaries
-(low at the left end, high at the right end, both dragged inward), and
-is nearly unbiased at <span class="math inline">x = 5.0</span>; local
-linear is nearly zero-bias at all three places. Price 5 is the
-inflection point of the true curve, where the second derivative is zero,
-so the curvature bias of Section 3.2 vanishes there for both estimators.
-On either side of price 5, where the curve bends, both estimators carry
-the curvature bias, and Section 6.4 measures it for local linear: the
-slope of the local fit removes the boundary bias, not the curvature
-bias. The two boundary columns confirm Section 3.3: kernel regression at
-the boundary “only takes averages” and is dragged off by the inner-side
-neighbors, while local linear “reads the trend” and extrapolates along
-the slope. On a single dataset this bias is covered by the variance and
-cannot be seen clearly, but repeated sampling brings it out into the
-open, which also restates that bias is a concept about repeated
-sampling.</p>
+<p>The simulation standard error of every entry is below 0.0001, so the
+four boundary entries are distinguishable from zero and the two interior
+entries are not. Kernel regression has an obvious systematic bias at
+both boundaries (low at the left end, high at the right end, both
+dragged inward), and is nearly unbiased at <span class="math inline">x =
+5.0</span>; local linear is nearly zero-bias at all three places. Price
+5 is the inflection point of the true curve, where the second derivative
+is zero, so the curvature bias of Section 3.2 vanishes there for both
+estimators. On either side of price 5, where the curve bends, both
+estimators carry the curvature bias, and Section 6.4 measures it for
+local linear: the slope of the local fit removes the boundary bias, not
+the curvature bias. The two boundary columns confirm Section 3.3: kernel
+regression at the boundary “only takes averages” and is dragged off by
+the inner-side neighbors, while local linear “reads the trend” and
+extrapolates along the slope. On a single dataset this bias is covered
+by the variance and cannot be seen clearly, but repeated sampling brings
+it out into the open, which also restates that bias is a concept about
+repeated sampling.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 777.60 309.60' role="img" aria-label="Left: the true demand curve (red), the linear fit (gold dashed), and the nonparametric fit (navy, a smoothing spline chosen by generalized cross-validation, GCV). The straight line is too steep in both flat zones and too shallow through the steep drop in the middle, leaving S-shaped residuals; the nonparametric fit almost coincides with the truth, recovering how elasticity varies with price. Right: the bias-variance tradeoff. As the bandwidth h increases, the squared bias (red) rises and the variance (blue) falls, and the mean squared error (navy) is U-shaped, with the cross-validation-chosen bandwidth 0.37 (dotted line) sitting right at the bottom of the U." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -1845,46 +1854,46 @@ sampling.</p>
 </defs>
 <g clip-path='url(#g1_cpNDI4LjkyfDc2Ni4xNHw4NC45N3wyNjkuNzc=)'>
 <rect x='428.92' y='84.97' width='337.22' height='184.80' style='stroke-width: 1.16; stroke: none; fill: #FAFAF9;' />
-<polyline points='428.92,261.48 766.14,261.48 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
-<polyline points='428.92,216.74 766.14,216.74 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
-<polyline points='428.92,172.00 766.14,172.00 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
-<polyline points='428.92,127.25 766.14,127.25 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
+<polyline points='428.92,261.44 766.14,261.44 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
+<polyline points='428.92,216.64 766.14,216.64 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
+<polyline points='428.92,171.85 766.14,171.85 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
+<polyline points='428.92,127.05 766.14,127.05 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
 <polyline points='526.28,269.77 526.28,84.97 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
 <polyline points='586.74,269.77 586.74,84.97 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
 <polyline points='668.78,269.77 668.78,84.97 ' style='stroke-width: 0.64; stroke: #E6E3DD; stroke-linecap: butt;' />
-<polyline points='444.25,261.37 504.71,261.00 560.33,258.37 608.32,249.60 656.31,218.40 699.83,162.72 750.81,97.66 ' style='stroke-width: 2.13; stroke: #C53030; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
-<polyline points='444.25,234.37 504.71,243.91 560.33,250.57 608.32,254.31 656.31,256.21 699.83,257.50 750.81,257.19 ' style='stroke-width: 2.13; stroke: #2B6CB0; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
-<polyline points='444.25,234.26 504.71,243.43 560.33,247.47 608.32,242.43 656.31,213.12 699.83,158.73 750.81,93.37 ' style='stroke-width: 2.13; stroke: #1A365D; stroke-linecap: butt;' />
+<polyline points='444.25,261.37 504.71,260.94 560.33,258.55 608.32,249.51 656.31,219.64 699.83,163.61 750.81,97.25 ' style='stroke-width: 2.13; stroke: #C53030; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
+<polyline points='444.25,233.12 504.71,244.65 560.33,250.99 608.32,254.35 656.31,256.32 699.83,257.21 750.81,257.57 ' style='stroke-width: 2.13; stroke: #2B6CB0; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
+<polyline points='444.25,233.05 504.71,244.15 560.33,248.10 608.32,242.42 656.31,214.51 699.83,159.38 750.81,93.37 ' style='stroke-width: 2.13; stroke: #1A365D; stroke-linecap: butt;' />
 <circle cx='444.25' cy='261.37' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='504.71' cy='261.00' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='560.33' cy='258.37' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='608.32' cy='249.60' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='656.31' cy='218.40' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='699.83' cy='162.72' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='750.81' cy='97.66' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
-<circle cx='444.25' cy='234.37' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='504.71' cy='243.91' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='560.33' cy='250.57' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='608.32' cy='254.31' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='656.31' cy='256.21' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='699.83' cy='257.50' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='750.81' cy='257.19' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
-<circle cx='444.25' cy='234.26' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
-<circle cx='504.71' cy='243.43' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
-<circle cx='560.33' cy='247.47' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
-<circle cx='608.32' cy='242.43' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
-<circle cx='656.31' cy='213.12' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
-<circle cx='699.83' cy='158.73' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
+<circle cx='504.71' cy='260.94' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
+<circle cx='560.33' cy='258.55' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
+<circle cx='608.32' cy='249.51' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
+<circle cx='656.31' cy='219.64' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
+<circle cx='699.83' cy='163.61' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
+<circle cx='750.81' cy='97.25' r='2.09' style='stroke-width: 0.77; stroke: #C53030; fill: #C53030;' />
+<circle cx='444.25' cy='233.12' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='504.71' cy='244.65' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='560.33' cy='250.99' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='608.32' cy='254.35' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='656.31' cy='256.32' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='699.83' cy='257.21' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='750.81' cy='257.57' r='2.09' style='stroke-width: 0.77; stroke: #2B6CB0; fill: #2B6CB0;' />
+<circle cx='444.25' cy='233.05' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
+<circle cx='504.71' cy='244.15' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
+<circle cx='560.33' cy='248.10' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
+<circle cx='608.32' cy='242.42' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
+<circle cx='656.31' cy='214.51' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
+<circle cx='699.83' cy='159.38' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
 <circle cx='750.81' cy='93.37' r='2.09' style='stroke-width: 0.77; stroke: #1A365D; fill: #1A365D;' />
 <line x1='551.86' y1='269.77' x2='551.86' y2='84.97' style='stroke-width: 1.49; stroke: #1A365D; stroke-dasharray: 1.99,5.98; stroke-linecap: butt;' />
 <text x='555.23' y='108.63' style='font-size: 8.54px;fill: #1A365D; font-family: "Arial";' textLength='33.66px' lengthAdjust='spacingAndGlyphs'>CV picks</text>
-<text x='554.97' y='117.85' style='font-size: 8.54px;fill: #1A365D; font-family: "Arial";' textLength='31.11px' lengthAdjust='spacingAndGlyphs'>h = 0.37</text>
+<text x='554.97' y='117.84' style='font-size: 8.54px;fill: #1A365D; font-family: "Arial";' textLength='31.11px' lengthAdjust='spacingAndGlyphs'>h = 0.37</text>
 </g>
 <g clip-path='url(#g1_cpMC4wMHw3NzcuNjB8MC4wMHwzMDkuNjA=)'>
-<text x='423.54' y='264.92' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.000</text>
-<text x='423.54' y='220.17' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.005</text>
-<text x='423.54' y='175.43' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.010</text>
-<text x='423.54' y='130.69' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.015</text>
+<text x='423.54' y='264.88' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.000</text>
+<text x='423.54' y='220.08' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.005</text>
+<text x='423.54' y='175.28' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.010</text>
+<text x='423.54' y='130.48' text-anchor='end' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='23.98px' lengthAdjust='spacingAndGlyphs'>0.015</text>
 <text x='526.28' y='282.02' text-anchor='middle' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='13.33px' lengthAdjust='spacingAndGlyphs'>0.3</text>
 <text x='586.74' y='282.02' text-anchor='middle' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='13.33px' lengthAdjust='spacingAndGlyphs'>0.5</text>
 <text x='668.78' y='282.02' text-anchor='middle' style='font-size: 9.60px;fill: #2D3748; font-family: "Arial";' textLength='13.33px' lengthAdjust='spacingAndGlyphs'>1.0</text>
@@ -1919,9 +1928,9 @@ sitting right at the bottom of the U.</figcaption>
 <h3 id="bias-variance-and-cross-validation">6.4 Bias-Variance and
 Cross-Validation</h3>
 <p>Sweep the bandwidth of the local linear estimator from very small to
-very large. For each bandwidth, draw 250 samples of 600 products and
-split the mean squared error, averaged over 25 prices from 2 to 8, into
-squared bias and variance:</p>
+very large. Draw 20,000 samples of 600 products, the same samples for
+every bandwidth, and split the mean squared error, averaged over 25
+prices from 2 to 8, into squared bias and variance:</p>
 <div class="table-scroll">
 <table>
 <colgroup>
@@ -1950,55 +1959,54 @@ squared bias and variance:</p>
 <tr>
 <td>Bias<span class="math inline">^2</span></td>
 <td>0.00001</td>
-<td>0.00005</td>
-<td>0.00035</td>
+<td>0.00006</td>
+<td>0.00032</td>
 <td>0.00133</td>
-<td>0.00481</td>
-<td>0.01104</td>
-<td>0.01831</td>
+<td>0.00467</td>
+<td>0.01092</td>
+<td>0.01833</td>
 </tr>
 <tr>
 <td>Variance</td>
-<td>0.00303</td>
-<td>0.00196</td>
-<td>0.00122</td>
-<td>0.00080</td>
-<td>0.00059</td>
-<td>0.00045</td>
-<td>0.00048</td>
+<td>0.00316</td>
+<td>0.00187</td>
+<td>0.00117</td>
+<td>0.00079</td>
+<td>0.00057</td>
+<td>0.00047</td>
+<td>0.00043</td>
 </tr>
 <tr>
 <td>MSE</td>
-<td>0.00304</td>
-<td>0.00202</td>
-<td>0.00157</td>
-<td>0.00213</td>
-<td>0.00540</td>
-<td>0.01148</td>
-<td>0.01879</td>
+<td>0.00317</td>
+<td>0.00193</td>
+<td>0.00149</td>
+<td>0.00212</td>
+<td>0.00524</td>
+<td>0.01139</td>
+<td>0.01876</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The squared bias rises monotonically with the bandwidth, the variance
-falls basically monotonically (rising slightly at very large bandwidth),
-and the mean squared error bottoms out at <span class="math inline">h =
-0.40</span>, a textbook U shape. The key is whether cross-validation can
-automatically find this bottom: the bandwidth chosen by least-squares
-cross-validation is 0.372, very close to the 0.40 that minimizes the
-true MSE. The data tuned the aperture to be neither too large nor too
-small by “predicting held-out points.” The spline route tells the same
-story: the smoothing spline chosen by generalized cross-validation (GCV)
-has 8.3 effective degrees of freedom (the trace of the matrix that turns
-the observed <span class="math inline">y</span> into fitted values; a
-smaller <span class="math inline">\lambda</span> gives more degrees of
-freedom and a more flexible curve). The MSE of the chosen spline against
-the truth, computed on the single Solstice sample and averaged over
-prices from 1 to 9 (so not comparable with the table), is 0.00109,
-whereas deliberately taking 3 degrees of freedom (oversmoothing) worsens
-the MSE to 0.01859 and taking 30 degrees of freedom (overfitting) gives
-0.00422, both ends worse, with the optimum right in the middle chosen by
-GCV.</p>
+<p>The squared bias rises and the variance falls monotonically with the
+bandwidth, and the mean squared error bottoms out at <span
+class="math inline">h = 0.40</span>, a textbook U shape. The key is
+whether cross-validation can automatically find this bottom: the
+bandwidth chosen by least-squares cross-validation is 0.372, very close
+to the 0.40 that minimizes the true MSE. The data tuned the aperture to
+be neither too large nor too small by “predicting held-out points.” The
+spline route tells the same story: the smoothing spline chosen by
+generalized cross-validation (GCV) has 8.3 effective degrees of freedom
+(the trace of the matrix that turns the observed <span
+class="math inline">y</span> into fitted values; a smaller <span
+class="math inline">\lambda</span> gives more degrees of freedom and a
+more flexible curve). The MSE of the chosen spline against the truth,
+computed on the single Solstice sample and averaged over prices from 1
+to 9 (so not comparable with the table), is 0.00109, whereas
+deliberately taking 3 degrees of freedom (oversmoothing) worsens the MSE
+to 0.01859 and taking 30 degrees of freedom (overfitting) gives 0.00422,
+both ends worse, with the optimum right in the middle chosen by GCV.</p>
 <h3 id="semiparametrics-robinson-recovers-the-advertising-effect">6.5
 Semiparametrics: Robinson Recovers the Advertising Effect</h3>
 <p>In the partially linear block, we estimate the coefficient <span
@@ -2016,16 +2024,16 @@ class="math inline">z</span> dropping price gives 0.159 (heavily biased
 by the confounding of price), linear control for price gives 0.752
 (still biased, because the price effect is nonlinear and a linear term
 does not control cleanly), cubic-polynomial control for price gives
-0.780 (better), and Robinson double residuals give 0.789 (standard error
-0.021, hugging the true value). Repeated sampling makes it clearer: the
-estimate with linear control for price averages 0.758 (systematically
-low), the Robinson estimate averages 0.800 (unbiased), and Robinson’s
-sampling standard deviation is only 0.019, a <span
-class="math inline">\sqrt n</span>-level precision. Strip price out
-nonparametrically, and the advertising effect is clean, and without
-sacrificing precision for it.</p>
+0.780 (better), and Robinson double residuals give 0.789 (homoskedastic
+standard error 0.021, hugging the true value). Repeated sampling makes
+it clearer: over 100,000 samples, the estimate with linear control for
+price averages 0.755 (systematically low), the Robinson estimate
+averages 0.798 (nearly unbiased), and Robinson’s sampling standard
+deviation is 0.021, a <span class="math inline">\sqrt n</span>-level
+precision. Strip price out nonparametrically, and the advertising effect
+is clean, and without sacrificing precision for it.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 792.00 316.80' role="img" aria-label="Left: four estimates of the advertising-exposure coefficient \beta in the partially linear model (true value 0.80). Using only z (dropping price) gives 0.16; a linear control for price gives 0.75, still biased; a cubic polynomial gives 0.78; and Robinson’s double residuals give 0.79, close to the truth (repeated-sampling mean 0.800). Only by controlling for price flexibly can the advertising effect be estimated cleanly. Right: the curse of dimensionality. To enclose 10% of the data in d dimensions, the fraction each edge of the neighborhood must span climbs from 0.10 in one dimension all the way to 0.79 in ten dimensions, and “local” exists in name only in high dimensions." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 792.00 316.80' role="img" aria-label="Left: four estimates of the advertising-exposure coefficient \beta in the partially linear model (true value 0.80). Using only z (dropping price) gives 0.16; a linear control for price gives 0.75, still biased; a cubic polynomial gives 0.78; and Robinson’s double residuals give 0.79, close to the truth (repeated-sampling mean 0.798). Only by controlling for price flexibly can the advertising effect be estimated cleanly. Right: the curse of dimensionality. To enclose 10% of the data in d dimensions, the fraction each edge of the neighborhood must span climbs from 0.10 in one dimension all the way to 0.79 in ten dimensions, and “local” exists in name only in high dimensions." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -2170,7 +2178,7 @@ advertising-exposure coefficient <span class="math inline">\beta</span>
 in the partially linear model (true value 0.80). Using only z (dropping
 price) gives 0.16; a linear control for price gives 0.75, still biased;
 a cubic polynomial gives 0.78; and Robinson’s double residuals give
-0.79, close to the truth (repeated-sampling mean 0.800). Only by
+0.79, close to the truth (repeated-sampling mean 0.798). Only by
 controlling for price flexibly can the advertising effect be estimated
 cleanly. Right: the curse of dimensionality. To enclose 10% of the data
 in <span class="math inline">d</span> dimensions, the fraction each edge
@@ -2193,15 +2201,16 @@ Nadaraya-Watson with a bandwidth of 0.8 in every dimension used to
 estimate the additive function <span class="math inline">\sum_j
 \sin(x_j)</span> at the origin (regressors independent and uniform on
 <span class="math inline">[-1, 1]</span>, noise standard deviation 0.3,
-200 draws), the mean squared error rises from 0.00015 in one dimension
-to 0.00067 in five (about 4.6 times as large), worsening steadily with
-dimension. In this symmetric design the bias at the origin is zero, so
-the increase is all variance: mainly because each added regressor brings
-another component <span class="math inline">\sin(x_j)</span> that varies
-inside the neighborhood, and to a lesser extent because fewer
-observations receive appreciable weight. This is why, with several
-regressors, one turns to semiparametric methods, using parametric
-structure to hold down the dimensions that do not need flexibility.</p>
+20,000 draws), the mean squared error rises from 0.000144 in one
+dimension to 0.000636 in five (about 4.4 times as large), worsening
+steadily with dimension. In this symmetric design the bias at the origin
+is zero, so the increase is all variance: mainly because each added
+regressor brings another component <span
+class="math inline">\sin(x_j)</span> that varies inside the
+neighborhood, and to a lesser extent because fewer observations receive
+appreciable weight. This is why, with several regressors, one turns to
+semiparametric methods, using parametric structure to hold down the
+dimensions that do not need flexibility.</p>
 <h3 id="the-full-reconciliation">6.7 The Full Reconciliation</h3>
 <p>Putting the key numbers side by side:</p>
 <div class="table-scroll">
@@ -2238,8 +2247,8 @@ structure to hold down the dimensions that do not need flexibility.</p>
 <tr>
 <td>Boundary bias</td>
 <td>NW / local linear @ left end</td>
-<td><span class="math inline">-0.066 / +0.002</span></td>
-<td>local linear unbiased</td>
+<td><span class="math inline">-0.066 / +0.001</span></td>
+<td>local linear nearly unbiased</td>
 </tr>
 <tr>
 <td>Bandwidth</td>
@@ -2274,10 +2283,10 @@ cross-validation choice of 0.372 lies very close to the optimum of 0.40,
 and the spline’s GCV behaves likewise; Robinson’s double residuals strip
 out price nonparametrically, pulling the advertising coefficient, biased
 under linear control, from 0.752 back to 0.789 (repeated-sampling mean
-0.800, unbiased) while keeping <span class="math inline">\sqrt n</span>
-precision; the edge length in the curse-of-dimensionality calculation
-rises from 0.10 in one dimension to 0.79 in ten, confirming that pure
-nonparametrics fails in high dimensions.</p>
+0.798, nearly unbiased) while keeping <span class="math inline">\sqrt
+n</span> precision; the edge length in the curse-of-dimensionality
+calculation rises from 0.10 in one dimension to 0.79 in ten, confirming
+that pure nonparametrics fails in high dimensions.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>The curves in the simulation were built to order; in real data they

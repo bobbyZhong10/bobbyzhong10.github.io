@@ -194,13 +194,13 @@ buyer’s choice as a discrete choice over all 8 products on the page, and
 estimate the price coefficient with a conditional logit. This is a
 full-information demand model, and it implicitly assumes the consumer
 has seen and compared all 8 options. The result is a price coefficient
-<span class="math inline">\hat\alpha_{\text{naive}} = 0.0257</span> (SE
-0.0007). Taken in isolation, this is a decent demand estimate, ready to
+<span class="math inline">\hat\alpha_{\text{naive}} = 0.0267</span> (SE
+0.0008). Taken in isolation, this is a decent demand estimate, ready to
 be used for elasticities, pricing, and ranking optimization.</p>
 <p>The trouble lies in an implicit assumption of this model: it assumes
 the consumer has seen all 8 products. But the search log flatly
 contradicts this in black and white. In the data, consumers inspected on
-average only 1.717 of the 8 items, and 72.5% stopped searching after
+average only 1.709 of the 8 items, and 72.8% stopped searching after
 opening just the first one. In other words, the full-information model
 implicitly assumes zero search cost, while the true behavior corresponds
 to a search cost of about 13 dollars per inspection. If a demand model
@@ -208,8 +208,8 @@ treats the search cost as zero and is applied to a market where the
 search cost is plainly high, can you still trust the price coefficient
 it estimates?</p>
 <p>The answer is no, at least not directly. <span
-class="math inline">\hat\alpha_{\text{naive}} = 0.0257</span> is about
-14% below the truth of 0.030: price sensitivity is systematically
+class="math inline">\hat\alpha_{\text{naive}} = 0.0267</span> is about
+11% below the truth of 0.030: price sensitivity is systematically
 underestimated. Section 3 will explain why: the full-information model
 treats the cheap, lower-ranked products the consumer never inspected as
 “seen but rejected,” so the signal that price sends about choice is
@@ -501,7 +501,7 @@ within this subset, with products outside it never entering the
 decision.</p>
 <p>In Lumen, the difference between these two worlds in the choice data
 is glaring. The full-information model assumes that consumers compared 8
-products, yet the log shows that they inspected only 1.717 on average.
+products, yet the log shows that they inspected only 1.709 on average.
 This means that for a cheap, lower-ranked product that the consumer
 never opened, the full-information model reads “did not buy it” as “saw
 it, compared it, rejected it,” when in truth the product was never seen.
@@ -528,7 +528,7 @@ Section 4.5 of Chapter 1; the latter writes choice as a logit whose
 constants are the logs of the unconditional choice probabilities.</p>
 <h3 id="why-the-naive-full-information-estimate-attenuates">3.2 Why the
 Naive Full-Information Estimate Attenuates</h3>
-<p>Now let us explain where the 14% attenuation of Section 1 comes from.
+<p>Now let us explain where the 11% attenuation of Section 1 comes from.
 The naive conditional logit sets the choice set to all 8 products,
 including a large number that were never inspected. The price
 coefficient is identified from “the association between price and being
@@ -538,17 +538,16 @@ were not chosen because they were never inspected, so their low prices
 coincide with non-purchase. In the full-information model this becomes
 evidence that “even a low price failed to draw a purchase,” which pushes
 down the estimated price sensitivity.</p>
-<p>The direction is definite: attenuation toward zero. The more unseen
-cheap products there are, the more heavily the price signal is diluted,
-and the more downward-biased is <span
-class="math inline">\hat\alpha_{\text{naive}}</span>. In Lumen,
-consumers inspect only 1.717 products, a large mass of cheap options
-never enters the consideration set, so the attenuation is pronounced,
-0.0257 against a truth of 0.030. This direction is exactly opposite to
-the upward-biased state dependence of Chapter 34, but the pathology is
-the same: both miscount the trace of an unmodeled mechanism (persistent
-heterogeneity there, limited consideration here) onto the target
-coefficient.</p>
+<p>The direction is definite: attenuation toward zero. With the other
+parameters fixed, a higher search cost leaves more products unseen and
+pushes <span class="math inline">\hat\alpha_{\text{naive}}</span>
+further down. In Lumen, consumers inspect only 1.709 products, a large
+mass of cheap options never enters the consideration set, so the
+attenuation is pronounced, 0.0267 against a truth of 0.030. This
+direction is exactly opposite to the upward-biased state dependence of
+Chapter 34, but the pathology is the same: both miscount the trace of an
+unmodeled mechanism (persistent heterogeneity there, limited
+consideration here) onto the target coefficient.</p>
 <div class="warning">
 <p>The bias of a full-information demand model in a search market cannot
 be rescued by a larger sample. However large the sample, as long as the
@@ -591,7 +590,7 @@ differences correlated with price. Under these conditions, randomized
 ranking helps identify two things. The first is the search cost: it is
 <span class="math inline">c</span> that, through the reservation value
 <span class="math inline">z</span>, determines on average how far people
-look before being satisfied, so the average search depth (1.717 in
+look before being satisfied, so the average search depth (1.709 in
 Lumen) is the main information that pins down <span
 class="math inline">c</span>. The second is preferences: because
 position is random, which product a consumer meets first is unrelated to
@@ -645,7 +644,7 @@ nothing to compare it with and contribute nothing to this logit.)
 Running a logit on the inspected set counts this price-purchase
 correlation manufactured by the stopping rule into the price
 coefficient, leading to overestimation. In Lumen this inspected-set
-estimate gives 0.0344, overshooting the truth of 0.030, in the opposite
+estimate gives 0.0362, overshooting the truth of 0.030, in the opposite
 direction from the naive estimate.</p>
 <p>The lesson here is worth remembering: randomized ranking guarantees
 that a product’s position, and with it the chance of being inspected, is
@@ -742,7 +741,7 @@ p_k)}</span></p>
 <p>Its failure has already been laid out in Section 3: the choice set is
 stuffed with a large number of never-inspected products, the price
 signal is diluted, and <span class="math inline">\hat\alpha</span>
-attenuates toward zero. In Lumen it delivers 0.0257, 14% below the truth
+attenuates toward zero. In Lumen it delivers 0.0267, 11% below the truth
 of 0.030. Its only use is as a benchmark for the attenuation, a hint
 that the full-information assumption cannot stand in this market.</p>
 <h3 id="inspected-set-conditional-logit">4.2 Inspected-Set Conditional
@@ -756,9 +755,9 @@ actually inspected:</p>
 \exp(-\alpha p_k)}, \qquad j \in \mathcal{S}_i</span></p>
 <p>It gets the direction right (“choice happens within the consideration
 set”), but because stopping is endogenous (Section 3.4), it
-overcorrects. In Lumen it gives 0.0344, overshooting the truth. Its
-value is diagnostic. Placing the naive 0.0257 and the inspected-set
-0.0344 side by side brackets the truth between them, which by itself
+overcorrects. In Lumen it gives 0.0362, overshooting the truth. Its
+value is diagnostic. Placing the naive 0.0267 and the inspected-set
+0.0362 side by side brackets the truth between them, which by itself
 shows that the consideration set can be taken neither as everything
 (attenuation) nor simply as the inspected subset (overestimation): the
 search process itself must be modeled.</p>
@@ -801,16 +800,16 @@ evaluation. The simulated choices are discrete, so the objective
 function is still a step function, and optimization starts from multiple
 points to lower the risk of stopping at a local minimum.</p>
 <p>In Lumen this structural estimate gives <span
-class="math inline">\hat\alpha = 0.0289</span>, <span
-class="math inline">\hat c = 0.410</span>, <span
-class="math inline">\hat\gamma = 2.825</span>, all three close to the
+class="math inline">\hat\alpha = 0.0297</span>, <span
+class="math inline">\hat c = 0.412</span>, <span
+class="math inline">\hat\gamma = 2.893</span>, all three close to the
 truth (0.030, 0.40, 2.90); Section 6.3 describes the optimization. The
 search cost converted to money is <span class="math inline">\hat c /
-\hat\alpha = 14.19</span> dollars, that is, each additional inspection
-costs the equivalent of about 14.2 dollars. The naive model treated this
+\hat\alpha = 13.85</span> dollars, that is, each additional inspection
+costs the equivalent of about 13.9 dollars. The naive model treated this
 search cost as zero, the structural model recovers it, and at the same
-time corrects price sensitivity from the attenuated 0.0257 to
-0.0289.</p>
+time corrects price sensitivity from the attenuated 0.0267 to
+0.0297.</p>
 <h3
 id="estimating-search-costs-from-the-price-distribution-hong-shum">4.4
 Estimating Search Costs from the Price Distribution: Hong-Shum</h3>
@@ -976,8 +975,9 @@ exposure rather than persuasion.</p>
 Walkthrough on the Lumen Data</h2>
 <p>Now let us run the tools of Section 4 through completely on the Lumen
 search log. The code below uses R 4.6.1, fixing set.seed(21) for the
-search log, set.seed(2100) for the simulated consumers of the SMM and
-set.seed(35) for the starting points of its optimization to ensure
+search log, set.seed(2100) for the simulated consumers of the SMM,
+set.seed(35) for the starting points of its optimization and
+set.seed(2101) for the simulated population of Section 6.2 to ensure
 reproducibility, and every number cited in the text comes from the
 actual run output of this code.</p>
 <h3 id="dgp">6.1 DGP</h3>
@@ -995,35 +995,38 @@ class="math inline">c = 0.40</span>, plus a per-person outside option
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>gamma <span class="ot">&lt;-</span> <span class="fl">2.90</span>; alpha <span class="ot">&lt;-</span> <span class="fl">0.030</span>; c_true <span class="ot">&lt;-</span> <span class="fl">0.40</span>; o0 <span class="ot">&lt;-</span> <span class="fl">0.60</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>prices <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">8</span>, <span class="dv">100</span>, <span class="dv">18</span>), <span class="dv">1</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>mean_u <span class="ot">&lt;-</span> gamma <span class="sc">-</span> alpha <span class="sc">*</span> prices</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="do">## reservation value z: c = E[max(u - z, 0)]</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>z_star <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(<span class="cf">function</span>(z) {</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  uu <span class="ot">&lt;-</span> gamma <span class="sc">-</span> alpha <span class="sc">*</span> <span class="fu">sample</span>(prices, <span class="dv">3</span>e5, <span class="cn">TRUE</span>) <span class="sc">-</span> <span class="fu">log</span>(<span class="sc">-</span><span class="fu">log</span>(<span class="fu">runif</span>(<span class="dv">3</span>e5)))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">pmax</span>(uu <span class="sc">-</span> z, <span class="dv">0</span>)) <span class="sc">-</span> c_true }, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">20</span>))<span class="sc">$</span>root</span></code></pre></div>
-<p>Solving for the reservation value gives <span
-class="math inline">z^\ast = 0.767</span>. Because price and match value
-are both hidden before inspection, all listings look alike and share
-this one reservation value, so following the display order is optimal;
-the consumer treats each listing as an independent draw, with a price
-drawn at random from the 8 prices and a Gumbel match value. Each
-consumer inspects products one at a time in random order, keeping track
-of the best utility among the products inspected so far. Every consumer
-sees the first listing, and the stopping check comes only after each
-inspection: the consumer stops as soon as the best opened option
-(including the outside option) exceeds <span
-class="math inline">z^\ast</span>, and finally takes the better of the
-best product and the outside option. A consumer whose outside option
-already exceeds <span class="math inline">z^\ast</span> at the start
-therefore still inspects the first listing before stopping, and the
-reservation rule governs every inspection after the first. The SMM
-simulator below uses the same rule.</p>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="do">## reservation value z: c = E[max(u - z, 0)] = integral of 1 - F(u) from z to infinity</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>Emax <span class="ot">&lt;-</span> <span class="cf">function</span>(z) <span class="fu">integrate</span>(<span class="cf">function</span>(u) <span class="fu">sapply</span>(u, <span class="cf">function</span>(v)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">exp</span>(mean_u <span class="sc">-</span> v)))), z, <span class="cn">Inf</span>, <span class="at">rel.tol =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">10</span>)<span class="sc">$</span>value</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>z_star <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(<span class="cf">function</span>(z) <span class="fu">Emax</span>(z) <span class="sc">-</span> c_true, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">20</span>), <span class="at">tol =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">10</span>)<span class="sc">$</span>root</span></code></pre></div>
+<p>By integration by parts, the expectation in the reservation-value
+equation equals <span class="math inline">\int_{z}^{\infty} (1 - F(u))\,
+du</span>, where <span class="math inline">F</span> averages the Gumbel
+distribution function over the 8 prices. Solving the equation with this
+integral computed numerically gives <span class="math inline">z^\ast =
+0.768</span>. Because price and match value are both hidden before
+inspection, all listings look alike and share this one reservation
+value, so following the display order is optimal; the consumer treats
+each listing as an independent draw, with a price drawn at random from
+the 8 prices and a Gumbel match value. Each consumer inspects products
+one at a time in random order, keeping track of the best utility among
+the products inspected so far. Every consumer sees the first listing,
+and the stopping check comes only after each inspection: the consumer
+stops as soon as the best opened option (including the outside option)
+exceeds <span class="math inline">z^\ast</span>, and finally takes the
+better of the best product and the outside option. A consumer whose
+outside option already exceeds <span class="math inline">z^\ast</span>
+at the start therefore still inspects the first listing before stopping,
+and the reservation rule governs every inspection after the first. The
+SMM simulator below uses the same rule.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (r <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) {</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  j <span class="ot">&lt;-</span> order_i[r]; u <span class="ot">&lt;-</span> mean_u[j] <span class="sc">+</span> <span class="fu">rgum</span>(<span class="dv">1</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (u <span class="sc">&gt;</span> best_pu) { best_pu <span class="ot">&lt;-</span> u; best_j <span class="ot">&lt;-</span> j }</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">max</span>(u0, best_pu) <span class="sc">&gt;=</span> z_star) <span class="cf">break</span>     <span class="co"># optimal stopping</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>buy <span class="ot">&lt;-</span> <span class="cf">if</span> (best_pu <span class="sc">&gt;</span> u0) best_j <span class="cf">else</span> <span class="dv">0</span>       <span class="co"># buy only if best product beats outside</span></span></code></pre></div>
-<p>The key statistics from the simulation are a purchase rate of 0.521,
-an average of 1.717 products inspected (out of 8), and 72.5% of
+<p>The key statistics from the simulation are a purchase rate of 0.518,
+an average of 1.709 products inspected (out of 8), and 72.8% of
 consumers stopping after inspecting just one; this last group includes
 those whose outside option already exceeds <span
 class="math inline">z^\ast</span> at the start and who therefore must
@@ -1035,14 +1038,19 @@ Estimates</h3>
 products:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m_naive <span class="ot">&lt;-</span> <span class="fu">clogit</span>(bought <span class="sc">~</span> price <span class="sc">+</span> <span class="fu">strata</span>(cons), <span class="at">data =</span> buyers_all8)</span></code></pre></div>
 <p>It gives <span class="math inline">\hat\alpha_{\text{naive}} =
-0.0257</span> (SE 0.0007), 14% below the truth of 0.030, which is the
+0.0267</span> (SE 0.0008), 11% below the truth of 0.030, which is the
 attenuated number from Section 1. Switching to the inspected set:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m_insp <span class="ot">&lt;-</span> <span class="fu">clogit</span>(bought <span class="sc">~</span> price <span class="sc">+</span> <span class="fu">strata</span>(cons), <span class="at">data =</span> buyers_inspected)</span></code></pre></div>
 <p>It gives <span class="math inline">\hat\alpha_{\text{insp}} =
-0.0344</span> (SE 0.0013), overshooting the truth. The truth of 0.030 is
+0.0362</span> (SE 0.0013), 21% above the truth. The truth of 0.030 is
 bracketed between the two estimates, one low and one high, confirming
 Section 3.4: taking the choice set as everything attenuates, taking the
-inspected subset overestimates because of endogenous stopping.</p>
+inspected subset overestimates because of endogenous stopping. The 11%
+and the 21% are the gaps in this one log and include its sampling error.
+In a simulated population of ten million consumers from the same model,
+the naive logit is 12% below the truth and the inspected-set logit is
+24% above it. These two population gaps are the biases of the two
+logits.</p>
 <h3 id="structural-sequential-search-smm">6.3 Structural Sequential
 Search SMM</h3>
 <p>Model the entire search process and recover the parameters with the
@@ -1050,9 +1058,12 @@ simulated method of moments. The moments are the average search depth,
 the purchase rate, the average price of the products bought, and the
 share who inspect just one; under candidate <span
 class="math inline">(\gamma, \alpha, c)</span>, solve for <span
-class="math inline">z</span>, simulate search, compute moments, minimize
-the weighted distance to the data moments, with multi-start
-optimization:</p>
+class="math inline">z</span> by the numerical integration of Section
+6.1, simulate the search of 6,000 consumers, compute moments, and
+minimize the sum of squared relative deviations from the data moments
+(each deviation divided by the data moment), with multi-start
+optimization over <span class="math inline">(\gamma, \alpha, \log
+c)</span>:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sim_moments <span class="ot">&lt;-</span> <span class="cf">function</span>(g, a, cc) {</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(...)<span class="sc">$</span>root</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="do">## simulate N consumers&#39; search + purchase under Weitzman rule</span></span>
@@ -1061,8 +1072,8 @@ optimization:</p>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="do">## from each of ten starts: run again from the end point until obj_smm stops falling</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(start, obj_smm, <span class="at">method =</span> <span class="st">&quot;Nelder-Mead&quot;</span>)</span></code></pre></div>
 <p>The structural estimates are <span class="math inline">\hat\alpha =
-0.0289</span>, <span class="math inline">\hat c = 0.410</span> and <span
-class="math inline">\hat\gamma = 2.825</span>, all three close to the
+0.0297</span>, <span class="math inline">\hat c = 0.412</span> and <span
+class="math inline">\hat\gamma = 2.893</span>, all three close to the
 truth. The optimization starts from ten points, none of which is the
 true parameter vector: two fixed points and eight random draws from the
 box <span class="math inline">\gamma \in [1, 5]</span>, <span
@@ -1073,19 +1084,19 @@ objective function no longer falls. The estimate is the end point with
 the lowest value of the objective function. The objective function is a
 step function, so Nelder-Mead can stop at a point that is not a minimum,
 and the ten end points differ slightly: <span
-class="math inline">\alpha</span> ranges from 0.0284 to 0.0296, <span
-class="math inline">c</span> from 0.409 to 0.410 and <span
-class="math inline">\gamma</span> from 2.777 to 2.886. In estimation,
+class="math inline">\alpha</span> ranges from 0.0296 to 0.0300, <span
+class="math inline">c</span> from 0.411 to 0.412 and <span
+class="math inline">\gamma</span> from 2.876 to 2.909. In estimation,
 the location of the outside option is fixed at its true value of 0.60.
 Shifting <span class="math inline">\gamma</span> and this location
 together leaves search and purchase unchanged, so only their difference
 is identified, and <span class="math inline">\hat\gamma</span> should be
 read as a utility level relative to this location. The data moments
-(depth 1.717, purchase rate 0.521, average price 91.34, share inspecting
-just one 0.725) closely match the simulated moments (1.713, 0.521,
-91.30, 0.722). Converted to money, the search cost is <span
-class="math inline">\hat c / \hat\alpha = 14.19</span> dollars: each
-additional inspection costs the equivalent of about 14.2 dollars. The
+(depth 1.709, purchase rate 0.518, average price 90.92, share inspecting
+just one 0.728) closely match the simulated moments (1.704, 0.518,
+90.93, 0.725). Converted to money, the search cost is <span
+class="math inline">\hat c / \hat\alpha = 13.85</span> dollars: each
+additional inspection costs the equivalent of about 13.9 dollars. The
 full-information model implicitly treats this cost as zero; the
 structural model recovers it.</p>
 <figure>
@@ -1127,31 +1138,33 @@ structural model recovers it.</p>
 <polyline points='105.69,174.34 527.32,174.34 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='105.69,109.39 527.32,109.39 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='105.69,44.45 527.32,44.45 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='196.73,213.30 196.73,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='316.51,213.30 316.51,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='436.29,213.30 436.29,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<line x1='316.51' y1='213.30' x2='316.51' y2='5.48' style='stroke-width: 1.07; stroke: #666666; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<text x='320.19' y='35.33' style='font-size: 9.10px;fill: #666666; font-family: "Arial";' textLength='73.64px' lengthAdjust='spacingAndGlyphs'>true alpha = 0.030</text>
-<polyline points='248.55,49.32 248.55,39.58 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='248.55,44.45 178.43,44.45 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='178.43,49.32 178.43,39.58 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='483.76,114.26 483.76,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='483.76,109.39 362.29,109.39 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='362.29,114.26 362.29,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<circle cx='213.49' cy='44.45' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<circle cx='423.02' cy='109.39' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<circle cx='290.53' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<text x='213.49' y='37.29' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0257</text>
-<text x='423.02' y='102.23' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0344</text>
-<text x='290.53' y='167.18' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0289</text>
+<polyline points='188.74,213.30 188.74,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='295.21,213.30 295.21,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='401.68,213.30 401.68,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='508.16,213.30 508.16,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<line x1='295.21' y1='213.30' x2='295.21' y2='5.48' style='stroke-width: 1.07; stroke: #666666; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<text x='298.89' y='35.33' style='font-size: 9.10px;fill: #666666; font-family: "Arial";' textLength='73.64px' lengthAdjust='spacingAndGlyphs'>true alpha = 0.030</text>
+<polyline points='256.16,49.32 256.16,39.58 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='256.16,44.45 193.15,44.45 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='193.15,49.32 193.15,39.58 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='484.10,114.26 484.10,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='484.10,109.39 372.35,109.39 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='372.35,114.26 372.35,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<circle cx='224.65' cy='44.45' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='428.23' cy='109.39' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='289.79' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<text x='224.65' y='37.29' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0267</text>
+<text x='428.23' y='102.23' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0362</text>
+<text x='289.79' y='167.18' text-anchor='end' style='font-size: 9.10px; font-family: "Arial";' textLength='27.84px' lengthAdjust='spacingAndGlyphs'>0.0297</text>
 </g>
 <g clip-path='url(#g1_cpMC4wMHw1MzIuODB8MC4wMHwyNDQuODA=)'>
 <text x='100.76' y='177.49' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='95.28px' lengthAdjust='spacingAndGlyphs'>Structural search (SMM)</text>
 <text x='100.76' y='112.54' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='71.36px' lengthAdjust='spacingAndGlyphs'>Inspected-set logit</text>
 <text x='100.76' y='47.60' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='71.83px' lengthAdjust='spacingAndGlyphs'>Naive full-info logit</text>
-<text x='196.73' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.025</text>
-<text x='316.51' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.030</text>
-<text x='436.29' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.035</text>
+<text x='188.74' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.025</text>
+<text x='295.21' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.030</text>
+<text x='401.68' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.035</text>
+<text x='508.16' y='224.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>0.040</text>
 <text x='316.51' y='237.00' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='161.33px' lengthAdjust='spacingAndGlyphs'>Estimated price coefficient  alpha</text>
 </g>
 </g>
@@ -1175,7 +1188,7 @@ shallowly and the consideration set is far smaller than the entire
 choice set. Plotting the distribution of search depth makes this
 clearest.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 316.80' role="img" aria-label="The distribution of search depth: most consumers stop after inspecting just 1 to 2 items, averaging 1.717 (dashed line), while the full-information model assumes all 8 are seen. This gulf is exactly the source of the naive estimate’s attenuation." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 316.80' role="img" aria-label="The distribution of search depth: most consumers stop after inspecting just 1 to 2 items, averaging 1.709 (dashed line), while the full-information model assumes all 8 are seen. This gulf is exactly the source of the naive estimate’s attenuation." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1211,34 +1224,34 @@ clearest.</p>
 </defs>
 <g clip-path='url(#g2_cpMzUuNTZ8NTI3LjMyfDUuNDh8Mjg1LjMw)'>
 <polyline points='35.56,272.58 527.32,272.58 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='35.56,202.37 527.32,202.37 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='35.56,132.16 527.32,132.16 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='35.56,61.95 527.32,61.95 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='35.56,202.70 527.32,202.70 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='35.56,132.81 527.32,132.81 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='35.56,62.93 527.32,62.93 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <rect x='50.56' y='18.20' width='41.98' height='254.39' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='110.53' y='237.87' width='41.98' height='34.71' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='170.50' y='249.72' width='41.98' height='22.86' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='230.47' y='257.27' width='41.98' height='15.31' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='290.44' y='263.54' width='41.98' height='9.04' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='350.41' y='267.27' width='41.98' height='5.31' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='410.38' y='269.07' width='41.98' height='3.51' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<rect x='470.35' y='266.66' width='41.98' height='5.92' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
-<text x='71.55' y='14.94' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.72</text>
-<text x='131.52' y='234.62' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.10</text>
-<text x='191.49' y='246.47' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.07</text>
-<text x='251.46' y='254.02' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.04</text>
-<text x='311.43' y='260.29' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.03</text>
-<text x='371.40' y='264.02' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.02</text>
-<text x='431.37' y='265.82' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.01</text>
-<text x='491.34' y='263.41' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.02</text>
-<line x1='114.53' y1='285.30' x2='114.53' y2='5.48' style='stroke-width: 0.85; stroke: #666666; stroke-dasharray: 4.55,4.55; stroke-linecap: butt;' />
-<text x='341.41' y='76.10' style='font-size: 9.39px;fill: #666666; font-family: "Arial";' textLength='96.78px' lengthAdjust='spacingAndGlyphs'>mean depth = 1.72 of 8</text>
-<text x='341.41' y='89.62' style='font-size: 9.39px;fill: #666666; font-family: "Arial";' textLength='90.19px' lengthAdjust='spacingAndGlyphs'>full-info assumes all 8</text>
+<rect x='110.53' y='237.95' width='41.98' height='34.64' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='170.50' y='250.83' width='41.98' height='21.75' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='230.47' y='257.78' width='41.98' height='14.81' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='290.44' y='264.29' width='41.98' height='8.30' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='350.41' y='266.25' width='41.98' height='6.33' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='410.38' y='268.39' width='41.98' height='4.19' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<rect x='470.35' y='267.56' width='41.98' height='5.02' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0072B2;' />
+<text x='71.55' y='14.94' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.73</text>
+<text x='131.52' y='234.69' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.10</text>
+<text x='191.49' y='247.58' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.06</text>
+<text x='251.46' y='254.52' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.04</text>
+<text x='311.43' y='261.03' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.02</text>
+<text x='371.40' y='263.00' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.02</text>
+<text x='431.37' y='265.14' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.01</text>
+<text x='491.34' y='264.31' text-anchor='middle' style='font-size: 9.10px; font-family: "Arial";' textLength='17.72px' lengthAdjust='spacingAndGlyphs'>0.01</text>
+<line x1='114.07' y1='285.30' x2='114.07' y2='5.48' style='stroke-width: 0.85; stroke: #666666; stroke-dasharray: 4.55,4.55; stroke-linecap: butt;' />
+<text x='341.41' y='76.99' style='font-size: 9.39px;fill: #666666; font-family: "Arial";' textLength='96.78px' lengthAdjust='spacingAndGlyphs'>mean depth = 1.71 of 8</text>
+<text x='341.41' y='90.51' style='font-size: 9.39px;fill: #666666; font-family: "Arial";' textLength='90.19px' lengthAdjust='spacingAndGlyphs'>full-info assumes all 8</text>
 </g>
 <g clip-path='url(#g2_cpMC4wMHw1MzIuODB8MC4wMHwzMTYuODA=)'>
 <text x='30.63' y='275.73' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text x='30.63' y='205.52' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.2</text>
-<text x='30.63' y='135.31' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.4</text>
-<text x='30.63' y='65.10' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.6</text>
+<text x='30.63' y='205.85' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.2</text>
+<text x='30.63' y='135.96' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.4</text>
+<text x='30.63' y='66.08' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>0.6</text>
 <text x='71.55' y='296.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>1</text>
 <text x='131.52' y='296.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
 <text x='191.49' y='296.54' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>3</text>
@@ -1253,14 +1266,14 @@ clearest.</p>
 </g>
 </svg>
 <figcaption aria-hidden="true">The distribution of search depth: most
-consumers stop after inspecting just 1 to 2 items, averaging 1.717
+consumers stop after inspecting just 1 to 2 items, averaging 1.709
 (dashed line), while the full-information model assumes all 8 are seen.
 This gulf is exactly the source of the naive estimate’s
 attenuation.</figcaption>
 </figure>
-<p>The figure above shows that 72.5% of consumers inspected just one
+<p>The figure above shows that 72.8% of consumers inspected just one
 item and the vast majority stopped within two or three, for an average
-of 1.717, far below the 8 available. The full-information model assumes
+of 1.709, far below the 8 available. The full-information model assumes
 the world at the far right, in which all 8 are seen and into which
 almost no one falls. Limited consideration is not a small bias; it is
 the basic fact of this market, and any demand estimate that ignores it
@@ -1321,22 +1334,22 @@ position:</p>
 <polyline points='399.78,285.30 399.78,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='453.13,285.30 453.13,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <rect x='61.00' y='18.20' width='37.35' height='254.39' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='114.35' y='202.53' width='37.35' height='70.05' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='167.70' y='227.69' width='37.35' height='44.90' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='221.05' y='244.25' width='37.35' height='28.33' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='274.40' y='255.35' width='37.35' height='17.23' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='327.75' y='261.90' width='37.35' height='10.68' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='381.11' y='265.75' width='37.35' height='6.84' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<rect x='434.46' y='268.29' width='37.35' height='4.29' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
-<polyline points='79.67,209.40 133.02,247.05 186.37,255.73 239.72,261.36 293.08,265.81 346.43,268.45 399.78,269.82 453.13,270.58 ' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
-<circle cx='79.67' cy='209.40' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='133.02' cy='247.05' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='186.37' cy='255.73' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='239.72' cy='261.36' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='293.08' cy='265.81' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='346.43' cy='268.45' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='399.78' cy='269.82' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='453.13' cy='270.58' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<rect x='114.35' y='203.39' width='37.35' height='69.19' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<rect x='167.70' y='228.61' width='37.35' height='43.98' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<rect x='221.05' y='244.44' width='37.35' height='28.14' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<rect x='274.40' y='255.22' width='37.35' height='17.36' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<rect x='327.75' y='261.26' width='37.35' height='11.32' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<rect x='381.11' y='265.88' width='37.35' height='6.71' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<rect x='434.46' y='268.93' width='37.35' height='3.66' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CCCCCC;' />
+<polyline points='79.67,209.46 133.02,247.24 186.37,256.56 239.72,261.65 293.08,266.38 346.43,267.72 399.78,269.28 453.13,270.49 ' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
+<circle cx='79.67' cy='209.46' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='133.02' cy='247.24' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='186.37' cy='256.56' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='239.72' cy='261.65' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='293.08' cy='266.38' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='346.43' cy='267.72' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='399.78' cy='269.28' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='453.13' cy='270.49' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <text x='357.10' y='220.08' style='font-size: 9.67px;fill: #D55E00; font-family: "Arial";' textLength='77.42px' lengthAdjust='spacingAndGlyphs'>P(buy) by position</text>
 </g>
 <g clip-path='url(#g3_cpMC4wMHw1MzIuODB8MC4wMHwzMTYuODA=)'>
@@ -1381,9 +1394,10 @@ products near the top are inspected by more people, and by construction
 position does not enter the consumer’s post-inspection utility, so
 position affects purchase only through whether the product is inspected.
 The purchase rate conditional on inspection is nonetheless not flat:
-0.248 at position 1 and between 0.365 and 0.467 at positions 2 to 8. The
-reason is that a product opened late is reached only after the earlier
-products and the outside option have all fallen short of <span
+0.248 at position 1 and between 0.357 and 0.574 at positions 2 to 8 (the
+0.574 at position 8 rests on only 115 inspections). The reason is that a
+product opened late is reached only after the earlier products and the
+outside option have all fallen short of <span
 class="math inline">z^\ast</span>, so it faces weaker rivals. This is
 selection created by the stopping rule, not a change in evaluation
 caused by position. The channel is the one that Ursu (2018) finds:
@@ -1395,51 +1409,57 @@ command a high price: it sells attention.</p>
 <div class="table-scroll">
 <table>
 <colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
 </colgroup>
 <thead>
 <tr>
 <th>Estimator</th>
 <th><span class="math inline">\hat\alpha</span></th>
-<th>Relative to truth 0.030</th>
+<th>Relative to truth 0.030, this log</th>
+<th>Relative to truth, simulated population</th>
 <th>Note</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Naive full-info logit</td>
-<td>0.0257</td>
-<td>-14%</td>
+<td>0.0267</td>
+<td>-11%</td>
+<td>-12%</td>
 <td>Unseen cheap items treated as “seen but not chosen,” attenuated</td>
 </tr>
 <tr>
 <td>Inspected-set logit</td>
-<td>0.0344</td>
-<td>+15%</td>
+<td>0.0362</td>
+<td>+21%</td>
+<td>+24%</td>
 <td>Endogenous stopping, consideration-set selection biases high</td>
 </tr>
 <tr>
 <td>Structural search SMM</td>
-<td>0.0289</td>
-<td>-4%</td>
+<td>0.0297</td>
+<td>-1%</td>
+<td>not computed</td>
 <td>Models the search process, consistent</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The structural estimate also gives the search cost <span
-class="math inline">\hat c = 0.410</span> (truth 0.40) and <span
-class="math inline">\hat\gamma = 2.825</span> (truth 2.90), with a
-monetized search cost of 14.19 dollars per inspection.</p>
+class="math inline">\hat c = 0.412</span> (truth 0.40) and <span
+class="math inline">\hat\gamma = 2.893</span> (truth 2.90), with a
+monetized search cost of 13.85 dollars per inspection.</p>
 <p>This section’s reconciliation can be summarized as follows: from the
-same search log, where consumers inspect on average only 1.717 products,
-the full-information logit attenuates price sensitivity by 14%, the
-inspected-set logit overestimates by 15% due to endogenous stopping, and
-only the SMM that models the search process structurally gives estimates
-close to the truth for the price sensitivity, the search cost (14.2
+same search log, where consumers inspect on average only 1.709 products,
+the full-information logit attenuates price sensitivity by 11% (12% in
+the simulated population), the inspected-set logit overestimates by 21%
+due to endogenous stopping (24% in the simulated population), and only
+the SMM that models the search process structurally gives estimates
+close to the truth for the price sensitivity, the search cost (13.9
 dollars) and the utility level all at once; randomized ranking
 additionally makes the causal value of position plain, with the purchase
 probability at position 1 versus position 8 differing thirtyfold, driven

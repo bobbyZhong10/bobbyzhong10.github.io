@@ -4,7 +4,7 @@
 #              0.05, ..., 0.95; bootstrap that resamples within each region-quarter cell, 999 draws,
 #              seed 13501, the same draws for both estimators; intervals est -/+ 1.96 se.
 #              x$Q5$cic$ci and x$Q5$qdid$ci: lists of c(lo, hi), one per tau in taus (the card's test)
-#   lqte       Q5f (fuzzy): the switchers' LQTE at tau = 0.5 (cic_lqte, dCDH 2018 Theorem 2.3), bootstrap
+#   lqte       Q5f (fuzzy): the switchers' LQTE at tau = 0.5 (cic_lqte, dCDH 2018 Theorem 3), bootstrap
 #              within cells, 999 draws, seed 13502; point estimates at every tau (no bootstrap); the
 #              Wald-CIC (switchers' LATE) = num / first_stage from the same call
 #   cross      toy data sets (columns y, d, g, t) and this chapter's Wald-CIC numerators

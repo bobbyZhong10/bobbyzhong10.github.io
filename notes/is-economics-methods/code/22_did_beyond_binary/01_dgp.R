@@ -103,8 +103,10 @@ source(file.path(code_dir, "fuzzy_did_fns.R"))
 ## switchers' delta_0 change mixes the time trend with the departure of
 ## high-level couriers from the D = 0 cell, so Wald-TC (and Wald-CIC) are
 ## biased upwards. truth20$A_rising$late equals truth20$A$late (same
-## treatment group); its large-sample W_TC, W_CIC, W_DID and the two bias
-## terms are stored for the chapter.
+## treatment group). The population W_TC and its two bias terms, which the
+## chapter quotes, are w_tc_pop and tc_bias_pop (computed below by numerical
+## integration); pop_check and tc_bias_parts hold one large simulated sample
+## that checks them.
 PA <- list(
   n_city     = 80,     # cities per group
   n_min      = 90,     # couriers per city drawn uniformly from n_min:n_max
@@ -190,6 +192,37 @@ popA <- with(PA, {
                       g0_t0 = mu_beta + sd_beta * Ez_A0, g0_t1 = mu_beta + sd_beta * Ez_A0 + lambda))
 })
 
+## population W_TC of variant A' and its two bias terms, without simulation. With V and W
+## standardized, (V, W) is bivariate normal with correlation r. Control never-takers of block A
+## have V < cV; the control switchers of A' are those with W >= w as well, where w solves
+## P(V < cV, W >= w) = pS0_rising. Their means of V and W are one-dimensional integrals, and
+## E(z_a | V, W), E(z_beta | V, W) are linear in (V, W).
+popAR <- with(PA, {
+  sdV <- sqrt(1 + sd_vcity^2); sdW <- sqrt(1 + sw_noise^2)
+  r <- kappa_a / (sdV * sdW); s <- sqrt(1 - r^2); cV <- qnorm(1 - pA0)
+  int <- function(f, lo, hi) integrate(f, lo, hi, rel.tol = 1e-11, subdivisions = 1000L)$value
+  pSw <- function(w) int(function(x) dnorm(x) * pnorm((r * x - w) / s), -Inf, cV)      # P(V < cV, W >= w)
+  w   <- uniroot(function(w) pSw(w) - pS0_rising, c(-3, 5), tol = 1e-12)$root
+  EVW <- c(int(function(x) x * dnorm(x) * pnorm((r * x - w) / s), -Inf, cV),           # E(V | S0), E(W | S0)
+           int(function(x) x * dnorm(x) * pnorm((cV - r * x) / s), w, Inf)) / pS0_rising
+  R   <- matrix(c(1, r, r, 1), 2)
+  za  <- c(S0 = sum(solve(R, c(kappa_a / sdV, 1 / sdW)) * EVW),                        # mean of z_a by control type
+           A0 = kappa_a / sdV * dnorm(cV) / pA0, NS = -kappa_a / sdV * dnorm(cV) / (1 - pA0))
+  zb  <- c(S0 = sum(solve(R, c(rho_beta / sdV, 0)) * EVW), A0 = rho_beta / sdV * dnorm(cV) / pA0)
+  pN0 <- 1 - pA0 - pS0_rising
+  za[["N0"]] <- ((1 - pA0) * za[["NS"]] - pS0_rising * za[["S0"]]) / pN0               # NS = N0 and S0 together
+  m0 <- function(ty) mu0 + gamma1 + sd_a * za[[ty]]                                    # E(Y(0) | type, g = 0, t = 1)
+  m1 <- function(ty) m0(ty) + mu_beta + sd_beta * zb[[ty]] + lambda                    # E(Y(1) | type, g = 0, t = 1)
+  bias <- c(switchers_vs_always_Y1 = -pA1 * pS0_rising / (pA0 + pS0_rising) * (m1("S0") - m1("A0")) / pS1,
+            never_vs_switchers_Y0  = -(1 - pA1) * pS0_rising / (pN0 + pS0_rising) * (m0("N0") - m0("S0")) / pS1)
+  ## the same W_TC from its definition: delta_d = change of the control mean of Y in the cell D = d
+  delta0 <- gamma1 + sd_a * (za[["N0"]] - za[["NS"]])
+  delta1 <- (pA0 * m1("A0") + pS0_rising * m1("S0")) / (pA0 + pS0_rising) - (m1("A0") - gamma1 - lambda)
+  w_tc   <- (gamma1 + pA1 * lambda + pS1 * popA$late - (1 - pA1) * delta0 - pA1 * delta1) / pS1
+  stopifnot(abs(pSw(w) - pS0_rising) < 1e-9, abs(w_tc - popA$late - sum(bias)) < 1e-9)
+  list(w_tc = w_tc, tc_bias = bias)
+})
+
 set.seed(2001)
 gA <- gen_A(PA, PA$n_city)
 A  <- gA$A
@@ -219,8 +252,8 @@ tc_bias_terms <- function(X, y0) {
 }
 
 ## population check on a large auxiliary draw (1000 cities per group, not saved):
-## the hand-coded estimators against the closed form (block A) and the
-## large-sample W_TC of variant A'
+## the hand-coded estimators against the closed form (block A) and against
+## the population W_TC of variant A'
 set.seed(2004)
 gB <- gen_A(PA, 1000)
 est_all <- function(X) c(w_did = wald_did(X, "y", "d", "g", "t")$estimate,
@@ -256,12 +289,15 @@ truth_A_rising <- list(
   late_pop      = popA$late,
   late_control  = AR[g == 0 & t == 1 & type_true == "switcher", mean(tau_true)],
   shares        = shares_AR,
+  w_tc_pop      = popAR$w_tc,
+  tc_bias_pop   = popAR$tc_bias,
   pop_check     = pop_check_AR,
   tc_bias_parts = tc_bias_AR,
   definition = paste(
     "Variant A': same couriers, outcomes and treatment group as block A, so late = truth20$A$late;",
     "control-group take-up rises by pS0_rising (never-takers with the highest level index switch).",
     "Assumption 2 fails: dCDH (2018) Theorem 4 only bounds Delta (TC bounds infinite for an unbounded outcome).",
+    "w_tc_pop, tc_bias_pop: population W_TC and its two bias terms (numerical integration);",
     "pop_check: large-sample W_DID, W_TC, W_CIC; tc_bias_parts: the two W_TC bias terms from large-sample cell means.")
 )
 
@@ -538,6 +574,8 @@ cat(sprintf("Estimates on tessera_A_rising: Wald-DID %.4f, Wald-TC %.4f, Wald-CI
 cat(sprintf("Large-sample check: late %.4f, W_DID %.4f, W_TC %.4f, W_CIC %.4f; W_TC bias terms %.4f + %.4f\n",
             pop_check_AR$late, pop_check_AR$w_did, pop_check_AR$w_tc, pop_check_AR$w_cic,
             tc_bias_AR[1], tc_bias_AR[2]))
+cat(sprintf("Population: late %.4f, W_TC %.4f; W_TC bias terms %.4f + %.4f\n",
+            popA$late, popAR$w_tc, popAR$tc_bias[1], popAR$tc_bias[2]))
 cat("\n== Tessera block B (dose) ==\n")
 cat(sprintf("Cities %d, stayers %.3f; ATT^o sample %.4f (pop %.4f); ACRT^o sample %.4f (pop %.4f); PT-only slope %.4f\n",
             PB$N, truth_B$share_zero, truth_B$att_overall, truth_B$att_overall_pop,

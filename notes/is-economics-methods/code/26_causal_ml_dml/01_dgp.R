@@ -15,7 +15,8 @@
 # CATE tau(X): heterogeneous; largest for SMALL, NEW merchants, can be
 #   negative for large established merchants (tool distracts them).
 #
-# Writes: halcyon.rds (full data.frame), truth.rds (population targets).
+# Writes: halcyon.rds (full data.frame), truth.rds (sample truths:
+#   SATE, sample ATT, linear projection of the realized effects).
 # Run from this directory.
 # ------------------------------------------------------------------
 set.seed(1313)

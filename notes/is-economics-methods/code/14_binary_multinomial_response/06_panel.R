@@ -38,7 +38,9 @@
 # APE standard errors (fe_logit_ape in bin_fns.R): getAPEs' variance is conditional on the covariates (n.pop =
 # NULL, no finite-population term); the standard errors stored here are for the POPULATION APE, adding the
 # firm-clustered sampling variance of the individual effects (se^2 = se_cond^2 + se_sample^2), the pattern of
-# avg_effect_inference in the cross-section blocks. ape_*_se_cond is the conditional part alone.
+# avg_effect_inference in the cross-section blocks. ape_*_se_cond is the conditional part alone. The pooled logit is
+# misspecified (alpha_i depends on X), so its score does not have mean zero given X: the standard error of its APE
+# also has twice the covariance of the two parts (argument infl of avg_effect_inference).
 # Reads helix_B5.rds, truth12.rds.
 # ------------------------------------------------------------------
 local({
@@ -80,7 +82,8 @@ fit_panel <- function(d, full = TRUE) {
   if (full) {
     Vpl <- sandwich::vcovCL(pl, cluster = d$id, type = "HC0", cadjust = FALSE)
     Xp <- cbind(1, d$X)
-    pa <- avg_effect_inference(function(t) dlogis(drop(Xp %*% t)) * t[2], unname(coef(pl)), Vpl, cluster = d$id)
+    infl <- sandwich::estfun(pl) %*% vcov(pl)                  # contribution of each firm-month to the coefficients
+    pa <- avg_effect_inference(function(t) dlogis(drop(Xp %*% t)) * t[2], unname(coef(pl)), Vpl, cluster = d$id, infl = infl)
     out$pooled <- list(est = unname(coef(pl)[2]), se = sqrt(Vpl[2, 2]), ci = ci95(coef(pl)[2], sqrt(Vpl[2, 2])),
                        se_model = sqrt(vcov(pl)[2, 2]), ape = pa$est, ape_se = pa$se, ape_ci = pa$ci)
     cm <- fe_logit_cmle(d$Y, cbind(X = d$X), d$id)

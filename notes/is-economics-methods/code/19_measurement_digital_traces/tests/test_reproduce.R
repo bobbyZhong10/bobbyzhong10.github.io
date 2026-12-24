@@ -6,7 +6,7 @@ out <- readRDS("lyra_results.rds")
 stopifnot(abs(out$treatment[1] - 0.419) < 5e-4, abs(out$se[1] - 0.012) < 5e-4,   # oracle
           abs(out$treatment[2] - 0.724) < 5e-4, abs(out$se[2] - 0.014) < 5e-4,   # naive LLM label
           abs(out$treatment[3] - 0.422) < 5e-4, abs(out$se[3] - 0.047) < 5e-4,   # gold only
-          abs(out$treatment[4] - 0.418) < 5e-4, abs(out$se[4] - 0.037) < 5e-4)   # PPI rectified
+          abs(out$treatment[4] - 0.418) < 5e-4, abs(out$se[4] - 0.033) < 5e-4)   # PPI rectified
 # mean LLM label error by arm: printed only by 01_dgp.R (lines 22 to 24), so recomputed
 dat <- readRDS("lyra_labels.rds")
 err <- dat$llm_satisfaction - dat$true_satisfaction

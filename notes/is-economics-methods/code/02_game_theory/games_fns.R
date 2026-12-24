@@ -202,7 +202,7 @@ qre_bifurcation <- function(A, B, lower, upper) {
 
 #' Grouped-data inversion of the logit QRE by OLS (block G1). `df` has one row per group: p and q, the
 #' groups' observed frequencies of action 1 for Osprey and Boreal, x the payoff shifter that adds to
-#' Osprey's action-1 payoffs (USD, known), chi the known precision and, optionally, rep, a replication
+#' Osprey's action-1 payoffs (thousand USD a month, known), chi the known precision and, optionally, rep, a replication
 #' index. Under the QRE,
 #'   log(p / (1 - p)) / chi - x = u11 q - u22 (1 - q),
 #' u11 = A[1,1] - A[2,1] (Osprey's gain from S1 over S2 when Boreal is on S1) and u22 = A[2,2] - A[1,2]

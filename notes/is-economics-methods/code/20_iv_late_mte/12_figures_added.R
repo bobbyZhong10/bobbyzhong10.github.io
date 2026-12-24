@@ -3,7 +3,7 @@
 #   fig_20_fs_rf.svg       first stage (left) and reduced form (right) by firm-size quintile, 95% intervals
 #   fig_20_visual_iv.svg   visual IV: reduced form against first stage across the five quintiles, with the
 #                          line through the origin whose slope is the saturated 2SLS
-# Written to ../../assets/fig/; no chapter source references them until the prose task places them.
+# Written to ../../assets/fig/; shown in Section 6.8.
 # Run from this directory:  Rscript 12_figures_added.R
 # ============================================================================
 here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))

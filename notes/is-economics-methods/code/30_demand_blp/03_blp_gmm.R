@@ -2,7 +2,8 @@
 # Chapter 30 - Full BLP: contraction mapping + GMM over the random-coefficient
 # parameters, concentrating out the linear parameters by 2SLS.
 # Recovers alpha, beta, sigma; then true vs estimated own-elasticities and markups.
-# Saves demand derivatives for Chapter 31.
+# Saves the estimates and mean utilities from which Chapter 31 builds the
+# demand derivatives.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(16)

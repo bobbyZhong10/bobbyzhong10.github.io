@@ -37,10 +37,11 @@ iv <- feols(Y ~ 1 | D ~ Z, data = dat)
 b_2sls  <- coef(iv)["fit_D"]
 se_2sls <- se(iv)["fit_D"]
 
-## delta-method SE for the Wald ratio (should match 2SLS SE closely)
-itt_var <- itt_se^2
+## delta-method SE for the Wald ratio: the variances of the ITT and of the first
+## stage, and their covariance (equal to the 2SLS SE)
 fs_se   <- se(fs)["Z"]
-wald_se <- sqrt(itt_var / fs_coef^2)   # leading term (fs very precise here)
+itt_fs_cov <- sum(resid(rf) * resid(fs)) / (nrow(dat) - 2) / sum((dat$Z - mean(dat$Z))^2)
+wald_se <- sqrt(itt_se^2 + wald^2 * fs_se^2 - 2 * wald * itt_fs_cov) / abs(fs_coef)
 
 ## ---- (4) complier share and complier characteristics ----------------------
 # complier share = first stage (Abadie): P(complier) = E[D|Z=1]-E[D|Z=0]

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of dyn_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this). Uses its own simulated data
-# (seeds 9101 to 9108), not the chapter's rds files. Every estimator is checked against a package
+# (seeds 9101 to 9110), not the chapter's rds files. Every estimator is checked against a package
 # (plm, AER::ivreg, sandwich, stats::lm) or against a closed form.
 # ------------------------------------------------------------------
 source("dyn_fns.R")
@@ -36,6 +36,19 @@ sim_fe <- function(N, Tobs, rho) {
 set.seed(9101)
 for (cfg in list(c(0.5, 5), c(0.7, 8), c(0.9, 11))) {
   stopifnot(abs(sim_fe(1e5, cfg[2], cfg[1]) - (cfg[1] + nickell_bias(cfg[1], cfg[2] - 1))) < 0.005)
+}
+
+## ---- fe_plim_D3: without promotion effect and feedback the Nickell limit; with them a large simulated panel ------
+P3l <- list(N = 2e5, T = 8, rho = 0.6, beta = 0.5, a_mean = 3, a_sd = 1, x_mean = 6, x_alpha = 0.4, feedback = -0.6,
+            eps_x_sd = 0.5, sigma_e = 1, burn = 50)
+for (Tobs in c(4, 8, 13)) {
+  l0 <- fe_plim_D3(modifyList(P3l, list(beta = 0, feedback = 0, T = Tobs)))
+  stopifnot(identical(names(l0), c("rho", "beta")), abs(l0[["rho"]] - (0.6 + nickell_bias(0.6, Tobs - 1))) < 1e-10, abs(l0[["beta"]]) < 1e-12)
+}
+set.seed(9110)
+for (fb in c(-0.6, 0)) {
+  b3 <- gen_D3(modifyList(P3l, list(feedback = fb)))
+  stopifnot(max(abs(fe_ar1(b3$y, b3$id, b3$t, X = cbind(x = b3$x))$est - fe_plim_D3(P3l, feedback = fb))) < 0.006)
 }
 
 ## ---- fe_ar1 = plm within (coefficients and CR0 SEs), with and without X; any row order -----------
@@ -178,6 +191,26 @@ stopifnot(abs(s2$est - coef(g2)[[1]]) < 1e-15, abs(s2$se - sqrt(vcovHC(g2)[1, 1]
 g1 <- pgmm(y ~ lag(y, 1) | lag(y, 2:99), pd2, effect = "individual", model = "onestep", transformation = "d")
 s1 <- gmm_summary(g1)
 stopifnot(is.na(s1$se_conv), abs(s1$se - sqrt(vcovHC(g1)[1, 1])) < 1e-15)
+## ---- ab_mtest = plm::mtest for difference GMM; for system GMM the variance with every residual ---------------------
+for (g in list(g1, g2)) for (l in 1:2) {
+  V <- vcovHC(g); a <- ab_mtest(g, l, V); p <- suppressWarnings(mtest(g, order = l, vcov = V))
+  stopifnot(abs(a$statistic - p$statistic) < 1e-9, abs(a$p.value - p$p.value) < 1e-9)
+}
+# a one-step system GMM fit with the robust sandwich variance: the denominator is then sum_i (q_i - c' Z_i' u_i)^2 with
+# c = A Z'X B X'E, the sum of squared influence terms of the statistic (written out here unit by unit)
+gs <- pgmm(y ~ lag(y, 1) | lag(y, 2:99), pd2, effect = "twoways", model = "onestep", transformation = "ld")
+Vs <- vcovHC(gs); nds <- P2$T - 2                                                   # T_obs - 2 differenced rows, then the levels
+X_ <- lapply(gs$model, function(m) m[, -1])
+ZX <- Reduce("+", Map(crossprod, gs$W, X_)); B <- solve(t(ZX) %*% gs$A1 %*% ZX)
+for (l in 1:2) {
+  el <- lapply(gs$residuals, function(u) c(numeric(l), u[seq_len(nds - l)], numeric(length(u) - nds)))
+  qi <- mapply(function(e, u) sum(e * u), el, gs$residuals)
+  cc <- gs$A1 %*% ZX %*% B %*% Reduce("+", Map(crossprod, X_, el))
+  psi <- qi - mapply(function(Z, u) sum(cc * crossprod(Z, u)), gs$W, gs$residuals)
+  a <- ab_mtest(gs, l, Vs); s <- gmm_summary(gs)
+  stopifnot(length(gs$residuals[[1]]) == 2 * nds + 1, abs(a$statistic - sum(qi) / sqrt(sum(psi^2))) < 1e-8,
+            abs(s[[paste0("m", l)]] - a$statistic) < 1e-12, abs(s[[paste0("m", l, "_p")]] - a$p.value) < 1e-12)
+}
 # plm's one-step Sargan statistic is unscaled (z' A1 z): it is not reported (fix round 1)
 stopifnot(!("sargan_onestep_p" %in% names(s1)), !("sargan_onestep_p" %in% names(s2)))
 

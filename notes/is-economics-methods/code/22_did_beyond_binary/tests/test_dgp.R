@@ -71,6 +71,11 @@ stopifnot(abs(tr$A_rising$pop_check$w_tc - tr$A_rising$late_pop) > 2,
 # large-sample Wald-TC
 stopifnot(length(tr$A_rising$tc_bias_parts) == 2,
           abs(tr$A_rising$pop_check$late + sum(tr$A_rising$tc_bias_parts) - tr$A_rising$pop_check$w_tc) < 0.25)
+# the population W_TC (numerical integration) equals LATE plus its two bias terms, and the large sample agrees with it
+stopifnot(identical(names(tr$A_rising$tc_bias_pop), names(tr$A_rising$tc_bias_parts)),
+          abs(tr$A_rising$late_pop + sum(tr$A_rising$tc_bias_pop) - tr$A_rising$w_tc_pop) < 1e-9,
+          max(abs(tr$A_rising$tc_bias_pop - tr$A_rising$tc_bias_parts)) < 0.15,
+          abs(tr$A_rising$pop_check$w_tc - tr$A_rising$w_tc_pop) < 0.25)
 
 ## ---- block B: continuous dose, with and without stayers -----------------------------
 stopifnot(is.data.table(B), all(c("unit", "t", "post", "g", "dose", "d", "y", "tau_true") %in% names(B)))

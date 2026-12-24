@@ -1,8 +1,9 @@
 # ------------------------------------------------------------------
 # 06_summary.R -- Collect every quotable number of chapter 22 as a flat
-# {name: number} object (numbers.json, full precision), and write sessionInfo.txt.
+# {name: number} object (numbers.json, full precision), and write sessionInfo.txt
+# (package versions stored with the results of 03 and 04, then this session).
 #
-# Run this script LAST (after 01, 02, 03, 04): it reads truth20.rds, the four
+# Run this script LAST (after 01, 02, 03, 04): it reads truth20.rds, the five
 # tessera_*.rds data sets and res_fuzzy.rds, res_dose.rds, res_switch.rds.
 #
 # Name scheme: <script prefix>_<object>_<field>. Prefixes: dgp (01: parameters,
@@ -91,6 +92,9 @@ for (nm in setdiff(names(tr$A_rising$pop_check), "n_city_per_group")) put(paste0
 put("dgp_Arising_tc_bias_switchers_vs_always_Y1", tr$A_rising$tc_bias_parts[["switchers_vs_always_Y1"]])
 put("dgp_Arising_tc_bias_never_vs_switchers_Y0", tr$A_rising$tc_bias_parts[["never_vs_switchers_Y0"]])
 put("dgp_Arising_tc_bias_total", sum(tr$A_rising$tc_bias_parts))
+put("dgp_Arising_w_tc_pop", tr$A_rising$w_tc_pop)                    # population values (numerical integration), quoted in the chapter
+for (nm in names(tr$A_rising$tc_bias_pop)) put(sprintf("dgp_Arising_tc_bias_%s_pop", nm), tr$A_rising$tc_bias_pop[[nm]])
+put("dgp_Arising_tc_bias_total_pop", sum(tr$A_rising$tc_bias_pop))
 put("dgp_Arising_popcheck_tc_bias", tr$A_rising$pop_check$w_tc - tr$A_rising$pop_check$late)
 put("dgp_Arising_popcheck_cic_bias", tr$A_rising$pop_check$w_cic - tr$A_rising$pop_check$late)
 put("dgp_Arising_popcheck_did_bias", tr$A_rising$pop_check$w_did - tr$A_rising$pop_check$late)
@@ -155,6 +159,7 @@ put_r("dose_cont_acrt_overall_boot", cn$acrt_overall_boot)
 for (blk in c("att", "acrt_vs_slope", "acrt_vs_true_acrt")) for (nm in names(cn$fit[[blk]])) put(sprintf("dose_cont_fit_%s_%s", blk, nm), cn$fit[[blk]][[nm]])
 for (nm in c("se_ratio_curve_att", "se_ratio_curve_acrt", "se_ratio_overall_acrt", "se_ratio_overall_att", "n_over_n_treated", "B_city"))
   put(paste0("dose_cont_check_", nm), cn$check[[nm]])
+put("dose_cont_check_default_grid_max_gap", cn$check$default_grid_max_gap)
 for (nm in names(cn$check$replication_error)) put(paste0("dose_cont_check_replication_error_", nm), cn$check$replication_error[[nm]])
 for (nm in c("biters", "seed", "n_dvals", "n", "n_treated", "n_untreated", "degree", "num_knots")) put(paste0("dose_cont_spec_", nm), cn$spec[[nm]])
 for (i in seq_len(nrow(cn$robust))) {
@@ -285,5 +290,9 @@ suppressPackageStartupMessages({
   # Rfuzzydid is used by tests/test_fuzzy_fns.R only; attach it here when installed
   if (requireNamespace("Rfuzzydid", quietly = TRUE)) library(Rfuzzydid)
 })
-writeLines(capture.output(sessionInfo()), file.path(code_dir, "sessionInfo.txt"))
+ver <- function(label, v) sprintf("  %s: %s", label, paste(names(v), v, collapse = ", "))
+writeLines(c("Package versions with which the stored results were computed:",
+             ver("res_dose.rds (03_dose.R, block B)", dz$versions), ver("res_switch.rds (04_switching.R, block C)", sw$versions), "",
+             "Session of 06_summary.R, which collects the results in numbers.json:", capture.output(sessionInfo())),
+           file.path(code_dir, "sessionInfo.txt"))
 cat("Saved sessionInfo.txt\n")

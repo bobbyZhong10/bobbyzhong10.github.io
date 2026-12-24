@@ -25,11 +25,12 @@
 #   theta2 is $\hat\theta^{(2)}$; the returned D is $\hat D$ (sample $D_0$), S is $\hat S$ (sample $S_0$),
 #   moment_var(G) is $\hat S_n(\theta)$; s_stat and the S column of s_set are $\mathcal{S}_n(\theta)$; J is $J$;
 #   df is $r - k$; Lambda (03_gmm_mc.R) is $\hat\Lambda = -(\hat D' W \hat D)^{-1} \hat D' W$ (AGS 2017, the registry's $\Lambda_0$).
-# Helpers: gbar_jac, moment_var, gmm_min, gmm_sandwich, s_stat; the moment functions g_iv, g_conc,
+# Helpers: gbar_jac, moment_var, gmm_min, gmm_sandwich, s_stat, cue_global (CUE with one parameter by a
+# global search; block G3); the moment functions g_iv, g_conc,
 # g_pool of blocks G1 to G3 and their data builders iv_data, pool_data; market_slopes; the Tamarind
 # generators gen_G1, gen_G2, gen_G3 (parameters and seeds in 01_dgp.R); pop_moments (closed-form D_0, S_0
 # and asymptotic standard errors of the G2 and G3 designs).
-# Packages: stats and numDeriv (jacobian, grad).
+# Packages: stats (optim, optimize) and numDeriv (jacobian, grad).
 # ------------------------------------------------------------------
 
 ## =================================================================
@@ -167,7 +168,8 @@ md_fit <- function(pi_hat, V_pi, h, theta0, W = solve(V_pi), tol = 1e-12, maxit 
 #'   iterated     theta^(j+1) = argmin gbar' S(theta^(j))^-1 gbar from theta^(2), until max |change| < tol (1 + max |theta|)
 #'   cue          argmin gbar(theta)' S(theta)^-1 gbar(theta) (optim BFGS with numDeriv gradients from theta^(2)); with
 #'                the uncentred S this is the minimiser of the Stock-Wright statistic, and the minimiser is the same
-#'                with the centred S (J_c = J_u / (1 - J_u / n))
+#'                with the centred S (J_c = J_u / (1 - J_u / n)). BFGS is a local search: under weak identification it
+#'                can miss the minimum, and with one parameter cue_global searches the whole line instead
 #' Conventional variance vcov = (D'WD)^-1 / n with D = D_0-hat at the estimate and W the weight used in the last
 #' minimisation: S(theta^(1))^-1 for two_step (Windmeijer's "naive" variance; the gmm package instead re-evaluates S at
 #' theta^(2)), S at the converged estimate for iterated and cue. J = n gbar(theta_hat)' W gbar(theta_hat) with that W;
@@ -292,6 +294,29 @@ s_set <- function(gfun, grid, data, level = 0.95) {
   r <- ncol(as.matrix(gfun(grid[1], data)))
   S <- vapply(grid, function(th) s_stat(gfun, th, data), numeric(1))
   data.frame(theta = grid, S = S, p = pchisq(S, r, lower.tail = FALSE), in_set = S <= qchisq(level, r))
+}
+
+#' CUE for ONE parameter (k = 1) and moments linear in theta, by a global search. Under weak identification the
+#' criterion, the S statistic S_n(theta), can be nearly flat with its minimum far from the two-step estimate, and a local
+#' optimiser started there can miss the minimum. Written in the angle a, theta = tan(a), the criterion is continuous with
+#' period pi (a = pi / 2 is |theta| = infinity, where it equals the first-stage S statistic), so n_grid equally spaced
+#' angles cover the whole line. optimize() then refines the lowest grid point between its two neighbours.
+#' vcov = (D'WD)^-1 / n with W = S(theta_hat)^-1, J = S_n(theta_hat) and df = r - 1, as in gmm_fit(type = "cue").
+#' Returns list(theta, vcov, J, df, W, D, grid_min = lowest criterion value on the grid, converged = whether theta is
+#' finite and J does not exceed grid_min, n).
+cue_global <- function(gfun, data, n_grid = 200) {
+  crit <- function(a) s_stat(gfun, tan(a), data)
+  step <- pi / n_grid
+  a <- -pi / 2 + step * seq_len(n_grid)
+  S <- vapply(a, crit, numeric(1))
+  op <- optimize(crit, a[which.min(S)] + c(-step, step), tol = 1e-10)
+  theta <- tan(op$minimum)
+  G <- as.matrix(gfun(theta, data))
+  n <- nrow(G)
+  W <- solve(moment_var(G))
+  D <- gbar_jac(gfun, theta, data)
+  list(theta = theta, vcov = solve(crossprod(D, W %*% D)) / n, J = op$objective, df = ncol(G) - 1L, W = W, D = D,
+       grid_min = min(S), converged = is.finite(theta) && op$objective <= min(S) * (1 + 1e-12), n = n)
 }
 
 ## =================================================================

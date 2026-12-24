@@ -16,9 +16,10 @@
 #   *_covers_truth    1 when that interval contains the truth, 0 otherwise
 #   *_r               number of instruments; *_J, *_J_df, *_J_p Hansen J (sargan(fit, "twosteps")) and its
 #                     p-value; *_m1 (z statistic), *_m2 and *_m2_p the Arellano-Bond serial-correlation tests
-#                     (robust variance)
+#                     (robust variance; plm::mtest for difference GMM, ab_mtest of dyn_fns.R for system GMM)
 #   *_plim            probability limit as N -> infinity (exact Nickell formula for FE; for the half-panel jackknife the
-#                     limit of the Dhaene-Jochmans (2015) estimator with the halves weighted by |S|/T, eqs. 2.2 and 2.4)
+#                     limit of the Dhaene-Jochmans (2015) estimator with the halves weighted by |S|/T, eqs. 2.2 and 2.4;
+#                     dgp_D3_fe_*_plim: fe_plim_D3 of dyn_fns.R, the population second moments of the D3 design)
 #   *_spj_*           half-panel jackknife: *_spj_split<c>_half<h> are the FE estimates on the two pieces of cut c (odd T: cut 1
 #                     has floor(T/2) and ceiling(T/2) periods, cut 2 the reverse), *_spj_half_mean = bar_rho_{1/2}, the cuts'
 #                     |S|/T-weighted piece averages averaged over the cuts (eq. 2.4), *_spj_est = 2 FE - bar_rho_{1/2}
@@ -26,8 +27,8 @@
 #   d1_legacy_*       as the legacy code computes them (Sargan with two-step weights, mtest with the
 #                     conventional variance)
 #   d1p_ah_diff_mc_*  Monte Carlo (seed D1p_ah_mc, 1,000 samples of the D1p design) of Anderson-Hsiao with the differenced
-#                     instrument: cover = share of nominal 95% intervals containing 0.90, median, mean (no finite mean: see
-#                     below), iqr and quantiles of the estimates
+#                     instrument: cover = share of nominal 95% intervals containing 0.90, median (no mean: a just-identified
+#                     IV has no finite moments, see below), iqr and quantiles of the estimates
 #   dgp_D4_large_*    large-sample (N = 20,000, one draw) estimates: two-step ab, bb, bb_stat; one-step ab_onestep, bb_onestep
 #   d2_ma_*           the Monte Carlo of the misspecified (MA(1)) twin of D2: rej_* = rejection rate of the
 #                     Hansen J test at 5% for the full (r > N), middle (lags 2:mid_lag, r < N) and collapsed
@@ -117,7 +118,8 @@ collect_numbers11 <- function(dir = ".") {
   put("dgp_D2_r_time", P2$T - 1)
   P3 <- P$D3
   put_list("dgp_D3", P3, c("N", "T", "rho", "beta", "a_mean", "a_sd", "x_mean", "x_alpha", "feedback", "eps_x_sd", "sigma_e", "burn"))
-  put_list("dgp_D3", tr$D3, c("long_run", "mean_x", "mean_y"))
+  put_list("dgp_D3", tr$D3, c("long_run", "mean_x", "mean_y", "fe_rho_plim", "fe_beta_plim", "fe_rho_nofeedback_plim",
+                              "fe_beta_nofeedback_plim"))
   put_list("dgp_D3_large", tr$D3$large)
   put("dgp_D3_large_fe_beta_bias", tr$D3$large$fe_beta - P3$beta); put("dgp_D3_large_fe_rho_bias", tr$D3$large$fe_rho - P3$rho)
   put("dgp_D3_beta_usd_per_100", 1000 * P3$beta)                 # USD of GMV per 100 USD of promotion, this month

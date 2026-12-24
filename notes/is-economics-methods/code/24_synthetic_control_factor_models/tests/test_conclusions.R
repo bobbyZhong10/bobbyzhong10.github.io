@@ -95,7 +95,7 @@ stopifnot(s4$reps == 500L, s4$m_pilot == 5L, length(s4$synthetic$treated) >= 1L,
 
 ## ---- Part 3: final-review locks on seed-dependent teaching claims ---------------------
 # S4: the comparison the chapter teaches is the synthetic design against random assignment
-# plus DiD (the 8.8x RMSE ratio), not only against the difference in means of Part 1
+# plus DiD (the 12.9x RMSE ratio), not only against the difference in means of Part 1
 stopifnot(s4$rmse_synthetic_design < s4$rmse_random_did)
 # S3: CS with not-yet-treated controls misses the truth too (that pool is mostly never-treated metros)
 stopifnot(!covers(s3$cs_nyt$ci, tr$S3$att))

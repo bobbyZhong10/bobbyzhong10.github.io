@@ -194,11 +194,13 @@ dr_cdf <- function(gamma, Xnew, link = "logit") {
 #' `grid` (values of beta_D(tau)) the QR of Y - D b on (1, X, Z) at level tau gives a coefficient on Z;
 #' beta_D(tau) is estimated by the grid point where that coefficient's t statistic is closest to zero, and
 #' the confidence set collects the grid points where |t| <= z_{1 - (1 - level)/2} (the dual inference of
-#' Chernozhukov and Hansen 2008, robust to a weak instrument).
+#' Chernozhukov and Hansen 2008, robust to a weak instrument). Each end of the reported interval is the value of
+#' b where |t| equals the critical value, by linear interpolation between the outermost accepted grid point and
+#' its rejected neighbour.
 #' y: Y_i; d: D_i (endogenous); z: Z_i (instrument); X: exogenous covariates without intercept (matrix or
 #' NULL); tau: level; grid: candidate values of beta_D(tau); se: the summary.rq option for the Z coefficient
 #' ("nid": Hendricks-Koenker sandwich with the Hall-Sheather bandwidth h_n).
-#' Returns est, ci = c(lo, hi) (range of the accepted points), connected (accepted points contiguous),
+#' Returns est, ci = c(lo, hi) (convex hull of the confidence set), connected (accepted points contiguous),
 #' at_boundary (an end of the grid accepted: widen the grid), and per grid point coef_z, se_z, tstat.
 ivqr_grid <- function(y, d, z, X, tau, grid, level = 0.95, se = "nid") {
   M <- cbind("(Intercept)" = 1, X, z = z)
@@ -213,8 +215,13 @@ ivqr_grid <- function(y, d, z, X, tau, grid, level = 0.95, se = "nid") {
   coef_z <- res[1, ]; se_z <- res[2, ]; tstat <- coef_z / se_z
   acc <- which(abs(tstat) <= crit)
   if (!length(acc)) warning("ivqr_grid: no grid point accepted; the confidence set is empty on this grid")
+  at <- abs(tstat)
+  edge <- function(i, j) {                                    # |t| = crit between grid points i (accepted) and j
+    if (j < 1L || j > length(grid)) return(grid[i])
+    grid[i] + (grid[j] - grid[i]) * (crit - at[i]) / (at[j] - at[i])
+  }
   list(est = grid[which.min(abs(tstat))],
-       ci = if (length(acc)) range(grid[acc]) else c(NA_real_, NA_real_),
+       ci = if (length(acc)) c(edge(min(acc), min(acc) - 1L), edge(max(acc), max(acc) + 1L)) else c(NA_real_, NA_real_),
        connected = length(acc) > 0 && all(diff(acc) == 1),
        at_boundary = length(acc) > 0 && (1L %in% acc || length(grid) %in% acc),
        grid = grid, coef_z = coef_z, se_z = se_z, tstat = tstat, tau = tau, level = level)
@@ -321,7 +328,7 @@ qdid <- function(y00, y01, y10, y11, taus) {
 
 ## internal: fuzzy CIC on prepared data x (list Y, D, G, T) at one level tau.
 ##   F_CIC,d(y) = [P(D11 = d) F_{Y_d11}(y) - P(D10 = d) F_{Q_d(Y_d10)}(y)] / [P(D11 = d) - P(D10 = d)]
-## is the period-1 cdf of Y(d) for the switchers (dCDH 2018, Theorem 2.3: Assumptions 1, 2, 6, 7, 8); the
+## is the period-1 cdf of Y(d) for the switchers (dCDH 2018, Theorem 3: Assumptions 1, 2, 3, 7, 8); the
 ## switchers' LQTE is F^{-1}_{CIC,1}(tau) - F^{-1}_{CIC,0}(tau). num = E(Y11) - E(Q_{D10}(Y10)) is the
 ## Wald-CIC numerator (chapter 22's wald_cic: num / first_stage).
 .cic_fuzzy_core <- function(x, tau) {
@@ -349,7 +356,7 @@ qdid <- function(y00, y01, y10, y11, taus) {
 }
 
 #' Switchers' LQTE in a fuzzy two-group, two-period design (de Chaisemartin and D'Haultfoeuille 2018,
-#' Theorem 2.3): LQTE_sw(tau) = F^{-1}_{CIC,1}(tau) - F^{-1}_{CIC,0}(tau), with the maps Q_d estimated in the
+#' Theorem 3): LQTE_sw(tau) = F^{-1}_{CIC,1}(tau) - F^{-1}_{CIC,0}(tau), with the maps Q_d estimated in the
 #' control group among units with D = d. df: data frame; y, d, group, time: column names of Y_i, D_i,
 #' S_i, T_i (values 0 and 1, as in chapter 22's wald_cic); tau: one level. Inference: bootstrap that
 #' resamples within each (group, period) cell (repeated cross sections; B draws, set.seed before the call),
@@ -492,7 +499,7 @@ gen_Q5 <- function(P) {
              y0_true = y0, y1_true = y1, z_true = z)
 }
 
-#' Q5f (fuzzy CIC: voluntary adoption of Instant Payouts). P: as Q5 plus rho, p_at1, p_sw1, p_at0, tau.
+#' Q5f (fuzzy CIC: voluntary adoption of One-Click Checkout). P: as Q5 plus rho, p_at1, p_sw1, p_at0, tau.
 #' Adoption type from v = Phi(Z_V): treated region always-takers v > 1 - p_at1, switchers
 #' 1 - p_at1 - p_sw1 < v <= 1 - p_at1 (adopt in period 1 only), never-takers below; control region
 #' always-takers v > 1 - p_at0 (a stable adoption rate), never-takers below. Rank z = mu_S + sd_S (rho Z_V +

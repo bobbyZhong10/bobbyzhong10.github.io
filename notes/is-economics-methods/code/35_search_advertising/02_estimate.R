@@ -20,6 +20,10 @@
 #       evaluations. The simulated choices are discrete, so the objective
 #       is a step function; Nelder-Mead therefore runs from ten starting
 #       points and is restarted from each point where it stops.
+#
+# The two logits are also computed on a simulated population of ten
+# million consumers, which separates their bias from the sampling error of
+# the 8,000 consumers in the log.
 # ------------------------------------------------------------------
 library(data.table)
 library(survival)
@@ -54,12 +58,21 @@ N <- 6000
 ordL <- lapply(1:N, function(i) sample(J))
 G    <- matrix(-log(-log(matrix(runif(N * J), N, J))), N, J)
 U0   <- o0 - log(-log(runif(N)))
-uzP  <- sample(prices, 150000, TRUE); uzG <- -log(-log(runif(150000)))
+
+## Reservation value: solve cc = E[max(u - z, 0)]. The expectation is the
+## integral of 1 - F(u) from z to infinity, as in 01_dgp.R; mu holds the
+## mean utilities of the J products.
+Emax <- function(z, mu) {
+  integrate(function(u) sapply(u, function(v) mean(1 - exp(-exp(mu - v)))),
+            z, Inf, rel.tol = 1e-10)$value
+}
+solve_z <- function(mu, cc) {
+  uniroot(function(z) Emax(z, mu) - cc, c(-8, 25), tol = 1e-10)$root
+}
 
 sim_moments <- function(g, a, cc) {
   mu <- g - a * prices
-  z <- tryCatch(uniroot(function(z) mean(pmax(g - a * uzP + uzG - z, 0)) - cc,
-                        c(-8, 25))$root, error = function(e) NA_real_)
+  z <- tryCatch(solve_z(mu, cc), error = function(e) NA_real_)
   if (is.na(z)) return(rep(NA_real_, 4))
   dep <- integer(N); bj <- integer(N)
   for (i in 1:N) {
@@ -109,6 +122,47 @@ g_hat <- smm_search$gamma[best]; a_hat <- smm_search$alpha[best]
 c_hat <- smm_search$c[best]
 sc_dollars <- c_hat / a_hat          # search cost per inspection in dollars
 
+## ---- the two logits on a large simulated population --------------
+## The true parameters generate ten million consumers in blocks of one
+## million. A conditional logit depends on the data only through the counts
+## of purchases by choice set and product, so only the counts are kept. An
+## inspected set is coded as the sum of 2^(j - 1) over its products j.
+set.seed(2101)
+n_block <- 1e6; n_blocks <- 10; n_sets <- 2^J - 1
+mu_true <- truth$gamma - truth$alpha * prices
+count_block <- function(n, z) {
+  ord  <- matrix((order(rep(1:n, J), runif(n * J)) - 1) %/% n + 1, n, J, byrow = TRUE)
+  u0   <- o0 - log(-log(runif(n)))
+  best <- rep(-Inf, n); bj <- integer(n); set <- integer(n); act <- 1:n
+  for (r in 1:J) {
+    j  <- ord[act, r]; u <- mu_true[j] - log(-log(runif(length(act))))
+    up <- u > best[act]
+    best[act[up]] <- u[up]; bj[act[up]] <- j[up]
+    set[act] <- set[act] + 2^(j - 1)
+    act <- act[pmax(u0[act], best[act]) < z]
+    if (length(act) == 0) break
+  }
+  b <- best > u0
+  matrix(tabulate((set[b] - 1) * J + bj[b], n_sets * J), J, n_sets)
+}
+counts <- matrix(0, J, n_sets)
+for (b in 1:n_blocks) counts <- counts + count_block(n_block, truth$z_star)
+
+## Conditional logit from the counts: member[j, s] says whether product j is
+## in choice set s, n[j, s] counts purchases of j from s. The estimate equates
+## the mean price paid with the mean price that the logit predicts.
+clogit_counts <- function(n, member) {
+  score <- function(a) {
+    w <- member * exp(-a * (prices - mean(prices)))
+    sum(colSums(n) * colSums(w * prices) / colSums(w)) - sum(n * prices)
+  }
+  uniroot(score, c(-0.1, 0.2), tol = 1e-12)$root
+}
+in_set <- outer(1:J, 1:n_sets, function(j, s) (s %/% 2^(j - 1)) %% 2)
+a_naive_pop <- clogit_counts(matrix(rowSums(counts), J, 1), matrix(1, J, 1))
+a_insp_pop  <- clogit_counts(counts, in_set)
+gap <- function(a) 100 * (a / truth$alpha - 1)
+
 cat("== Recovering price sensitivity (true alpha = 0.030) ==\n")
 cat(sprintf("(1) naive full-info clogit alpha = %.4f (SE %.4f)  [attenuated]\n", a_naive, se_naive))
 cat(sprintf("(2) inspected-set clogit  alpha = %.4f (SE %.4f)  [over-corrects]\n", a_insp, se_insp))
@@ -116,6 +170,10 @@ cat(sprintf("(3) structural SMM        alpha = %.4f\n", a_hat))
 cat(sprintf("    structural SMM gamma = %.3f (true 2.90), c = %.3f (true %.3f)\n",
             g_hat, c_hat, truth$c))
 cat(sprintf("    search cost per inspection = c/alpha = $%.2f\n", sc_dollars))
+cat(sprintf("Gap from the truth in this log: naive %+.0f%%, inspected-set %+.0f%%, SMM %+.0f%%\n",
+            gap(a_naive), gap(a_insp), gap(a_hat)))
+cat(sprintf("Population of %.0f million: naive alpha = %.3f (%+.0f%%), inspected-set alpha = %.3f (%+.0f%%)\n",
+            n_block * n_blocks / 1e6, a_naive_pop, gap(a_naive_pop), a_insp_pop, gap(a_insp_pop)))
 cat("SMM search: starting point, end point, objective, Nelder-Mead runs\n")
 print(smm_search, digits = 4)
 cat(sprintf("Data moments : depth %.3f, buy %.3f, price %.2f, p1 %.3f\n",
@@ -128,6 +186,8 @@ saveRDS(list(a_naive = a_naive, se_naive = se_naive,
              a_insp = a_insp, se_insp = se_insp,
              g_hat = g_hat, a_hat = a_hat, c_hat = c_hat, sc_dollars = sc_dollars,
              m_data = m_data, prom_lift = truth$top_buy - truth$bot_buy,
-             smm_search = smm_search),
+             smm_search = smm_search,
+             n_pop = n_block * n_blocks,
+             a_naive_pop = a_naive_pop, a_insp_pop = a_insp_pop),
         file.path(code_dir, "res25_estimate.rds"))
 cat("Saved res25_estimate.rds\n")

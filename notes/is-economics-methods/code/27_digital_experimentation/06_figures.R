@@ -57,8 +57,8 @@ p2 <- ggplot(nc, aes(x = looks, y = fpr)) +
            vjust = -0.6, size = 3, colour = "grey40") +
   geom_line(aes(colour = "Naive fixed-0.05 peeking"), linewidth = 0.8) +
   geom_point(aes(colour = "Naive fixed-0.05 peeking"), size = 2) +
-  geom_hline(aes(yintercept = pk$msprt_typeI, colour = "mSPRT (always-valid)"),
-             linewidth = 0.8) +
+  geom_line(data = pk$msprt_curve, aes(colour = "mSPRT (always-valid)"), linewidth = 0.8) +
+  geom_point(data = pk$msprt_curve, aes(colour = "mSPRT (always-valid)"), size = 2) +
   scale_colour_manual(values = c("Naive fixed-0.05 peeking" = orange,
                                  "mSPRT (always-valid)" = blue)) +
   labs(x = "Number of looks at the data", y = "Type-I error rate (A/A test)",

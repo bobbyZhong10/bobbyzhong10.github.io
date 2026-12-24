@@ -462,7 +462,7 @@ That covers the point-estimation problem of DiD, but the standard-error problem 
 
 $$\hat V^{CR1}_{\hat\beta} = \frac{N_{\text{cl}}}{N_{\text{cl}}-1}\,\frac{N-1}{N-\dim(\beta)}\,(X'X)^{-1}\left(\sum_{c=1}^{N_{\text{cl}}} X_c' \hat u_c \hat u_c' X_c\right)(X'X)^{-1}$$
 
-where $\dim(\beta)$ is the number of regression coefficients. The leading scalar is a finite-sample correction; dropping it gives the uncorrected CR0 sandwich, and with few clusters the difference between the two is not negligible.
+where $\dim(\beta)$ is the number of regression coefficients. The leading scalar is a finite-sample correction; dropping it gives the uncorrected CR0 sandwich, and with few clusters the difference between the two is not negligible. In this scalar, fixest leaves out of $\dim(\beta)$ the fixed effects nested in the clusters, so the SE of 0.0087 in Section 1 counts 37 coefficients (36 month effects and $D_{it}$) and none of the city effects.
 
 At which level should you cluster? At the level of treatment assignment. Kestrel's commission policy is switched on city by city, so the city is the independent unit of the design, and standard errors are clustered by city. Clustering at the seller or city-month level would severely understate the standard errors, because it pretends that shocks in the same city in different months are independent, which the AR(1) noise plainly contradicts.
 
@@ -663,7 +663,7 @@ agg_dynamic <- aggte(cs, type = "dynamic")
 agg_group   <- aggte(cs, type = "group")
 ```
 
-The control group is the not-yet-treated, with doubly robust estimation by default. Standard errors come from the multiplier bootstrap, and fixing the seed before estimation is what makes the results reproduce digit for digit. The simple aggregation gives 0.082 (SE 0.007), with 95% confidence interval [0.068, 0.095], which covers the truth of 0.088. The overall estimate of the group aggregation is 0.078 (SE 0.007), and by cohort:
+The control group is the not-yet-treated, with doubly robust estimation by default. Standard errors come from the multiplier bootstrap. The point estimates reproduce digit for digit. The bootstrap standard errors depend on the seed and on the package versions, so other versions can change the last printed digit even with the seed fixed (the run reported here used did 2.5.1, DRDID 1.3.0, and BMisc 1.4.10). The simple aggregation gives 0.082 (SE 0.007), with 95% confidence interval [0.068, 0.095], which covers the truth of 0.088. The overall estimate of the group aggregation is 0.078 (SE 0.007), and by cohort:
 
 | cohort | CS group ATT (SE) | True value |
 |---|---|---|
@@ -785,10 +785,10 @@ For $e = 12$, simply replace the 6 in l_e6 with 12. The breakdown values come fr
 
 | Target | Point estimate | Conventional 95% CI (analytic SE) | SD interval at $M = 0$ | SD breakdown $M$ | RM breakdown $\bar M$ |
 |---|---|---|---|---|---|
-| $e = 6$ | 0.034 | [0.013, 0.054] | [0.00, 0.07] | about 0.00016 | about 0.2 |
+| $e = 6$ | 0.034 | [0.013, 0.054] | [0.00, 0.07] | about 0.00021 | about 0.2 |
 | $e = 12$ | 0.118 | [0.090, 0.146] | [0.07, 0.19] | about 0.00086 | 0.40 |
 
-The scan step is 0.00001 for SD and 0.005 for RM. The two restrictions should be read together. SD constrains bends. At $M = 0$ it requires linear extrapolation of the pre-treatment slope, and the uncertainty of that extrapolation grows with the horizon. So the interval at $e = 6$ is already much wider than the conventional one, its lower bound nearly touches zero, and an $M$ of only about 0.00016 is enough to bring zero inside. This number looks alarmingly small, but it should be compared with the bends observed before treatment: across the five pre-treatment coefficients plus the zero at $e = -1$, the largest absolute second difference is about 0.008, fifty times as large. In other words, once you concede that post-treatment bends can be as large as pre-treatment ones, neither conclusion survives under SD.
+The scan step is 0.00001 for SD and 0.005 for RM. The SD scan minimizes the length of the interval exactly, because the approximate optimizer of HonestDiD can shift the center of the interval slightly, enough to change whether an interval near the breakdown value contains zero. The two restrictions should be read together. SD constrains bends. At $M = 0$ it requires linear extrapolation of the pre-treatment slope, and the uncertainty of that extrapolation grows with the horizon. So the interval at $e = 6$ is already much wider than the conventional one, its lower bound nearly touches zero, and an $M$ of only about 0.00021 is enough to bring zero inside. This number looks alarmingly small, but it should be compared with the bends observed before treatment: across the five pre-treatment coefficients plus the zero at $e = -1$, the largest absolute second difference is about 0.008, roughly forty times as large. In other words, once you concede that post-treatment bends can be as large as pre-treatment ones, neither conclusion survives under SD.
 
 RM uses a different ruler, with the largest pre-treatment period-by-period change (0.010) as its unit. The effect at $e = 6$ flips when $\bar M$ is about 0.2, and the effect at $e = 12$ only at 0.40; that is, the effect at $e = 12$ can tolerate post-treatment period-by-period changes up to forty percent of the largest pre-treatment change. Both are far below the natural benchmark $\bar M = 1$, "post-treatment is no worse than pre-treatment."
 

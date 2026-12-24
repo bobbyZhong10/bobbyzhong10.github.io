@@ -60,7 +60,7 @@ cat("truth ", round(div_from(DD_true),3),"\n")
 cat("BLP   ", round(div_from(DD_blp),3),"\n")
 cat("logit ", round(div_log,3),"\n")
 
-cat("\n=== own-price elasticities (diag), median product ===\n")
+cat("\n=== own-price elasticities (diag), brand by brand, mean over markets ===\n")
 cat("truth diag:",round(diag(E_true),2),"\n")
 cat("BLP   diag:",round(diag(E_blp),2),"\n")
 cat("logit diag:",round(diag(E_log),2),"\n")

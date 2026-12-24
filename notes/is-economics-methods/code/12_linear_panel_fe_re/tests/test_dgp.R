@@ -112,6 +112,8 @@ stopifnot(ka > 0.6, ka < 0.85, ke > 0.6, ke < 0.85,
           mean(d$alpha_true[d$t == P6$T & d$s_alpha == 0]) < mean(d$alpha_true[d$t == P6$T & d$s_alpha == 1]) - 0.3,
           min(d$y) > 0, min(d$x) > 0)
 stopifnot(abs(tr$P6$large$fe_alpha - P6$beta) < 0.01, tr$P6$large$fe_eps < P6$beta - 0.03)
+# the FE limit under attrition on the shock (numerical integration) agrees with a large sample (seed P6_large)
+stopifnot(fin(tr$P6$fe_eps_plim), abs(tr$P6$large$fe_eps - tr$P6$fe_eps_plim) < 0.01)
 
 ## ---- P7: heteroskedastic, serially correlated errors; RE.1 holds, RE.3 fails ---------------------
 d <- D$P7; P7 <- P$P7
@@ -119,4 +121,4 @@ stopifnot(nrow(d) == P7$N * P7$T, P7$R_mc >= 1000, P7$rho_e > 0, P7$alpha_slope 
           max(abs(d$y - (P7$mu0 + P7$beta * d$x + d$alpha_true + d$eps_true))) < 1e-12)
 xb7 <- tapply(d$x, d$id, mean); a7 <- d$alpha_true[d$t == 1]
 stopifnot(abs(cor(a7, xb7)) < 0.1,                                                       # alpha_i mean-independent of X_i
-          cor(abs(a7), abs(xb7 - P7$x_mean)) > 0.2)                                      # but its spread grows with |Xbar_i - 5|
+          cor(abs(a7), abs(xb7 - P7$x_mean)) > 0.2)                                      # but its spread grows with |Xbar_i - 6|

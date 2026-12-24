@@ -1,8 +1,8 @@
 # ============================================================================
 # 03_cluster.R  --  the "significant" result that isn't: naive i.i.d. SEs on
 # a city-clustered rollout vastly overstate precision. Cluster-robust SEs fix
-# it; with FEW clusters even they over-reject, and the wild cluster bootstrap /
-# randomization inference restore honest size.
+# it; with FEW clusters even they over-reject (size study below). The wild
+# cluster bootstrap is applied to one G = 10 sample.
 # ============================================================================
 
 suppressMessages({ library(sandwich); library(lmtest) })
@@ -20,7 +20,7 @@ se_cr2  <- sqrt(vcovCL(m, cluster = ~city, type = "HC2")["D","D"])
 cat("=== one clustered rollout (G=40 cities, 200 sessions each) ===\n")
 cat(sprintf("tau_hat = %.4f   (truth %.2f)\n", tau_hat, truth$tau))
 cat(sprintf("naive i.i.d. SE = %.4f   t = %5.2f   p = %.4g\n",
-            se_iid, tau_hat/se_iid, 2*pnorm(-abs(tau_hat/se_iid))))
+            se_iid, tau_hat/se_iid, 2*pt(-abs(tau_hat/se_iid), df = m$df.residual)))
 cat(sprintf("HC1 robust   SE = %.4f   t = %5.2f\n", se_hc1, tau_hat/se_hc1))
 cat(sprintf("cluster CR1  SE = %.4f   t = %5.2f   p = %.4g\n",
             se_cr1, tau_hat/se_cr1, 2*pt(-abs(tau_hat/se_cr1), df = truth$G-1)))

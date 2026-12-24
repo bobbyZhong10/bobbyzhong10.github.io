@@ -41,7 +41,7 @@ Phat<-rep(NA,K); for(k in 0:(K-1)){r<-tab[x==k]; Phat[k+1]<-if(nrow(r)) (r$up+0.
 # fill any empty high-staleness bins by last observed (rarely visited)
 for(k in 2:K) if(is.na(Phat[k])) Phat[k]<-Phat[k-1]
 P1<-pmin(pmax(Phat,1e-4),1-1e-4); P0<-1-P1
-psi0<- -log(P0); psi1<- -log(P1)                      # HMSS correction (Euler const dropped)
+psi0<- -log(P0); psi1<- -log(P1)                      # E[eps | i, x] = gamma - log P(i|x) (Hotz-Miller, Section 4.3); gamma dropped
 M<-diag(P0)%*%Tkeep + diag(P1)%*%Tup
 IbM_inv<-solve(diag(K)-beta*M)
 # b(theta) = P0*(u0+psi0)+P1*(u1+psi1); u0=-theta1*x, u1=-RC. Split into theta pieces:

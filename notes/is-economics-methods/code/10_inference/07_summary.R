@@ -21,9 +21,11 @@ L("MAIN: WTP=%.4f  Delta SE=%.4f  boot SE=%.4f  skew=%.2f",
 L("  Delta CI [%.3f,%.3f]  perc CI [%.3f,%.3f]  perc-t CI [%.3f,%.3f]",
   dl$main$ci_delta[1], dl$main$ci_delta[2], dl$main$ci_perc[1], dl$main$ci_perc[2],
   dl$main$ci_pt[1], dl$main$ci_pt[2])
-L("WEAK: b_fee=%.3f (SE %.3f)  WTP=%.3f  Delta SE=%.3f  boot SE=%.3f  skew=%.1f",
+L("WEAK: b_fee=%.3f (SE %.3f)  WTP=%.3f  Delta SE=%.3f  boot SE=%.3f",
   dl$base_w["bf"], dl$base_w["se_bf"], dl$weak$wtp_hat, dl$weak$se_delta,
-  dl$weak$se_boot, dl$weak$skew)
+  dl$weak$se_boot)
+L("  bootstrap median %.3f, 97.5%% quantile %.2f above it, 2.5%% quantile %.2f below it (B=%d)",
+  dl$weak$med, dl$weak$tail_ub, dl$weak$tail_lb, as.integer(dl$weak$B))
 L("  Delta CI [%.2f,%.2f]  perc CI [%.2f,%.2f]  perc-t CI [%.2f,%.2f]",
   dl$weak$ci_delta[1], dl$weak$ci_delta[2], dl$weak$ci_perc[1], dl$weak$ci_perc[2],
   dl$weak$ci_pt[1], dl$weak$ci_pt[2])

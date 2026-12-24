@@ -6,9 +6,10 @@
 # consumer searches sequentially from the top, paying a search cost c
 # to inspect each listing. Inspecting product j reveals its total
 # utility u_ij = gamma - alpha * p_j + eps_ij, where eps ~ Gumbel(0,1),
-# so a conditional logit over the TRUE choice set is correctly
-# specified. Both price and the idiosyncratic match value are learned
-# only on inspection. Each consumer also has an outside option
+# so a conditional logit over all J products would be correctly
+# specified if every product were inspected. Both price and the
+# idiosyncratic match value are learned only on inspection. Each
+# consumer also has an outside option
 # u0_i = o0 + Gumbel(0,1), with o0 = 0.60. The consumer keeps the best
 # option seen so far and stops optimally (Weitzman reservation rule):
 # keep searching while the best open option (outside option included)
@@ -53,13 +54,14 @@ mean_u <- gamma_true - alpha_true * prices    # pre-noise mean utility
 rgum <- function(n) -log(-log(runif(n)))
 
 ## ---- reservation value z : solve c = E[max(u - z, 0)] -----------
-## Expectation over a randomly drawn product's price and match shock.
-Emax <- function(z, nsim = 300000) {
-  pp <- sample(prices, nsim, replace = TRUE)
-  uu <- gamma_true - alpha_true * pp + rgum(nsim)
-  mean(pmax(uu - z, 0))
+## Expectation over a randomly drawn product's price and match shock. It
+## equals the integral of 1 - F(u) from z to infinity, where F averages the
+## Gumbel distribution function over the J equally likely prices.
+Emax <- function(z) {
+  integrate(function(u) sapply(u, function(v) mean(1 - exp(-exp(mean_u - v)))),
+            z, Inf, rel.tol = 1e-10)$value
 }
-z_star <- uniroot(function(z) Emax(z) - c_true, c(-5, 20))$root
+z_star <- uniroot(function(z) Emax(z) - c_true, c(-5, 20), tol = 1e-10)$root
 
 ## ---- simulate search + purchase ---------------------------------
 pos_mat  <- matrix(NA_integer_, N_cons, J_prod)   # product id at each position

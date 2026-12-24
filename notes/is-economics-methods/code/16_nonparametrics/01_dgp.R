@@ -3,10 +3,10 @@
 # ----------------------------------------------------------------------------
 # "Solstice" is a fictional marketplace. For each listing we see a price x and
 # the resulting log-demand y. The true demand curve is NONLINEAR: demand is
-# flat (inelastic) at low and high prices and drops steeply through a middle
-# "sensitive zone", so the local price sensitivity varies enormously with the
-# price. A single linear / constant-elasticity fit reports ONE slope and hides
-# all of this.
+# flat at low and high prices (inelastic only at low prices) and drops steeply
+# through a middle "sensitive zone", so the local price sensitivity varies
+# enormously with the price. A single linear / constant-elasticity fit reports
+# ONE slope and hides all of this.
 #
 #   g(x) = 4 - 0.18 * x - 1.2 * plogis(2 * (x - 5))   (the true E[log-demand|x])
 #

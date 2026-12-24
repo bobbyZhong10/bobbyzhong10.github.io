@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 05_figures.R -- Chapter figures (SVG) for Module 11.
+# 05_figures.R -- Chapter figures (SVG) for chapter 21.
 #   fig_21_eventstudy.svg : naive TWFE ES vs Sun-Abraham vs truth
 #   fig_21_raw_trends.svg : raw mean log GMV by cohort, calendar time
 # ------------------------------------------------------------------

@@ -49,10 +49,10 @@ tab <- data.table(
          r_mod$sa_att$se,
          r_mod$imp$se)
 )
-tab[, `:=`(estimate = round(estimate, 4), se = round(se, 4))]
 tab[, share_of_truth := round(estimate / truth$true_att_simple, 3)]
+tab[, `:=`(estimate = round(estimate, 4), se = round(se, 4))]
 
-cat("== Module 11 summary: estimators vs truth ==\n")
+cat("== Chapter 21 summary: estimators vs truth ==\n")
 print(tab)
 
 cat("\n== Goodman-Bacon weights by comparison type ==\n")
@@ -231,8 +231,10 @@ for (nm in c("e6", "e12")) {
     put(paste0(k, "_lb"), tab$lb[i]); put(paste0(k, "_ub"), tab$ub[i])
   }
   ## breakdown = smallest scanned M (Mbar) whose set contains 0; stored at the scan
-  ## resolution (SD 1e-5, RM 0.005). _grid: first display-grid value containing 0.
-  ## _fine: SD re-scan at 1e-6. _at_breakdown_*: the set at the breakdown (display settings).
+  ## resolution (SD 1e-5, RM 0.005). _grid: first display-grid value whose displayed set (for
+  ## SD the package's) contains 0.
+  ## _fine: the M at which the exact SD lower bound is 0. _at_breakdown_*: the set at the
+  ## breakdown (SD: exact minimisation of the half-length; RM: display settings).
   for (me in c("SD", "RM")) {
     k <- sprintf("honest_%s_%s", nm, tolower(me))
     put(paste0(k, "_breakdown"), r_hon$breakdown[[nm]][[me]])

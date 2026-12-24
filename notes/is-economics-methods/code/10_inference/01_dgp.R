@@ -22,7 +22,7 @@
 #      in a city share a common city shock a_c, so naive i.i.d. SEs treat
 #      correlated sessions as independent and badly OVERSTATE precision.
 #      => cluster-robust "sandwich" SE, the Moulton factor, the few-cluster
-#      failure, wild cluster bootstrap, randomization inference.
+#      failure, wild cluster bootstrap.
 #
 #  (C) Daily time series.  A platform metric with serial correlation; i.i.d.
 #      SEs understate => Newey-West HAC.

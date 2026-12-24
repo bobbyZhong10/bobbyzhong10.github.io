@@ -62,9 +62,9 @@ cat(sprintf("  TRUE weak-design LATE = %.3f  (sample oracle %.3f)\n",
 cat(sprintf("  conventional 95%% CI = [%.3f, %.3f]\n", wk$ci_w[1], wk$ci_w[2]))
 cat(sprintf("  Anderson-Rubin set  = %s\n",
             paste(sprintf("[%.3f, %.3f]", wk$ar_ci[, 1], wk$ar_ci[, 2]), collapse = " U ")))
-cat(sprintf("  MC(1000): median 2SLS = %.3f , mean = %.3f (no finite mean exists)\n",
-            wk$mc_median, wk$mc_mean))
-cat(sprintf("  MC conventional-CI coverage of weak-design LATE = %.3f  (nominal 0.95)\n",
-            wk$mc_cov))
+cat(sprintf("  MC(1000): median 2SLS = %.3f (MC SE %.2f), mean = %.3f (no finite mean exists)\n",
+            wk$mc_median, wk$mc_median_se, wk$mc_mean))
+cat(sprintf("  MC conventional-CI coverage of weak-design LATE = %.3f  (MC SE %.3f; nominal 0.95)\n",
+            wk$mc_cov, wk$mc_cov_se))
 cat(sprintf("  MC median effective F = %.2f\n", wk$mc_medF))
 cat("===================================================================\n")

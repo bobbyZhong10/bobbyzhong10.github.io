@@ -1,4 +1,4 @@
-# Run all Chapter 36 scripts in order (from this directory).
+# Run scripts 01 to 04 of Chapter 36 in order; 00_run_added.R runs 05 to 07 and the tests.
 # Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
 f0 <- gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
 d <- dirname(normalizePath(f0))

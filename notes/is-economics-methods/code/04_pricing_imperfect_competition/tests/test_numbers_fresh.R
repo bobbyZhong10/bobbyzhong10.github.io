@@ -5,5 +5,5 @@
 # ------------------------------------------------------------------
 source("numbers_def.R"); j <- jsonlite::read_json("numbers.json"); n <- collect_numbers04()
 stopifnot(setequal(names(j), names(n)), all(abs(unlist(j[names(n)]) - unlist(n)) < 1e-12))
-# numbers_cited.json is a JSON object (nine Dubé and Misra 2023 numbers, checked against the JPE pages)
+# numbers_cited.json is a JSON object (21 numbers from Dubé and Misra 2023, Leslie 2004 and Porter 1983)
 stopifnot(is.list(jsonlite::read_json("numbers_cited.json")))

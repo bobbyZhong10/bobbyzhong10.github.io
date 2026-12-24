@@ -138,6 +138,25 @@ stopifnot(abs(ug$price - 0.5) < 1e-4, abs(ug$rev - 0.25) < 1e-5, abs(ug$dwl - 0.
 # ties: the price counts every consumer at or above it
 bt <- bundle_opt(c(2, 2, 2, 1)); stopifnot(bt$price == 2, bt$rev == 1.5, bt$dwl == 0.25)
 
+## ---- bundle_uniform: the optimal bundle of J goods with independent U[0, 1] values, exact ----------------
+# J = 1: price 1/2, revenue 1/4, deadweight loss 1/8. J = 2: F(p) = p^2 / 2 below 1, so p^2 = 2/3
+u1 <- bundle_uniform(1); u2 <- bundle_uniform(2)
+stopifnot(abs(u1$price - 1/2) < 1e-12, abs(u1$rev - 1/4) < 1e-12, abs(u1$dwl - 1/8) < 1e-12, abs(u1$share_buy - 1/2) < 1e-12,
+          abs(u2$price - sqrt(2/3)) < 1e-10, abs(u2$share_buy - 2/3) < 1e-10, abs(u2$dwl - sqrt(2/3)^3 / 3) < 1e-10)
+# larger J: the distribution function of the sum by inversion of its characteristic function (sin(t/2) / (t/2))^J;
+# no other price earns more, and the deadweight loss is p F(p) minus the integral of F up to p
+for (J in c(5, 20, 100)) {
+  cdf <- Vectorize(function(x) 0.5 + stats::integrate(function(t)
+    ifelse(t == 0, x - J/2, sin(t * (x - J/2)) / t) * ifelse(t == 0, 1, sin(t/2) / (t/2))^J, 0, 200,
+    subdivisions = 1e5L, rel.tol = 1e-9)$value / pi)
+  ub <- bundle_uniform(J)
+  best <- stats::optimize(function(p) p * (1 - cdf(p)), c(0.2, 0.5) * J, maximum = TRUE, tol = 1e-9)
+  stopifnot(abs(ub$share_buy - (1 - cdf(ub$price))) < 1e-7, abs(ub$rev - best$objective) < 1e-7 * J,
+            abs(ub$price - best$maximum) < 1e-4 * J,
+            abs(ub$dwl - (ub$price * cdf(ub$price) - stats::integrate(cdf, 0, ub$price, rel.tol = 1e-7)$value)) < 1e-6 * J,
+            abs(ub$rev + ub$dwl + ub$cs - J/2) < 1e-12 * J)
+}
+
 ## ---- bbm_segment: the greedy construction of Bergemann, Brooks and Morris (2015) -------------------------
 check_bbm <- function(values, probs) {
   b <- bbm_segment(values, probs); M <- b$segments$mass

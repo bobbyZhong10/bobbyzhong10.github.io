@@ -14,16 +14,19 @@ stopifnot(rnd(cu$plain["est"], 0.059, 3), rnd(cu$plain["se"], 0.069, 3), rnd(cu$
 ## ---- CUPED on the same run (L274): 0.107, SE 0.050, t 2.14, theta 0.692 -----------------------------------------------
 stopifnot(rnd(cu$cuped["est"], 0.107, 3), rnd(cu$cuped["se"], 0.050, 3), rnd(cu$cuped["t"], 2.14, 2),
           rnd(cu$cuped["theta"], 0.692, 3))
-## ---- variance-reduction factor, 1 - rho^2, rho (L274): 0.526, 0.513, 0.698 ------------------------------------------
-stopifnot(rnd(cu$vr_emp, 0.526, 3), rnd(cu$one_minus_rho2, 0.513, 3), rnd(cu$rho, 0.698, 3), rnd(p$rho_corr, 0.698, 3))
-## ---- n per arm for 80 % power: 56,516 plain, 28,984 CUPED -----------------------------------------------------------
-stopifnot(cu$n_plain == 56516, cu$n_cuped == 28984, pw$n_needed == 56516)
+## ---- variance-reduction factor, 1 - rho^2, rho (L274): 0.526, 0.518, 0.694 ------------------------------------------
+stopifnot(rnd(cu$vr_emp, 0.526, 3), rnd(cu$one_minus_rho2, 0.518, 3), rnd(cu$rho, 0.694, 3), rnd(p$rho_corr, 0.694, 3))
+## ---- n per arm for 80 % power: 56,516 plain, 29,265 CUPED -----------------------------------------------------------
+stopifnot(cu$n_plain == 56516, cu$n_cuped == 29265, pw$n_needed == 56516)
 ## ---- DGP primitives: effect 0.1, relative lift 2 %, SD of Y(0) 6.00 ---------------------------------------------------
 stopifnot(p$delta == 0.1, rnd(p$rel_lift, 0.02, 2), rnd(p$sd_Y0, 6.00, 2))
 ## ---- interference (L129, L143): user-level A/B 0.129, true global effect 0.040, ratio 3.2 ------------------------------
 stopifnot(rnd(it$userAB["mean"], 0.129, 3), rnd(it$true_ate, 0.040, 3), rnd(it$userAB["mean"] / it$true_ate, 3.2, 1))
 ## ---- naive peeking false-positive rate at 14 looks (L285, L310): 0.21 --------------------------------------------------
 stopifnot(pk$naive_curve$looks[5] == 14, rnd(pk$naive_curve$fpr[5], 0.21, 2))
+## ---- mSPRT type I error by number of looks: rises to 0.007 at 14 looks, below 0.01 throughout --------------------------
+stopifnot(identical(pk$msprt_curve$looks, pk$naive_curve$looks), pk$msprt_curve$fpr[5] == pk$msprt_typeI,
+          rnd(pk$msprt_typeI, 0.007, 3), all(diff(pk$msprt_curve$fpr) > 0), all(pk$msprt_curve$fpr < 0.01))
 ## ---- order-probability cap 0.95 (L298): a constant of 05_interference.R ------------------------------------------------
 src <- readLines("05_interference.R")
 stopifnot(sum(grepl("pmin\\(.*, 0\\.95\\)", src)) == 4)

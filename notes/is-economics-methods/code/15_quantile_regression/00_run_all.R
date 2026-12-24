@@ -10,7 +10,8 @@
 #   08_summary.R      numbers.json, sessionInfo.txt
 #   tests/run_tests.R test_fns, test_dgp, test_conclusions, test_numbers_fresh
 # Usage: Rscript 00_run_all.R (from any directory). About 1.5 minutes on the author's machine
-# (05 uses up to 8 cores through parallel::mclapply).
+# (05 uses up to 8 cores through parallel::mclapply), plus 04, which takes about 7 minutes of processor
+# time and runs on up to 5 cores.
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------
 local({

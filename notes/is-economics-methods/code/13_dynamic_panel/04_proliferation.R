@@ -8,7 +8,8 @@
 # Where proliferation pulls GMM (controller Ruling 41, which corrects Ruling 15; Roodman 2009): with the
 # standard one-step weight H = D D', GLS on the differenced equation is exactly within-groups, so DIFFERENCE
 # GMM with many instruments is pulled towards FE (0.5494 = FE on this sample, review check D), while SYSTEM GMM
-# is pulled mostly towards OLS in levels (a mix with about 0.13 weight on within-groups, check E). D2 is
+# is pulled towards OLS in levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with
+# fsm = "GI", which is not used, the limit on this sample would put a weight of 0.12 on within-groups). D2 is
 # system GMM, so its non-instrumented counterpart ols_transformed is OLS on the level equation: pooled OLS
 # of Y_it on (1, Y_{i,t-1}, month dummies); FE and OLS in first differences are stored too.
 # One-step because with r > N the two-step weight matrix (the inverse of sum_i Z_i' e_i e_i' Z_i, rank <= N)

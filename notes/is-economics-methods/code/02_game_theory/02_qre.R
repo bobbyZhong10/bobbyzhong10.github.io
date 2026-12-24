@@ -11,8 +11,8 @@
 #   pooled      high-precision block, groups by x only (5 groups of 400 markets): each group mixes markets
 #               playing the S1-favouring and the S2-favouring QRE
 #   by_market   high-precision block, groups by x and history (10 groups): markets in a group play the
-#               same QRE, i.e. the selection rule is known; the market-by-market inversion with each market's
-#               own observed opponent frequency, pooled only over markets that play the same equilibrium
+#               same QRE, i.e. the selection rule is known; the inversion uses the group frequencies of both
+#               platforms
 # Ruling P23: Part I uses no standard-error formulas. The displayed draw (osprey_G1.rds) gives plain OLS point
 # estimates (`draw`); the statements about the estimator come from simulation: 1,000 fresh draws of block G1
 # (seed G1_mc = 2102: same markets and equilibria, new histories and decisions), the three inversions on each,

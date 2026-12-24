@@ -77,21 +77,36 @@ truth_M1 <- list(log_ratio = log(P1$k) + P1$delta, ratio = P1$k * exp(P1$delta),
                  share_sell0 = share_sell0, share_sell1 = P1$k * share_sell0, ext_effect = (P1$k - 1) * share_sell0,
                  mean_y0_usd = mean_y0, mean_y1_usd = P1$k * exp(P1$delta) * mean_y0)
 
-## Population check and the log(1 + a y) estimands: one million merchants with both
-## potential outcomes. a is the unit multiplier: y_a = a * y_usd (a = 0.001: thousands
+## The log(1 + a y) estimands. a is the unit multiplier: y_a = a * y_usd (a = 0.001: thousands
 ## of USD, a = 1: USD, a = 100: cents). The population ATE on log(1 + a y) is what the
-## OLS coefficient of log(1 + a y) on D estimates, and it moves with a.
+## OLS coefficient of log(1 + a y) on D estimates, and it moves with a. Given a sale, log y(d)
+## in category c is normal with mean log(median0[c]) + delta d and variance
+## s_log^2 = 1.1^2 + 0.25^2 (eps and tenure integrated out); a merchant without a sale
+## contributes log(1 + 0) = 0. Hence, with Z ~ N(0, 1),
+##   E[log(1 + a y(d))] = sum_c pi[c] p0[c] k^d E[log(1 + a median0[c] exp(delta d + s_log Z))],
+## one integral per category, computed by numerical integration. The integral takes sales before
+## they are rounded to whole cents.
+s_log <- sqrt(P1$sigma^2 + P1$beta_tenure^2)
+mean_log1p <- function(a, d) {
+  e_sellers <- vapply(P1$median0, function(m)
+    integrate(function(z) log1p(a * m * exp(P1$delta * d + s_log * z)) * dnorm(z), -10, 10, rel.tol = 1e-10)$value, numeric(1))
+  sum(P1$pi * P1$p0 * P1$k^d * e_sellers)
+}
+ate_log1p <- function(a) mean_log1p(a, 1) - mean_log1p(a, 0)
+a_grid <- 10^seq(-3, 4, by = 0.25)
+ate_a <- vapply(a_grid, ate_log1p, numeric(1))
+
+## Population check: one million merchants with both potential outcomes. The averages of
+## log(1 + a y) in this sample agree with the integrals; the asinh ATEs are averages of this sample.
 set.seed(seed$M1_pop)
 pop <- gen_M1(P1, n = 1e6)
 y0p <- pop$y0_cents_true / 100
 y1p <- pop$y1_cents_true / 100
-a_grid <- 10^seq(-3, 4, by = 0.25)
-ate_a <- vapply(a_grid, function(a) mean(log1p(a * y1p)) - mean(log1p(a * y0p)), numeric(1))
+ate_sim <- vapply(a_grid, function(a) mean(log1p(a * y1p)) - mean(log1p(a * y0p)), numeric(1))
+stopifnot(max(abs(ate_sim - ate_a)) < 0.01)
 truth_M1$pop <- list(n = nrow(pop), log_ratio = log(mean(y1p) / mean(y0p)), mean_y0_usd = mean(y0p), mean_y1_usd = mean(y1p),
                      share_sell0 = mean(y0p > 0), share_sell1 = mean(y1p > 0),
-                     ate_log1p_kusd = mean(log1p(y1p / 1000)) - mean(log1p(y0p / 1000)),
-                     ate_log1p_usd = mean(log1p(y1p)) - mean(log1p(y0p)),
-                     ate_log1p_cents = mean(log1p(100 * y1p)) - mean(log1p(100 * y0p)),
+                     ate_log1p_kusd = ate_log1p(0.001), ate_log1p_usd = ate_log1p(1), ate_log1p_cents = ate_log1p(100),
                      ate_asinh_usd = mean(asinh(y1p)) - mean(asinh(y0p)),
                      ate_asinh_cents = mean(asinh(100 * y1p)) - mean(asinh(100 * y0p)),
                      sweep = data.frame(a = a_grid, ate_log1p = ate_a))

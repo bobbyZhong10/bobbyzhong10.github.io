@@ -160,8 +160,9 @@ rm(big)
 ## promotion adds 500 USD of GMV this month and 0.5/(1 - 0.6) = 1,250 USD in the long run; long-run mean GMV
 ## (3 + 0.5 * 7.2)/0.4 = 16,500 USD. X_it is sequentially exogenous: E[eps_it | Y_{i,t-1}, ..., X_it, ..., alpha_i] = 0,
 ## but X_{i,t+1} depends on eps_it, so FE is inconsistent; difference GMM with Y_{i,t-2}, ... and X_{i,t-1}, ...
-## as instruments is consistent. Large-sample FE limits (N = 1e5, seed D3_large) with the feedback and with
-## the same draws and feedback = 0 (the FE bias that the lagged dependent variable alone produces).
+## as instruments is consistent. Exact FE limits (N -> infinity, fe_plim_D3: the population second moments of the
+## design) with the feedback and with feedback = 0 (the FE bias that the lagged dependent variable alone produces),
+## and a large-sample check of both (N = 1e5, seed D3_large, the same draws with and without feedback).
 P_D3 <- list(N = 4000, T = 8, rho = 0.6, beta = 0.5, a_mean = 3, a_sd = 1, x_mean = 6, x_alpha = 0.4, feedback = -0.6,
              eps_x_sd = 0.5, sigma_e = 1, burn = 50)
 set.seed(seed$D3)
@@ -169,6 +170,9 @@ dD3 <- gen_D3(P_D3)
 truth_D3 <- list(beta = P_D3$beta, rho = P_D3$rho, long_run = P_D3$beta / (1 - P_D3$rho),
                  mean_x = P_D3$x_mean + P_D3$x_alpha * P_D3$a_mean,
                  mean_y = (P_D3$a_mean + P_D3$beta * (P_D3$x_mean + P_D3$x_alpha * P_D3$a_mean)) / (1 - P_D3$rho))
+lim_fb <- fe_plim_D3(P_D3); lim_0 <- fe_plim_D3(P_D3, feedback = 0)
+truth_D3$fe_rho_plim <- lim_fb[["rho"]]; truth_D3$fe_beta_plim <- lim_fb[["beta"]]
+truth_D3$fe_rho_nofeedback_plim <- lim_0[["rho"]]; truth_D3$fe_beta_nofeedback_plim <- lim_0[["beta"]]
 fe_large <- function(fb) {
   set.seed(seed$D3_large)
   b <- gen_D3(modifyList(P_D3, list(N = 1e5, feedback = fb)))
@@ -235,6 +239,8 @@ cat(sprintf("D1: exact Nickell limit %.4f (first factor %.4f, order 1/T %.4f), p
 cat(sprintf("D2: pooled limit %.4f (large %.4f), FE limit %.4f (large %.4f), OLS-diff limit %.4f; r = %d / %d for N = %d\n",
             tr$D2$pooled_plim, tr$D2$large$pooled, tr$D2$fe_plim, tr$D2$large$fe, tr$D2$ols_diff_plim,
             tr$D2$r_full, tr$D2$r_collapsed, P_D2$N))
+cat(sprintf("D3: exact FE limits rho %.4f beta %.4f (no feedback: %.4f %.4f)\n", tr$D3$fe_rho_plim, tr$D3$fe_beta_plim,
+            tr$D3$fe_rho_nofeedback_plim, tr$D3$fe_beta_nofeedback_plim))
 cat(sprintf("D3: large-sample FE rho %.4f beta %.4f (no feedback: %.4f %.4f); truth rho %.2f beta %.2f\n",
             tr$D3$large$fe_rho, tr$D3$large$fe_beta, tr$D3$large$fe_rho_nofeedback, tr$D3$large$fe_beta_nofeedback,
             tr$D3$rho, tr$D3$beta))

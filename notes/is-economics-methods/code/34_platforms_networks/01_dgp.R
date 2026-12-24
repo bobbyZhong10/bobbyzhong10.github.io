@@ -91,27 +91,32 @@ est <- dt[month >= 2]
 stay_rate <- est[, mean(choiceA == lagA)]              # share who repeat
 switch_rate <- 1 - stay_rate
 
-## ---- decomposition of persistence via counterfactual re-sim -----
-## Re-simulate two counterfactual worlds holding the SAME shocks
-## structure but shutting down one channel at a time, to quantify
-## how much observed inertia is TRUE state dependence vs heterogeneity.
-sim_stay <- function(delta_c, sigma_c, seed) {
-  set.seed(seed)
-  th <- rnorm(N_merch, 0, sigma_c)
-  cA <- matrix(NA_integer_, N_merch, T_months)
-  u0 <- th + rlogis(N_merch, 0, 1) + beta_true * dfee[1]
-  cA[, 1] <- as.integer(u0 > 0)
+## ---- decomposition of persistence: exact stay rates --------------
+## Expected stay rate in four worlds with the same model and the same
+## fee path, with neither, one or both channels on. Given theta the
+## choices are a two-state Markov chain, so the stay probability
+## follows from a recursion over months; integrate() then averages it
+## over theta ~ N(0, sigma_c^2). Nothing is simulated here.
+stay_given <- function(th, delta_c) {
+  pA <- plogis(th + beta_true * dfee[1])                  # P(A) in month 1
+  s  <- 0
   for (t in 2:T_months) {
-    Lp <- 2L * cA[, t - 1] - 1L
-    us <- th + beta_true * dfee[t] + delta_c * Lp + rlogis(N_merch, 0, 1)
-    cA[, t] <- as.integer(us > 0)
+    AA <- plogis(th + beta_true * dfee[t] + delta_c)      # P(A | A last month)
+    BA <- plogis(th + beta_true * dfee[t] - delta_c)      # P(A | B last month)
+    s  <- s + pA * AA + (1 - pA) * (1 - BA)               # P(repeat) in month t
+    pA <- pA * AA + (1 - pA) * BA
   }
-  mean(cA[, 2:T_months] == cA[, 1:(T_months - 1)])
+  s / (T_months - 1)
 }
-stay_full      <- sim_stay(delta_true, sigma_theta, 20)   # both channels
-stay_no_sd     <- sim_stay(0,          sigma_theta, 20)   # heterogeneity only
-stay_no_hetero <- sim_stay(delta_true, 0,           20)   # state dependence only
-stay_neither   <- sim_stay(0,          0,           20)   # neither (pure fee/noise)
+stay_exact <- function(delta_c, sigma_c) {
+  if (sigma_c == 0) return(stay_given(0, delta_c))
+  integrate(function(z) stay_given(sigma_c * z, delta_c) * dnorm(z),
+            -Inf, Inf, rel.tol = 1e-10)$value
+}
+stay_full      <- stay_exact(delta_true, sigma_theta)     # both channels
+stay_no_sd     <- stay_exact(0,          sigma_theta)     # heterogeneity only
+stay_no_hetero <- stay_exact(delta_true, 0)               # state dependence only
+stay_neither   <- stay_exact(0,          0)               # neither (pure fee/noise)
 
 cat("== Cadence switching-panel DGP ==\n")
 cat(sprintf("Merchants: %d, months: %d (1 = initial condition)\n", N_merch, T_months))
@@ -122,7 +127,7 @@ cat(sprintf("Implied structural switching cost = delta/|beta| = $%.2f / month\n"
 cat(sprintf("Overall share on A (months 2-10): %.3f\n", est[, mean(choiceA)]))
 cat(sprintf("Raw stay rate (choice == last choice): %.3f  (switch %.3f)\n",
             stay_rate, switch_rate))
-cat("Persistence decomposition (stay rate under counterfactual worlds):\n")
+cat("Persistence decomposition (exact stay rate under counterfactual worlds):\n")
 cat(sprintf("  both channels on            : %.3f\n", stay_full))
 cat(sprintf("  heterogeneity only (delta=0): %.3f\n", stay_no_sd))
 cat(sprintf("  state dep only (sigma=0)    : %.3f\n", stay_no_hetero))
@@ -134,7 +139,7 @@ saveRDS(dt, file.path(out_dir, "cadence_panel.rds"))
 fwrite(dt, file.path(out_dir, "cadence_panel.csv"))
 saveRDS(list(beta = beta_true, delta = delta_true, sigma_theta = sigma_theta,
              sc_dollars = sc_dollars_true, dfee = dfee,
-             stay_rate = stay_rate,
+             stay_rate = stay_rate, share_A = est[, mean(choiceA)],
              stay_full = stay_full, stay_no_sd = stay_no_sd,
              stay_no_hetero = stay_no_hetero, stay_neither = stay_neither),
         file.path(out_dir, "truth24.rds"))

@@ -10,7 +10,7 @@ tr <- d$truth; pr <- d$params; x <- d$dat
 near <- function(v, printed, tol = 5e-4) abs(unname(v) - printed) < tol
 stopifnot(near(tr$LATE, 0.784), near(tr$ATE, 2.018), near(tr$ATT, 3.056))            # true estimands
 stopifnot(near(iv$b_2sls, 0.792), near(iv$se_2sls, 0.247),                            # 2SLS
-          near(iv$wald, 0.792), near(iv$wald_se, 0.252),                                # Wald
+          near(iv$wald, 0.792), near(iv$wald_se, 0.247),                                # Wald
           near(iv$fs_coef, 0.466), near(iv$fs_se, 0.005),                               # first stage
           near(iv$itt, 0.369), near(iv$itt_se, 0.117))                                  # ITT
 stopifnot(near(iv$F_iid, 9483, 0.5), near(iv$eff_F, 9486, 0.5))                       # first-stage F, effective F

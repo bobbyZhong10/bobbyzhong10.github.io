@@ -3,7 +3,7 @@
 #
 # The Weibull PH model with x = (1, fee_usd, referred) is misspecified: the truth is a mixture of
 # deal-seekers and regulars with log-logistic tenure. The QMLE theta_hat converges to the pseudo-true
-# value theta_* (truth06$C2: the Weibull MLE on 2,000,000 draws; quadrature check in 01_dgp.R), and
+# value theta_* (truth06$C2: the minimiser of the population objective, by quadrature in 01_dgp.R), and
 # sqrt(n)(theta_hat - theta_*) -> N(0, A_0^-1 B_0 A_0^-1) with A_0 != B_0 (Wooldridge 2010 section 13.11,
 # sandwich estimate eq. 13.71; White 1982). The quantity of interest is the pseudo-true shape kappa_*
 # (truth06$C2$pseudo): a single Weibull summarises two segments by a hazard that falls with tenure.
@@ -52,7 +52,7 @@ V_s <- Ai %*% ih$B %*% Ai / n
 se3 <- function(i, scale = 1) scale * sqrt(c(model = V_h[i, i], opg = V_o[i, i], sandwich = V_s[i, i]))
 sk <- se3(4, kap)
 sb <- se3(2)
-# seed C2 6102 (fixed before results, ruling 25): this interval misses kappa_* (kappa_hat 2.14 sandwich SEs below);
+# seed C2 6102 (fixed before results, ruling 25): this interval misses kappa_* (kappa_hat 2.15 sandwich SEs below);
 # Ruling 29 tests the Monte Carlo below instead (mean of kappa_hat within 0.003 of kappa_*, sandwich coverage >= 0.93)
 qmle <- list(est = kap, se = sk[["sandwich"]], ci = ci95(kap, sk[["sandwich"]]), ci_model = ci95(kap, sk[["model"]]),
              ci_opg = ci95(kap, sk[["opg"]]), par = p, log_kappa = p[4],

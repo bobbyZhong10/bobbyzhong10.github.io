@@ -50,7 +50,8 @@
 #   - the result depends on the search seeds, so the search is repeated with three
 #     further seed triples (seed sensitivity, $seed_runs); the main run (seeds below,
 #     fixed first) stays the headline;
-#   - the search stops at the generation limit and is not guaranteed to have converged;
+#   - all four searches stopped because the loss had not improved for wait.generations = 5
+#     generations (none reached the limit of 25); this does not guarantee a global optimum;
 #   - individual weight-matrix entries are not stable across seeds; only their ratios
 #     matter, and two entries of the main run (size, eff) equal the package's numerical
 #     floor 1.49e-8 (the ridge), not estimates.

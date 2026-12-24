@@ -5,7 +5,8 @@
 # controller's ruling 15 as corrected by ruling 41: the card's "pulled towards FE" is not what plm's system
 # GMM does. With the standard one-step weight H = D D', GLS on the differenced equation equals within-groups
 # exactly, so DIFFERENCE GMM with many instruments is pulled towards FE; SYSTEM GMM (block D2) is pulled
-# mostly towards OLS in levels (a mix with about 0.13 weight on within-groups), so D2's non-instrumented
+# towards OLS in levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with fsm = "GI",
+# which is not used, the limit on the D2 sample would put a weight of 0.12 on within-groups), so D2's non-instrumented
 # counterpart ols_transformed is OLS on the level equation. The second block adds the claims the text makes
 # beyond the card (and, in the D2 part, why J_p_full > 0.99 is no evidence: J = N when r >= N).
 # ------------------------------------------------------------------
@@ -61,7 +62,7 @@ stopifnot(e$D2$n_inst_full > e$D2$N, e$D2$n_inst_collapsed < e$D2$N,
 # J = N exactly when r >= N. The one-step weight matrix is the (generalised) inverse of sum_i g_i g_i', g_i the
 # r-vector of unit i's moments Z_i' e_i; it has rank at most N, so J = 1_N' P 1_N, with P the projection on the
 # span of the N moment vectors, and P is the identity as soon as the r x N matrix [g_1 ... g_N] has rank N
-# (r >= N). So J = N whatever the data: the card line J_p_full > 0.99 is P(chi2_df > N) with df = r - 1 > N,
+# (r >= N). So J = N whatever the data: the card line J_p_full > 0.99 is P(chi2_df > N) with df = r - k = 134 - 16 = 118 > N,
 # a statement about the instrument count and not about the validity of the moments (chapter 9's many-moment
 # problem). The power evidence is the misspecified twin below.
 stopifnot(abs(e$D2$J_full - e$D2$N) < 1e-6)

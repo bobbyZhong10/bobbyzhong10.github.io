@@ -6,7 +6,8 @@
 #   wald             two-step efficient GMM (first step 2SLS), conventional SE: est -/+ qnorm(0.975) SE
 #   wald_windmeijer  the same estimate with the Windmeijer (2005) SE
 #   wald_2sls        2SLS with the robust sandwich SE
-#   wald_cue         CUE with the conventional SE (over the replications in which CUE converged; mc$n_cue_converged)
+#   wald_cue         CUE with the conventional SE; the minimum of its criterion is found by a global search
+#                    (cue_global; mc$n_cue_converged counts the replications in which the search succeeded)
 #   s_set            the Stock and Wright (2000) set {theta : S_n(theta) <= chi^2_{4, 0.95}}; it contains theta_0
 #                    exactly when S_n(theta_0) <= chi^2_{4, 0.95}, so its Monte Carlo coverage is computed from
 #                    S_n(theta_0) itself (no grid). The set is unbounded when the first-stage S statistic
@@ -47,16 +48,14 @@ fit_weak <- function(dl) {
   W1 <- solve(crossprod(dl$Zs) / n)
   f2 <- gmm_fit(g_conc, 0, dl, "two_step", W1 = W1)
   wv <- windmeijer_vcov(g_conc, f2$theta1, f2$theta, dl, W1)
-  # CUE under weak identification: its criterion can keep falling as |theta| grows (towards the first-stage S
-  # statistic); such a run (optim not converged, or an error) is recorded as not converged and left out of
-  # the CUE coverage only
-  fc <- tryCatch(gmm_fit(g_conc, f2$theta1, dl, "cue", W1 = W1), error = function(e) NULL)
-  cue_ok <- !is.null(fc) && fc$converged
+  # CUE under weak identification: the criterion can be nearly flat with its minimum far from the two-step estimate,
+  # where a local optimiser can miss it, so cue_global searches the whole line for theta
+  fc <- cue_global(g_conc, dl)
   c(est_two_step = f2$theta, se_two_step = sqrt(f2$vcov[1, 1]), se_windmeijer = sqrt(wv[1, 1]),
     est_2sls = f2$theta1, se_2sls = sqrt(attr(wv, "V1")[1, 1]),
-    est_cue = if (cue_ok) fc$theta else NA_real_, se_cue = if (cue_ok) sqrt(fc$vcov[1, 1]) else NA_real_,
+    est_cue = fc$theta, se_cue = sqrt(fc$vcov[1, 1]),
     S0 = s_stat(g_conc, th0, dl), S_inf = s_inf(dl), F = first_stage_F(dl), J = f2$J,
-    converged = as.numeric(f2$converged), cue_converged = as.numeric(cue_ok))
+    converged = as.numeric(f2$converged), cue_converged = as.numeric(fc$converged))
 }
 
 ## ---- the sample -------------------------------------------------------------------------------
@@ -92,17 +91,17 @@ sim <- t(vapply(seq_len(P3$R_mc), function(i) fit_weak(iv_data(gen_G3(P3))), num
 mc_seconds <- proc.time()[["elapsed"]] - t0
 ok <- sim[, "converged"] == 1
 s <- sim[ok, , drop = FALSE]
-cov_w <- function(est, se) mean(abs(s[, est] - th0) <= z * s[, se], na.rm = TRUE)
+cov_w <- function(est, se) mean(abs(s[, est] - th0) <= z * s[, se])
 cover <- list(wald = cov_w("est_two_step", "se_two_step"), wald_windmeijer = cov_w("est_two_step", "se_windmeijer"),
               wald_2sls = cov_w("est_2sls", "se_2sls"), wald_cue = cov_w("est_cue", "se_cue"),
               s_set = mean(s[, "S0"] <= crit))
 mc <- list(R = nrow(sim), n_converged = sum(ok), n_cue_converged = sum(s[, "cue_converged"] == 1),
            share_unbounded = mean(s[, "S_inf"] <= crit),
            median_F = median(s[, "F"]), mean_F = mean(s[, "F"]), share_F_below_10 = mean(s[, "F"] < 10),
-           median_two_step = median(s[, "est_two_step"]), median_2sls = median(s[, "est_2sls"]), median_cue = median(s[, "est_cue"], na.rm = TRUE),
+           median_two_step = median(s[, "est_two_step"]), median_2sls = median(s[, "est_2sls"]), median_cue = median(s[, "est_cue"]),
            mean_se_two_step = mean(s[, "se_two_step"]), iqr_two_step = unname(diff(quantile(s[, "est_two_step"], c(0.25, 0.75)))),
            reject_S_at_truth = mean(s[, "S0"] > crit), reject_J = mean(s[, "J"] > qchisq(0.95, K - 1)))
-stopifnot(mc$n_converged == mc$R)
+stopifnot(mc$n_converged == mc$R, mc$n_cue_converged == mc$R)
 
 res <- list(sample = sample, cover = cover, mc = mc)
 saveRDS(res, "res_weak.rds")                         # run time is printed, not saved (byte-reproducible .rds)

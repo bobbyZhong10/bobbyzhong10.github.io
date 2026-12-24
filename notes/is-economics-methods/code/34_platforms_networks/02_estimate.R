@@ -12,10 +12,17 @@
 #         initial choice initA as an auxiliary regressor for theta_i:
 #         choiceA ~ dfee + Lprev + initA + (1|merchant)
 #         -> recovers delta.
+# (2) and (3) integrate over the random intercept by adaptive
+# Gauss-Hermite quadrature with 25 nodes (nAGQ = 25): with 9 binary
+# choices per merchant the Laplace approximation (nAGQ = 1) is too
+# coarse. Their standard errors come from the full Hessian, which also
+# counts the uncertainty of the random-intercept sd; those of (1) are
+# clustered by merchant.
 # Reported switching cost in dollars = delta_hat / |beta_hat|.
 # ------------------------------------------------------------------
 library(data.table)
 library(lme4)
+library(sandwich)
 
 code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
 dt    <- readRDS(file.path(code_dir, "cadence_panel.rds"))
@@ -27,23 +34,21 @@ sc <- function(delta, beta) delta / abs(beta)
 ## ---- (1) naive pooled logit -------------------------------------
 m_naive <- glm(choiceA ~ dfee + Lprev, family = binomial, data = est)
 b_naive <- coef(m_naive)
-se_naive <- sqrt(diag(vcov(m_naive)))
+se_naive <- sqrt(diag(vcovCL(m_naive, cluster = ~merchant,
+                             type = "HC0", cadjust = FALSE)))
 
 ## ---- (2) RE logit, no initial-conditions correction -------------
+ctrl <- glmerControl(optimizer = "bobyqa", calc.derivs = TRUE)  # keep the Hessian
 m_re <- glmer(choiceA ~ dfee + Lprev + (1 | merchant),
-              family = binomial, data = est,
-              control = glmerControl(optimizer = "bobyqa"),
-              nAGQ = 1)
+              family = binomial, data = est, nAGQ = 25, control = ctrl)
 b_re  <- fixef(m_re)
-se_re <- sqrt(diag(as.matrix(vcov(m_re))))
+se_re <- sqrt(diag(as.matrix(vcov(m_re, use.hessian = TRUE))))
 
 ## ---- (3) Wooldridge CRE logit (initial choice as aux regressor) -
 m_cre <- glmer(choiceA ~ dfee + Lprev + initA + (1 | merchant),
-               family = binomial, data = est,
-               control = glmerControl(optimizer = "bobyqa"),
-               nAGQ = 1)
+               family = binomial, data = est, nAGQ = 25, control = ctrl)
 b_cre  <- fixef(m_cre)
-se_cre <- sqrt(diag(as.matrix(vcov(m_cre))))
+se_cre <- sqrt(diag(as.matrix(vcov(m_cre, use.hessian = TRUE))))
 
 ## ---- collect ----------------------------------------------------
 tab <- data.table(

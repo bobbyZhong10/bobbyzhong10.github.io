@@ -230,7 +230,7 @@ explain where these two pitfalls come from, and how to use a small batch
 of human-verified gold-standard annotations to recover the truth of 2.0
 and bring the standard error to an honest level. Section 6 will show
 that a proper correction pulls the coefficient from 0.998 back to about
-2.07, while the standard error changes from the naive 0.023 to 0.125, a
+2.07, while the standard error changes from the naive 0.023 to 0.108, a
 figure that also accounts for the uncertainty of the correction step
 itself.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The economic model and
@@ -298,24 +298,27 @@ by an index,</p>
 <p><span class="math display">\Delta = \frac{\bar{p} - p^N}{p^M -
 p^N}</span></p>
 <p>where <span class="math inline">\bar{p}</span> is the average price
-after convergence, <span class="math inline">\Delta = 0</span>
+at the end of learning, <span class="math inline">\Delta = 0</span>
 corresponds to competition, and <span class="math inline">\Delta =
 1</span> corresponds to full monopoly collusion. This index can be
 defined on prices as above, or on profits (replacing <span
 class="math inline">\bar{p}, p^N, p^M</span> with the corresponding
-profits); Calvano and coauthors use the profit version, while the
-simulation in Section 6 of this chapter uses the price version, and the
-two are of comparable magnitude but not exactly equal in value. Calvano
-and coauthors find that under the duopoly benchmark, the profit-based
-collusion index captures roughly 70% to 90% of the way from competition
-to monopoly. The mechanism supporting this result is a reward-punishment
-strategy the algorithms learn on their own: once one side cuts price and
-deviates, the other enters a limited-duration price-war punishment
-phase, then gradually returns to high prices. This is a version,
-self-emerging from reinforcement learning, of the trigger strategy in
-the repeated-game folk theorem, reached with no communication at all,
-purely through each side’s own trial-and-error learning. Section 6 will
-reproduce this phenomenon with a simplified simulation.</p>
+profits); Calvano and coauthors use the profit version, while Section 6
+of this chapter reports both. Joint profit is flat in price near the
+monopoly price, so a price somewhat below the monopoly price loses
+little profit, and in the simulation of Section 6 the profit version is
+the higher one. Calvano and coauthors find that under the duopoly
+benchmark, the profit-based collusion index captures roughly 70% to 90%
+of the way from competition to monopoly. The mechanism supporting this
+result is a reward-punishment strategy the algorithms learn on their
+own: once one side cuts price and deviates, the other enters a
+limited-duration price-war punishment phase, then gradually returns to
+high prices. This is a version, self-emerging from reinforcement
+learning, of the trigger strategy in the repeated-game folk theorem,
+reached with no communication at all, purely through each side’s own
+trial-and-error learning. Section 6 will reproduce the supra-competitive
+prices with a simplified simulation and does not test the response to a
+deviation.</p>
 <p>The policy puzzle raised by algorithmic collusion is profound.
 Antitrust law (the first section of the US Sherman Act, Article 101 in
 the EU) usually requires an “agreement” or “concerted practice,” whereas
@@ -364,10 +367,10 @@ whereas asynchronous updating leaves the values of untried prices out of
 date for long stretches; this is the logic of the model, not a finding
 of any particular simulation. Section 6.2 runs this comparison in the
 same environment with the same set of seeds: in all six pairs of
-sessions the collusion index is lower under synchronous updating, the
-mean falls from 0.642 to 0.184, and the mean of the paired differences
-is <span class="math inline">-0.458</span> (Monte Carlo standard error
-0.053); but the six synchronous sessions still have <span
+sessions the price-based collusion index is lower under synchronous
+updating, the mean falls from 0.642 to 0.184, and the mean of the paired
+differences is <span class="math inline">-0.458</span> (Monte Carlo
+standard error 0.053); but the six synchronous sessions still have <span
 class="math inline">\Delta</span> between 0.140 and 0.259, above the
 value at the higher of the two symmetric equilibria of the one-shot game
 on the price grid (0.020). The synchronous algorithm also knows, every
@@ -1069,16 +1072,16 @@ generated regressor in the sense of Pagan (1984). The conventional
 standard error of the second-step regression pretends that the
 first-step estimate is exact, leaves out its sampling error, and is
 therefore generally invalid.</p>
-<p>In this case the corrected estimator’s standard error is 0.125, more
-than five times the naive 0.023. The increase has two sources: dividing
-by <span class="math inline">\hat\lambda</span> (0.482) roughly doubles
-the standard error, and the rest comes from the sampling error of <span
-class="math inline">\hat\lambda</span>, which is estimated from only 400
-labels; this second piece is exactly what the conventional second-step
-standard error leaves out. So 0.125 and 0.023 are standard errors of two
-different estimators, and it is wrong to say that the naive standard
-error is five times too small. Correct inference must add the
-uncertainty of the first step back in. Section 4 gives the specific
+<p>In this case the corrected estimator’s standard error is 0.108,
+nearly five times the naive 0.023. The increase has two sources:
+dividing by <span class="math inline">\hat\lambda</span> (0.482) roughly
+doubles the standard error, and the rest comes from the sampling error
+of <span class="math inline">\hat\lambda</span>, which is estimated from
+only 400 labels; this second piece is exactly what the conventional
+second-step standard error leaves out. So 0.108 and 0.023 are standard
+errors of two different estimators, and it is wrong to say that the
+naive standard error is five times too small. Correct inference must add
+the uncertainty of the first step back in. Section 4 gives the specific
 method, and Section 4.4 of Chapter 10 gives the general correction for
 two-step standard errors.</p>
 <h3 id="why-prediction-error-does-not-vanish-as-the-sample-grows">3.3
@@ -1230,18 +1233,20 @@ class="math inline">\hat\lambda = 0.482</span> (truth 0.500), and the
 corrected coefficient is about 2.068 (computed from the unrounded
 value), almost exactly the truth of 2.0. The standard error requires a
 bootstrap that also captures the uncertainty of the generating step; it
-comes to 0.125, honestly wider than the naive 0.023. But it is also
+comes to 0.108, honestly wider than the naive 0.023. But it is also
 wider than the gold-only 0.080: <span
 class="math inline">\hat\lambda</span> is estimated from only 400
 labels, its error passes through the division into the coefficient, and
-the ratio estimator does not use the <span class="math inline">y</span>
-in the gold sample. So in this design the reliability correction is not
-more precise than the gold sample alone; its usefulness lies in settings
-where the gold sample verifies <span class="math inline">x^\ast</span>
-but contains no <span class="math inline">y</span>. This correction is
-equivalent to first calibrating the machine measure back to the truth
-with the gold sample and then running the regression, a procedure known
-as regression calibration; the two routes give the same number.</p>
+the ratio estimator does not use the pairing of <span
+class="math inline">y</span> with <span
+class="math inline">x^\ast</span> in the gold sample. So in this design
+the reliability correction is not more precise than the gold sample
+alone; its usefulness lies in settings where the gold sample verifies
+<span class="math inline">x^\ast</span> but contains no <span
+class="math inline">y</span>. This correction is equivalent to first
+calibrating the machine measure back to the truth with the gold sample
+and then running the regression, a procedure known as regression
+calibration; the two routes give the same number.</p>
 <h3 id="simex-and-modern-prediction-powered-methods">4.4 SIMEX and
 modern prediction-powered methods</h3>
 <p>The reliability correction requires the error to be classical and
@@ -1306,13 +1311,13 @@ collusion</h3>
 <p>The algorithmic-collusion thread has two forms of “estimation.” One
 is simulation, as in Section 2.1, directly dropping Q-learning
 algorithms into a specified game and running it, observing the prices
-and collusion index they converge to; this is Calvano and coauthors’
-approach and what Section 6 will reproduce. It answers “given such
-algorithms and such a market, will collusion emerge on its own,” and is
-a computational experiment rather than an estimation on real data. The
-other is field identification, as in Assad and coauthors, estimating the
-causal effect of adopting algorithmic pricing in real market data, where
-the difficulty is that the timing of adoption is unobservable and
+and collusion index they reach; this is Calvano and coauthors’ approach
+and what Section 6 will reproduce. It answers “given such algorithms and
+such a market, will collusion emerge on its own,” and is a computational
+experiment rather than an estimation on real data. The other is field
+identification, as in Assad and coauthors, estimating the causal effect
+of adopting algorithmic pricing in real market data, where the
+difficulty is that the timing of adoption is unobservable and
 endogenous; their response is to use structural breaks in pricing
 behavior to identify adopters, then use headquarters-level adoption as
 an instrument to handle the endogeneity. The two forms answer different
@@ -1437,7 +1442,7 @@ error must be classical</td>
 <tr>
 <td>Result in this case</td>
 <td>0.998 (SE 0.023)</td>
-<td>2.068 (SE 0.125)</td>
+<td>2.068 (SE 0.108)</td>
 <td>same class of idea, see text</td>
 </tr>
 </tbody>
@@ -1637,10 +1642,10 @@ works” verdict.</p>
 <p>Now we run three of these threads (machine-generated variables,
 algorithmic collusion, and AI adoption) in full, each on its own
 simulated data set. The following code uses R 4.6.1 and fixes the random
-seeds to ensure reproducibility (Section 6.1 uses set.seed(22); the
-sessions of Section 6.2 use seeds 1 to 6; Section 6.3 uses
-set.seed(2604)), and every number cited in the text comes from the
-actual run output of this code.</p>
+seeds to ensure reproducibility (Section 6.1 uses set.seed(22), and
+set.seed(2201) for its bootstrap; the sessions of Section 6.2 use seeds
+1 to 6; Section 6.3 uses set.seed(2604)), and every number cited in the
+text comes from the actual run output of this code.</p>
 <h3 id="generated-regressor-from-0.998-to-2.07">6.1 Generated regressor:
 from 0.998 to 2.07</h3>
 <p>The design parameters are as follows: 4000 products, the true model
@@ -1670,8 +1675,11 @@ inverting:</p>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>b_eiv <span class="ot">&lt;-</span> <span class="fu">coef</span>(m_naive)[<span class="st">&quot;x_hat&quot;</span>] <span class="sc">/</span> reliab_hat                 <span class="co"># 2.068</span></span></code></pre></div>
 <p>The gold sample gives <span class="math inline">\hat\lambda =
 0.482</span> (truth 0.500), and the corrected coefficient is 2.068,
-almost exactly on the truth. The standard error uses a bootstrap to fold
-in the uncertainty of the generating step, giving 0.125.</p>
+almost exactly on the truth. The standard error comes from a bootstrap
+with 200,000 draws, each of which resamples the products together with
+their label status and recomputes both the naive slope and <span
+class="math inline">\hat\lambda</span>; the bootstrap folds in the
+uncertainty of the generating step and gives 0.108.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 237.60' role="img" aria-label="The three estimates of the sentiment effect \beta against the truth (dashed line, 2.0). Naive OLS takes the LLM measure as the truth, so the coefficient attenuates to about half, with an extremely narrow standard error; the gold-sample-only estimate is unbiased, with a wider interval than the naive one; the reliability correction is almost exactly on the truth and has the widest interval, because it also accounts for the estimation error in \hat\lambda." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -1723,9 +1731,9 @@ in the uncertainty of the generating step, giving 0.125.</p>
 <polyline points='436.87,110.81 436.87,100.78 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <polyline points='436.87,105.79 363.80,105.79 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <polyline points='363.80,110.81 363.80,100.78 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='476.66,173.50 476.66,163.47 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='476.66,168.49 362.92,168.49 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='362.92,173.50 362.92,163.47 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='469.05,173.50 469.05,163.47 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='469.05,168.49 370.53,168.49 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='370.53,173.50 370.53,163.47 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='170.65' cy='43.10' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='400.33' cy='105.79' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='419.79' cy='168.49' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
@@ -1785,13 +1793,14 @@ runs for one million periods:</p>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                  lr <span class="sc">*</span> (r1 <span class="sc">+</span> delta <span class="sc">*</span> <span class="fu">max</span>(Q1[a1, a2, ]))   <span class="co"># Q-learning update</span></span></code></pre></div>
 <p>To rule out a single stroke of luck, six sessions are run
 independently (with different random seeds). The result: the average
-prices after convergence in the six sessions are 1.775, 1.791, 1.764,
-1.657, 1.764, and 1.829, all clearly above the competitive price 1.473.
-The price-based collusion index <span class="math inline">\Delta =
-(\bar{p} - p^N)/(p^M - p^N)</span> is 0.668, 0.703, 0.645, 0.407, 0.643,
-and 0.787 across the six sessions, with a mean of 0.642, meaning it
-captures on average about 64% of the way from competition to monopoly,
-and all six sessions are supra-competitive.</p>
+prices over the last 50,000 periods (the last 5%) of the six sessions
+are 1.775, 1.791, 1.764, 1.657, 1.764, and 1.829, all clearly above the
+competitive price 1.473. The price-based collusion index <span
+class="math inline">\Delta = (\bar{p} - p^N)/(p^M - p^N)</span> is
+0.668, 0.703, 0.645, 0.407, 0.643, and 0.787 across the six sessions,
+with a mean of 0.642, meaning it captures on average about 64% of the
+way from competition to monopoly, and all six sessions are
+supra-competitive.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 302.40' role="img" aria-label="The average price of two Q-learning algorithms evolving over the learning period (blue line, a moving average), with the green dashed line below being the Bertrand-Nash competitive price and the orange dashed line above being the monopoly price. The average price starts near the mean of the price grid, where random exploration puts it, and first drifts down; as exploration fades, the price rises with several setbacks and ends near 1.775, about two thirds of the way from the competitive price to the monopoly price, with no communication or collusion instruction throughout." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -1874,43 +1883,46 @@ no communication or collusion instruction throughout.</figcaption>
 start the algorithms mostly explore at random, so the average price is
 close to the mean of the price grid, and it drifts down slowly while
 exploration is still frequent. As exploration decays further, the price
-rises with several setbacks and settles near 1.775, between the
-competitive price and the monopoly price. The two algorithms reach this
-supra-competitive price purely by each side’s own profit-seeking
-trial-and-error learning, with no one told to “collude.”</p>
+rises with several setbacks and is near 1.775 at the end of the learning
+period, between the competitive price and the monopoly price. The two
+algorithms reach this supra-competitive price purely by each side’s own
+profit-seeking trial-and-error learning, with no one told to
+“collude.”</p>
 <p>The limits of this exercise must be stated honestly. This simulation
 is a simplified version of Calvano and coauthors’ setup, with fewer
 price grid points and a learning period fixed at one million periods,
-whereas the original runs until the strategies converge. The price-based
-collusion index it yields (mean 0.64) is measured on a different basis
-from the profit-based 0.7 to 0.9 of the original, so the gap does not
-show that the simplified version is more conservative (see Section 2.1);
-the two agree in direction and magnitude. The collusion index varies
-quite a bit across sessions, from 0.41 to 0.79, and this itself is a
-real feature: the convergence point of reinforcement learning is random,
-and you cannot expect it to land in the same place every time. The
-correct reading treats this simulation as a demonstration of the
-mechanism rather than a precise quantitative prediction.</p>
+whereas the original runs until the strategies converge, so the average
+prices above describe the end of the learning period. A comparison with
+the original must use its profit-based index: computed on the average
+profit of the two firms over the same 50,000 periods, the index of the
+six sessions has a mean of 0.80, within the 0.7 to 0.9 of the original;
+the price-based index is lower (mean 0.64) for the reason given in
+Section 2.1. The price-based index varies quite a bit across sessions,
+from 0.41 to 0.79, and this itself is a real feature: the outcome of
+reinforcement learning is random, and you cannot expect it to land in
+the same place every time. The correct reading treats this simulation as
+a demonstration that independent learners can reach prices above the
+competitive level, rather than as a precise quantitative prediction.</p>
 <p>Finally, we run the synchronous-updating comparison of Section 2.1:
 each period, given the rival’s actual price, the Q-values of all 11 of a
 firm’s own prices are updated together; demand, the grid, the definition
 of the state, the learning rate, the decay of the exploration rate, the
 discount factor, the learning period, and the seeds are all unchanged,
 and the random draws for exploration are also the same, so these are six
-paired comparisons, not twelve independent sessions. The collusion
-indices of the six synchronous sessions are 0.259, 0.140, 0.259, 0.140,
-0.140, and 0.167; in every pair the synchronous index is lower than the
-asynchronous one, and the six are also more concentrated than the
-asynchronous spread from 0.41 to 0.79. In the last 5% of periods,
-sessions 1 to 5 stay 99% of the time at the same pair of symmetric
-prices (1.590 or 1.536, one or two grid points above the higher one-shot
-equilibrium price on the grid, 1.482), and session 6 alternates between
-two pairs of prices. The average price of each of the six sessions is
-still above the competitive level; these are only six pairs of sessions
-under one parameterization, which do not show that synchronous updating
-eliminates collusion and cannot be extended to other demand, grids,
-discount factors, or learning periods. The code below reads these
-numbers from the stored results:</p>
+paired comparisons, not twelve independent sessions. The price-based
+collusion indices of the six synchronous sessions are 0.259, 0.140,
+0.259, 0.140, 0.140, and 0.167; in every pair the synchronous index is
+lower than the asynchronous one, and the six are also more concentrated
+than the asynchronous spread from 0.41 to 0.79. In the last 5% of
+periods, sessions 1 to 5 stay 99% of the time at the same pair of
+symmetric prices (1.590 or 1.536, one or two grid points above the
+higher one-shot equilibrium price on the grid, 1.482), and session 6
+alternates between two pairs of prices. The average price of each of the
+six sessions is still above the competitive level; these are only six
+pairs of sessions under one parameterization, which do not show that
+synchronous updating eliminates collusion and cannot be extended to
+other demand, grids, discount factors, or learning periods. The code
+below reads these numbers from the stored results:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res34_sync.rds&quot;</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(s<span class="sc">$</span>sync<span class="sc">$</span>delta, <span class="dv">3</span>)                     <span class="co"># 0.259 0.140 0.259 0.140 0.140 0.167</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">sync =</span> <span class="fu">mean</span>(s<span class="sc">$</span>sync<span class="sc">$</span>delta), <span class="at">async =</span> <span class="fu">mean</span>(s<span class="sc">$</span>async_rerun<span class="sc">$</span>delta)), <span class="dv">3</span>)   <span class="co"># 0.184 0.642</span></span></code></pre></div>
@@ -2234,11 +2246,11 @@ result as a stable “AI effect.”</p>
 <p>The reconciliation of this section can be summarized as follows: in
 the generated-regressor walkthrough, naive OLS attenuates the truth 2.0
 to 0.998, and the reliability correction pulls it back to 2.068; in the
-algorithmic-collusion walkthrough, two non-communicating Q-learners all
-converge to supra-competitive prices across six sessions, with a
-price-based collusion index averaging 0.64; in the adoption walkthrough,
-workflow training raises the AI effect from <span
-class="math inline">0.073</span> to <span
+algorithmic-collusion walkthrough, two non-communicating Q-learners end
+the learning period at supra-competitive prices in all six sessions,
+with a collusion index averaging 0.64 on prices and 0.80 on profits; in
+the adoption walkthrough, workflow training raises the AI effect from
+<span class="math inline">0.073</span> to <span
 class="math inline">0.237</span>, with an interaction of <span
 class="math inline">0.164</span>.</p>
 <h2 id="failure-modes-and-robustness">7 Failure modes and
@@ -2280,19 +2292,19 @@ analysis. Before building the model, first make clear which variable is
 machine-generated and which side of the equation it is on, an
 indispensable step.</p>
 <p>The conclusions of the algorithmic-collusion simulation must be
-extrapolated with caution. The simulation in Section 6.2 proves
-collusion can arise on its own, but it depends on a specific algorithm,
-a specific game, and an extremely long learning period. Real-world
-pricing algorithms are not necessarily tabular Q-learning, the market
-does not necessarily give enough time for trial and error, and demand
-and cost shocks are far richer than in the simulation. Reading
-“algorithms collude in the simulation” directly as “algorithms are
-colluding in real markets” does not hold, and the latter needs field
-evidence like Assad and coauthors’. Conversely, dismissing the
-simulation result as entirely unrealistic is also wrong; the mechanism
-it reveals (agreement-free collusion sustained by reward and punishment)
-is a real theoretical possibility that regulators should take
-seriously.</p>
+extrapolated with caution. The simulation in Section 6.2 shows that
+supra-competitive prices can arise on their own, but it depends on a
+specific algorithm, a specific game, and an extremely long learning
+period. Real-world pricing algorithms are not necessarily tabular
+Q-learning, the market does not necessarily give enough time for trial
+and error, and demand and cost shocks are far richer than in the
+simulation. Reading “algorithms collude in the simulation” directly as
+“algorithms are colluding in real markets” does not hold, and the latter
+needs field evidence like Assad and coauthors’. Conversely, dismissing
+the simulation result as entirely unrealistic is also wrong; the
+mechanism Calvano and coauthors find in their simulations
+(agreement-free collusion sustained by reward and punishment) is a real
+theoretical possibility that regulators should take seriously.</p>
 <p>The legal definition of collusion remains unsettled. Whether
 algorithms reaching a collusive outcome with no meeting of the minds
 constitutes an “agreement” under antitrust law is currently undecided.

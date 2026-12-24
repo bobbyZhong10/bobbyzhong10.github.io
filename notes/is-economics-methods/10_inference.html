@@ -178,7 +178,7 @@ estimated treatment effect is <span class="math inline">\hat\tau =
 default: the SE is 0.0231, so the <span class="math inline">t</span>
 value comes out to <span class="math inline">0.318 / 0.0231 =
 13.76</span>, with a <span class="math inline">p</span> value of <span
-class="math inline">4 \times 10^{-43}</span>. That number says that if
+class="math inline">1.3 \times 10^{-42}</span>. That number says that if
 the policy truly had no effect, the chance of seeing a <span
 class="math inline">\hat\tau</span> this large would be unimaginably
 small. She was ready to write the ironclad conclusion into her
@@ -743,17 +743,22 @@ second brings in the time correlation up to lag <span
 class="math inline">L</span>, where <span
 class="math inline">\omega_\ell</span> is the triangular weight given by
 the Bartlett kernel, letting the covariance contribution decay linearly
-to zero with lag distance. The bandwidth <span
-class="math inline">L</span> must be chosen: too small misses long-range
-correlation, too large brings in too much noisy covariance. This is the
-same idea as clustering in two incarnations, with within-cluster
-correlation replaced by time correlation, and the “cluster” replaced by
-“a window of time.” Section 6 will show that on a series with AR(1)
-errors, Newey-West raises the standard error from the iid 0.0484 to
-0.0613 and lifts the confidence interval’s coverage from 84.9% to 92.0%,
-the right direction, but also honestly exposing the old complaint that
-HAC often does not fix things all the way in finite samples and still
-slightly undercovers.</p>
+to zero with lag distance. The Newey-West standard errors in this
+chapter also multiply the variance built from this filling by <span
+class="math inline">T/(T-k)</span>, where <span
+class="math inline">k</span> is the number of regressors including the
+intercept (the option <code>adjust = TRUE</code> in Section 6.5), a
+small-sample factor of the same kind as the one in CR1 (Section 3.4).
+The bandwidth <span class="math inline">L</span> must be chosen: too
+small misses long-range correlation, too large brings in too much noisy
+covariance. This is the same idea as clustering in two incarnations,
+with within-cluster correlation replaced by time correlation, and the
+“cluster” replaced by “a window of time.” Section 6 will show that on a
+series with AR(1) errors, Newey-West raises the standard error from the
+iid 0.0484 to 0.0613 and lifts the confidence interval’s coverage from
+84.9% to 92.0%, the right direction, but also honestly exposing the old
+complaint that HAC often does not fix things all the way in finite
+samples and still slightly undercovers.</p>
 <p>The key points of this section can be summarized as follows: a
 standard error is an estimate of the width of the sampling distribution,
 and whether it is honest is checked by coverage; a nonlinear function of
@@ -1189,10 +1194,11 @@ data with replacement and recomputes the ratio each time.</p>
 class="math inline">\beta_{fee}</span> is estimated precisely, and the
 two routes agree strongly: the point estimate WTP is 0.207 (true value
 0.20), the Delta standard error is 0.0105, and the bootstrap standard
-error is 0.0106, nearly equal. The three intervals also nearly coincide:
-Delta’s <span class="math inline">[0.186, 0.227]</span>, percentile’s
-<span class="math inline">[0.188, 0.229]</span>, and percentile-t’s
-<span class="math inline">[0.188, 0.228]</span>. When the denominator is
+error, from 4,000 resamples, is 0.0106, nearly equal. The three
+intervals also nearly coincide: Delta’s <span
+class="math inline">[0.186, 0.227]</span>, percentile’s <span
+class="math inline">[0.188, 0.229]</span>, and percentile-t’s <span
+class="math inline">[0.188, 0.228]</span>. When the denominator is
 strong, the Delta method is fast and accurate, and there is no need to
 bring in the bootstrap.</p>
 <p>The weak-denominator variant compresses the variation in the delivery
@@ -1202,16 +1208,20 @@ error 0.105, close to insignificant), the ratio’s denominator hovers
 near zero, and the two routes immediately part ways. The point estimate
 is 0.322 and the Delta standard error is 0.138, giving a symmetric
 interval <span class="math inline">[0.05, 0.59]</span>. But the
-bootstrap distribution is severely right-skewed (skewness as high as
-8.0), because in a few resamples <span
-class="math inline">\beta_{fee}</span> grazes zero and the ratio flies
-off to the sky: the percentile interval is <span
-class="math inline">[0.17, 1.51]</span>, a long right tail, and the
-percentile-t interval is <span class="math inline">[0.24, 0.82]</span>,
-which actually excludes the true value 0.20. Delta’s symmetric interval
-erases this right tail entirely, a misleading pretense of honesty.</p>
+bootstrap distribution is severely right-skewed (its 97.5% quantile lies
+about 1.15 above the median, its 2.5% quantile only 0.15 below), because
+in a few resamples <span class="math inline">\beta_{fee}</span> grazes
+zero and the ratio flies off to the sky: the percentile interval is
+<span class="math inline">[0.165, 1.5]</span>, a long right tail, and
+the percentile-t interval is <span class="math inline">[0.24,
+0.82]</span>, which actually excludes the true value 0.20. Delta’s
+symmetric interval erases this right tail entirely, a misleading
+pretense of honesty. The weak-denominator bootstrap uses 4,000,000
+resamples, because few draws fall near the upper end of the percentile
+interval: with only 4,000 resamples, the Monte Carlo standard error of
+that end would be about 0.1.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 756.00 309.60' role="img" aria-label="Left: when the delivery fee varies enough (strong denominator), the bootstrap sampling distribution of the WTP ratio (gray bars) and the Delta method’s normal approximation (navy curve) almost coincide, the two routes agreeing. Right: when the delivery fee barely varies (weak denominator), the bootstrap distribution is severely right-skewed, dragging a long tail, while Delta’s symmetric normal cannot cover that tail at all, and of the two only the bootstrap distribution shows the skew. The red dashed line is the true value 0.20." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 756.00 309.60' role="img" aria-label="Left: when the delivery fee varies enough (strong denominator), the bootstrap sampling distribution of the WTP ratio (gray bars) and the Delta method’s normal approximation (navy curve) almost coincide, the two routes agreeing. Right: when the delivery fee barely varies (weak denominator), the bootstrap distribution is severely right-skewed, dragging a long tail, while Delta’s symmetric normal cannot cover that tail at all, and of the two only the bootstrap distribution shows the skew. Each panel uses 4,000 bootstrap draws (on the right, the first 4,000 of the 4,000,000); the right panel omits the 3.8% of them that fall outside [-0.3, 1.4]. The red dashed line is the true value 0.20." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1444,8 +1454,11 @@ curve) almost coincide, the two routes agreeing. Right: when the
 delivery fee barely varies (weak denominator), the bootstrap
 distribution is severely right-skewed, dragging a long tail, while
 Delta’s symmetric normal cannot cover that tail at all, and of the two
-only the bootstrap distribution shows the skew. The red dashed line is
-the true value 0.20.</figcaption>
+only the bootstrap distribution shows the skew. Each panel uses 4,000
+bootstrap draws (on the right, the first 4,000 of the 4,000,000); the
+right panel omits the 3.8% of them that fall outside <span
+class="math inline">[-0.3, 1.4]</span>. The red dashed line is the true
+value 0.20.</figcaption>
 </figure>
 <h3 id="clustering-how-a-t-value-of-13.76-shrinks">6.3 Clustering: How a
 t Value of 13.76 Shrinks</h3>
@@ -1472,8 +1485,12 @@ class="math inline">t</span> value, all in this one step of the standard
 error.</p>
 <p>The real health check is to look at the false-positive rate.
 Repeatedly generate placebo data with <span class="math inline">\tau =
-0</span> and test the correct null “the effect is zero” at the 5%
-level:</p>
+0</span> (1,000 samples for each <span class="math inline">G</span>) and
+test the correct null “the effect is zero” at the 5% level. With 1,000
+samples, a rejection rate <span class="math inline">p</span> has a Monte
+Carlo standard error of <span
+class="math inline">\sqrt{p(1-p)/1000}</span>, about 0.01 for the four
+cluster entries:</p>
 <div class="table-scroll">
 <table>
 <thead>
@@ -1752,7 +1769,8 @@ errors.</p>
 is 0.0484 (<span class="math inline">t = 3.91</span>), and the
 Newey-West standard error is 0.0613 (<span class="math inline">t =
 3.08</span>, with lag <span class="math inline">L = 5</span>), an
-inflation of 1.27-fold. Looking at coverage under repeated sampling is
+inflation of 1.27-fold. Looking at coverage under repeated sampling
+(2,000 simulated series, Monte Carlo standard error below 0.01) is
 clearer: for a nominal 95% interval, iid actually covers only 84.9% and
 Newey-West lifts it to 92.0%. The direction is right, serial correlation
 does make iid undercover and HAC pulls it back some; but 92.0% is still
@@ -1812,8 +1830,9 @@ LR test is immune, because it looks only at the likelihood value.</p>
 </tr>
 <tr>
 <td>WTP (weak denominator)</td>
-<td>Delta SE / bootstrap skewness</td>
-<td>0.138 / 8.0</td>
+<td>Delta SE / distance from the bootstrap median to the 97.5% and 2.5%
+quantiles</td>
+<td>0.138 / 1.15 and 0.15</td>
 <td>Delta’s symmetric interval erases the right tail</td>
 </tr>
 <tr>

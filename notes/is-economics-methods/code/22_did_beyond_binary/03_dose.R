@@ -13,7 +13,7 @@
 # Data: tessera_B.rds (500 cities, t = 1, 2; `dose` constant within city, `d` =
 # dose * post the dose received) and tessera_B_had.rds. Truth: truth20.rds$B.
 #
-# ---- Return-object mappings (packages inspected 2026-10-20: contdid 0.1.1,
+# ---- Return-object mappings (packages inspected: contdid 0.1.3 with ptetools 1.1.0,
 # ---- DIDHAD 2.0.0, DIDmultiplegtSTAT 1.0.0, TwoWayFEWeights 2.1.0, fixest 0.14.2)
 #
 # cont_did() returns an object of class "dose_obj" (a list):
@@ -31,25 +31,27 @@
 # The `level` and `slope` calls return the same point estimates; each is read
 # for its own target (ATT from `level`, ACRT from `slope`).
 #
-# Three facts about contdid 0.1.1 that matter for the chapter (all checked here):
+# Three facts about contdid 0.1.3 that matter for the chapter (all checked here):
 #  (a) The fitted curve is a global B-spline (degree 3, no knots = a cubic
 #      polynomial in the dose) of the treated cities' outcome change on the
 #      dose, minus the untreated cities' mean change. ATT(d|d) is identified
 #      under parallel trends alone; ACRT(d|d) (the causal response) additionally
 #      needs strong parallel trends.
-#  (b) The grid basis is built with boundary knots = range(dvals), whereas the
-#      fit uses range(treated doses). If dvals does not span the treated doses
-#      exactly, att.d and acrt.d are evaluated on a different basis and are
-#      WRONG (the default dvals, the 10th to 99th percentiles, gives a curve up
-#      to 1.16 below the cubic fit). The overall ATT and ACRT are unaffected.
-#      We therefore pass dvals that start at the smallest and end at the
-#      largest treated dose, and check the curve against an lm() replication.
+#  (b) The fit and the evaluation grid use the same basis (boundary knots =
+#      range of the treated doses), so dvals only chooses the doses at which the
+#      curves are reported. The default dvals are the 10th to 99th percentiles of
+#      the treated doses; we pass dvals from the smallest to the largest treated
+#      dose to report the whole curve. An lm() replication reproduces the curves
+#      on both grids. In version 0.1.1 the grid basis used range(dvals), and a
+#      grid that did not span the treated doses gave wrong curves; the check on
+#      the default grid stops the script under that version.
 #  (c) The standard errors come from a multiplier bootstrap, so they depend on
-#      the seed (+/- 8% at 999 draws); we use 9999 draws and a fixed seed. The
-#      pointwise se of the curves agree with a city bootstrap of the
-#      replication; the overall ACRT se does not: the package's is smaller by
-#      about n / n_treated = 1.35 (see $cont$check), so $cont$acrt_overall_boot
-#      carries the city-bootstrap interval, which the chapter should quote.
+#      the seed; we use 9999 draws and a fixed seed. They agree with a city
+#      bootstrap of the replication (see $cont$check), for the curves, the
+#      overall ATT and the overall ACRT. $cont$acrt_overall_boot carries the
+#      city-bootstrap interval of the overall ACRT, which the chapter quotes. In
+#      version 0.1.1 the se of the overall ACRT was too small by the share of
+#      treated units, n_treated / n = 0.74.
 # The "ACRT" curve of contdid is the derivative of the ATT(d|d) fit, i.e.
 # d ATT(d|d)/dd = ACRT(d|d) + selection bias; the causal ACRT(d|d) is NOT
 # identified by parallel trends alone (truth20$B$acrt_overall vs acrt_overall_pt_pop).
@@ -127,11 +129,11 @@ n_all <- uniqueN(B$unit); n_treated <- length(d_pos)
 dv <- sort(unique(c(min(d_pos), seq(0.25, 2.95, by = 0.05), max(d_pos))))   # spans the treated doses exactly
 stopifnot(min(dv) == min(d_pos), max(dv) == max(d_pos))
 df_B <- as.data.frame(B)
-run_cont <- function(target, degree = 3, num_knots = 0, biters = BITERS_CONT) {
+run_cont <- function(target, degree = 3, num_knots = 0, biters = BITERS_CONT, grid = dv) {
   set.seed(SEED_CONT)
   with_log(cont_did(yname = "y", dname = "dose", gname = "g", tname = "t", idname = "unit", data = df_B,
                     target_parameter = target, aggregation = "dose", treatment_type = "continuous",
-                    dvals = dv, degree = degree, num_knots = num_knots,
+                    dvals = grid, degree = degree, num_knots = num_knots,
                     control_group = "nevertreated", biters = biters, cband = FALSE))
 }
 rc_lev <- timer("cont_did level", run_cont("level"))
@@ -174,6 +176,10 @@ e0 <- rep_est(wide); K <- length(dv)
 rep_err <- c(att_o = abs(e0[[1]] - rc_lev$overall_att), acrt_o = abs(e0[[2]] - rc_lev$overall_acrt),
              att_d = max(abs(e0[3:(2 + K)] - rc_lev$att.d)), acrt_d = max(abs(e0[(3 + K):(2 + 2 * K)] - rc_lev$acrt.d)))
 stopifnot(all(rep_err < 1e-9))
+rc_def <- run_cont("level", biters = 199L, grid = NULL)                   # default grid (point estimates only)
+e_def  <- rep_est(wide, grid = rc_def$dose); K_def <- length(rc_def$dose)
+default_grid_max_gap <- max(abs(e_def[3:(2 + K_def)] - rc_def$att.d), abs(e_def[(3 + K_def):(2 + 2 * K_def)] - rc_def$acrt.d))
+stopifnot("the curves depend on dvals: contdid 0.1.3 or later is needed" = default_grid_max_gap < 1e-9)
 set.seed(SEED_BOOT)
 bt <- timer("city bootstrap of the lm replication", t(replicate(B_CITY, rep_est(wide[sample(.N, replace = TRUE)]))))
 se_b <- apply(bt, 2, sd)
@@ -199,7 +205,7 @@ cont <- list(curve = curve, acrt_curve = acrt_curve, overall = overall, acrt_ove
              acrt_overall_boot = acrt_overall_boot, overall_boot = overall_boot,
              fit = list(att = fit_att, acrt_vs_slope = fit_acrt_slope, acrt_vs_true_acrt = fit_acrt_true),
              robust = robust,
-             check = list(replication_error = rep_err, se_ratio_curve_att = se_ratio_curve_att,
+             check = list(replication_error = rep_err, default_grid_max_gap = default_grid_max_gap, se_ratio_curve_att = se_ratio_curve_att,
                           se_ratio_curve_acrt = se_ratio_curve_acrt,
                           se_ratio_overall_acrt = se_b[[2]] / rc_slp$overall_acrt_se,
                           se_ratio_overall_att = se_b[[1]] / rc_lev$overall_att_se,
@@ -276,7 +282,8 @@ stat <- list(aoss = pick("AOSS"), waoss = pick("WAOSS"),
                          t = dv_[["t stat."]], p = dv_[["pval."]], se_column_as_printed = dv_[["SE"]]))
 
 res_dose <- list(cont = cont, binary = binary, twfe = twfe, had = had, stat = stat,
-                 versions = c(contdid = as.character(packageVersion("contdid")), DIDHAD = as.character(packageVersion("DIDHAD")),
+                 versions = c(contdid = as.character(packageVersion("contdid")), ptetools = as.character(packageVersion("ptetools")),
+                              DIDHAD = as.character(packageVersion("DIDHAD")),
                               DIDmultiplegtSTAT = as.character(packageVersion("DIDmultiplegtSTAT")),
                               TwoWayFEWeights = as.character(packageVersion("TwoWayFEWeights")), fixest = as.character(packageVersion("fixest"))),
                  warnings = warn_log, messages = msg_log)
@@ -291,12 +298,14 @@ cat("contdid overall ATT   ", ci_s(overall), "  covers:", overall$lo <= tr$B$att
 cat("contdid overall ATT (city bootstrap of replication) ", ci_s(overall_boot), "\n")
 cat("contdid overall 'ACRT'", ci_s(acrt_overall), "\n")
 cat("contdid overall 'ACRT' (city bootstrap)             ", ci_s(acrt_overall_boot), "\n")
-cat(sprintf("  ATT(d|d) curve vs truth: rmse %.3f, mean signed err %.3f, max abs err %.3f, pointwise coverage %.2f\n",
+cat(sprintf("  ATT(d|d) curve vs truth: rmse %.3f, mean signed err %.3f, max abs err %.3f, share of doses covered %.2f\n",
             fit_att$rmse, fit_att$mean_signed_err, fit_att$max_abs_err, fit_att$share_covered))
-cat(sprintf("  'ACRT' curve vs slope of ATT(d|d): rmse %.3f (coverage %.2f); vs causal ACRT(d|d): rmse %.3f (coverage %.2f)\n",
+cat(sprintf("  'ACRT' curve vs slope of ATT(d|d): rmse %.3f (share of doses covered %.2f); vs causal ACRT(d|d): rmse %.3f (share %.2f)\n",
             fit_acrt_slope$rmse, fit_acrt_slope$share_covered, fit_acrt_true$rmse, fit_acrt_true$share_covered))
 cat(sprintf("  se check: city bootstrap / package: overall ATT %.2f, overall ACRT %.2f, curve ATT %.2f, curve ACRT %.2f (n/n1 = %.2f)\n",
             cont$check$se_ratio_overall_att, cont$check$se_ratio_overall_acrt, se_ratio_curve_att, se_ratio_curve_acrt, n_all / n_treated))
+cat(sprintf("  default grid: %d doses from %.3f to %.3f; largest gap to the lm replication %.1e\n",
+            K_def, min(rc_def$dose), max(rc_def$dose), default_grid_max_gap))
 cat("robustness to the spline specification:\n"); print(robust, digits = 4, row.names = FALSE)
 cat("binarised DiD (dose > 0)", ci_s(binary), "\n")
 cat(sprintf("TWFE on dose           %s ; noise-free TWFE %.3f ; p %.3g\n", ci_s(tw_est), twfe$oracle_est, tw_est$p))

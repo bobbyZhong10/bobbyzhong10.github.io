@@ -4,8 +4,8 @@
 # with chapter_kit.R's write_numbers_json(..., file = "numbers_added.json"); tests/test_numbers_added_fresh.R
 # checks the file against it. The chapter has no numbers.json; its old files are not touched.
 #
-# Reads, in `dir`: res34_hand.rds (05_hand_examples.R), res34_sync.rds (06_algo_sync.R) and the old block's
-# res26_collusion.rds (02_algo_collusion.R; read only).
+# Reads, in `dir`: res34_hand.rds (05_hand_examples.R), res34_sync.rds (06_algo_sync.R) and the results of the
+# old scripts, res26_genreg.rds (01_generated_regressor.R) and res26_collusion.rds (02_algo_collusion.R; read only).
 #
 # Name scheme
 #   h34_ro_*      section 2.3 card, real option of adoption; money in USD million. Parameters I, V0, r (interest
@@ -30,12 +30,18 @@
 #                 q34_diff_delta_<mean|min|max>, q34_diff_delta_mean_mcse, q34_n_sync_below_async,
 #                 q34_sync_n_supra (Delta > 0.1, the old script's criterion), q34_sync_n_below_nash (Delta < 0),
 #                 q34_bound (the assertion's bound, half the old mean Delta). MCSE = sd / sqrt(6).
+#                 Collusion index on profits (average profit of the two firms, last 5% of steps): q34_pi_nash,
+#                 q34_pi_mon (profit per firm at the two benchmark prices), q34_async_profit_delta_k (session k),
+#                 q34_async_profit_delta_<mean|min|max>.
 #                 One-shot benchmark on the 11-price grid: q34_grid_n_ne (number of symmetric pairs at which the
 #                 price is a static best response to itself), q34_grid_ne_price_hi and q34_grid_ne_delta_hi (the
 #                 higher of them and its Delta).
 #   legacy_*      old numbers of 02_algo_collusion.R read from res26_collusion.rds (printed in the frozen chapter at
 #                 L364, L365, L368, L375, L381, L403): pnash, pmon, pbar_1..6, delta_1..6, delta_mean, delta_min,
-#                 delta_max, delta_mean_pct (100 x mean), n_sessions, n_supra (Delta > 0.1), m, tmax
+#                 delta_max, delta_mean_pct (100 x mean), n_sessions, n_supra (Delta > 0.1), m, tmax;
+#                 legacy_genreg_*: the reliability-corrected estimate of 01_generated_regressor.R (section 6.1), read
+#                 from res26_genreg.rds: se_eiv (bootstrap standard error), boot_draws (number of bootstrap draws),
+#                 se_ratio (se_eiv over the naive standard error)
 #   cited_*       numbers read in a paper (source, year, page in the key)
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
@@ -46,6 +52,7 @@ collect_numbers34_added <- function(dir = ".") {
     readRDS(p)
   }
   h <- rd("res34_hand.rds"); s <- rd("res34_sync.rds"); old <- rd("res26_collusion.rds")
+  gr <- rd("res26_genreg.rds")
 
   nums <- list()
   put <- function(name, value) {
@@ -106,6 +113,11 @@ collect_numbers34_added <- function(dir = ".") {
   put("q34_diff_delta_mean_mcse", s$diff_mcse)
   put("q34_n_sync_below_async", s$n_sync_below_async); put("q34_sync_n_supra", s$n_supra_sync)
   put("q34_sync_n_below_nash", s$n_below_nash_sync); put("q34_bound", s$bound)
+  put("q34_pi_nash", s$pi_nash); put("q34_pi_mon", s$pi_mon)
+  dp <- s$async_rerun$delta_profit
+  for (k in seq_along(s$seeds)) put(paste0("q34_async_profit_delta_", k), dp[k])
+  put("q34_async_profit_delta_mean", mean(dp)); put("q34_async_profit_delta_min", min(dp))
+  put("q34_async_profit_delta_max", max(dp))
   put("q34_grid_n_ne", length(s$grid_ne)); put("q34_grid_ne_price_hi", s$grid_ne_price_hi)
   put("q34_grid_ne_delta_hi", s$grid_ne_delta_hi)
 
@@ -120,6 +132,8 @@ collect_numbers34_added <- function(dir = ".") {
   put("legacy_delta_mean_pct", 100 * old$Delta_mean)
   put("legacy_n_sessions", length(old$pbars)); put("legacy_n_supra", sum(old$Delta_vec > 0.1))
   put("legacy_m", old$m); put("legacy_tmax", old$Tmax)
+  put("legacy_genreg_se_eiv", gr$se_eiv); put("legacy_genreg_boot_draws", gr$B)
+  put("legacy_genreg_se_ratio", gr$se_eiv / gr$se_naive)
 
   ## ---- cited: numbers read in Bick, Blandin and Deming (2026), checked against the PDF (K8: source and page) ----
   put("cited_bickblandindeming_2026_p8443_work_use_pct", 32.1)          # employed, 18 to 64, pooled Aug and Nov 2024

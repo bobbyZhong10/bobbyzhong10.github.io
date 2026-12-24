@@ -5,5 +5,5 @@
 # ------------------------------------------------------------------
 source("numbers_def.R"); j <- jsonlite::read_json("numbers.json"); n <- collect_numbers05()
 stopifnot(setequal(names(j), names(n)), all(abs(unlist(j[names(n)]) - unlist(n)) < 1e-12))
-# numbers_cited.json is a JSON object (empty for this chapter until Task 05.2 adds cited numbers)
+# numbers_cited.json is a JSON object (the numbers cited from the papers of Section 5)
 stopifnot(is.list(jsonlite::read_json("numbers_cited.json")))

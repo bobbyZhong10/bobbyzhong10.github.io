@@ -46,7 +46,7 @@ stopifnot(abs(e12rm$ub[e12rm$M == 0.75] - 0.3515) < 0.002, abs(e12rm$ub[e12rm$M 
 ## ---- HonestDiD: breakdown values -----------------------------------
 # breakdown = smallest scanned M whose set contains 0; the set at the breakdown
 # contains 0, the set one scan step below it does not, and so does none of a
-# sample of smaller M (the sets are NOT monotone in M for e = 6 SD at fine scale)
+# sample of smaller M. The SD sets are the exact ones (sd_exact() in 08_honestdid.R)
 stopifnot(!is.null(h$breakdown), !is.null(h$breakdown_resolution), !is.null(h$breakdown_set))
 for (nm in c("e6", "e12")) for (me in c("SD", "RM")) {
   bd <- h$breakdown[[nm]][[me]]; rs <- h$breakdown_resolution[[nm]][[me]]
@@ -54,18 +54,44 @@ for (nm in c("e6", "e12")) for (me in c("SD", "RM")) {
   s <- h$breakdown_set[h$breakdown_set$target == nm & h$breakdown_set$method == me, ]
   stopifnot(nrow(s) == 1, abs(s$M - bd) < 1e-12, has0(s$lb, s$ub), abs(s$prev_M - (bd - rs)) < 1e-12)
 }
-# external anchor: the first e = 6 SD M with 0 inside is about 0.000157 (not 0.000177)
-stopifnot(abs(h$breakdown$e6$SD - 0.000157) < 2e-5)
+# external anchor: the exact e = 6 SD lower bound is 0 at M = 0.000206
+stopifnot(abs(h$breakdown$e6$SD - 0.000206) < 2e-5)
 stopifnot(abs(h$breakdown$e12$SD - 0.000853) < 2e-5)
+
+# the zero of the exact lower bound lies inside the last scan step
+for (nm in c("e6", "e12"))
+  stopifnot(h$breakdown_fine[[nm]]$SD <= h$breakdown[[nm]]$SD,
+            h$breakdown_fine[[nm]]$SD > h$breakdown[[nm]]$SD - h$breakdown_resolution[[nm]]$SD)
 
 # independent recomputation from the stored beta and V
 npre <- h$meta$npre; npost <- h$meta$npost; rg <- h$meta$rm_grid
 basis <- function(e0) matrix(as.numeric(seq_len(npost) == e0 + 1), ncol = 1)
+# SD: the half-length sd * cv(bias / sd) minimised directly over the pre-period weights l (Nelder-Mead,
+# several starts), not by the algorithm of sd_exact(). The first weight is set by unbiasedness under a
+# linear trend, sum_s l_s (s + 1) + tg + 1 = 0; the largest bias under bends of at most M is
+# M * (tg (tg + 1) / 2 + sum_{c < 0} |sum_s l_s (c - s)_+|).
+sd_direct <- function(M, tg) {
+  s <- h$es$e[h$es$e < 0]; k <- which(h$es$e == tg); al <- h$meta$alpha
+  B <- outer(s + 1, s, function(c, s) pmax(c - s, 0))
+  full <- function(x) c(-(tg + 1 + sum(x * (s[-1] + 1))) / (s[1] + 1), x)
+  half <- function(x) {
+    l <- full(x); w <- replace(numeric(npre + npost), c(seq_len(npre), k), c(l, 1))
+    sd <- sqrt(sum(w * (h$V %*% w))); t <- M * (tg * (tg + 1) / 2 + sum(abs(B %*% l))) / sd
+    sd * uniroot(function(q) pnorm(q - t) - pnorm(-q - t) - (1 - al), c(0, t + 5), tol = 1e-14)$root
+  }
+  best <- list(value = Inf); set.seed(1)
+  for (i in 1:4) {
+    o <- list(par = rnorm(npre - 1))
+    for (r in 1:6) o <- optim(o$par, half, control = list(maxit = 2e4, reltol = 1e-16))
+    if (o$value < best$value) best <- o
+  }
+  ctr <- h$beta[k] + sum(full(best$par) * h$beta[seq_len(npre)])
+  list(lb = ctr - best$value, ub = ctr + best$value)
+}
 eval_set <- function(nm, me, M) {
   tg <- h$meta$targets[[nm]]
   if (me == "SD")
-    createSensitivityResults(betahat = h$beta, sigma = h$V, numPrePeriods = npre,
-                             numPostPeriods = npost, Mvec = M, l_vec = basis(tg), alpha = h$meta$alpha)
+    sd_direct(M, tg)
   else {
     L <- rg$half_width[[nm]]
     createSensitivityResults_relativeMagnitudes(
@@ -99,6 +125,15 @@ for (o in out) {
     s <- h$breakdown_set[h$breakdown_set$target == o$tk$nm & h$breakdown_set$method == o$tk$me, ]
     stopifnot(abs(o$lb - s$lb) < 1e-8, abs(o$ub - s$ub) < 1e-8)
   }
+}
+
+# HonestDiD gives the same SD half-length at the breakdown up to its numerical error
+for (nm in c("e6", "e12")) {
+  s <- h$breakdown_set[h$breakdown_set$target == nm & h$breakdown_set$method == "SD", ]
+  p <- suppressWarnings(createSensitivityResults(
+    betahat = h$beta, sigma = h$V, numPrePeriods = npre, numPostPeriods = npost, Mvec = s$M,
+    l_vec = basis(h$meta$targets[[nm]]), alpha = h$meta$alpha))
+  stopifnot(abs((p$ub - p$lb) - (s$ub - s$lb)) / 2 < 1e-4)
 }
 
 ## ---- numbers.json: flat {name: number}, prefixed by script ----------

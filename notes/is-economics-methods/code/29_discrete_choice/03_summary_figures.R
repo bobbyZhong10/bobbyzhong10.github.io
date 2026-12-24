@@ -21,6 +21,16 @@ cat("  diversion:", round(naive$div,3),"\n")
 cat("CF   plain logit: own_elas A =",round(E$div$plain$own_elas,3),"\n")
 cat("TRUTH own_elas A =",round(E$div$truth$own_elas,3)," mixed =",round(E$div$mixed$own_elas,3),"\n")
 
+## own elasticity of A from the derivative formula (sec 4.5), at the same mean
+## ratings and prices; the truth uses the draws that evaluate the shares in script 02
+sA<-naive$s0[2]; pt_naive<-unname(b["price_coef"]*pbar[1]*(1-sA))
+Rb<-2000000L; set.seed(202); nu<-rnorm(Rb); eta<-rnorm(Rb)
+al<-truth$alpha_bar+truth$sigma_a*nu; lw<-truth$sigma_l*eta
+eV<-sapply(1:4,function(j) exp(truth$delta[j]+truth$beta_r*rbar[j]-al*pbar[j]+(D$nest[j]==1L)*lw))
+sA<-eV[,1]/(1+rowSums(eV)); pt_truth<- -pbar[1]*mean(al*sA*(1-sA))/mean(sA)
+cat("derivative-formula own_elas A at mean price",round(pbar[1],2),": naive =",round(pt_naive,3),
+    " TRUTH =",round(pt_truth,3),"\n")
+
 ## ---------- Figure 1: diversion from A (IIA failure and its fix) ----------
 tr<-E$div$truth$div; pl<-E$div$plain$div; nl<-E$div$nested$div; mx<-E$div$mixed$div
 M<-rbind(TRUTH=tr, `logit + control function`=pl, nested=nl, mixed=mx)   # pl = CF-corrected logit (02)
@@ -43,7 +53,7 @@ par(mar=c(4.2,4.3,2.4,1), family="sans")
 xs<-seq(0,0.65,length=400)
 plot(xs, dnorm(xs,truth$alpha_bar,truth$sigma_a), type="l", lwd=2.4, col="#1a365d",
      xlab=expression(paste("price sensitivity  ", alpha[i], "  (utils / $)")), ylab="density",
-     main="", axes=FALSE)
+     main="", axes=FALSE, ylim=c(0,max(dnorm(0,0,truth$sigma_a),dnorm(0,0,sm))))   # room for both peaks
 axis(1,cex.axis=0.9); axis(2,cex.axis=0.9)
 lines(xs, dnorm(xs,am,sm), lwd=2.4, col="#6b8e23", lty=2)   # mixed = olive, as in Figure 1
 abline(v=-D$est$logit["price_coef"], col="#718096", lwd=2, lty=3)   # naive point

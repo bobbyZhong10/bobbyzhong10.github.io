@@ -19,9 +19,9 @@ mc <- list(B5_T4 = P$seed$B5_mc_T4 + seq_len(P$B5$R_mc), B5_T8 = P$seed$B5_mc_T8
            B7 = P$seed$B7_mc + seq_len(P$B7$R_mc), B6 = P$seed$B6_mc + seq_len(P$B6$R_mc))
 stopifnot(!anyDuplicated(c(unlist(mc), sd[!grepl("_mc", names(sd))])))
 
-## ---- inherited block B1: legacy code byte-identical and first; data regenerate exactly ------------------
+## ---- inherited block B1: legacy code first (the exact base rate in line 61); data regenerate exactly -------
 src <- readLines("01_dgp.R")
-stopifnot(md5_lines(src[1:77]) == "d20a281baafc8f4eb82a437d451859fc",          # = the legacy 01_dgp.R
+stopifnot(md5_lines(src[1:77]) == "0ee3675f85ee9cc66171052967280e32",          # = the legacy 01_dgp.R, base_rate exact
           md5_lines(readLines("02_lpm_naive.R")) == "fcca5906181707afefb11e8e49a5a283",
           md5_lines(readLines("03_mle_logit.R")) == "a9d62a7df1bbf4063caf818d047daa13",
           grep("set.seed", src)[1] == 30, grep("set.seed", src)[2] == 53, grep("^gen_helix <- function", src) == 39,
@@ -31,7 +31,7 @@ set.seed(512); h1 <- e1$gen_helix(e1$n_main)
 hd <- readRDS("helix_data.rds"); or <- readRDS("oracle.rds")
 stopifnot(identical(h1, hd), nrow(hd) == 4000, identical(names(hd), c("x", "D", "pD", "y", "mu")),
           identical(c(or$a0, or$a1), tr$B1$beta), tr$B1$ame == or$ame_logit, tr$B1$base_rate == or$base_rate)
-# B1 truth: quadrature agrees with the legacy 5,000,000-draw oracle and with stats::integrate
+# B1 truth: quadrature agrees with stats::integrate and, for the APE, with the legacy 5,000,000-draw oracle
 ig <- function(f) integrate(f, -Inf, Inf, rel.tol = 1e-12)$value
 b <- tr$B1$beta
 stopifnot(abs(tr$B1$ame_exact - ig(function(x) b[2] * dlogis(b[1] + b[2] * x) * dnorm(x))) < 1e-10,
@@ -163,6 +163,14 @@ stopifnot(max(abs(unlist(q8) - unlist(q8s))) < 1e-9)
 for (L in list(t8, t4, tf)) {
   stopifnot(!is.null(L$draw), abs(L$draw$pooled_plim - L$pooled_plim) < 0.015, abs(L$draw$ape - L$ape) < 7e-4,
             abs(L$draw$rate - L$rate) < 0.005, abs(L$draw$pooled_ape_plim - L$pooled_ape_plim) < 0.01)
+}
+# the CRE-probit limits are the three-dimensional quadrature values, stable in the number of nodes; the large-draw fits are
+# checks (sd of a 200,000-firm fit at most about 0.003 for a coefficient and 0.0006 for the APE; the bounds are about five sd)
+for (a in list(list(t8, 8, 8), list(t4, 4, 4), list(tf, 8, 4))) {
+  L <- a[[1]]; q <- b5_cre_quadrature(P5, a[[2]], K = a[[3]]); qs <- b5_cre_quadrature(P5, a[[2]], K = a[[3]], n = 40L)
+  stopifnot(max(abs(L$cre_probit_plim - q$cre_probit_plim)) < 1e-12, abs(L$cre_probit_ape_plim - q$cre_probit_ape_plim) < 1e-12,
+            max(abs(unlist(q) - unlist(qs))) < 1e-9,
+            max(abs(L$draw$cre_probit_plim - L$cre_probit_plim)) < 0.015, abs(L$draw$cre_probit_ape_plim - L$cre_probit_ape_plim) < 0.003)
 }
 stopifnot(abs(tf$draw$pooled_plim - t8$pooled_plim) < 0.015)                       # draw of months 1 to 4 vs the T = 8 limit
 # the stored one-sample panel's first four months are the first four months of the T = 8 panel; the sample truth is close to tf

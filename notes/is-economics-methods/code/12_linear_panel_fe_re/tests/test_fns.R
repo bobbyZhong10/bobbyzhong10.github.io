@@ -54,6 +54,8 @@ stopifnot(inherits(tryCatch(re_fit(unb$y, Xu, unb$id), error = function(e) e), "
 be <- be_fit(bal$y, X, bal$id)
 pbe <- plm(y ~ x1 + x2, data = pb, model = "between")
 stopifnot(rel(be$b, coef(pbe)) < 1e-10, rel(be$V_classic, vcov(pbe)) < 1e-10)
+mb0 <- aggregate(cbind(y, x1, x2) ~ id, data = bal, FUN = mean)          # one row per unit: be_fit's V is HC0
+stopifnot(rel(be$V, vcovHC(lm(y ~ x1 + x2, data = mb0), type = "HC0")) < 1e-10)
 fd <- fd_fit(bal$y, X, bal$id, bal$t)
 pfd <- plm(y ~ x1 + x2, data = pb, model = "fd")
 stopifnot(rel(fd$b, coef(pfd)) < 1e-10, rel(fd$V, vcovHC(pfd, method = "arellano", type = "HC0", cluster = "group")) < 1e-10)
@@ -173,6 +175,14 @@ P5t <- list(N = 1000, T = 6, alpha_sd = 1, mu_mean = 5, mu_alpha = 0.4, mu_sd = 
             s_probs = rep(0.25, 4), avg_slope = 0.5, kappa = 0.5, eta_sd = 0.05, design = "level", mu0 = 8, sigma_e = 1)
 d5 <- gen_P5(P5t)
 stopifnot(slope_test(d5$y, d5$x, d5$id, ave(d5$x, d5$id))$p < 1e-6)
+
+## ---- fe_plim_P6: the FE limit under attrition on the shock, against a large simulated panel ----
+set.seed(10907)
+P6t <- list(N = 60000, T = 4, alpha_sd = 1, x_mean = 5, x_alpha = 0.5, beta = 0.8, mu0 = 8, sigma_e = 1,
+            haz0 = -1.5, haz_alpha = -0.4, floor = 12)
+d6 <- gen_P6(P6t); k6 <- d6$s_eps == 1; f6 <- fe_fit(d6$y[k6], d6$x[k6], d6$id[k6])
+stopifnot(abs(f6$b - fe_plim_P6(P6t)) < 4 * sqrt(f6$V[1, 1]), fe_plim_P6(P6t) < P6t$beta - 0.05,
+          abs(fe_plim_P6(modifyList(P6t, list(floor = -100))) - P6t$beta) < 1e-10)      # nobody leaves: the limit is beta
 
 ## ---- ci95 ----------------------------------------------------------------------------------
 stopifnot(isTRUE(all.equal(ci95(1, 0.5), c(1 - qnorm(0.975) * 0.5, 1 + qnorm(0.975) * 0.5))))

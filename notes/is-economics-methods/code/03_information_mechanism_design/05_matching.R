@@ -5,8 +5,8 @@
 #    stability of both under the true lists; partner ranks on each side.
 # 2. Manipulation checks (seed 3105), the other agents always truthful, outcomes judged by true lists:
 #    workers (proposers): 1,000 random truncations and 1,000 random swaps of two entries; firms (receivers):
-#    1,000 random truncations, and for every firm the standard misreport of Roth (1982) and Gale and Sotomayor
-#    (1985): truncate the list just below the firm's partner in the firm-optimal stable matching.
+#    1,000 random truncations, and for every firm the targeted truncation of Section 4.6: cut the list just
+#    below the firm's partner in the firm-optimal stable matching (Gale and Sotomayor 1985).
 #    A misreport is profitable when it leaves the agent with a partner higher on its true list.
 # Output: res_match.rds.
 # ------------------------------------------------------------------

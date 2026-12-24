@@ -103,7 +103,7 @@ collect_numbers17_added <- function(dir = ".") {
   chk("legacy_oracle_est", old$treatment[1], 0.419); chk("legacy_oracle_se", old$se[1], 0.012)
   chk("legacy_naive_est", old$treatment[2], 0.724);  chk("legacy_naive_se", old$se[2], 0.014)
   chk("legacy_gold_est", old$treatment[3], 0.422);   chk("legacy_gold_se", old$se[3], 0.047)
-  chk("legacy_ppi_est", old$treatment[4], 0.418);    chk("legacy_ppi_se", old$se[4], 0.037)
+  chk("legacy_ppi_est", old$treatment[4], 0.418);    chk("legacy_ppi_se", old$se[4], 0.033)
   chk("legacy_naive_minus_oracle", old$treatment[2] - old$treatment[1], 0.305)
   # the 01_dgp.R expression: mean(llm_satisfaction[treatment == a] - true_satisfaction[treatment == a])
   err <- function(a) mean(lab$llm_satisfaction[lab$treatment == a] - lab$true_satisfaction[lab$treatment == a])

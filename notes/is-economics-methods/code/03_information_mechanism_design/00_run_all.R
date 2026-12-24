@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 00_run_all.R -- rebuild everything for chapter 3 (information economics, contracts, mechanism design),
+# 00_run_all.R -- rebuild blocks V0 to V4 of chapter 3 (information economics, contracts, mechanism design),
 # then run the tests.
 #   01_dgp.R            Vireo data (V1 auctions, V4 market), block V0 by hand, V2 and V3 parameters, truth03.rds
 #   02_auction.R        block V1: revenue equivalence, the optimal reserve, quantile GPV, Monte Carlo -> res_auction.rds
@@ -8,7 +8,10 @@
 #   05_matching.R       block V4: deferred acceptance both ways, manipulation checks             -> res_match.rds
 #   06_figures.R        figures/fig_03_*.svg (Ruling P2)
 #   07_summary.R        numbers.json, sessionInfo.txt
-#   tests/run_tests.R   test_fns, test_dgp, test_inherit, test_conclusions, test_numbers_fresh
+#   tests/run_tests.R   every tests/test_*.R
+# Block V5 is rebuilt by 00_run_added.R. In a folder without res_v5.rds and numbers_added.json, run
+# 08_discrimination.R and 09_summary_added.R before this script; otherwise test_v5 and
+# test_numbers_added_fresh fail.
 # Usage: Rscript 00_run_all.R (from any directory). About 30 seconds on the author's machine.
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------

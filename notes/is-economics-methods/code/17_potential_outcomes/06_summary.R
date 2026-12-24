@@ -1,5 +1,5 @@
 # ============================================================================
-# 06_summary.R  —  collect every quotable number for Module 15.
+# 06_summary.R  —  numbers of the Section 6.7 table and the CIA-failure variant.
 #   Truths, RCT, naive, OLS, matching, IPW (HT + Hajek), AIPW, and the
 #   CIA-fails variant's residual bias. Printed to console, rounded to 3 dp.
 # ============================================================================
@@ -13,7 +13,7 @@ rm4 <- readRDS("res_matching_ipw_aipw.rds")
 
 r3 <- function(x) formatC(round(x, 3), format = "f", digits = 3)
 
-cat("################  MODULE 15  Northwind AI assistant  ################\n\n")
+cat("################  CHAPTER 17  Northwind AI assistant  ################\n\n")
 
 cat("== TRUTHS (from individual effects) ==\n")
 cat(sprintf("  true ATE (population)     : %s\n", r3(tr$true_ATE_pop)))

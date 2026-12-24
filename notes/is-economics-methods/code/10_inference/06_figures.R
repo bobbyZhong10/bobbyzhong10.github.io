@@ -1,7 +1,8 @@
 # ============================================================================
-# 06_figures.R  --  two SVGs for chapter 8
+# 06_figures.R  --  two SVGs for chapter 10
 #   (a) fig_10_delta_bootstrap.svg : WTP ratio, Delta-normal vs bootstrap dist,
-#       strong denominator (they agree) vs weak denominator (bootstrap skews)
+#       strong denominator (they agree) vs weak denominator (bootstrap skews);
+#       4,000 draws per panel, those outside the panel's window left out
 #   (b) fig_10_cluster.svg : the false-positive-rate punchline + CI widths
 # ============================================================================
 

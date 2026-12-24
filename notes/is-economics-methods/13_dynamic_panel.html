@@ -1655,17 +1655,19 @@ also badly diminished. The estimate itself is dragged away too: the more
 instruments, the more GMM resembles the estimator that uses no
 instruments. Difference GMM is pulled toward FE, and so downward with
 FE’s Nickell bias; system GMM contains both the differenced equation and
-the levels equation, and its limit is a combination of the two
-equations’ uninstrumented estimators; on block D2 most of the weight
-falls on OLS in levels, so it is biased upward. When the specification
-is wrong, cutting instruments cannot rescue the estimate: the twin
-block’s errors are MA(1), so <span class="math inline">Y_{i,t-2}</span>
-and the instruments of the levels equation are themselves invalid; the
-mean estimate is 0.889 with all instruments and 1.016 collapsed, and
-neither is on target for <span class="math inline">\rho</span>. The twin
-block is useful for studying the power of the test, not for estimation.
-The weights are set by the number of instruments the researcher chooses:
-lag depth and collapsing decide how closely the first stage can fit the
+the levels equation, and under the one-step weight used here (the
+default of <code>pgmm</code>, which accounts for the correlation between
+the errors of the two equations) the differenced rows add nothing to the
+levels rows, so the limit is OLS in levels with month dummies, and the
+estimate on block D2 is biased upward. When the specification is wrong,
+cutting instruments cannot rescue the estimate: the twin block’s errors
+are MA(1), so <span class="math inline">Y_{i,t-2}</span> and the
+instruments of the levels equation are themselves invalid; the mean
+estimate is 0.889 with all instruments and 1.016 collapsed, and neither
+is on target for <span class="math inline">\rho</span>. The twin block
+is useful for studying the power of the test, not for estimation. The
+weights are set by the number of instruments the researcher chooses: lag
+depth and collapsing decide how closely the first stage can fit the
 endogenous regressor. Back to Nimbus: in the 500 Monte Carlo
 replications of D2, the average estimate is 0.809 with all instruments
 and 0.697 collapsed, and OLS in levels averages 0.927; in 99.0% of the
@@ -1821,15 +1823,16 @@ the predetermined treatment. Treated as strictly exogenous, <span
 class="math inline">\beta</span> is 0.835, interval [0.780, 0.890], and
 Hansen J rejects with <span class="math inline">p &lt; 10^{-4}</span>;
 here <span class="math inline">r = 54</span>, far fewer than the 4,000
-merchants, so the test has power. The bias of FE can be taken apart: in
-a large sample of a hundred thousand merchants with the same random
-draws, the <span class="math inline">\beta</span> of FE is 0.367 with
-feedback and still 0.466 with feedback switched off, the latter due
-entirely to the lagged dependent variable; the two large-sample
-estimates of <span class="math inline">\rho</span> are 0.313 and 0.355.
-So “adding a lagged dependent variable to control for dynamics” and then
-running FE biases even a regressor that had no problem to begin
-with.</p>
+merchants, so the test has power. The bias of FE can be taken apart with
+its probability limits (<span class="math inline">N \to \infty</span>,
+<span class="math inline">T = 7</span>), computed exactly from the
+second moments of the design: the <span class="math inline">\beta</span>
+of FE converges to 0.365 with feedback and still only to 0.467 with
+feedback switched off, the latter bias due entirely to the lagged
+dependent variable; the two limits of <span
+class="math inline">\rho</span> are 0.313 and 0.356. So “adding a lagged
+dependent variable to control for dynamics” and then running FE biases
+even a regressor that had no problem to begin with.</p>
 <h3
 id="bias-corrected-fe-hahn-kuersteiner-and-the-split-panel-jackknife">3.8
 Bias-Corrected FE: Hahn-Kuersteiner and the Split-Panel Jackknife</h3>
@@ -2116,13 +2119,24 @@ Hansen J of Theorem 4 (iv) for a fit with
 class="math inline">J</span> of Theorem 6 for a fit with
 <code>model = "onestep"</code>. The latter is too large for one-step
 system GMM (Section 3.6), so when the main estimate is one-step, take
-the Hansen J from a fit with <code>model = "twosteps"</code>. Finally,
-<code>mtest(fit, order = 2, vcov = vcovHC(fit))</code> is <span
-class="math inline">m_2</span>. <code>sargan(fit, "onestep")</code>
-returns a quadratic form that is not scaled by the error variance and
-cannot be read as a Sargan statistic, so this chapter does not use it.
-FE and pooled OLS use <code>plm</code> with the <code>within</code> and
-<code>pooling</code> models, and cluster variances use
+the Hansen J from a fit with <code>model = "twosteps"</code>. For
+difference GMM, <code>mtest(fit, order = 2, vcov = vcovHC(fit))</code>
+is the <span class="math inline">m_2</span> of Theorem 4 (iii). For
+system GMM, the variance of <span class="math inline">m_l</span> must
+include the covariance of the residual autocovariance with all the
+moments, those of the levels equation included, because the estimate
+depends on all of them (Roodman 2009a §3.5, pp. 120-121);
+<code>mtest</code> sets the residuals of the levels equation to zero in
+that covariance and so leaves out the part that comes from the level
+moments. The <span class="math inline">m_1</span> and <span
+class="math inline">m_2</span> that this chapter reports for system GMM
+are therefore computed by <code>ab_mtest</code> of Section 6.1, which
+uses the residuals of both equations.
+<code>sargan(fit, "onestep")</code> returns a quadratic form that is not
+scaled by the error variance and cannot be read as a Sargan statistic,
+so this chapter does not use it. FE and pooled OLS use <code>plm</code>
+with the <code>within</code> and <code>pooling</code> models, and
+cluster variances use
 <code>vcovHC(fit, method = "arellano", type = "HC0", cluster = "group")</code>.
 The Stata counterparts are <code>xtabond2</code> (Roodman 2009a) and the
 official <code>xtabond</code> and <code>xtdpdsys</code>. Alternative
@@ -2341,11 +2355,13 @@ returning the estimate, the standard error, and the number of regression
 periods <code>T</code>), <code>pooled_ar1</code>,
 <code>anderson_hsiao</code> (IV on the differenced equation, with <span
 class="math inline">Y_{i,t-2}</span> or <span class="math inline">\Delta
-Y_{i,t-2}</span> as the instrument), <code>gmm_summary</code> (which
-summarizes a <code>pgmm</code> fit: the estimate, the robust or
-Windmeijer standard error, the uncorrected two-step standard error, the
-number of instruments <span class="math inline">r</span>, Hansen J,
-<span class="math inline">m_1</span>, and <span
+Y_{i,t-2}</span> as the instrument), <code>ab_mtest</code> (the <span
+class="math inline">m_l</span> of system GMM, Section 4.3),
+<code>gmm_summary</code> (which summarizes a <code>pgmm</code> fit: the
+estimate, the robust or Windmeijer standard error, the uncorrected
+two-step standard error, the number of instruments <span
+class="math inline">r</span>, Hansen J, <span
+class="math inline">m_1</span>, and <span
 class="math inline">m_2</span>), <code>ci95</code>, and a few functions
 they all call; then comes the data-generating process, with the
 functions for Nickell bias and the two bias corrections right after the
@@ -2429,24 +2445,40 @@ dot are internal.</p>
 <span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">inherits</span>(fit, <span class="st">&quot;pgmm&quot;</span>)) <span class="fu">stop</span>(<span class="st">&quot;n_instruments: fit must be a plm::pgmm object&quot;</span>)</span>
 <span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.integer</span>(<span class="fu">ncol</span>(fit<span class="sc">$</span>W[[<span class="dv">1</span><span class="dt">L</span>]]))</span>
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>gmm_summary <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, <span class="at">par =</span> <span class="st">&quot;lag(y, 1)&quot;</span>) {</span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(plm<span class="sc">::</span><span class="fu">vcovHC</span>(fit))</span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit)[par]); se <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">sqrt</span>(V[par, par]))</span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  two <span class="ot">&lt;-</span> <span class="fu">identical</span>(fit<span class="sc">$</span>args<span class="sc">$</span>model, <span class="st">&quot;twosteps&quot;</span>)</span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>  J <span class="ot">&lt;-</span> plm<span class="sc">::</span><span class="fu">sargan</span>(fit, <span class="st">&quot;twosteps&quot;</span>)</span>
-<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(plm<span class="sc">::</span><span class="fu">mtest</span>(fit, <span class="at">order =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">vcov =</span> V))</span>
-<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>  m2 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(plm<span class="sc">::</span><span class="fu">mtest</span>(fit, <span class="at">order =</span> <span class="dv">2</span><span class="dt">L</span>, <span class="at">vcov =</span> V))</span>
-<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">est =</span> est, <span class="at">se =</span> se, <span class="at">se_conv =</span> <span class="cf">if</span> (two) <span class="fu">unname</span>(<span class="fu">sqrt</span>(stats<span class="sc">::</span><span class="fu">vcov</span>(fit)[par, par])) <span class="cf">else</span> <span class="cn">NA_real_</span>,</span>
-<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>       <span class="at">ci =</span> <span class="fu">ci95</span>(est, se), <span class="at">r =</span> <span class="fu">n_instruments</span>(fit), <span class="at">N =</span> <span class="fu">length</span>(fit<span class="sc">$</span>W),</span>
-<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>       <span class="at">J =</span> <span class="fu">unname</span>(J<span class="sc">$</span>statistic), <span class="at">J_df =</span> <span class="fu">unname</span>(J<span class="sc">$</span>parameter), <span class="at">J_p =</span> <span class="fu">unname</span>(J<span class="sc">$</span>p.value),</span>
-<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>       <span class="at">m1 =</span> <span class="fu">unname</span>(m1<span class="sc">$</span>statistic), <span class="at">m1_p =</span> <span class="fu">unname</span>(m1<span class="sc">$</span>p.value),</span>
-<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>       <span class="at">m2 =</span> <span class="fu">unname</span>(m2<span class="sc">$</span>statistic), <span class="at">m2_p =</span> <span class="fu">unname</span>(m2<span class="sc">$</span>p.value))</span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>.stack <span class="ot">&lt;-</span> <span class="cf">function</span>(N, TT, cols) {</span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(N), <span class="at">each =</span> TT), <span class="at">t =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(TT), <span class="at">times =</span> N))</span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">names</span>(cols)) out[[nm]] <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.matrix</span>(cols[[nm]])) <span class="fu">as.vector</span>(<span class="fu">t</span>(cols[[nm]])) <span class="cf">else</span> <span class="fu">rep</span>(cols[[nm]], <span class="at">each =</span> TT)</span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>  out</span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>ab_mtest <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, order, vcov) {</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="cf">if</span> (fit<span class="sc">$</span>args<span class="sc">$</span>model <span class="sc">==</span> <span class="st">&quot;onestep&quot;</span>) fit<span class="sc">$</span>A1 <span class="cf">else</span> fit<span class="sc">$</span>A2</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>  nd <span class="ot">&lt;-</span> <span class="fu">nrow</span>(fit<span class="sc">$</span>model[[<span class="dv">1</span><span class="dt">L</span>]]) <span class="sc">-</span> <span class="cf">if</span> (fit<span class="sc">$</span>args<span class="sc">$</span>transformation <span class="sc">==</span> <span class="st">&quot;ld&quot;</span>) <span class="fu">length</span>(fit<span class="sc">$</span>args<span class="sc">$</span>namest) <span class="cf">else</span> <span class="dv">0</span><span class="dt">L</span>  <span class="co"># differenced rows</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (order <span class="sc">&gt;=</span> nd) <span class="fu">stop</span>(<span class="st">&quot;ab_mtest: order must be below the number of differenced rows&quot;</span>)</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>  parts <span class="ot">&lt;-</span> <span class="fu">Map</span>(<span class="cf">function</span>(u, M, Z) {</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>    X <span class="ot">&lt;-</span> M[, <span class="sc">-</span><span class="dv">1</span><span class="dt">L</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>    el <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(u)); el[(order <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>nd] <span class="ot">&lt;-</span> u[<span class="fu">seq_len</span>(nd <span class="sc">-</span> order)]         <span class="co"># lagged differenced residuals</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>    q <span class="ot">&lt;-</span> <span class="fu">sum</span>(el <span class="sc">*</span> u)</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">q =</span> q, <span class="at">q2 =</span> q<span class="sc">^</span><span class="dv">2</span>, <span class="at">EX =</span> <span class="fu">crossprod</span>(el, X), <span class="at">XZ =</span> <span class="fu">crossprod</span>(X, Z), <span class="at">Zuq =</span> <span class="fu">crossprod</span>(Z, u) <span class="sc">*</span> q)   <span class="co"># u: levels rows too</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>  }, fit<span class="sc">$</span>residuals, fit<span class="sc">$</span>model, fit<span class="sc">$</span>W)</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">names</span>(parts[[<span class="dv">1</span><span class="dt">L</span>]]), <span class="cf">function</span>(k) <span class="fu">Reduce</span>(<span class="st">&quot;+&quot;</span>, <span class="fu">lapply</span>(parts, <span class="st">&quot;[[&quot;</span>, k)), <span class="at">simplify =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> S<span class="sc">$</span>q2 <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> S<span class="sc">$</span>EX <span class="sc">%*%</span> fit<span class="sc">$</span>vcov <span class="sc">%*%</span> S<span class="sc">$</span>XZ <span class="sc">%*%</span> A <span class="sc">%*%</span> S<span class="sc">$</span>Zuq <span class="sc">+</span> S<span class="sc">$</span>EX <span class="sc">%*%</span> vcov <span class="sc">%*%</span> <span class="fu">t</span>(S<span class="sc">$</span>EX)</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> S<span class="sc">$</span>q <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">drop</span>(v))</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">statistic =</span> z, <span class="at">p.value =</span> <span class="dv">2</span> <span class="sc">*</span> stats<span class="sc">::</span><span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z)))</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>gmm_summary <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, <span class="at">par =</span> <span class="st">&quot;lag(y, 1)&quot;</span>) {</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(plm<span class="sc">::</span><span class="fu">vcovHC</span>(fit))</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit)[par]); se <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">sqrt</span>(V[par, par]))</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>  two <span class="ot">&lt;-</span> <span class="fu">identical</span>(fit<span class="sc">$</span>args<span class="sc">$</span>model, <span class="st">&quot;twosteps&quot;</span>)</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>  J <span class="ot">&lt;-</span> plm<span class="sc">::</span><span class="fu">sargan</span>(fit, <span class="st">&quot;twosteps&quot;</span>)</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>  mt <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">identical</span>(fit<span class="sc">$</span>args<span class="sc">$</span>transformation, <span class="st">&quot;ld&quot;</span>)) ab_mtest <span class="cf">else</span> plm<span class="sc">::</span>mtest     <span class="co"># system GMM: the full moments</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mt</span>(fit, <span class="at">order =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">vcov =</span> V))</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>  m2 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mt</span>(fit, <span class="at">order =</span> <span class="dv">2</span><span class="dt">L</span>, <span class="at">vcov =</span> V))</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">est =</span> est, <span class="at">se =</span> se, <span class="at">se_conv =</span> <span class="cf">if</span> (two) <span class="fu">unname</span>(<span class="fu">sqrt</span>(stats<span class="sc">::</span><span class="fu">vcov</span>(fit)[par, par])) <span class="cf">else</span> <span class="cn">NA_real_</span>,</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>       <span class="at">ci =</span> <span class="fu">ci95</span>(est, se), <span class="at">r =</span> <span class="fu">n_instruments</span>(fit), <span class="at">N =</span> <span class="fu">length</span>(fit<span class="sc">$</span>W),</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>       <span class="at">J =</span> <span class="fu">unname</span>(J<span class="sc">$</span>statistic), <span class="at">J_df =</span> <span class="fu">unname</span>(J<span class="sc">$</span>parameter), <span class="at">J_p =</span> <span class="fu">unname</span>(J<span class="sc">$</span>p.value),</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>       <span class="at">m1 =</span> <span class="fu">unname</span>(m1<span class="sc">$</span>statistic), <span class="at">m1_p =</span> <span class="fu">unname</span>(m1<span class="sc">$</span>p.value),</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>       <span class="at">m2 =</span> <span class="fu">unname</span>(m2<span class="sc">$</span>statistic), <span class="at">m2_p =</span> <span class="fu">unname</span>(m2<span class="sc">$</span>p.value))</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>.stack <span class="ot">&lt;-</span> <span class="cf">function</span>(N, TT, cols) {</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(N), <span class="at">each =</span> TT), <span class="at">t =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(TT), <span class="at">times =</span> N))</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">names</span>(cols)) out[[nm]] <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.matrix</span>(cols[[nm]])) <span class="fu">as.vector</span>(<span class="fu">t</span>(cols[[nm]])) <span class="cf">else</span> <span class="fu">rep</span>(cols[[nm]], <span class="at">each =</span> TT)</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>  out</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>The generating code of the inherited blocks D1 and D1p is kept as it
 was. The <code>T</code> in this code is the number of months per
 merchant, the <span class="math inline">T + 1</span> of the text; the
@@ -3084,9 +3116,9 @@ class="math inline">r = 48</span>.</p>
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>              s<span class="sc">$</span>est, s<span class="sc">$</span>ci[<span class="dv">1</span>], s<span class="sc">$</span>ci[<span class="dv">2</span>], s<span class="sc">$</span>r, <span class="fu">fp</span>(s<span class="sc">$</span>J_p), s<span class="sc">$</span>m2_p))</span>
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># y           AB 0.5927 [0.5347, 0.6508]; r = 27, Hansen p 0.0515, m2 p 0.646</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># y           BB 0.8160 [0.7983, 0.8336]; r = 34, Hansen p &lt; 1e-4, m2 p 0.227</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># y           BB 0.8160 [0.7983, 0.8336]; r = 34, Hansen p &lt; 1e-4, m2 p 0.215</span></span>
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="co"># y_stat_true AB 0.6009 [0.5552, 0.6467]; r = 27, Hansen p 0.0717, m2 p 0.615</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># y_stat_true BB 0.6178 [0.5752, 0.6604]; r = 34, Hansen p 0.2306, m2 p 0.585</span></span></code></pre></div>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># y_stat_true BB 0.6178 [0.5752, 0.6604]; r = 34, Hansen p 0.2306, m2 p 0.559</span></span></code></pre></div>
 <p>The two <code>y</code> rows and the two <code>y_stat_true</code> rows
 use the same random draws; the only difference is where merchants start
 in their first month. Difference GMM is unaffected by this and aims at
@@ -3228,8 +3260,8 @@ Y_{i,t-2}</span></td>
 <td>FE, <span class="math inline">\beta</span></td>
 <td>0.346</td>
 <td>[0.321, 0.371]</td>
-<td><span class="math inline">\beta</span> 0.5 (large-sample estimate
-0.367)</td>
+<td><span class="math inline">\beta</span> 0.5 (probability limit
+0.365)</td>
 <td>No</td>
 </tr>
 <tr>
@@ -3314,9 +3346,9 @@ covariate, as long as a lagged dependent variable is included in the
 model to control for dynamics, the bias will seep along the correlation
 into that covariate’s coefficient (for exogenous covariates, see Nickell
 1981, equation (26), p. 1424): in D3, even with feedback switched off,
-the promotion effect estimated by FE in the large sample of a hundred
-thousand merchants is only 0.466. “Adding a lagged dependent variable to
-control for dynamics a bit” is not a harmless move.</p>
+the probability limit of the promotion effect estimated by FE is only
+0.467. “Adding a lagged dependent variable to control for dynamics a
+bit” is not a harmless move.</p>
 <p>When the dynamics are misspecified, the lagged instruments fail. If
 the error is serially correlated, say because shocks persist, <span
 class="math inline">Y_{i,t-2}</span> is no longer clean. <span

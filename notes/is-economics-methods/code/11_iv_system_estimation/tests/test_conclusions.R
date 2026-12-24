@@ -36,8 +36,8 @@ stopifnot(mS1$R >= 1000, mS1m$R >= 1000, mS1$sd_three_sls < mS1$sd_tsls,
 # the large-sample limits agree: 3SLS converges to the wrong value in S1m, 2SLS does not
 stopifnot(abs(tr$S1m$plim$tsls_buyer - b) < 0.01, abs(tr$S1m$plim$three_sls_buyer - b) > 0.2)
 # the contagion depends on the coupon-fee link (02b_contagion_r0.R, one million markets per design, own seeds):
-# with corr(coupon, fee) = -0.7 3SLS is off on n_sellers; with independent shifters the n_sellers limits agree
-# and the contamination moves to the buyer equation's coupon coefficient; 2SLS is consistent for both coefficients
+# with corr(coupon, fee) = -0.7 3SLS is off on n_sellers; with independent shifters the n_sellers limits agree;
+# the buyer equation's coupon coefficient is contaminated in both designs; 2SLS is consistent for both coefficients
 cr <- readRDS("res_contagion_r0.rds"); bc <- cr$truth[["coupon"]]
 stopifnot(cr$N >= 1e6, !any(unlist(cr$seed) %in% unlist(tr$params$seed)), abs(cr$r0$corr_coupon_fee) < 0.01,
           abs(cr$r0$n_sellers_tsls - b) < 0.02, abs(cr$r0$n_sellers_three_sls - b) < 0.02,

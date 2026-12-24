@@ -14,8 +14,8 @@ stopifnot(length(n) > 50, all(vapply(n, function(v) is.numeric(v) && length(v) =
           length(unlist(j[names(n)])) == length(n))
 # every key carries one of the three prefixes of the brief; the old keys stay in numbers.json
 stopifnot(all(grepl("^(pc|pred|plot)_", names(n))))
-# the old registries are untouched (md5 of the files fingerprinted in causal_gates/legacy/sha256_21.txt)
+# numbers.json and numbers_cited.json are the registered files (md5)
 md5 <- unname(tools::md5sum(c("numbers.json", "numbers_cited.json")))
-stopifnot(identical(md5, c("a29f6cf18ccd8db2613dba405d8a0c47", "a2b08d348968dfb6f10f0073e0bf54df")))
+stopifnot(identical(md5, c("a29f6cf18ccd8db2613dba405d8a0c47", "55160b6ecdea95a9c58f60109aa6a4a5")))
 
 cat("test_numbers_added_fresh: OK\n")

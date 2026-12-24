@@ -24,8 +24,9 @@
 #   hk_correct(rho_fe, T)           -> numeric: rho_hat_HK = ((T + 1)/T) rho_hat_FE + 1/T
 #   n_instruments(fit)              -> integer: r, the number of instrument columns of a plm::pgmm fit
 # Helpers: lag_within, fe_ar1, pooled_ar1, ols_diff_ar1, spj_parts, nickell_bias, nickell_first_factor,
-# gmm_summary, ci95; data generators gen_D2, gen_D2_ma, gen_D3, gen_D4 (blocks D1, D1p and the Nickell Monte Carlo
-# D1T use the inherited legacy generator gen_dyn in 01_dgp.R; block D5 reuses gen_dyn).
+# fe_plim_D3, ab_mtest, gmm_summary, ci95; data generators gen_D2, gen_D2_ma, gen_D3, gen_D4 (blocks D1,
+# D1p and the Nickell Monte Carlo D1T use the inherited legacy generator gen_dyn in 01_dgp.R; block D5 reuses
+# gen_dyn).
 # Cluster-robust variances are by unit without a small-sample factor (CR0 = plm's
 # vcovHC(method = "arellano", type = "HC0")).
 # ------------------------------------------------------------------
@@ -109,7 +110,8 @@ pooled_ar1 <- function(y, id, t, time_fe = FALSE) {
 #' proliferation pulls GMM towards (controller Ruling 41, correcting Ruling 15): with the standard
 #' one-step weight H = D D' (D the differencing matrix), GLS on the differenced equation equals
 #' within-groups (FE) exactly, so difference GMM with many instruments is pulled towards FE; system GMM
-#' is pulled mostly towards OLS in levels (a mix with about 0.13 weight on within-groups, D2 sample).
+#' is pulled towards OLS in levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with
+#' fsm = "GI", which is not used, the limit on the D2 sample would put a weight of 0.12 on within-groups).
 ols_diff_ar1 <- function(y, id, t) {
   .check_panel(y, id, t)
   dy <- y - lag_within(y, id, t, 1L); dyl <- lag_within(dy, id, t, 1L); ok <- !is.na(dy) & !is.na(dyl)
@@ -148,7 +150,7 @@ anderson_hsiao <- function(y, id, t, inst = c("level", "diff")) {
 #' effects and a stationary start, Nickell (1981); T = number of regression periods (Y_i0 known, t = 1..T):
 #'   -(1 + rho)/(T - 1) * [1 - (1/T)(1 - rho^T)/(1 - rho)]
 #'     * [1 - 2 rho/((1 - rho)(T - 1)) * (1 - (1 - rho^T)/(T (1 - rho)))]^{-1}.
-#' Checked against large simulated panels in tests/test_fns.R (lit_software §13.3: journal text not read).
+#' Nickell (1981) eq. (18), p. 1422; also checked against large simulated panels in tests/test_fns.R.
 #' Arguments: rho is $\rho$, T is $T$ (regression periods); returns plim $\hat\rho_{FE} - \rho$.
 nickell_bias <- function(rho, T) {
   if (any(T < 2)) stop("nickell_bias: T (regression periods) must be at least 2")
@@ -218,13 +220,39 @@ n_instruments <- function(fit) {
   as.integer(ncol(fit$W[[1L]]))
 }
 
+#' Arellano-Bond serial-correlation statistic m_l of a pgmm fit, l = order (chapter Theorem 4 (iii); Roodman 2009a,
+#' section 3.5, eqs. (27) and (28), pp. 120-121). With u_i the stacked residuals of unit i (the differenced rows, then for
+#' system GMM the levels rows), e_{i,-l} the l-th lag of the differenced residuals (zero in the levels rows) and
+#' q_i = e_{i,-l}' u_i, the statistic is sum_i q_i divided by the square root of
+#'     sum_i q_i^2 - 2 E'X B X'Z A sum_i Z_i' u_i q_i + E'X V X'E,     E'X = sum_i e_{i,-l}' X_i,
+#' A the weight matrix of the fit, B = (X'Z A Z'X)^{-1} (fit$vcov) and V the reported variance of the coefficients.
+#' Z_i' u_i holds every moment of the fit, the level moments included, because the estimation error depends on all of
+#' them. For a system GMM fit plm::mtest sets the levels residuals to zero there, which leaves out the covariance with
+#' the level moments; for a difference GMM fit the two functions agree (tests/test_fns.R).
+#' Arguments: fit is a pgmm fit, order is $l$, vcov is V. Returns list(statistic, p.value).
+ab_mtest <- function(fit, order, vcov) {
+  A <- if (fit$args$model == "onestep") fit$A1 else fit$A2
+  nd <- nrow(fit$model[[1L]]) - if (fit$args$transformation == "ld") length(fit$args$namest) else 0L  # differenced rows
+  if (order >= nd) stop("ab_mtest: order must be below the number of differenced rows")
+  parts <- Map(function(u, M, Z) {
+    X <- M[, -1L, drop = FALSE]
+    el <- numeric(length(u)); el[(order + 1):nd] <- u[seq_len(nd - order)]         # lagged differenced residuals
+    q <- sum(el * u)
+    list(q = q, q2 = q^2, EX = crossprod(el, X), XZ = crossprod(X, Z), Zuq = crossprod(Z, u) * q)   # u: levels rows too
+  }, fit$residuals, fit$model, fit$W)
+  S <- sapply(names(parts[[1L]]), function(k) Reduce("+", lapply(parts, "[[", k)), simplify = FALSE)
+  v <- S$q2 - 2 * S$EX %*% fit$vcov %*% S$XZ %*% A %*% S$Zuq + S$EX %*% vcov %*% t(S$EX)
+  z <- S$q / sqrt(drop(v))
+  list(statistic = z, p.value = 2 * stats::pnorm(-abs(z)))
+}
+
 #' Summary of a pgmm fit for the coefficient par: est; se = robust SE (vcovHC: the Windmeijer (2005)
 #' corrected two-step variance for model = "twosteps", the robust one-step sandwich for "onestep");
 #' se_conv = the uncorrected two-step SE (vcov; NA for one-step, whose plm vcov is unscaled); ci from
 #' se; r = n_instruments; Hansen J (sargan(fit, "twosteps"): the quadratic form of the moments in the
 #' inverse of sum_i Z_i' e_i e_i' Z_i, which summary.pgmm prints as "Sargan test" for a two-step fit and
-#' which is the legacy "Sargan p 0.290") with df and p; the m_1 and m_2 serial-correlation tests (mtest
-#' with the robust variance, as summary.pgmm).
+#' which is the legacy "Sargan p 0.290") with df and p; the m_1 and m_2 serial-correlation tests with the robust
+#' variance (plm::mtest, as summary.pgmm, for difference GMM; ab_mtest above for system GMM).
 #' There is no one-step Sargan statistic here: plm::sargan(fit, "onestep") returns the unscaled quadratic
 #' form z' A1 z (A1 the one-step weight matrix, without the scale 1/(N sigma_eps^2)), e.g. 12,012.9
 #' against a properly scaled 22.79 on the D1 sample, so its p-value is 0 for any sample; it is a plm
@@ -236,8 +264,9 @@ gmm_summary <- function(fit, par = "lag(y, 1)") {
   est <- unname(coef(fit)[par]); se <- unname(sqrt(V[par, par]))
   two <- identical(fit$args$model, "twosteps")
   J <- plm::sargan(fit, "twosteps")
-  m1 <- suppressWarnings(plm::mtest(fit, order = 1L, vcov = V))
-  m2 <- suppressWarnings(plm::mtest(fit, order = 2L, vcov = V))
+  mt <- if (identical(fit$args$transformation, "ld")) ab_mtest else plm::mtest     # system GMM: the full moments
+  m1 <- suppressWarnings(mt(fit, order = 1L, vcov = V))
+  m2 <- suppressWarnings(mt(fit, order = 2L, vcov = V))
   list(est = est, se = se, se_conv = if (two) unname(sqrt(stats::vcov(fit)[par, par])) else NA_real_,
        ci = ci95(est, se), r = n_instruments(fit), N = length(fit$W),
        J = unname(J$statistic), J_df = unname(J$parameter), J_p = unname(J$p.value),
@@ -308,6 +337,26 @@ gen_D3 <- function(P) {
   }
   k <- (P$burn + 1):Tt
   .stack(P$N, P$T, list(y = Y[, k], x = X[, k], eps_true = E[, k], alpha_true = alpha))
+}
+
+#' Exact probability limits (N -> infinity, T fixed) of the FE estimators of rho and beta in block D3, for the feedback
+#' coefficient `feedback`. In deviations from the merchant's long-run level, Y_it and X_it are linear in the shocks
+#' eps_i1, ..., eps_iTt and eps_x_i1, ..., eps_x_iTt of the Tt = T_obs + burn months; the rows of LY and LX hold the
+#' loadings (one row per month, shocks scaled to variance 1), built with the recursion of gen_D3. Population second
+#' moments are then cross products of rows; the rows are demeaned over the T = T_obs - 1 regression periods, and the
+#' two normal equations of the regression of Y_it on (Y_{i,t-1}, X_it) are solved.
+#' Returns c(rho, beta). With beta = 0 and feedback = 0 the first element is rho + nickell_bias(rho, T).
+fe_plim_D3 <- function(P, feedback = P$feedback) {
+  Tt <- P$T + P$burn; O <- matrix(0, Tt, Tt)
+  LE <- cbind(diag(P$sigma_e, Tt), O); LX <- cbind(O, diag(P$eps_x_sd, Tt)); LY <- LE
+  for (s in 2:Tt) {
+    LX[s, ] <- LX[s, ] + feedback * LE[s - 1, ]
+    LY[s, ] <- P$rho * LY[s - 1, ] + P$beta * LX[s, ] + LE[s, ]
+  }
+  k <- (P$burn + 2):Tt                                               # the T regression periods
+  dm <- function(M) as.vector(sweep(M, 2, colMeans(M)))
+  R <- cbind(rho = dm(LY[k - 1, ]), beta = dm(LX[k, ]))
+  drop(solve(crossprod(R), crossprod(R, dm(LY[k, ]))))
 }
 
 #' Block D4: a cohort of newly onboarded merchants (non-stationary initial condition).

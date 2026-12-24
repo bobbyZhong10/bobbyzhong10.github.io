@@ -96,7 +96,7 @@
 # exclusions leave high-exposure controls; persistent AR(1) noise widens
 # all intervals alike; and levels near zero (USD millions) tighten fect's
 # relative convergence tolerance on the factor part (fect 2.4.5 runs its
-# CV, and its final MC fit after CV, with tol of at least 1e-3).
+# CV, and its final IFE or MC fit after CV, with tol of at least 1e-3).
 # =====================================================================
 gen_S3 <- function(seed) {
   set.seed(seed)

@@ -6,12 +6,14 @@
 # Reads truth10.rds, res_static.rds (legacy 02) and res_extra.rds (08) in `dir`.
 #
 # Name scheme: <prefix>_<object>_<field>. Prefixes: dgp (01_dgp.R: parameters, seeds, truth,
-# closed-form probability limits, large-sample checks), static (the legacy res_static.rds, block P1),
+# probability limits, large-sample checks), static (the legacy res_static.rds, block P1),
 # p1 to p7 and p5b (blocks P1 to P7: 03 to 07), mundlak (the identities collected by 08). Conventions:
 #   *_est, *_se, *_lb, *_ub   estimate, cluster-robust (by merchant, CR0) standard error, 95% interval
 #                             est -/+ qnorm(0.975) se; *_se_classic is the non-robust textbook formula
-#                             (the between estimator and Hausman-Taylor have only *_se_classic or *_se
-#                             as stated in the script)
+#                             (the interval of p1_be uses *_se_classic; *_se and the interval of p4_ht,
+#                             p4_ht_beta1, p4_ht_beta2, p4_re and p4_re_beta2 use the classical standard
+#                             error, and p4_re_cl_* is RE with the cluster-robust one; the mean-group rows
+#                             p5_mg and p5b_mg use sd / sqrt(N) of the merchant slopes)
 #   *_covers_truth            1 when that interval contains the true value, 0 otherwise
 #   *_stat, *_df, *_p         test statistic, degrees of freedom, p value
 #   sd_*, mean_*, size_*      Monte Carlo sampling SD, mean, rejection rate
@@ -38,7 +40,7 @@ collect_numbers10 <- function(dir = ".") {
   put_list <- function(prefix, L, keys = names(L)) for (k in keys) put(paste0(prefix, "_", k), L[[k]])
   put_row <- function(prefix, r) {                 # est, se, ci (and se_classic, covers_truth when present)
     put(paste0(prefix, "_est"), r$est)
-    if (!is.null(r$se)) put(paste0(prefix, "_se"), r$se)
+    if (!is.null(r[["se"]])) put(paste0(prefix, "_se"), r[["se"]])              # [[ ]]: $se would also match se_classic
     if (!is.null(r$se_classic)) put(paste0(prefix, "_se_classic"), r$se_classic)
     put(paste0(prefix, "_lb"), r$ci[1]); put(paste0(prefix, "_ub"), r$ci[2])
     if (!is.null(r$covers_truth)) put(paste0(prefix, "_covers_truth"), r$covers_truth)
@@ -87,6 +89,7 @@ collect_numbers10 <- function(dir = ".") {
   put("dgp_P6_floor_usd", 1000 * P$P6$floor)
   put("dgp_P6_hazard_alpha_m1p5", pnorm(P$P6$haz0 + P$P6$haz_alpha * (-1.5)))
   put("dgp_P6_hazard_alpha_0", pnorm(P$P6$haz0)); put("dgp_P6_hazard_alpha_1p5", pnorm(P$P6$haz0 + P$P6$haz_alpha * 1.5))
+  put("dgp_P6_fe_eps_plim", tr$P6$fe_eps_plim); put("dgp_P6_fe_eps_plim_minus_beta", tr$P6$fe_eps_plim - tr$P6$beta)
   put_list("dgp_P6_large", tr$P6$large)
   put("dgp_P6_large_fe_eps_minus_beta", tr$P6$large$fe_eps - tr$P6$beta)
 

@@ -31,19 +31,20 @@ cat(sprintf("naive OLS  y ~ z + x       = %.4f  (linear-in-price; still biased)\
 cat(sprintf("naive OLS  y ~ z + poly3   = %.4f  (cubic price; better)\n", b_naive3))
 cat(sprintf("Robinson double-residual   = %.4f (SE %.4f)  (consistent)\n", b_rob, se_rob))
 
-## Monte-Carlo: Robinson is root-n consistent and ~unbiased for beta
+## Monte-Carlo: Robinson is root-n consistent and nearly unbiased for beta
 set.seed(55)
 g <- S$g; sigma <- S$sigma
 mz <- function(x) 0.15*x + 1.1*plogis(1.8*(x-5))
-mc <- replicate(300, {
+R <- 100000
+mc <- replicate(R, {
   X <- runif(600,1,9); Z <- mz(X)+rnorm(600,0,0.7); Y <- 0.8*Z + g(X) + rnorm(600,0,sigma)
   dd <- data.frame(x=X, z=Z, y=Y)
   eyr <- dd$y - predict(smooth.spline(dd$x, dd$y), dd$x)$y
   ezr <- dd$z - predict(smooth.spline(dd$x, dd$z), dd$x)$y
   c(lin = coef(lm(y ~ z + x, dd))["z"], rob = coef(lm(eyr ~ ezr - 1))[1])
 })
-cat(sprintf("\nMC (300 draws): mean beta  linear-in-x = %.4f  Robinson = %.4f  (truth 0.80)\n",
-            mean(mc["lin.z",]), mean(mc[2,])))
+cat(sprintf("\nMC (%.0f draws): mean beta  linear-in-x = %.4f  Robinson = %.4f  (truth 0.80)\n",
+            R, mean(mc["lin.z",]), mean(mc[2,])))
 cat(sprintf("MC SD of Robinson beta = %.4f  (root-n precise)\n", sd(mc[2,])))
 
 saveRDS(list(b_naive1=b_naive1, b_naive2=b_naive2, b_naive3=b_naive3,

@@ -9,8 +9,9 @@
 #
 # Patience, two different questions at delta_low = 0.5:
 #   fixed_strategy_pass_low  do the delta = 0.95 strategies, held fixed, still pass the one-shot deviation
-#                            check? (No at every sigma: their collusive quantity solves the delta = 0.95
-#                            first-order condition.) The card's field osd_low_delta = any() of these, so the
+#                            check? (No at every sigma: at sigma > 0 their collusive quantity solves the
+#                            delta = 0.95 first-order condition; at sigma = 0 the monopoly split needs more
+#                            patience than delta = 0.5.) The card's field osd_low_delta = any() of these, so the
 #                            card's !osd_low_delta reads "none of the delta = 0.95 strategies survives".
 #   value_low_per_period     the best collusion impatient firms can sustain: the trigger re-optimised at
 #                            delta_low (gp_optimal_trigger), its value as a per-month annuity and whether it

@@ -70,14 +70,20 @@ m_rc <- lm(y ~ x_cal)
 b_rc <- coef(m_rc)["x_cal"]
 
 ## bootstrap SE for the corrected estimate (accounts for the
-## generation/calibration step that the naive SE ignores)
+## generation/calibration step that the naive SE ignores). The labeled
+## products are part of the N products, so each draw resamples products
+## once and carries their label status along: the naive slope and the
+## reliability come from the same draw and keep their covariance.
+## B is large enough that the third decimal of the SE does not depend
+## on the seed (about 20 seconds).
 set.seed(2201)
-B <- 500; bs <- numeric(B)
+B <- 200000; bs <- numeric(B)
+is_lab <- seq_len(N) %in% lab
+slope <- function(v, w) cov(v, w) / var(w)       # OLS slope of v on w
 for (b in 1:B) {
   ib <- sample(N, N, replace = TRUE)
-  il <- sample(lab, n_L, replace = TRUE)
-  rl <- coef(lm(x_star ~ x_hat, data = data.frame(x_star = x_star[il], x_hat = x_hat[il])))[2]
-  bs[b] <- coef(lm(y[ib] ~ x_hat[ib]))[2] / rl
+  il <- ib[is_lab[ib]]                           # labeled products in this draw
+  bs[b] <- slope(y[ib], x_hat[ib]) / slope(x_star[il], x_hat[il])
 }
 se_eiv <- sd(bs)
 
@@ -97,7 +103,7 @@ saveRDS(list(b1 = b1, reliab_true = reliab_true, reliab_hat = reliab_hat,
              b_naive = b_naive, se_naive = se_naive,
              b_gold = b_gold, se_gold = se_gold,
              b_eiv = b_eiv, se_eiv = se_eiv, b_rc = b_rc,
-             N = N, n_L = n_L),
+             N = N, n_L = n_L, B = B),
         file.path(dirname(normalizePath(sub("--file=", "",
           grep("--file=", commandArgs(FALSE), value = TRUE)))),
           "res26_genreg.rds"))

@@ -2096,14 +2096,15 @@ exit driven by talent, FE is 0.4916, and its interval [0.4713, 0.5119]
 covers 0.5; with exit driven by the shock, what remains are the months
 with favorable shocks, selection is correlated with <span
 class="math inline">\varepsilon_{it}</span>, and FE is 0.4437, with an
-interval [0.4241, 0.4632] that does not cover 0.5; in large samples it
-converges to about 0.4435, so the bias does not vanish with the sample
-size. The weights: in an unbalanced panel each merchant is weighted by
-the number of months in which it is observed and by its within-unit
-variation, and those who remain tend to be the more talented merchants
-(average talent <span class="math inline">-0.934</span> among those who
-leave, 0.702 among those who stay), which does not affect FE but does
-affect RE: on the same panel RE gives 0.8669, with <span
+interval [0.4241, 0.4632] that does not cover 0.5; the probability limit
+of FE under this attrition rule, computed by numerical integration, is
+0.4458, so the bias does not vanish with the sample size. The weights:
+in an unbalanced panel each merchant is weighted by the number of months
+in which it is observed and by its within-unit variation, and those who
+remain tend to be the more talented merchants (average talent <span
+class="math inline">-0.934</span> among those who leave, 0.702 among
+those who stay), which does not affect FE but does affect RE: on the
+same panel RE gives 0.8669, with <span
 class="math inline">\varphi_i</span> ranging from 0.095 to 0.398 as
 <span class="math inline">T_i</span> varies; RE is so far off not mainly
 because the panel is unbalanced but because talent in P6 is correlated
@@ -2580,7 +2581,10 @@ variance sums by unit (CR0), and the Wald test takes the quadratic form.
 <code>fd_fit</code>, <code>fd_ar1</code>, <code>chamberlain_md</code>,
 <code>mg_fit</code>, <code>slope_test</code>, and <code>re_fit</code>
 are helper functions written the same way, each described where it is
-used.</p>
+used. <code>fd_fit</code>, like <code>plm</code> with
+<code>model = "fd"</code>, includes an intercept in the differenced
+regression; Theorem 4 defines FD without one, and leaving the intercept
+out changes the estimates here only from the fourth decimal on.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>.as_X <span class="ot">&lt;-</span> <span class="cf">function</span>(X, <span class="at">nm =</span> <span class="st">&quot;x&quot;</span>) {</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(<span class="fu">dim</span>(X))) X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">as.numeric</span>(X), <span class="at">ncol =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, nm))</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(X)</span>
@@ -2962,8 +2966,8 @@ Panel</h3>
 <span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># P6 FE: full 0.4974 [0.4805, 0.5143]; attrition on alpha 0.4916 [0.4713, 0.5119] (kept 0.754); on the shock 0.4437 [0.4241, 0.4632] (kept 0.723)</span></span>
 <span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co"># unbalanced: Mundlak 0.491571 vs FE 0.491571; two-way Mundlak 0.491178 vs TWFE 0.491178; naive 0.492192</span></span>
 <span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="co"># RE 0.8669 with varphi_i from 0.095 to 0.398; robust Hausman 5149.8</span></span></code></pre></div>
-<p>Under attrition on the shock, the FE bias is <span
-class="math inline">-0.056</span>: the estimate falls 5.64 standard
+<p>Under attrition on the shock, the FE estimate differs from the truth
+by <span class="math inline">-0.056</span>: it falls 5.64 standard
 errors below the truth, which is not sampling error. After attrition on
 talent, merchants are observed for 6.03 months on average, and 9.7% of
 merchants are left with only 1 month; these merchants contribute nothing

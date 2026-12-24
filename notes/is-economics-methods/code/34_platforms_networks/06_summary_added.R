@@ -1,6 +1,7 @@
 # ------------------------------------------------------------------
-# 06_summary_added.R -- numbers_added.json and added/sessionInfo.txt for the duopoly block of chapter 34 (2.3).
-# Run after 05_twosided_duopoly.R: numbers_added.json = collect_numbers32_added() (numbers_def_added.R), written by
+# 06_summary_added.R -- numbers_added.json and added/sessionInfo.txt for the duopoly block of chapter 34 (2.3) and
+# for the state-dependence example (sections 1, 3, 4 and 6).
+# Run after 01_dgp.R, 02_estimate.R, 04_twosided.R and 05_twosided_duopoly.R: numbers_added.json = collect_numbers32_added() (numbers_def_added.R), written by
 # chapter_kit.R's write_numbers_json with file = "numbers_added.json" (full precision, keys sorted). The session
 # information goes to added/sessionInfo.txt. Chapter 34 has no numbers.json or sessionInfo.txt; no old file is
 # touched.
@@ -16,7 +17,8 @@ nums <- collect_numbers32_added(".")
 write_numbers_json(nums, ".", file = "numbers_added.json")
 cat(sprintf("Saved numbers_added.json (%d numbers)\n", length(nums)))
 
-# stats: optim, integrate (duopoly_fns.R); nleqslv: FOC solves and polishes; jsonlite: numbers_added.json
+# stats: optim, integrate (duopoly_fns.R, 01_dgp.R); nleqslv: FOC solves and polishes; jsonlite: numbers_added.json;
+# data.table: the panel (01_dgp.R); lme4: glmer, sandwich: vcovCL (02_estimate.R)
 dir.create("added", showWarnings = FALSE)
-write_session_info("added", c("stats", "nleqslv", "jsonlite"))
+write_session_info("added", c("stats", "nleqslv", "jsonlite", "data.table", "lme4", "sandwich"))
 cat("Saved added/sessionInfo.txt\n")

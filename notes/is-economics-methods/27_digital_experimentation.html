@@ -403,10 +403,10 @@ Section 3.8 explains). Second, a chunk of variance is cut away:</p>
 <p>The fraction of variance removed is exactly <span
 class="math inline">\rho^2</span>, the square of the correlation between
 pre-experiment revenue and experiment-period revenue. In Lumen this
-correlation is about 0.70, so <span class="math inline">\rho^2 \approx
-0.49</span>, and nearly half the variance is cut, equivalently the
+correlation is about 0.69, so <span class="math inline">\rho^2 \approx
+0.48</span>, and nearly half the variance is cut, equivalently the
 variance drops to <span class="math inline">1 - \rho^2 \approx
-0.51</span> times the original. Because sample size and variance enter
+0.52</span> times the original. Because sample size and variance enter
 the MDE formula equivalently, halving the variance is like doubling the
 sample for free: to reach the same power with CUPED you need only about
 29,000 per arm rather than about 56,500, nearly a halving.</p>
@@ -1466,7 +1466,7 @@ below uses R 4.6.1 with a fixed random seed for reproducibility, and
 every number quoted in the text comes from the actual output of running
 this code. The basic setup: user two-week revenue has mean 5 and
 standard deviation 6, the correlation between pre-experiment revenue and
-experiment-period revenue is 0.70, and the true effect of the new
+experiment-period revenue is 0.69, and the true effect of the new
 checkout page is 0.10 (a 2% lift).</p>
 <h3 id="the-dgp-and-the-opening-null-result">6.1 The DGP and the Opening
 Null Result</h3>
@@ -1474,8 +1474,10 @@ Null Result</h3>
 value <span class="math inline">v</span>, and both the pre-experiment
 revenue <span class="math inline">X</span> and the experiment-period
 control revenue <span class="math inline">Y(0)</span> equal <span
-class="math inline">5 + 5v</span> plus independent noise, so the two
-correlate at about 0.70; treatment adds 0.10 to revenue.</p>
+class="math inline">5 + 5v</span> plus independent noise with standard
+deviation 3.317, so the correlation between the two is <span
+class="math inline">5^2/(5^2 + 3.317^2) \approx 0.69</span>; treatment
+adds 0.10 to revenue.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>gen_users <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  v  <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  X  <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> v <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">3.317</span>)   <span class="co"># pre-period revenue</span></span>
@@ -1600,7 +1602,7 @@ section.</p>
 <polyline points='567.02,260.51 567.02,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <line x1='40.46' y1='63.44' x2='570.52' y2='63.44' style='stroke-width: 0.64; stroke: #8C8C8C; stroke-dasharray: 4.00,4.00; stroke-linecap: butt;' />
 <polyline points='64.55,225.98 68.67,222.10 72.79,218.18 76.90,214.24 81.02,210.28 85.14,206.31 89.26,202.33 93.38,198.35 97.50,194.38 101.62,190.42 105.74,186.47 109.85,182.55 113.97,178.66 118.09,174.79 122.21,170.96 126.33,167.17 130.45,163.42 134.57,159.71 138.68,156.05 142.80,152.43 146.92,148.87 151.04,145.36 155.16,141.90 159.28,138.50 163.40,135.16 167.51,131.87 171.63,128.65 175.75,125.48 179.87,122.38 183.99,119.33 188.11,116.35 192.23,113.43 196.34,110.58 200.46,107.78 204.58,105.05 208.70,102.37 212.82,99.76 216.94,97.22 221.06,94.73 225.17,92.30 229.29,89.93 233.41,87.62 237.53,85.38 241.65,83.18 245.77,81.05 249.89,78.97 254.01,76.95 258.12,74.98 262.24,73.07 266.36,71.21 270.48,69.40 274.60,67.64 278.72,65.93 282.84,64.28 286.95,62.67 291.07,61.10 295.19,59.59 299.31,58.12 303.43,56.69 307.55,55.31 311.67,53.97 315.78,52.67 319.90,51.41 324.02,50.19 328.14,49.01 332.26,47.87 336.38,46.76 340.50,45.69 344.61,44.65 348.73,43.65 352.85,42.68 356.97,41.74 361.09,40.84 365.21,39.96 369.33,39.11 373.44,38.29 377.56,37.50 381.68,36.74 385.80,36.00 389.92,35.29 394.04,34.60 398.16,33.94 402.28,33.30 406.39,32.68 410.51,32.08 414.63,31.51 418.75,30.96 422.87,30.42 426.99,29.90 431.11,29.41 435.22,28.93 439.34,28.47 443.46,28.02 447.58,27.59 451.70,27.18 455.82,26.78 459.94,26.40 464.05,26.03 468.17,25.67 472.29,25.33 476.41,25.00 480.53,24.69 484.65,24.38 488.77,24.09 492.88,23.81 497.00,23.54 501.12,23.27 505.24,23.02 509.36,22.78 513.48,22.55 517.60,22.33 521.72,22.11 525.83,21.91 529.95,21.71 534.07,21.52 538.19,21.33 542.31,21.16 546.43,20.99 ' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='64.55,214.83 68.67,207.10 72.79,199.34 76.90,191.60 81.02,183.92 85.14,176.34 89.26,168.87 93.38,161.56 97.50,154.42 101.62,147.46 105.74,140.71 109.85,134.17 113.97,127.86 118.09,121.77 122.21,115.92 126.33,110.30 130.45,104.92 134.57,99.77 138.68,94.86 142.80,90.17 146.92,85.71 151.04,81.48 155.16,77.45 159.28,73.64 163.40,70.03 167.51,66.62 171.63,63.39 175.75,60.34 179.87,57.47 183.99,54.77 188.11,52.23 192.23,49.84 196.34,47.59 200.46,45.48 204.58,43.51 208.70,41.65 212.82,39.92 216.94,38.30 221.06,36.78 225.17,35.36 229.29,34.04 233.41,32.81 237.53,31.65 241.65,30.58 245.77,29.58 249.89,28.65 254.01,27.79 258.12,26.98 262.24,26.23 266.36,25.54 270.48,24.89 274.60,24.29 278.72,23.74 282.84,23.22 286.95,22.75 291.07,22.31 295.19,21.90 299.31,21.52 303.43,21.17 307.55,20.85 311.67,20.55 315.78,20.27 319.90,20.01 324.02,19.78 328.14,19.56 332.26,19.36 336.38,19.17 340.50,19.00 344.61,18.85 348.73,18.70 352.85,18.57 356.97,18.45 361.09,18.33 365.21,18.23 369.33,18.13 373.44,18.04 377.56,17.96 381.68,17.89 385.80,17.82 389.92,17.76 394.04,17.70 398.16,17.65 402.28,17.60 406.39,17.55 410.51,17.51 414.63,17.48 418.75,17.44 422.87,17.41 426.99,17.38 431.11,17.35 435.22,17.33 439.34,17.31 443.46,17.29 447.58,17.27 451.70,17.25 455.82,17.24 459.94,17.22 464.05,17.21 468.17,17.20 472.29,17.19 476.41,17.18 480.53,17.17 484.65,17.16 488.77,17.15 492.88,17.14 497.00,17.14 501.12,17.13 505.24,17.13 509.36,17.12 513.48,17.12 517.60,17.11 521.72,17.11 525.83,17.11 529.95,17.10 534.07,17.10 538.19,17.10 542.31,17.09 546.43,17.09 ' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='64.55,215.06 68.67,207.40 72.79,199.72 76.90,192.05 81.02,184.44 85.14,176.92 89.26,169.51 93.38,162.25 97.50,155.16 101.62,148.25 105.74,141.54 109.85,135.04 113.97,128.75 118.09,122.69 122.21,116.85 126.33,111.25 130.45,105.88 134.57,100.74 138.68,95.83 142.80,91.14 146.92,86.68 151.04,82.43 155.16,78.40 159.28,74.57 163.40,70.95 167.51,67.51 171.63,64.27 175.75,61.20 179.87,58.31 183.99,55.58 188.11,53.02 192.23,50.60 196.34,48.33 200.46,46.20 204.58,44.19 208.70,42.32 212.82,40.56 216.94,38.91 221.06,37.37 225.17,35.92 229.29,34.58 233.41,33.32 237.53,32.14 241.65,31.05 245.77,30.02 249.89,29.07 254.01,28.18 258.12,27.36 262.24,26.59 266.36,25.88 270.48,25.22 274.60,24.60 278.72,24.03 282.84,23.50 286.95,23.00 291.07,22.55 295.19,22.13 299.31,21.73 303.43,21.37 307.55,21.03 311.67,20.72 315.78,20.44 319.90,20.17 324.02,19.93 328.14,19.70 332.26,19.49 336.38,19.30 340.50,19.12 344.61,18.95 348.73,18.80 352.85,18.66 356.97,18.53 361.09,18.41 365.21,18.30 369.33,18.20 373.44,18.11 377.56,18.02 381.68,17.95 385.80,17.87 389.92,17.81 394.04,17.75 398.16,17.69 402.28,17.64 406.39,17.59 410.51,17.55 414.63,17.51 418.75,17.47 422.87,17.44 426.99,17.41 431.11,17.38 435.22,17.35 439.34,17.33 443.46,17.31 447.58,17.29 451.70,17.27 455.82,17.25 459.94,17.23 464.05,17.22 468.17,17.21 472.29,17.20 476.41,17.19 480.53,17.18 484.65,17.17 488.77,17.16 492.88,17.15 497.00,17.14 501.12,17.14 505.24,17.13 509.36,17.13 513.48,17.12 517.60,17.12 521.72,17.11 525.83,17.11 529.95,17.11 534.07,17.10 538.19,17.10 542.31,17.10 546.43,17.10 ' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='113.97' cy='178.66' r='2.92' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <circle cx='113.97' cy='178.66' r='2.92' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <circle cx='113.97' cy='178.66' r='2.92' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
@@ -1876,45 +1878,56 @@ Half</h3>
 class="math inline">X</span> via CUPED. Here <span
 class="math inline">\theta = 0.692</span>, and the variance of the
 adjusted estimator drops to 0.526 times the original (the empirical
-variance-retention ratio), agreeing with <span class="math inline">1 -
-\rho^2 = 0.513</span> computed from the correlation in a large simulated
-sample, so about 47% of the variance is cut. Back to the opening
-15,000-user data: before adjustment <span class="math inline">p =
-0.392</span>, after adjustment the estimate is 0.107 with standard error
-0.050, <span class="math inline">t = 2.14</span>, <span
+variance-retention ratio over 3,000 simulated experiments), agreeing
+with <span class="math inline">1 - \rho^2 = 0.518</span> computed from
+the design parameters, so about 47% of the variance is cut. Back to the
+opening 15,000-user data: before adjustment <span class="math inline">p
+= 0.392</span>, after adjustment the estimate is 0.107 with standard
+error 0.050, <span class="math inline">t = 2.14</span>, <span
 class="math inline">p = 0.032</span>; the same data, the same
 experiment, and CUPED makes the missed effect significant. This is a
 demonstration with a known truth; in practice CUPED and its covariate
 must be fixed before the outcome is seen, as Section 3.2 says, not
 swapped in after a null has come in. The adjustment introduces at most a
-bias of order <span class="math inline">1/N</span> (Section 3.8), and in
-simulation the bias of the CUPED estimate is 0.0009, negligible. The
-gain in sensitivity is real: at <span class="math inline">n =
-15{,}000</span>, in a separate simulation that applies both tests to the
-same draws, the power rises from 0.305 to 0.502, and the sample needed
-for 80% power falls from about 56,500 to about 29,000, nearly a halving,
-without recruiting a single extra user.</p>
+bias of order <span class="math inline">1/N</span> (Section 3.8). In the
+3,000 simulated experiments the mean of the CUPED estimates differs from
+the true effect by 0.0009, about one Monte Carlo SE, so the simulation
+detects no bias. The gain in sensitivity is real: at <span
+class="math inline">n = 15{,}000</span>, in a separate simulation of
+3,000 experiments that applies both tests to the same draws, the power
+rises from 0.305 to 0.502, and the sample needed for 80% power falls
+from about 56,500 to about 29,000, nearly a halving, without recruiting
+a single extra user.</p>
 <h3 id="peeking-and-the-always-valid-test">6.4 Peeking and the
 Always-Valid Test</h3>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A/A test (no effect), look daily, stop if ever p &lt; 0.05</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nk <span class="cf">in</span> daily_looks) <span class="cf">if</span> (<span class="fu">abs</span>(diff_k <span class="sc">/</span> se_k) <span class="sc">&gt;</span> <span class="fl">1.96</span>) { reject <span class="ot">&lt;-</span> <span class="cn">TRUE</span>; <span class="cf">break</span> }</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A/A test (no effect): K equally spaced looks, stop at the first p &lt; 0.05</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>lk <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">seq</span>(n_max <span class="sc">/</span> K, n_max, <span class="at">length.out =</span> K))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>hit <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nk <span class="cf">in</span> lk) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  db <span class="ot">&lt;-</span> <span class="fu">mean</span>(yT[<span class="dv">1</span><span class="sc">:</span>nk]) <span class="sc">-</span> <span class="fu">mean</span>(yC[<span class="dv">1</span><span class="sc">:</span>nk])</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">var</span>(yT[<span class="dv">1</span><span class="sc">:</span>nk]) <span class="sc">/</span> nk <span class="sc">+</span> <span class="fu">var</span>(yC[<span class="dv">1</span><span class="sc">:</span>nk]) <span class="sc">/</span> nk)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">abs</span>(db <span class="sc">/</span> se) <span class="sc">&gt;</span> <span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> alpha <span class="sc">/</span> <span class="dv">2</span>)) { hit <span class="ot">&lt;-</span> <span class="cn">TRUE</span>; <span class="cf">break</span> }</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>First see the harm of peeking. Monitoring a truly null A/A test
 continuously, the naive fixed-threshold false positive rate balloons
 with the number of looks: 1 look 0.049, 2 looks 0.082, 5 looks 0.145, 10
-looks 0.193, all 14 looks 0.213. A redesign with no effect, allowed to
-be peeked at daily, has better than a one-in-five chance of being
-“found.” Switching to mSPRT, monitoring the same 14 times continuously,
-the type I error is only 0.007, comfortably below 0.05. The cost is
-power. In this simulation each arm ends at 40,000 users, with 14 equally
-spaced looks and prior variance <span
+looks 0.193, all 14 looks 0.213 (4,000 simulated experiments, Monte
+Carlo SE at most 0.007). A redesign with no effect, allowed to be peeked
+at daily, has better than a one-in-five chance of being “found.”
+Switching to mSPRT, monitoring the same 14 times continuously, the type
+I error is only 0.007 (Monte Carlo SE 0.001). The type I error of mSPRT
+also rises with the number of looks, from 0.0025 at one look (Monte
+Carlo SE 0.0008), but it stays far below the nominal 0.05 at every
+number of looks. The cost is power. In this simulation each arm ends at
+40,000 users, with 14 equally spaced looks and prior variance <span
 class="math inline">\sigma_{\mathrm{mix}}^2 = 0.01</span>. Against the
-true 2% effect, mSPRT’s power is 0.312, below the fixed-sample test’s
-0.654 at the same terminal size (the 40,000 row of the table in Section
-6.2), and this conservatism is precisely the price of “stop anytime,”
-especially sharp for a small effect like this one that can only be seen
-once the full sample is collected.</p>
+true 2% effect, mSPRT’s power is 0.312 (Monte Carlo SE 0.007), below the
+fixed-sample test’s 0.654 at the same terminal size (the 40,000 row of
+the table in Section 6.2), and this conservatism is precisely the price
+of “stop anytime,” especially sharp for a small effect like this one
+that can only be seen once the full sample is collected.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 331.20' role="img" aria-label="The type I error rate under continuous monitoring as a function of the number of looks. The orange line is the naive fixed 0.05 threshold, ballooning from the nominal 0.05 all the way to 0.21 at 14 looks; the blue line is mSPRT, staying comfortably below 0.05 no matter how many looks (0.007)." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 331.20' role="img" aria-label="The type I error rate under continuous monitoring as a function of the number of looks. The orange line is the naive fixed 0.05 threshold, ballooning from the nominal 0.05 all the way to 0.21 at 14 looks; the blue line is mSPRT, which also rises with the number of looks, from 0.0025 at one look to 0.007 at 14 looks, and stays far below 0.05 throughout." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1949,34 +1962,40 @@ once the full sample is collected.</p>
   </clipPath>
 </defs>
 <g clip-path='url(#g2_cpNDAuNDZ8NTcwLjUyfDUuNDh8MjYwLjUx)'>
-<polyline points='40.46,256.80 570.52,256.80 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='40.46,200.46 570.52,200.46 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='40.46,144.12 570.52,144.12 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='40.46,87.78 570.52,87.78 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='40.46,31.44 570.52,31.44 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='40.46,251.67 570.52,251.67 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='40.46,196.54 570.52,196.54 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='40.46,141.40 570.52,141.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='40.46,86.27 570.52,86.27 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='40.46,31.13 570.52,31.13 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='212.82,260.51 212.82,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='398.16,260.51 398.16,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<line x1='40.46' y1='200.46' x2='570.52' y2='200.46' style='stroke-width: 0.64; stroke: #8C8C8C; stroke-dasharray: 4.00,4.00; stroke-linecap: butt;' />
-<text x='64.55' y='196.79' style='font-size: 8.54px;fill: #666666; font-family: "Arial";' textLength='48.89px' lengthAdjust='spacingAndGlyphs'>nominal 0.05</text>
-<polyline points='64.55,201.87 101.62,164.12 212.82,93.41 398.16,39.04 546.43,17.07 ' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
-<circle cx='64.55' cy='201.87' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='101.62' cy='164.12' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='212.82' cy='93.41' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<circle cx='398.16' cy='39.04' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<line x1='40.46' y1='196.54' x2='570.52' y2='196.54' style='stroke-width: 0.64; stroke: #8C8C8C; stroke-dasharray: 4.00,4.00; stroke-linecap: butt;' />
+<text x='64.55' y='192.87' style='font-size: 8.54px;fill: #666666; font-family: "Arial";' textLength='48.89px' lengthAdjust='spacingAndGlyphs'>nominal 0.05</text>
+<polyline points='64.55,197.91 101.62,160.97 212.82,91.78 398.16,38.57 546.43,17.07 ' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
+<circle cx='64.55' cy='197.91' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='101.62' cy='160.97' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='212.82' cy='91.78' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
+<circle cx='398.16' cy='38.57' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <circle cx='546.43' cy='17.07' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
-<line x1='40.46' y1='248.91' x2='570.52' y2='248.91' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='64.55,248.91 101.62,247.81 212.82,246.16 398.16,245.61 546.43,243.95 ' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
+<circle cx='64.55' cy='248.91' r='2.49' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='101.62' cy='247.81' r='2.49' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='212.82' cy='246.16' r='2.49' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='398.16' cy='245.61' r='2.49' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
+<circle cx='546.43' cy='243.95' r='2.49' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 </g>
 <g clip-path='url(#g2_cpMC4wMHw1NzYuMDB8MC4wMHwzMzEuMjA=)'>
-<text x='35.52' y='259.95' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.00</text>
-<text x='35.52' y='203.61' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.05</text>
-<text x='35.52' y='147.27' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.10</text>
-<text x='35.52' y='90.93' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.15</text>
-<text x='35.52' y='34.59' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.20</text>
+<text x='35.52' y='254.82' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.00</text>
+<text x='35.52' y='199.69' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.05</text>
+<text x='35.52' y='144.55' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.10</text>
+<text x='35.52' y='89.42' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.15</text>
+<text x='35.52' y='34.28' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='17.11px' lengthAdjust='spacingAndGlyphs'>0.20</text>
 <text x='212.82' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>5</text>
 <text x='398.16' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>10</text>
 <text x='305.49' y='284.20' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='135.25px' lengthAdjust='spacingAndGlyphs'>Number of looks at the data</text>
 <text transform='translate(13.36,132.99) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='127.22px' lengthAdjust='spacingAndGlyphs'>Type-I error rate (A/A test)</text>
 <line x1='189.97' y1='311.60' x2='203.79' y2='311.60' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
+<circle cx='196.88' cy='311.60' r='2.49' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <line x1='304.91' y1='311.60' x2='318.73' y2='311.60' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
 <circle cx='311.82' cy='311.60' r='2.49' style='stroke-width: 0.71; stroke: #D55E00; fill: #D55E00;' />
 <text x='211.00' y='314.75' style='font-size: 8.80px; font-family: "Arial";' textLength='86.70px' lengthAdjust='spacingAndGlyphs'>mSPRT (always-valid)</text>
@@ -1987,8 +2006,9 @@ once the full sample is collected.</p>
 <figcaption aria-hidden="true">The type I error rate under continuous
 monitoring as a function of the number of looks. The orange line is the
 naive fixed 0.05 threshold, ballooning from the nominal 0.05 all the way
-to 0.21 at 14 looks; the blue line is mSPRT, staying comfortably below
-0.05 no matter how many looks (0.007).</figcaption>
+to 0.21 at 14 looks; the blue line is mSPRT, which also rises with the
+number of looks, from 0.0025 at one look to 0.007 at 14 looks, and stays
+far below 0.05 throughout.</figcaption>
 </figure>
 <h3 id="interference-and-switchback">6.5 Interference and
 Switchback</h3>
@@ -1999,15 +2019,19 @@ Switchback</h3>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  wants <span class="sc">*</span> <span class="fu">rbinom</span>(<span class="fu">length</span>(wants), <span class="dv">1</span>, serve)</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>Lumen’s delivery marketplace has a shared-capacity constraint: 80
-markets, 12 blocks per market, 600 users per block, and capacity 150.
-The new page raises users’ willingness to order from 0.20 to 0.35; each
-market-block’s demand is further multiplied by a congestion multiplier
-drawn from <span class="math inline">\mathrm{U}(0.6, 1.6)</span> (some
-blocks are busy, others quiet), and the resulting willingness to order
-is capped at 0.95. The true global effect (all-new versus all-old) is
+markets, 12 blocks per market, 600 users per block, and capacity 150
+(when demand exceeds capacity, each user who wants to order is served
+with probability capacity divided by demand, so the capacity limit holds
+on average). The new page raises users’ willingness to order from 0.20
+to 0.35; each market-block’s demand is further multiplied by a
+congestion multiplier drawn from <span
+class="math inline">\mathrm{U}(0.6, 1.6)</span> (some blocks are busy,
+others quiet), so willingness to order is at most <span
+class="math inline">0.35 \times 1.6 = 0.56</span>. The true global
+effect (all-new versus all-old, each world simulated six times) is
 0.040, with the all-control world producing 0.207 per person and the
 all-treatment world 0.247, a difference of 0.040. The estimates from
-three designs:</p>
+three designs, over 200 replications:</p>
 <div class="table-scroll">
 <table>
 <thead>
@@ -2188,8 +2212,8 @@ randomization interval covers at a rate of 0.9585 (Monte Carlo SE
 randomization instead, coverage goes back up to 0.996. The estimate
 under this assignment is 0.289: the Neyman interval [-0.090, 0.667]
 covers zero, while the interval under the acceptance rule, [0.017,
-0.562], does not; with three other sets of reference assignments, the
-lower endpoint lies between 0.017 and 0.030.</p>
+0.562], does not; across the reference set used here and three others,
+the lower endpoint lies between 0.017 and 0.030.</p>
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 540 316" role="img" aria-label="The distribution of the difference in means in the new Lumen experiment over 2,000 complete randomizations (gray) and 2,000 rerandomizations (blue, \mathrm{MD} \leq 1.06, \pi_a = 0.10, written M and p_a in the legend). The solid dark blue line is the true effect of 0.30; the red dashed lines are drawn one Neyman 95% interval half-width on either side of the true effect, and the dark blue dotted lines one half-width of the randomization interval under the same acceptance rule on either side. Rerandomization narrows the distribution, and the Neyman interval does not narrow with it." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <defs>

@@ -1705,17 +1705,17 @@ strong first stage and follows the same idea as the AR set of Section
 longer corresponds to any structural parameter, and IV-QR estimates a
 quantity that is hard to interpret. The weights are set by the variation
 that the instrument moves; there is no explicit weighting. On Q3, IV-QR
-at the median is 0.130, with confidence set [0.048, 0.218] covering
-0.10; at the 25th and 75th percentiles the accepted grid points each
-have a gap in the middle: the coefficient on <span
+at the median is 0.130, with confidence set [0.047, 0.219] covering
+0.10; at the 25th and 75th percentiles the accepted grid points have
+gaps close to the ends: the coefficient on <span
 class="math inline">Z_i</span> is a continuous piecewise linear function
 of <span class="math inline">b</span>, and the nid standard error also
 varies with <span class="math inline">b</span>, so the <span
 class="math inline">t</span> statistic is continuous but not monotone
 and, near the critical value, can cross it more than once. In that case
-the convex hull of the acceptance set is reported, [-0.070, 0.132] and
-[0.128, 0.288] respectively, covering 0.033 and 0.167; at the 90th
-percentile IV-QR is 0.202, and [0.072, 0.350] covers 0.228.</p>
+the convex hull of the acceptance set is reported, [-0.077, 0.132] and
+[0.126, 0.289] respectively, covering 0.033 and 0.167; at the 90th
+percentile IV-QR is 0.201, and [0.071, 0.351] covers 0.228.</p>
 <p>The compliers’ effect takes another route, one that does not need
 rank similarity. The subscript <span class="math inline">C</span>
 denotes compliers, and <span class="math inline">D_i(z)</span> is the
@@ -2531,14 +2531,18 @@ estimation error of the two steps, the quantile and the density: at the
 90th percentile of Q2, the bootstrap standard error of the whole
 procedure is 0.0527, while treating the RIF as data gives 0.0435. The
 IV-QR confidence set relies on inverting over a grid, and the grid must
-be fine enough and wide enough; when the acceptance set touches the edge
-of the grid, widen the range; Section 6 uses [-0.30, 0.60] with a step
-of 0.002. CIC and fuzzy CIC resample within each region-by-quarter cell,
-consistent with how the repeated cross-sections are sampled. The
-intervals in this chapter are all pointwise: the probability that all 19
-levels are covered at once is below 95%, and drawing conclusions about
-the whole curve requires uniform confidence bands of the kind in
-Angrist, Chernozhukov and Fernández-Val (2006).</p>
+be fine enough and wide enough: refine the step until halving it no
+longer changes the digits reported, and widen the range when the
+acceptance set touches the edge of the grid; Section 6 uses [-0.30,
+0.60] with a step of 0.0002 and places each end of the interval where
+<span class="math inline">\lvert t \rvert</span> equals the critical
+value, by linear interpolation between two neighboring grid points. CIC
+and fuzzy CIC resample within each region-by-quarter cell, consistent
+with how the repeated cross-sections are sampled. The intervals in this
+chapter are all pointwise: the probability that all 19 levels are
+covered at once is below 95%, and drawing conclusions about the whole
+curve requires uniform confidence bands of the kind in Angrist,
+Chernozhukov and Fernández-Val (2006).</p>
 <h3 id="the-estimators-at-a-glance">4.3 The Estimators at a Glance</h3>
 <div class="table-scroll">
 <table>
@@ -2632,20 +2636,17 @@ policy comparison.</p>
 which fits QR on large samples with a smoothed check function, can serve
 as a complement. <code>rifreg</code> 1.1.0 implements RIF regression,
 and it gives standard errors that account for the two-step error only
-with <code>bootstrap = TRUE</code>. In <code>qte</code> 2.0.0,
+with <code>bootstrap = TRUE</code>. In <code>qte</code> 2.1.0,
 <code>unc_qte</code> computes the QTE under random assignment and under
 unconfoundedness, and <code>cic</code> computes CIC (write
 <code>gt_type = "qtt"</code> and supply <code>probs</code>). When
 checking results against these packages, first align the quantile
-conventions, and do not expect agreement to the last digit:
-<code>unc_qte</code> finds quantiles by numerical optimization, close to
-the generalized inverse but not identical digit for digit; the new
-<code>cic()</code> uses another quantile convention and differs visibly
-from this chapter’s CIC on Q5; the deprecated <code>CiC()</code>, when
-the cells are of equal size, takes the wrong order statistic at a few
-levels because of floating-point error. In Section 6, IV-QR,
-distribution regression, Canay’s two-step estimator, and fuzzy CIC are
-all coded as functions directly from their definitions.</p>
+conventions: on Q5, <code>cic</code> agrees with this chapter’s CIC at
+all 19 levels, while <code>unc_qte</code> finds quantiles by numerical
+optimization, close to the generalized inverse but not identical digit
+for digit. In Section 6, IV-QR, distribution regression, Canay’s
+two-step estimator, and fuzzy CIC are all coded as functions directly
+from their definitions.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Each of the three anchoring papers corresponds to one thread of this
 chapter: the comparison of distributions and individual effects in
@@ -2996,49 +2997,57 @@ IV-QR, the LQTE, and the Wald Estimate</h3>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    cf <span class="ot">&lt;-</span> <span class="fu">.muffle_nonunique</span>(<span class="fu">summary</span>(<span class="fu">.muffle_nonunique</span>(<span class="fu">rq</span>(y <span class="sc">-</span> d <span class="sc">*</span> b <span class="sc">~</span> M <span class="sc">-</span> <span class="dv">1</span>, <span class="at">tau =</span> tau)), <span class="at">se =</span> se))<span class="sc">$</span>coefficients</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    cf[jz, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  }, <span class="fu">numeric</span>(<span class="dv">2</span>))</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  tstat <span class="ot">&lt;-</span> res[<span class="dv">1</span>, ] <span class="sc">/</span> res[<span class="dv">2</span>, ]; acc <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">abs</span>(tstat) <span class="sc">&lt;=</span> crit)  <span class="co"># accepted b: |t| of the Z coefficient &lt;= 1.96</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">est =</span> grid[<span class="fu">which.min</span>(<span class="fu">abs</span>(tstat))], <span class="at">ci =</span> <span class="fu">range</span>(grid[acc]), <span class="at">connected =</span> <span class="fu">all</span>(<span class="fu">diff</span>(acc) <span class="sc">==</span> <span class="dv">1</span>),</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">n_accepted =</span> <span class="fu">length</span>(acc))</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>lqte_iv <span class="ot">&lt;-</span> <span class="cf">function</span>(y, d, z, taus) {             <span class="co"># complier cdfs as Wald ratios, then generalized inverses</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">==</span> <span class="dv">1</span>); n0 <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">==</span> <span class="dv">0</span>); fs <span class="ot">&lt;-</span> <span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">0</span>])</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  supp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(y))</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  cnt <span class="ot">&lt;-</span> <span class="cf">function</span>(sel) <span class="cf">if</span> (<span class="fu">any</span>(sel)) <span class="fu">findInterval</span>(supp, <span class="fu">sort</span>(y[sel])) <span class="cf">else</span> <span class="fu">numeric</span>(<span class="fu">length</span>(supp))</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  F1 <span class="ot">&lt;-</span> (<span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> n1 <span class="sc">-</span> <span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> n0) <span class="sc">/</span> fs      <span class="co"># Y(1) among compliers</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  F0 <span class="ot">&lt;-</span> (<span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">/</span> n0 <span class="sc">-</span> <span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">/</span> n1) <span class="sc">/</span> fs      <span class="co"># Y(0) among compliers</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">tau =</span> taus, <span class="at">lqte =</span> <span class="fu">gen_inverse</span>(supp, F1, taus) <span class="sc">-</span> <span class="fu">gen_inverse</span>(supp, F0, taus), <span class="at">first_stage =</span> fs)</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>wald <span class="ot">&lt;-</span> <span class="cf">function</span>(ly, d, z) (<span class="fu">mean</span>(ly[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(ly[z <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> (<span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">0</span>]))</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="fl">0.30</span>, <span class="fl">0.60</span>, <span class="at">by =</span> <span class="fl">0.002</span>), <span class="dv">3</span>)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>naive <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(taus, <span class="cf">function</span>(t) <span class="fu">summary</span>(<span class="fu">.muffle_nonunique</span>(<span class="fu">rq</span>(logy <span class="sc">~</span> D <span class="sc">+</span> x, <span class="at">tau =</span> t, <span class="at">data =</span> Q3)),</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                                            <span class="at">se =</span> <span class="st">&quot;nid&quot;</span>)<span class="sc">$</span>coefficients[<span class="st">&quot;D&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]))</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>iv <span class="ot">&lt;-</span> <span class="fu">lapply</span>(taus, <span class="cf">function</span>(t) <span class="fu">ivqr_grid</span>(Q3<span class="sc">$</span>logy, Q3<span class="sc">$</span>D, Q3<span class="sc">$</span>Z, <span class="fu">cbind</span>(<span class="at">x =</span> Q3<span class="sc">$</span>x), t, grid))</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>lq <span class="ot">&lt;-</span> <span class="fu">lqte_iv</span>(Q3<span class="sc">$</span>logy, Q3<span class="sc">$</span>D, Q3<span class="sc">$</span>Z, taus)</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>i1 <span class="ot">&lt;-</span> <span class="fu">which</span>(Q3<span class="sc">$</span>Z <span class="sc">==</span> <span class="dv">1</span>); i0 <span class="ot">&lt;-</span> <span class="fu">which</span>(Q3<span class="sc">$</span>Z <span class="sc">==</span> <span class="dv">0</span>)</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">13301</span>)</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">999</span>, <span class="cf">function</span>(b) {                             <span class="co"># bootstrap within each Z arm</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">c</span>(i1[<span class="fu">sample.int</span>(<span class="fu">length</span>(i1), <span class="at">replace =</span> <span class="cn">TRUE</span>)], i0[<span class="fu">sample.int</span>(<span class="fu">length</span>(i0), <span class="at">replace =</span> <span class="cn">TRUE</span>)])</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">lqte_iv</span>(Q3<span class="sc">$</span>logy[i], Q3<span class="sc">$</span>D[i], Q3<span class="sc">$</span>Z[i], taus)<span class="sc">$</span>lqte, <span class="fu">wald</span>(Q3<span class="sc">$</span>logy[i], Q3<span class="sc">$</span>D[i], Q3<span class="sc">$</span>Z[i]))</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="fu">length</span>(taus) <span class="sc">+</span> <span class="dv">1</span>))</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">apply</span>(boot, <span class="dv">1</span>, sd)</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">first_stage =</span> lq<span class="sc">$</span>first_stage[<span class="dv">1</span>], <span class="at">naive =</span> naive[<span class="dv">3</span>, <span class="dv">1</span>], <span class="at">se =</span> naive[<span class="dv">3</span>, <span class="dv">2</span>],</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        <span class="at">lo =</span> naive[<span class="dv">3</span>, <span class="dv">1</span>] <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> naive[<span class="dv">3</span>, <span class="dv">2</span>], <span class="at">hi =</span> naive[<span class="dv">3</span>, <span class="dv">1</span>] <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> naive[<span class="dv">3</span>, <span class="dv">2</span>]), <span class="dv">3</span>)</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(iv, <span class="cf">function</span>(r) <span class="fu">c</span>(r<span class="sc">$</span>est, r<span class="sc">$</span>ci, r<span class="sc">$</span>connected, r<span class="sc">$</span>n_accepted))), <span class="dv">3</span>)</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">lqte =</span> lq<span class="sc">$</span>lqte, <span class="at">se =</span> se[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">lo =</span> lq<span class="sc">$</span>lqte <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">hi =</span> lq<span class="sc">$</span>lqte <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]), <span class="dv">3</span>)</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">wald</span>(Q3<span class="sc">$</span>logy, Q3<span class="sc">$</span>D, Q3<span class="sc">$</span>Z); <span class="fu">round</span>(<span class="fu">c</span>(<span class="at">wald =</span> w, <span class="at">se =</span> se[<span class="dv">6</span>], <span class="at">lo =</span> w <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">6</span>], <span class="at">hi =</span> w <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">6</span>]), <span class="dv">4</span>)</span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="co"># first stage 0.399; naive QR at the median 0.466 (SE 0.016) [0.434, 0.498]</span></span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="co"># IV-QR (estimate, lower, upper, accepted set connected, accepted grid points):</span></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="co">#   tau 0.1  0.002 -0.182 0.124 1 154;  tau 0.25 0.018 -0.070 0.132 0 101;  tau 0.5 0.130 0.048 0.218 1 86</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="co">#   tau 0.75 0.202  0.128 0.288 0  80;  tau 0.9  0.202  0.072 0.350 1 140</span></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a><span class="co"># LQTE 0.067 0.017 0.099 0.163 0.271; SE 0.067 0.045 0.048 0.057 0.061</span></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="co">#   lower -0.064 -0.071 0.006 0.050 0.151; upper 0.198 0.106 0.193 0.275 0.391</span></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Wald 0.0996 (SE 0.0418) [0.0177, 0.1815]</span></span></code></pre></div>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  at <span class="ot">&lt;-</span> <span class="fu">abs</span>(res[<span class="dv">1</span>, ] <span class="sc">/</span> res[<span class="dv">2</span>, ]); acc <span class="ot">&lt;-</span> <span class="fu">which</span>(at <span class="sc">&lt;=</span> crit)      <span class="co"># accepted b: |t| of the Z coefficient &lt;= 1.96</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  edge <span class="ot">&lt;-</span> <span class="cf">function</span>(i, j) grid[i] <span class="sc">+</span> (grid[j] <span class="sc">-</span> grid[i]) <span class="sc">*</span> (crit <span class="sc">-</span> at[i]) <span class="sc">/</span> (at[j] <span class="sc">-</span> at[i])   <span class="co"># interpolate to |t| = 1.96</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">est =</span> grid[<span class="fu">which.min</span>(at)], <span class="at">ci =</span> <span class="fu">c</span>(<span class="fu">edge</span>(<span class="fu">min</span>(acc), <span class="fu">min</span>(acc) <span class="sc">-</span> <span class="dv">1</span>), <span class="fu">edge</span>(<span class="fu">max</span>(acc), <span class="fu">max</span>(acc) <span class="sc">+</span> <span class="dv">1</span>)),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">connected =</span> <span class="fu">all</span>(<span class="fu">diff</span>(acc) <span class="sc">==</span> <span class="dv">1</span>), <span class="at">n_accepted =</span> <span class="fu">length</span>(acc), <span class="at">coef_z =</span> res[<span class="dv">1</span>, ])</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>lqte_iv <span class="ot">&lt;-</span> <span class="cf">function</span>(y, d, z, taus) {             <span class="co"># complier cdfs as Wald ratios, then generalized inverses</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">==</span> <span class="dv">1</span>); n0 <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">==</span> <span class="dv">0</span>); fs <span class="ot">&lt;-</span> <span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  supp <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(y))</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  cnt <span class="ot">&lt;-</span> <span class="cf">function</span>(sel) <span class="cf">if</span> (<span class="fu">any</span>(sel)) <span class="fu">findInterval</span>(supp, <span class="fu">sort</span>(y[sel])) <span class="cf">else</span> <span class="fu">numeric</span>(<span class="fu">length</span>(supp))</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  F1 <span class="ot">&lt;-</span> (<span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> n1 <span class="sc">-</span> <span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> n0) <span class="sc">/</span> fs      <span class="co"># Y(1) among compliers</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  F0 <span class="ot">&lt;-</span> (<span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">/</span> n0 <span class="sc">-</span> <span class="fu">cnt</span>(z <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> d <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">/</span> n1) <span class="sc">/</span> fs      <span class="co"># Y(0) among compliers</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">tau =</span> taus, <span class="at">lqte =</span> <span class="fu">gen_inverse</span>(supp, F1, taus) <span class="sc">-</span> <span class="fu">gen_inverse</span>(supp, F0, taus), <span class="at">first_stage =</span> fs)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>wald <span class="ot">&lt;-</span> <span class="cf">function</span>(ly, d, z) (<span class="fu">mean</span>(ly[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(ly[z <span class="sc">==</span> <span class="dv">0</span>])) <span class="sc">/</span> (<span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(d[z <span class="sc">==</span> <span class="dv">0</span>]))</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="fl">0.30</span>, <span class="fl">0.60</span>, <span class="at">by =</span> <span class="fl">0.0002</span>), <span class="dv">4</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>naive <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(taus, <span class="cf">function</span>(t) <span class="fu">summary</span>(<span class="fu">.muffle_nonunique</span>(<span class="fu">rq</span>(logy <span class="sc">~</span> D <span class="sc">+</span> x, <span class="at">tau =</span> t, <span class="at">data =</span> Q3)),</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>                                            <span class="at">se =</span> <span class="st">&quot;nid&quot;</span>)<span class="sc">$</span>coefficients[<span class="st">&quot;D&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]))</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>iv <span class="ot">&lt;-</span> parallel<span class="sc">::</span><span class="fu">mclapply</span>(taus, <span class="cf">function</span>(t) <span class="fu">ivqr_grid</span>(Q3<span class="sc">$</span>logy, Q3<span class="sc">$</span>D, Q3<span class="sc">$</span>Z, <span class="fu">cbind</span>(<span class="at">x =</span> Q3<span class="sc">$</span>x), t, grid), <span class="at">mc.cores =</span> <span class="dv">5</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>lq <span class="ot">&lt;-</span> <span class="fu">lqte_iv</span>(Q3<span class="sc">$</span>logy, Q3<span class="sc">$</span>D, Q3<span class="sc">$</span>Z, taus)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>i1 <span class="ot">&lt;-</span> <span class="fu">which</span>(Q3<span class="sc">$</span>Z <span class="sc">==</span> <span class="dv">1</span>); i0 <span class="ot">&lt;-</span> <span class="fu">which</span>(Q3<span class="sc">$</span>Z <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">13301</span>)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">999</span>, <span class="cf">function</span>(b) {                             <span class="co"># bootstrap within each Z arm</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">c</span>(i1[<span class="fu">sample.int</span>(<span class="fu">length</span>(i1), <span class="at">replace =</span> <span class="cn">TRUE</span>)], i0[<span class="fu">sample.int</span>(<span class="fu">length</span>(i0), <span class="at">replace =</span> <span class="cn">TRUE</span>)])</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">lqte_iv</span>(Q3<span class="sc">$</span>logy[i], Q3<span class="sc">$</span>D[i], Q3<span class="sc">$</span>Z[i], taus)<span class="sc">$</span>lqte, <span class="fu">wald</span>(Q3<span class="sc">$</span>logy[i], Q3<span class="sc">$</span>D[i], Q3<span class="sc">$</span>Z[i]))</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="fu">length</span>(taus) <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">apply</span>(boot, <span class="dv">1</span>, sd)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">first_stage =</span> lq<span class="sc">$</span>first_stage[<span class="dv">1</span>], <span class="at">naive =</span> naive[<span class="dv">3</span>, <span class="dv">1</span>], <span class="at">se =</span> naive[<span class="dv">3</span>, <span class="dv">2</span>],</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">lo =</span> naive[<span class="dv">3</span>, <span class="dv">1</span>] <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> naive[<span class="dv">3</span>, <span class="dv">2</span>], <span class="at">hi =</span> naive[<span class="dv">3</span>, <span class="dv">1</span>] <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> naive[<span class="dv">3</span>, <span class="dv">2</span>]), <span class="dv">3</span>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(iv, <span class="cf">function</span>(r) <span class="fu">c</span>(r<span class="sc">$</span>est, r<span class="sc">$</span>ci, r<span class="sc">$</span>connected, r<span class="sc">$</span>n_accepted))), <span class="dv">3</span>)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(grid[<span class="fu">which</span>(<span class="fu">diff</span>(<span class="fu">sign</span>(iv[[<span class="dv">3</span>]]<span class="sc">$</span>coef_z)) <span class="sc">!=</span> <span class="dv">0</span>)], <span class="dv">3</span>)          <span class="co"># tau = 0.5: b where the Z coefficient changes sign</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">lqte =</span> lq<span class="sc">$</span>lqte, <span class="at">se =</span> se[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">lo =</span> lq<span class="sc">$</span>lqte <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">hi =</span> lq<span class="sc">$</span>lqte <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]), <span class="dv">3</span>)</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">wald</span>(Q3<span class="sc">$</span>logy, Q3<span class="sc">$</span>D, Q3<span class="sc">$</span>Z); <span class="fu">round</span>(<span class="fu">c</span>(<span class="at">wald =</span> w, <span class="at">se =</span> se[<span class="dv">6</span>], <span class="at">lo =</span> w <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">6</span>], <span class="at">hi =</span> w <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">*</span> se[<span class="dv">6</span>]), <span class="dv">4</span>)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="co"># first stage 0.399; naive QR at the median 0.466 (SE 0.016) [0.434, 0.498]</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="co"># IV-QR (estimate, lower, upper, accepted set connected, accepted grid points):</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a><span class="co">#   tau 0.1  0.002 -0.183 0.125 1 1542;  tau 0.25 0.025 -0.077 0.132 0 1009;  tau 0.5 0.130 0.047 0.219 1 861</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="co">#   tau 0.75 0.201  0.126 0.289 0  803;  tau 0.9  0.201  0.071 0.351 1 1397</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="co"># zeros of the Z coefficient at tau 0.5: 0.123 0.128 0.130</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="co"># LQTE 0.067 0.017 0.099 0.163 0.271; SE 0.067 0.045 0.048 0.057 0.061</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="co">#   lower -0.064 -0.071 0.006 0.050 0.151; upper 0.198 0.106 0.193 0.275 0.391</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Wald 0.0996 (SE 0.0418) [0.0177, 0.1815]</span></span></code></pre></div>
 <p>The five IV-QR confidence sets all cover <span
 class="math inline">\beta_D(\tau)</span> at their respective levels, and
 the five LQTE intervals all cover the compliers’ true values; at the
 25th and 75th percentiles the accepted grid points are not connected,
-and each convex hull contains one grid point more than the accepted
-set.</p>
+and the convex hulls contain 37 and 10 grid points more than the
+accepted sets. At the median the coefficient on <span
+class="math inline">Z_i</span> is zero at three nearby values of <span
+class="math inline">b</span>, namely 0.123, 0.128, and 0.130; the
+estimate is the grid point with the smallest <span
+class="math inline">\lvert t \rvert</span>, which lies at the third
+value.</p>
 <h3 id="block-q4-a-monte-carlo-for-panel-qr">6.5 Block Q4: A Monte Carlo
 for Panel QR</h3>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>canay_qr <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X, id, tau) {             <span class="co"># Canay (2011): alpha_i from the within fit, then pooled QR</span></span>
@@ -3216,15 +3225,15 @@ problem is bias, not noise.</p>
 <td>Q3</td>
 <td>IV-QR, median</td>
 <td>0.130</td>
-<td>[0.048, 0.218]</td>
+<td>[0.047, 0.219]</td>
 <td><span class="math inline">\beta_D</span> and LQTE both 0.10</td>
 <td>Yes</td>
 </tr>
 <tr>
 <td>Q3</td>
 <td>IV-QR, 25th percentile (convex hull)</td>
-<td>0.018</td>
-<td>[-0.070, 0.132]</td>
+<td>0.025</td>
+<td>[-0.077, 0.132]</td>
 <td><span class="math inline">\beta_D</span> 0.033</td>
 <td>Yes</td>
 </tr>

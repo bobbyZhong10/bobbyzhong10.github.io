@@ -24,7 +24,7 @@ Larkspur has 20,000 merchants, and Spotlight is assigned to exactly half of them
 Because this is a simulation, we know the answer: Spotlight multiplies average sales by 1.381, a rise of 38.1%, or 0.323 in logs. The effect comes through two channels: more merchants make a sale (the probability of selling anything is multiplied by 1.25), and merchants who were already selling sell 10.5% more.
 :::
 
-As many papers do, the analyst adds 1 to sales, takes logs, and runs OLS on a Spotlight indicator with category and tenure controls. The coefficient is 0.593 (robust standard error 0.039), read as "Spotlight raised sales by about 59%," which is more than half again as large as the truth. A colleague who checks the work uses the finance system's records in cents, and the same regression gives 1.058; in thousands of dollars, it gives 0.041. Same randomized experiment, same merchants, and three answers that differ by a factor of more than twenty. This is not sampling error: in a simulated population of one million merchants, the population counterparts of these three regressions are 0.583, 1.038, and 0.041 (figure below).
+As many papers do, the analyst adds 1 to sales, takes logs, and runs OLS on a Spotlight indicator with category and tenure controls. The coefficient is 0.593 (robust standard error 0.039), read as "Spotlight raised sales by about 59%," which is more than half again as large as the truth. A colleague who checks the work uses the finance system's records in cents, and the same regression gives 1.058; in thousands of dollars, it gives 0.041. Same randomized experiment, same merchants, and three answers that differ by a factor of more than twenty. This is not sampling error: the population counterparts of these three regressions, that is, their values in the population from which the 20,000 merchants are drawn, are 0.582, 1.036, and 0.041 (figure below).
 
 ![How Spotlight's "effect" changes with the unit in which sales are measured: the coefficient of log(1+y) regressed on Spotlight with its 95% interval and its population counterpart, against the unit-free PPML interval and the true log ratio. The horizontal axis is the accounting unit, from USD 1,000 down to a ten-thousandth of a dollar.](assets/fig/fig_07_log1p_units.svg)
 
@@ -120,7 +120,7 @@ Picture the strength of identification as the steepness of the valley. A deep go
 
 ### 3.3 Consistency: How the Sample Valley Floor Is Pulled Toward the Population One
 
-Begin by asking where the estimator aims on M4. In a Monte Carlo simulation that redraws M4 2,000 times, the PPML estimate of the rating coefficient averages 0.4507 against a truth of 0.45, a bias of 0.0007. As the ratio of the average conditional variance to the average mean is turned up from Poisson's 1 all the way to 8.33, the average estimate stays between 0.4488 and 0.4507 throughout. So the center of the sampling distribution sits at the population valley floor and does not move with the conditional variance. Consistency says that the estimator concentrates around this point as the sample grows, and that step is what the theorems below handle. The point estimate does not care what the variance looks like, only where the valley floor of the population loss lies.
+Begin by asking where the estimator aims on M4. In a Monte Carlo simulation that redraws M4 2,000 times, the PPML estimate of the rating coefficient averages 0.4507 against a truth of 0.45. The difference of 0.0007 is 1.6 times the Monte Carlo standard error of the average (the standard deviation of the 2,000 estimates, 0.0192, divided by $\sqrt{2000}$), so it cannot be distinguished from simulation noise. As the ratio of the average conditional variance to the average mean is turned up from Poisson's 1 all the way to 8.33, the average estimate stays between 0.4488 and 0.4507 throughout. So the center of the sampling distribution sits at the population valley floor and does not move with the conditional variance. Consistency says that the estimator concentrates around this point as the sample grows, and that step is what the theorems below handle. The point estimate does not care what the variance looks like, only where the valley floor of the population loss lies.
 
 The pointwise law of large numbers guarantees that at each fixed $\theta$, $Q_n(\theta) \xrightarrow{p} Q_0(\theta)$ ($\xrightarrow{p}$ denotes convergence in probability, $o_p(1)$ a term that converges to zero in probability, and $\xrightarrow{d}$ convergence in distribution). That is not enough: the minimizer is a property of the whole curve, so the two curves must be close everywhere at once.
 
@@ -545,7 +545,7 @@ pos <- M1[M1$usd > 0, ]; lp <- ols_D(log(pos$usd), data = pos)
 # Extensive margin 0.1011 (SE 0.0069); log y among sellers 0.0894 (SE 0.0235; delta = 0.10)
 ```
 
-The population ATEs corresponding to the three log(1+y) coefficients 0.0409, 0.5931, and 1.0581 are 0.0412, 0.5825, and 1.0378, and each of the three intervals covers its own population counterpart. The estimators are not wrong; what is wrong is reading them as the same percentage. PPML's 0.3016 is 0.022 below the truth, within one standard error. PPML on $D$ alone gives 0.305, the log of the ratio of the two group means. If the standard error is computed under the Poisson assumption that the variance equals the mean, it is only 0.0010 with dollar accounting, about one fortieth of the sandwich's 0.0398. This number also changes with the unit, because whether the variance equals the mean itself depends on the unit; the sandwich is unaffected.
+The three log(1+y) coefficients are 0.0409, 0.5931, and 1.0581. Numerical integration over the DGP puts the corresponding population ATEs at 0.0413, 0.5821, and 1.0364, and each of the three intervals covers its own population counterpart. The estimators are not wrong; what is wrong is reading them as the same percentage. PPML's 0.3016 is 0.022 below the truth, within one standard error. PPML on $D$ alone gives 0.305, the log of the ratio of the two group means. If the standard error is computed under the Poisson assumption that the variance equals the mean, it is only 0.0010 with dollar accounting, about one fortieth of the sandwich's 0.0398. This number also changes with the unit, because whether the variance equals the mean itself depends on the unit; the sandwich is unaffected.
 
 ### 6.3 Blocks M2 and M2m: Gauss-Newton and Pseudo-True Values
 
@@ -675,8 +675,8 @@ In the sample, merchants with zero orders make up a share of 0.091, and the aver
 
 | Block | Estimator | Estimate | 95% interval | Target and true value | Covered |
 |---|---|---|---|---|---|
-| M1 | log(1+y), dollars | 0.593 | [0.516, 0.670] | Population ATE 0.583 | Yes |
-| M1 | log(1+y), cents | 1.058 | [0.920, 1.196] | Population ATE 1.038 | Yes |
+| M1 | log(1+y), dollars | 0.593 | [0.516, 0.670] | Population ATE 0.582 | Yes |
+| M1 | log(1+y), cents | 1.058 | [0.920, 1.196] | Population ATE 1.036 | Yes |
 | M1 | PPML, dollars or cents | 0.302 | [0.224, 0.379] | Log ratio 0.323 | Yes |
 | M1 | Extensive-margin effect (LPM) | 0.1011 | [0.0875, 0.1146] | 0.099 | Yes |
 | M1 | log y among sellers | 0.089 | [0.043, 0.136] | Intensive-margin effect 0.10 | Yes |

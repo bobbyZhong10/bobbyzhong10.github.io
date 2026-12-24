@@ -10,7 +10,8 @@
 #             point (Lee and Card 2008; criticised by Kolesar and Rothe 2018)
 #   honest    RDHonest (Armstrong and Kolesar 2018, 2020; Kolesar and Rothe 2018): bias-aware
 #             interval valid when |second derivative of E[y | x]| <= M on each side, at
-#               M = meta$M_bound (7.79, the DGP's true bound: the theorem's premise),
+#               M = meta$M_bound (7.79, valid in the DGP but not the tightest bound; the
+#                   theorem needs a valid bound),
 #               M = RDSmoothnessBound lower bound (s = 2; the smallest M the data cannot
 #                   reject, a data-driven choice), and M = RDSmoothnessBound point estimate
 #   locrand   local randomization in the window rdwinselect picks with the predetermined
@@ -86,7 +87,7 @@ res$robust <- list(est = rd$coef["Robust", 1], se = rd$se["Robust", 1], ci = ci_
 res$crv    <- list(est = fa$cr$coef["Conventional", 1], se = fa$cr$se["Conventional", 1],
                    ci = ci_row(fa$cr, "Conventional"), h = fa$h, n_clusters = length(unique(B$x[abs(B$x - c0) <= fa$h])))
 stopifnot(abs(res$crv$est - res$conv$est) < 1e-10)      # same fit, only the standard error differs
-res$honest      <- honest_list(fa$ho)                    # M = M_bound (conservative, true bound)
+res$honest      <- honest_list(fa$ho)                    # M = M_bound (valid in the DGP, conservative)
 res$honest_lb   <- honest_list(fa$hl)                    # M = RDSmoothnessBound lower bound
 res$honest_mest <- honest_list(fa$he)                    # M = RDSmoothnessBound point estimate
 res$smooth_bound <- list(est = fa$m_est, lb = fa$m_lb, s = 2)

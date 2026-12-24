@@ -1,8 +1,11 @@
 # ============================================================================
-# 05_figures.R  —  two publication-quality SVGs into assets/fig/
+# 05_figures.R  —  three publication-quality SVGs into assets/fig/
 #   (a) fig_17_overlap.svg    : propensity-score distributions by group
-#   (b) fig_17_estimators.svg : each estimator's point estimate + 95% CI
+#   (b) fig_17_estimators.svg : point estimate + 95% CI of each estimator of the
+#                               Section 6.7 table except IPW Horvitz-Thompson,
 #                               against the true ATT and ATE
+#   (c) fig_17_raw_contrast.svg : naive difference (Study B) against the
+#                               randomized pilot (Study A)
 # ============================================================================
 suppressMessages({ library(ggplot2); library(svglite) })
 

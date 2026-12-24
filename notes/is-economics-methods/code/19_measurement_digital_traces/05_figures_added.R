@@ -3,8 +3,8 @@
 # One figure for the two-measures block: the three estimators of the 90-day spend slope
 # (USD per satisfaction point), the registered sample with 95% intervals and the Monte Carlo
 # mean as a diamond, against the true slope. Reads res_two_measures.rds. The figure is written
-# to ../../assets/fig/fig_19_two_measures.svg; it is not referenced by any chapter source until
-# Task 21 places it. Run from this directory:  Rscript 05_figures_added.R
+# to ../../assets/fig/fig_19_two_measures.svg. The chapter does not use the figure: it reports
+# these numbers in the table of Section 6.4. Run from this directory:  Rscript 05_figures_added.R
 # =====================================================================
 here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
 if (length(here) == 0 || here == "") here <- "."

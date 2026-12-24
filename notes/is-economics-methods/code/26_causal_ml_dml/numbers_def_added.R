@@ -22,8 +22,8 @@
 #            single-thread fit, about 6 hours for 200 x 20 x 10 fits; xgboost takes about 15 minutes.
 #            Aggregation: the brief's formula, se = sqrt(median(se_s^2 + (est_s - est)^2)) (rs_*_agg_se); beside it
 #            DoubleML 1.0.2's variant (rs_*_agg_se_dml, rs_mc_cover_agg_dml), which scales the squared deviation by
-#            1/n: sqrt(median(se_s^2 + (est_s - est)^2 / n)). Neither was checked against Chernozhukov et al.
-#            (2018), which is not on disk.
+#            1/n: sqrt(median(se_s^2 + (est_s - est)^2 / n)). The variant with 1/n is equation (3.14) of
+#            Chernozhukov et al. (2018), p. C30; the formula of the first is the chapter's own.
 #            rs_mc_  Monte Carlo (R = 200, n = 10000, S = 20, xgb): s1 = the split-1 interval, all = every single-
 #                    split interval, agg = median aggregation; *_mcse Monte Carlo standard errors; cover_diff =
 #                    agg minus s1 (paired); spread_* = mean over samples of (sd, range, IQR across splits) / median

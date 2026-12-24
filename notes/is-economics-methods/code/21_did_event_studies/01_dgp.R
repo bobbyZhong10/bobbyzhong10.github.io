@@ -8,10 +8,10 @@
 # setting where static TWFE fails.
 #
 # Design note: the never-treated group is deliberately small (8 of
-# 60 cities). With a large never-treated group (say 20 of 60) almost
-# all TWFE weight falls on clean treated-vs-untreated comparisons and
-# the static TWFE estimate cannot fall below roughly half of the true
-# ATT no matter how steep the dynamics are. Shrinking the clean
+# 60 cities). With a large never-treated group (say 20 of 60) most of
+# the TWFE weight falls on clean treated-vs-untreated comparisons, and
+# with this effect profile the static TWFE estimate would be about 60%
+# of the true ATT (before sampling noise). Shrinking the clean
 # control group shifts weight onto forbidden timing comparisons and
 # produces the stark attenuation the chapter opens with.
 # ------------------------------------------------------------------

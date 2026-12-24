@@ -2,8 +2,9 @@ dat <- readRDS("lyra_labels.rds")
 out <- readRDS("lyra_results.rds")
 dir.create("../../assets/fig", recursive = TRUE, showWarnings = FALSE)
 
+# The 1200 audited conversations: true satisfaction against the LLM label.
 svg("../../assets/fig/fig_19_label_error.svg", width = 8.2, height = 4.6)
-set.seed(11); ii <- sample.int(nrow(dat), 1200)
+ii <- which(dat$gold == 1)
 cols <- ifelse(dat$treatment[ii] == 1, "#c5303070", "#2b6cb070")
 plot(dat$true_satisfaction[ii], dat$llm_satisfaction[ii], pch = 16, cex = 0.55,
      col = cols, xlab = "Gold-standard satisfaction", ylab = "LLM-generated label")
@@ -12,6 +13,7 @@ legend("topleft", c("Control", "Treatment"), pch = 16,
        col = c("#2b6cb0", "#c53030"), bty = "n")
 dev.off()
 
+# The four estimates with 95% intervals; the dashed line is the true effect, 0.40.
 svg("../../assets/fig/fig_19_logging_funnel.svg", width = 8.2, height = 4.6)
 par(mar = c(6, 4, 1, 1))
 bp <- barplot(out$treatment, names.arg = c("Oracle", "LLM label\nnaive", "Gold only", "PPI\nrectified"),

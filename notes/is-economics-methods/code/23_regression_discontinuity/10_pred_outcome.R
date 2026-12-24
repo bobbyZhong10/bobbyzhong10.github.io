@@ -9,9 +9,9 @@
 #   (2) Contrast, violation V3 (sorting on demand; report-only): gen_R1c_viol(seed 213001, sort = TRUE),
 #       sellers with true score in [78, 80) and persistent demand a > 0.2 re-reviewed into (80, 81]; and
 #       its twin with sort = FALSE (same sellers). Same procedure, plus the RD on y and rddensity at 80.
-#   (3) Monte Carlo, R = 1000 (seeds 213200 + r, shared with 09: gen_R1c_viol and gen_R1 are different
-#       generators, so the draws are different worlds): rejection rate of the predicted-outcome check
-#       under the valid design and under V3 (paired: same draw, sorting on / off).
+#   (3) Monte Carlo, R = 1000 (seeds 213200 + r, shared with 09: replication r has the same scores as
+#       in 09, with different outcomes): rejection rate of the predicted-outcome check under the valid
+#       design and under V3 (paired: same draw, sorting on / off).
 # Output: res_pred_outcome.rds.  Run from this directory:  Rscript 10_pred_outcome.R  (about 1 min)
 # Seeds: 213001 (V3 sample and its twin; paired, G9), 213011 (cross-fit folds), 213201 to 214200 (MC).
 # ==================================================================================================

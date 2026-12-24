@@ -85,7 +85,8 @@ cat("RC     =",round(fit$par[2],3),"(SE",round(se[2],3),", truth",RC_true,")\n")
 
 ## ==========================================================
 ## OPENING PUZZLE: a myopic model (beta=0) ignores that merchants upgrade in
-## anticipation of future friction. It fits choices but recovers the wrong
+## anticipation of future friction. It roughly fits choices at low and middle x
+## (log-likelihood 49 lower than the dynamic model) but recovers the wrong
 ## structural costs (and, sec 6.5, the wrong counterfactual).
 ## ==========================================================
 fit_my <- optim(c(0.1,3), nll, beta_use=0, method="BFGS",

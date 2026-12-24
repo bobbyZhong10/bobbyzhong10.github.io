@@ -34,8 +34,9 @@ tw <- plm(y ~ x, data = pd, model = "within", effect = "twoways")
 stopifnot(abs(coef(fe) - st$fe) < 1e-12, abs(coef(re)["x"] - st$re) < 1e-12, abs(coef(pool)["x"] - st$pool) < 1e-12)
 
 out <- list(pool = est_row(pool), re = est_row(re), fe = est_row(fe), fd = est_row(fd))
-out$be <- list(est = unname(coef(be)["x"]), se_classic = sqrt(vcov(be)["x", "x"]))   # one row per merchant
-out$be$ci <- ci95(out$be$est, out$be$se_classic)
+out$be <- list(est = unname(coef(be)["x"]), se = sqrt(be_fit(d$y, d$x, d$id)$V["x", "x"]),
+               se_classic = sqrt(vcov(be)["x", "x"]))                                 # one row per merchant
+out$be$ci <- ci95(out$be$est, out$be$se_classic)                                      # the classical interval
 out$twfe <- unname(coef(tw))
 
 ## ---- RE variance components and quasi-demeaning (Wooldridge 2010 §10.7.2) -------------------

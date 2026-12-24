@@ -57,5 +57,5 @@ cat("OLS", round(median(dt$e_ols),3), " IV", round(median(dt$e_iv),3),
 
 saveRDS(list(a_ols=a_ols, a_iv=a_iv, ols=coef(ols), iv=coef(iv),
              mc_ols=mc_ols, mc_iv=mc_iv,
-             Fw=fitstat(iv,"ivf")[[1]]$stat), "ch28_logit.rds")
+             Fw=fitstat(iv,"ivf")[[1]]$stat), "ch28_logit.rds")   # Fw: joint first-stage F of w, sumx1_riv, sumx2_riv
 cat("saved ch28_logit.rds\n")

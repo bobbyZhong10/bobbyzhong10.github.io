@@ -9,7 +9,7 @@ true_satisfaction <- 3 + 0.40 * treatment + 0.55 * x + rnorm(N, sd = 0.80)
 llm_satisfaction <- true_satisfaction + 0.30 * treatment - 0.20 * x +
   rnorm(N, sd = 0.55)
 
-# A platform logging rule preferentially retains escalated and treated chats.
+# A platform logging rule preferentially retains treated and less satisfied chats.
 logged <- rbinom(N, 1, plogis(-0.3 + 0.5 * treatment - 0.35 * true_satisfaction))
 
 # Gold labels are audited by simple random sampling from the target population.

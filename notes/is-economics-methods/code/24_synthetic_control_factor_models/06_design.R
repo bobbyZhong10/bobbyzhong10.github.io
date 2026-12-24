@@ -26,7 +26,11 @@
 # drop one; best improvement until no move helps) from 100 random starts
 # (seed in est_seeds.R) plus a greedy forward start, and keeps the best set found.
 # The paper does not require exact optimality, only a feasible (w, v)
-# with a close fit (its Section 2). Units with w_j > 0 get the pilot;
+# with a close fit (its Section 2). For the chosen S the pilot weights w are
+# unique, but many v reproduce Xbar exactly (35 control metros, 24 months and
+# the adding-up constraint); among them the script takes the v with the
+# smallest sum of squares (min_norm_weights() below), which is unique. The
+# choice does not change the objective or S. Units with w_j > 0 get the pilot;
 # the estimator is (7): tau_hat_t = sum_j w_j Y_jt - sum_j v_j Y_jt,
 # averaged over the 6 pilot months.
 # Not implemented: the paper's other formulations (8)-(11), the
@@ -100,6 +104,24 @@ best <- found[[which.min(objs)]]
 treated <- which(best$w > 1e-8)
 if (length(treated) < length(best$S)) best <- fit_set(treated)   # drop zero-weight members (never raises obj)
 treated <- which(best$w > 1e-8)
+
+# ---- the control weights: the smallest-norm point of the optimal set -------
+# The objective is strictly convex in the fitted path X0 v, so every optimal v has the same
+# path x0, and the optimal set is {v : X0 v = x0, sum(v) = 1, v >= 0}. min_norm_weights()
+# minimises sum(v^2) over that set; the minimiser is unique (strictly convex objective,
+# convex set).
+min_norm_weights <- function(x0, X0) {
+  n <- ncol(X0)
+  v <- quadprog::solve.QP(diag(n), numeric(n), cbind(1, t(X0), diag(n)), c(1, x0, numeric(n)),
+                          meq = 1 + nrow(X0))$solution
+  v <- pmax(v, 0); v / sum(v)
+}
+C <- setdiff(seq_len(J), best$S)
+v_solver <- best$v
+best$v[C] <- min_norm_weights(drop(X %*% v_solver), X[, C])
+stopifnot(max(abs(X %*% (best$v - v_solver))) < 1e-10,             # still optimal: the same fitted path
+          sum(best$v^2) <= sum(v_solver^2),
+          qr(rbind(1, X[, treated, drop = FALSE]))$rank == length(treated))   # the pilot weights w are unique
 controls <- which(best$v > 1e-8)
 n_starts_at_best <- sum(abs(objs - min(objs)) < 1e-12)
 

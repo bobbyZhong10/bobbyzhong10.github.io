@@ -2,8 +2,8 @@
 # Chapter 31 - Supply side: recover marginal costs from the Chapter 30 demand,
 # simulate the merger of firm 1 and firm 2, compute GUPPI and welfare.
 # Done THREE ways (true / BLP-estimated / IV-logit demand) to show that
-# getting demand right changes the merger verdict.
-# Reuses ../30_demand_blp/ch28_dgp.rds and ch28_blp.rds.
+# getting demand right changes the predicted merger effects.
+# Reuses ../30_demand_blp/ch28_dgp.rds, ch28_blp.rds and ch28_logit.rds.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(17)
@@ -21,12 +21,7 @@ H0<-diag(J)                                   # pre-merger: 6 single-product fir
 H1<-diag(J); H1[1,2]<-1; H1[2,1]<-1           # post-merger: firms 1 & 2 combined
 
 ## ---- a demand "model" = list(a = non-price mean utility JxTm, alpha, sig1, sigp) ----
-## individual shares in market t given prices p (length J)
-mk_shares<-function(a_t, p, alpha, sig1, sigp){
-  mu<-outer(sig1*nu_x1, X1_t) + 0    # placeholder; X1_t set by caller via closure
-  NULL
-}
-# to keep X1 per-market available, write market-indexed functions
+## shares in market t given prices p (length J): sij = individual (R x J), s = their mean over consumers
 shares_t<-function(a_t, x1_t, p, alpha, sig1, sigp){
   mu<-outer(sig1*nu_x1, x1_t) + outer(sigp*nu_p, p)     # R x J
   V <- sweep(mu,2,a_t - alpha*p,"+")                     # a_j - alpha p_j + mu
@@ -54,7 +49,7 @@ solve_merger_t<-function(a_t,x1_t,alpha,sig1,sigp,H,mc,p0){
   for(it in 1:300){
     sh<-shares_t(a_t,x1_t,p,alpha,sig1,sigp); s<-sh$s; sij<-sh$sij
     ai<-alpha - sigp*nu_p
-    Lam<-sapply(1:J,function(j) mean(ai*sij[,j]))        # Lambda_jj (aggregate price margin)
+    Lam<-sapply(1:J,function(j) mean(ai*sij[,j]))        # Lambda_jj = mean(alpha_i * s_ij)
     Gam<-matrix(0,J,J)
     for(j in 1:J)for(k in 1:J) Gam[j,k]<-mean(ai*sij[,j]*sij[,k])
     eta<-p-mc
@@ -111,6 +106,7 @@ run_merger<-function(m){
     s_post<-shares_t(a_t,x1_t,p1,m$alpha,m$sig1,m$sigp)$s
     PSpre[t]<-sum((p_obs-mc)*sh$s); PSpost[t]<-sum((p1-mc)*s_post)
   }
+  # prices and GUPPI: medians over markets (rivals: median of the mean over brands 3 to 6); surplus: means over markets
   list(dP1=median(dP1),dP2=median(dP2),dPr=median(dPr),
        guppi1=median(guppi1),guppi2=median(guppi2),
        dCS=mean(CSpost-CSpre), dPS=mean(PSpost-PSpre),

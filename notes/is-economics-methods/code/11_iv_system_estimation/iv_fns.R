@@ -271,7 +271,7 @@ eff_F <- function(x, Zx, W, vcov = c("robust", "homo")) {
 #' Anderson-Rubin statistic AR(beta_circ) for H0: beta = beta_circ with one endogenous regressor x,
 #' excluded instruments Zx (n x r_x) and included exogenous W (constant included): the F statistic of Zx
 #' in the regression of y - beta_circ x on (W, Zx), with (r_x, n - ncol(W) - r_x) degrees of freedom
-#' (homoskedastic; exact under normal errors; the S statistic of chapter 9 in the linear IV case).
+#' (homoskedastic; exact under normal errors; the homoskedastic F-form counterpart of the S statistic of chapter 9).
 #' Equals ivmodel::AR.test(..., beta0 = beta_circ)$Fstat.
 ar_test <- function(y, x, Zx, W, beta0) {
   yt <- partial_out(y, W); xt <- partial_out(x, W); Zt <- partial_out(Zx, W)

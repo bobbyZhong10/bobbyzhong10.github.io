@@ -110,7 +110,7 @@ type <- factor(type, levels = c("always", "complier", "never"))
 is_complier <- U_D >= P0_main & U_D < P1_main
 
 ## ---- TRUE estimands (exact, from generated potential outcomes) -------------
-TRUE_ATE  <- mean(tau)                    # population average
+TRUE_ATE  <- mean(tau)                    # average over the n simulated firms
 TRUE_ATT  <- mean(tau[D == 1])            # among the treated (main design)
 TRUE_LATE <- mean(tau[is_complier])       # complier average = what IV targets
 

@@ -17,22 +17,22 @@ cat("     'local' is no longer local.\n")
 
 ## (b) kernel regression MSE at the center vs dimension, fixed n
 ## truth m(x) = sum_j sin(x_j); estimate m(0) by Gaussian-product-kernel NW.
+## The weights depend only on |x_j|. Given the |x_j|, the terms sin(x_j) and the
+## noise are independent with mean zero, so the mean of mhat(0)^2 over the signs of
+## the x_j and over the noise is sum(w^2 * (0.3^2 + sum_j sin(x_j)^2)) / sum(w)^2.
 set.seed(72)
-n <- 2000; h <- 0.8; R <- 200
+n <- 2000; h <- 0.8; R <- 20000
 mse_dim <- sapply(c(1, 2, 3, 5), function(d) {
   err <- replicate(R, {
     X <- matrix(runif(n*d, -1, 1), n, d)
-    m <- rowSums(sin(X)); Y <- m + rnorm(n, 0, 0.3)
-    x0 <- rep(0, d)
-    w <- exp(-0.5 * rowSums(sweep(X, 2, x0)^2) / h^2)   # product Gaussian kernel
-    mhat <- sum(w * Y) / sum(w)                          # NW at 0; truth m(0)=0
-    mhat^2
+    w <- exp(-0.5 * rowSums(X^2) / h^2)                  # product Gaussian kernel at 0
+    sum(w^2 * (0.3^2 + rowSums(sin(X)^2))) / sum(w)^2    # E[mhat^2]; truth m(0)=0
   })
   mean(err)
 })
 cat("\n=== NW regression MSE at x=0 vs dimension d (n = 2000 fixed) ===\n")
 for (i in seq_along(c(1,2,3,5)))
-  cat(sprintf("  d = %d :  MSE = %.5f\n", c(1,2,3,5)[i], mse_dim[i]))
+  cat(sprintf("  d = %d :  MSE = %.6f\n", c(1,2,3,5)[i], mse_dim[i]))
 cat(sprintf("  => MSE grows %.1fx from d=1 to d=5 at the same sample size.\n",
             mse_dim[4]/mse_dim[1]))
 

@@ -3,7 +3,6 @@
 # Then own/cross elasticities and diversion ratios vs the DGP truth.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
-set.seed(15)
 D <- readRDS("ch27_data.rds")
 long <- D$long; J <- D$J; nest <- D$nest; truth <- D$truth
 setkey(long, oid, alt)
@@ -46,8 +45,11 @@ cat("WTP per star = $",round(pnl[5]/(-pnl[6]),2),"\n",sep="")
 ## ---- PANEL mixed logit via SML ----
 ## random coef on price (alpha_i) and nest1 (lam_i), fixed within user across occasions.
 ## person likelihood: P_i = (1/R) sum_r prod_t p_{it}^r
-R <- 100L
+R <- 5000L
 Nu <- D$Nusr
+# The data were generated under seed 15 (script 01). The simulation draws must be
+# independent of the data, so they have a seed of their own.
+set.seed(16)
 NUd  <- matrix(rnorm(Nu*R), Nu, R)     # per-user price-coef draws
 ETAd <- matrix(rnorm(Nu*R), Nu, R)     # per-user nest-taste draws
 # expand user draws to occasions
@@ -65,12 +67,12 @@ negll_mxl <- function(par){
     alpha_r <- ab + sa*NU_occ[,r]        # Nocc
     lam_r   <- sl*ETA_occ[,r]
     V <- B - alpha_r*PRICE + lam_r*NEST1
-    V <- V - apply(V,1,max)
+    V <- V - pmax(V[,1],V[,2],V[,3],V[,4],V[,5])   # row maximum
     eV <- exp(V); P <- eV/rowSums(eV)
     pc <- pmax(rowSums(P*CHOSEN),1e-12)  # chosen prob per occasion
     lpc <- log(pc)
     # sum log chosen-prob within user -> logLi_r
-    logLi_r[,r] <- as.numeric(tapply(lpc, uid_occ, sum))
+    logLi_r[,r] <- rowsum(lpc, uid_occ)
   }
   mx <- apply(logLi_r,1,max)
   Pi <- mx + log(rowMeans(exp(logLi_r - mx)))   # log( mean_r exp(logLi_r) )
@@ -78,7 +80,7 @@ negll_mxl <- function(par){
 }
 st_mxl <- c(0.57,0.21,0.26,-0.06,0.69,0.245,log(0.15),log(0.7),0.30)
 fit_mxl <- optim(st_mxl, negll_mxl, method="BFGS",
-                 control=list(maxit=600,reltol=1e-7), hessian=TRUE)
+                 control=list(maxit=600,reltol=1e-10), hessian=TRUE)
 se_mxl <- sqrt(diag(solve(fit_mxl$hessian)))
 pm <- fit_mxl$par
 # transform sigma back and delta-method SE
@@ -87,9 +89,9 @@ se_sa<-sa_hat*se_mxl[7]; se_sl<-sl_hat*se_mxl[8]
 est_m <- c(pm[1:6], sigma_a=sa_hat, sigma_l=sl_hat, cf=pm[9])
 se_m  <- c(se_mxl[1:6], se_sa, se_sl, se_mxl[9])
 names(est_m)<-c("dA","dB","dC","dD","rating","alpha_bar","sigma_a","sigma_l","cf")
-cat("\n--- PANEL mixed logit MLE (SML, R=100) ---\n")
+cat("\n--- PANEL mixed logit MLE (SML, R=",R,") ---\n",sep="")
 print(round(rbind(est=est_m, se=se_m),3))
-cat("WTP per star (at mean) = $",round(est_m["rating"]/est_m["alpha_bar"],2),"\n",sep="")
+cat("WTP per star (at mean) = $",round(est_m["rating"]/est_m["alpha_bar"],3),"\n",sep="")
 cat("TRUTH: alpha_bar=",truth$alpha_bar," sigma_a=",truth$sigma_a,
     " sigma_l=",truth$sigma_l," br=",truth$beta_r,"\n",sep="")
 

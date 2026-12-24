@@ -3,9 +3,9 @@
 #
 # Setting: Lumen is a delivery marketplace running online controlled
 # experiments (A/B tests). The flagship metric is 14-day revenue per
-# user, Y. It is noisy: a mean around 5 currency units with an SD around
-# 6, because a minority of heavy users dominate spending (the Lewis-Reiley
-# problem: the signal you want is tiny next to user-level noise).
+# user, Y. It is noisy: normal, with a mean of 5 currency units and an SD
+# of 6 (the Lewis-Reiley problem: the signal you want is tiny next to
+# user-level noise).
 #
 # Each user carries a PRE-experiment covariate X (their revenue in the
 # 14 days before the test), strongly correlated with Y. This is the raw
@@ -25,14 +25,14 @@ sd_Y0    <- sqrt(beta_v^2 + sd_idio^2)                 # = 6
 delta    <- 0.10     # true additive treatment effect (2% of mu0)
 rel_lift <- delta / mu0
 
-# implied pre/post correlation (used by CUPED)
-rho <- beta_v^2 / (beta_v^2 + sd_idio^2)               # = 0.6944 as corr^2? see below
-rho_corr <- beta_v^2 / sqrt((beta_v^2 + sd_idio^2) * (beta_v^2 + sd_idio^2))
+# exact pre/post correlation (used by CUPED): X and Y0 share beta_v * v and
+# have the same variance, so corr(X, Y0) = Cov(X, Y0) / Var(Y0)
+rho_corr <- beta_v^2 / (beta_v^2 + sd_idio^2)          # = 0.6944
 
 ## a generator we reuse everywhere -----------------------------------
 # returns data.frame with X (pre), Y0 (control potential), Y1 (treated
-# potential). Treatment is a simple additive lift; heavy-user structure
-# comes from the persistent value v plus a lognormal spike.
+# potential). Treatment is a simple additive lift; X and Y0 are correlated
+# through the persistent value v. Every draw is normal: no heavy tail.
 gen_users <- function(n, seed = NULL) {
   if (!is.null(seed)) set.seed(seed)
   mu0 <- 5.00; beta_v <- 5.00; sd_idio <- 3.317; delta <- 0.10
@@ -51,13 +51,13 @@ emp_mean <- mean(chk$Y0)
 
 params <- list(mu0 = mu0, beta_v = beta_v, sd_idio = sd_idio,
                sd_Y0 = sd_Y0, delta = delta, rel_lift = rel_lift,
-               rho_corr = emp_rho, gen = gen_users,
+               rho_corr = rho_corr, gen = gen_users,
                emp_sd = emp_sd, emp_mean = emp_mean)
 saveRDS(params, "lumen_params.rds")
 
 cat(sprintf("Control revenue: mean %.3f, SD %.3f (target 5, 6)\n",
             emp_mean, emp_sd))
-cat(sprintf("Pre/post correlation rho = %.3f (CUPED reduction 1-rho^2 = %.3f)\n",
-            emp_rho, 1 - emp_rho^2))
+cat(sprintf("Pre/post correlation rho = %.4f exact, %.4f in the large sample (CUPED reduction 1-rho^2 = %.3f)\n",
+            rho_corr, emp_rho, 1 - rho_corr^2))
 cat(sprintf("True effect delta = %.2f  (relative lift %.1f%%)\n",
             delta, 100 * rel_lift))

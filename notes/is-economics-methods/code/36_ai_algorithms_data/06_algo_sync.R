@@ -21,7 +21,12 @@
 # draw: every draw happens inside a session after set.seed(seed).)
 #
 # The six asynchronous sessions are rerun here with the same session function and must reproduce the stored
-# converged prices of res26_collusion.rds exactly (environment check); res26_collusion.rds is only read.
+# mean prices of res26_collusion.rds exactly (environment check); res26_collusion.rds is only read.
+#
+# Delta is also computed on profits, the measure of Calvano et al. (2020): delta_profit =
+# (pibar - piNash)/(piMon - piNash), where pibar is the average profit of the two firms over the same last 5% of
+# steps (from the table of price pairs charged in those steps) and piNash, piMon are the profits per firm at the
+# Bertrand-Nash and monopoly prices.
 # Writes res34_sync.rds. About one and a half minutes (12 sessions of 1,000,000 steps).
 # ------------------------------------------------------------------
 local({
@@ -39,11 +44,18 @@ stopifnot(identical(env$pNash, old$pNash), identical(env$pMon, old$pMon), identi
 br_idx <- apply(env$PI, 2, which.max)          # row (own price) maximising profit against each rival price (column)
 grid_ne <- which(br_idx == seq_len(env$m))
 
+# profit benchmarks per firm, and the average profit of the two firms at each price pair of the grid
+pi_nash <- env$prof(c(env$pNash, env$pNash))[1]
+pi_mon <- env$prof(c(env$pMon, env$pMon))[1]
+pi_pair <- (env$PI + t(env$PI)) / 2
+
 seeds <- 1:6
 run_all <- function(update) {
   res <- lapply(seeds, function(s) ql_session(env, s, update = update))
   pbar <- vapply(res, `[[`, numeric(1), "pbar")
+  pibar <- vapply(res, function(r) sum(r$tail_cnt * pi_pair) / sum(r$tail_cnt), numeric(1))
   list(pbar = pbar, delta = (pbar - env$pNash) / (env$pMon - env$pNash),
+       pibar = pibar, delta_profit = (pibar - pi_nash) / (pi_mon - pi_nash),
        tail_sd = vapply(res, `[[`, numeric(1), "tail_sd"),
        mode_share = vapply(res, `[[`, numeric(1), "mode_share"),
        tail_cnt = lapply(res, `[[`, "tail_cnt"))
@@ -57,7 +69,7 @@ d <- sync$delta
 pair_diff <- d - old$Delta_vec
 out <- list(
   seeds = seeds, Tmax = env$Tmax, m = env$m, pNash = env$pNash, pMon = env$pMon, grid = env$grid,
-  params = env$params, tail_share = 0.05,
+  params = env$params, tail_share = 0.05, pi_nash = pi_nash, pi_mon = pi_mon,
   eps_tail_start = exp(-env$beta * 0.95 * env$Tmax), eps_end = exp(-env$beta * env$Tmax),
   sync = sync, async_rerun = async_rerun,
   delta_mean_sync = mean(d), delta_min_sync = min(d), delta_max_sync = max(d),
@@ -75,14 +87,18 @@ out <- list(
 cat("== Q-learning pricing: synchronous vs asynchronous updating (same environment, seeds 1 to 6) ==\n")
 cat(sprintf("Bertrand-Nash price = %.3f, monopoly price = %.3f, %d prices, %d steps\n",
             env$pNash, env$pMon, env$m, env$Tmax))
-cat(sprintf("Async rerun reproduces res26_collusion.rds: converged prices %s\n",
+cat(sprintf("Async rerun reproduces res26_collusion.rds: mean prices over the last 5%% of steps %s\n",
             paste(sprintf("%.3f", async_rerun$pbar), collapse = ", ")))
-cat(sprintf("Sync converged prices = %s\n", paste(sprintf("%.3f", sync$pbar), collapse = ", ")))
+cat(sprintf("Sync mean prices over the last 5%% of steps = %s\n", paste(sprintf("%.3f", sync$pbar), collapse = ", ")))
 cat(sprintf("Sync collusion index per session = %s\n", paste(sprintf("%.3f", d), collapse = ", ")))
 cat(sprintf("Async collusion index per session = %s\n", paste(sprintf("%.3f", old$Delta_vec), collapse = ", ")))
 cat(sprintf("Mean Delta: sync %.3f (range %.3f to %.3f, MCSE %.3f); async %.3f (MCSE %.3f); bound %.3f\n",
             out$delta_mean_sync, out$delta_min_sync, out$delta_max_sync, out$delta_mcse_sync,
             old$Delta_mean, out$delta_mcse_async, out$bound))
+cat(sprintf("Profit benchmarks per firm: Bertrand-Nash %.4f, monopoly %.4f\n", pi_nash, pi_mon))
+cat(sprintf("Collusion index on profits: async %s, mean %.3f; sync %s, mean %.3f\n",
+            paste(sprintf("%.3f", async_rerun$delta_profit), collapse = ", "), mean(async_rerun$delta_profit),
+            paste(sprintf("%.3f", sync$delta_profit), collapse = ", "), mean(sync$delta_profit)))
 cat(sprintf("Paired difference sync - async: mean %.3f (MCSE %.3f), range %.3f to %.3f; sync lower in %d of 6\n",
             out$diff_mean, out$diff_mcse, out$diff_min, out$diff_max, out$n_sync_below_async))
 cat(sprintf("One-shot symmetric equilibria on the grid: prices %s (Delta %s)\n",

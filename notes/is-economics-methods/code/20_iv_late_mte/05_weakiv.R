@@ -90,13 +90,28 @@ mc <- mc_weak(B = 1000)
 mc_median <- median(mc$b2sls)
 mc_mean   <- mean(mc$b2sls)
 mc_cov    <- mc$cov
+# Monte Carlo standard errors over B draws.  Coverage: binomial.  Median: 1 / (2 f sqrt(B)), with f
+# the density of the 2SLS estimate at the median.  The estimate is the ratio ITT / first stage, two
+# contrasts that are jointly normal at this n (means from the design, covariance V from the two arms
+# of the sample), so f(x) is the integral over t of |t| times their joint density at (x t, t).
+B_mc <- length(mc$b2sls)
+mc_cov_se <- sqrt(mc_cov * (1 - mc_cov) / B_mc)
+fs0 <- par$complier_share_weak; itt0 <- fs0 * LATE_weak
+V <- Reduce(`+`, lapply(0:1, function(z)
+  cov(dat[dat$Z == z, c("Y_weak", "D_weak")]) / sum(dat$Z == z)))
+f_2sls <- function(x) integrate(function(t)
+  abs(t) * dnorm(t, fs0, sqrt(V[2, 2])) *
+    dnorm(x * t, itt0 + V[1, 2] / V[2, 2] * (t - fs0), sqrt(V[1, 1] - V[1, 2]^2 / V[2, 2])),
+  fs0 - 10 * sqrt(V[2, 2]), fs0 + 10 * sqrt(V[2, 2]))$value
+mc_median_se <- 1 / (2 * f_2sls(mc_median) * sqrt(B_mc))
 
 cat("\n=== Weak-IV Monte Carlo (1000 redraws) ===\n")
-cat(sprintf("median 2SLS  = %.4f\n", mc_median))
+cat(sprintf("median 2SLS  = %.4f  (Monte Carlo SE %.4f)\n", mc_median, mc_median_se))
 cat(sprintf("mean   2SLS  = %.4f  (OLS ~ %.1f , weak-design LATE %.3f: pulled toward OLS)\n",
             mc_mean, b_ols_w, LATE_weak))
 cat("   (just-identified 2SLS has no finite mean: this is only a sample average)\n")
-cat(sprintf("conventional 95%% CI coverage of weak-design LATE = %.3f  (nominal 0.95)\n", mc_cov))
+cat(sprintf("conventional 95%% CI coverage of weak-design LATE = %.3f  (Monte Carlo SE %.4f; nominal 0.95)\n",
+            mc_cov, mc_cov_se))
 cat(sprintf("median first-stage effective F = %.2f\n", mc$medF))
 
 saveRDS(list(fs_w_coef = fs_w_coef, F_w_iid = F_w_iid, F_w_hc = F_w_hc,
@@ -104,5 +119,5 @@ saveRDS(list(fs_w_coef = fs_w_coef, F_w_iid = F_w_iid, F_w_hc = F_w_hc,
              LATE_weak = LATE_weak, LATE_weak_sample = LATE_weak_sample,
              ar_ci = ar_ci, ar_stat = ar_stat, ar_p = ar_p,
              mc_median = mc_median, mc_mean = mc_mean, mc_cov = mc_cov,
-             mc_medF = mc$medF),
+             mc_medF = mc$medF, mc_median_se = mc_median_se, mc_cov_se = mc_cov_se),
         "res_weak.rds")

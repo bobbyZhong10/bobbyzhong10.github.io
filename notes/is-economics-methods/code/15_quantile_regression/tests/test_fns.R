@@ -4,7 +4,7 @@
 # The first block is the chapter card's assertions, verbatim (comments translated);
 # the rest checks every hand-written estimator against exact hand computations and,
 # where a package implements the same estimator, against that package:
-#   quantreg 6.1 (rq), rifreg 1.1.0 (rifreg), qte 2.0.0 (unc_qte, the deprecated CiC, cic).
+#   quantreg 6.1 (rq), rifreg 1.1.0 (rifreg), qte 2.1.0 (unc_qte, cic).
 # ------------------------------------------------------------------
 source("qr_fns.R")
 suppressPackageStartupMessages(library(quantreg))
@@ -83,7 +83,7 @@ for (t in taus) {
             abs(emp_quantile(log(ye), t) - log(emp_quantile(ye, t))) < 1e-14)
 }
 
-## ---- qte_marginal: difference of arm quantiles; qte::unc_qte (qte 2.0.0) as cross-check ------
+## ---- qte_marginal: difference of arm quantiles; qte::unc_qte (qte 2.1.0) as cross-check ------
 set.seed(5)
 dq <- rep(0:1, c(1001, 999)); yq <- ifelse(dq == 1, rnorm(2000, 1, 2), rnorm(2000))
 set.seed(51); qm <- qte_marginal(yq, dq, taus, B = 200)
@@ -92,12 +92,12 @@ stopifnot(is.data.frame(qm), identical(names(qm)[1:4], c("tau", "est", "lo", "hi
           all(qm$lo < qm$est & qm$est < qm$hi), all(abs((qm$hi - qm$lo) / (2 * qnorm(0.975) * qm$se) - 1) < 1e-12))
 set.seed(51); qm2 <- qte_marginal(yq, dq, taus, B = 200)
 stopifnot(identical(qm, qm2))                                                          # reproducible under set.seed
-# qte 2.0.0's unc_qte(xformla = ~1) minimises the check function numerically (BMisc::weighted_quantile calls
+# qte 2.1.0's unc_qte(xformula = ~1) minimises the check function numerically (BMisc::weighted_quantile calls
 # optimize(), tolerance about 1.2e-4), so it agrees with the exact arm quantiles only to that tolerance; with
-# odd arm sizes n tau is never an integer and the minimiser is unique (with an even arm, optimize() can return
-# any point between two order statistics: differences up to 0.008 on a toy with an arm of 1000)
+# arms of 1001 and 999, n tau is not an integer at these five levels and the minimiser is unique (with an arm of
+# 1000, optimize() can return any point between two order statistics: differences up to 0.008 on a toy)
 suppressPackageStartupMessages(library(qte))
-uq <- unc_qte(yname = "y", dname = "d", data = data.frame(y = yq, d = dq), xformla = ~1, probs = taus,
+uq <- unc_qte(yname = "y", dname = "d", data = data.frame(y = yq, d = dq), xformula = ~1, probs = taus,
               target = "qte", biters = 2, cband = FALSE)
 stopifnot(max(abs(uq$qte - qm$est)) < 1e-3)
 
@@ -126,6 +126,8 @@ step <- 0.002; gr <- seq(0, 0.8, by = step)
 iv <- ivqr_grid(yi, zi, zi, cbind(x = xi), 0.5, gr)
 stopifnot(abs(iv$est - b_qr) <= step / 2 + 1e-12, iv$ci[1] < b_qr, iv$ci[2] > b_qr, iv$connected, !iv$at_boundary,
           max(abs(iv$coef_z - (b_qr - gr))) < 1e-8)
+# the ends of the interval solve |t| = 1.96: QR at the two reported ends
+stopifnot(max(abs(abs(ivqr_grid(yi, zi, zi, cbind(x = xi), 0.5, iv$ci)$tstat) - qnorm(0.975))) < 0.005)
 # the same with X = NULL (intercept only)
 iv0 <- ivqr_grid(yi, zi, zi, NULL, 0.5, gr)
 stopifnot(abs(iv0$est - coef(rq(yi ~ zi, tau = 0.5))[["zi"]]) <= step / 2 + 1e-12)
@@ -169,11 +171,9 @@ stopifnot(identical(qdid(h00, h01, h10, h11, 0.5)$qdid, 36 - 3.5 - 20 + 2))
 # the off-by-one case fixed in chapter 22's .fz_qq: equal cell sizes, y_d00 = 1:25, y_d01 = 101:125
 stopifnot(identical(qq_map(7, 1:25, 101:125), 107L), identical(qq_map(c(0, 25, 26), 1:25, 101:125), c(101L, 125L, 125L)))
 
-## ---- cic_qtt against qte 2.0.0 -------------------------------------------------------
+## ---- cic_qtt against qte 2.1.0 -------------------------------------------------------
 ## Toy in the spirit of lit_software 13.5 item 8: Y = exp(0.5 U + 0.3 1{t = 2}) + 1{treated, t = 2}.
-## Cell sizes 1499, 1500, 1501, 1502 (n00 and n01 coprime, so n01 F00(y) is never an integer and the
-## deprecated CiC's floating-point quantile(type = 1) cannot hit the off-by-one case): the deprecated CiC must
-## equal cic_qtt to 1e-10; the new cic() uses another quantile convention and is only checked to 0.02.
+## Cell sizes 1499, 1500, 1501, 1502: cic() must equal cic_qtt to 1e-10.
 set.seed(9)
 nc <- c(1499, 1500, 1501, 1502)
 uu <- list(runif(nc[1]), runif(nc[2]), runif(nc[3])^0.7, runif(nc[4])^0.7)
@@ -182,10 +182,9 @@ dc <- data.frame(y = yc, treat = rep(c(0, 0, 1, 1), nc), t = rep(c(1, 2, 1, 2), 
 dc$g <- ifelse(dc$treat == 1, 2, 0)
 cell <- function(s, t) dc$y[dc$treat == s & dc$t == t]
 mine_c <- cic_qtt(cell(0, 1), cell(0, 2), cell(1, 1), taus, cell(1, 2))
-old <- suppressWarnings(CiC(y ~ treat, t = 2, tmin1 = 1, tname = "t", data = dc, panel = FALSE, se = FALSE, probs = taus))
-new <- suppressMessages(cic(yname = "y", gname = "g", tname = "t", data = dc, panel = FALSE, probs = taus,
+pkg <- suppressMessages(cic(yname = "y", gname = "g", tname = "t", data = dc, panel = FALSE, probs = taus,
                             gt_type = "qtt", biters = 2, cband = FALSE))
-stopifnot(max(abs(unname(old$qte) - mine_c$qtt)) < 1e-10, max(abs(new$overall$qtt - mine_c$qtt)) < 0.02)
+stopifnot(max(abs(pkg$overall$qtt - mine_c$qtt)) < 1e-10)
 
 ## ---- cic_lqte: sharp design and the counterfactual numerator -----------------------------------
 ## With D = S T (no always-takers, every treated-group unit switches) the switchers' LQTE is the CIC QTT:

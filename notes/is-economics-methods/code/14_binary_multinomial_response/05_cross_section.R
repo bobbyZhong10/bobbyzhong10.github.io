@@ -41,7 +41,7 @@ ms2 <- avg_slopes(g2, variables = c("x1", "x2"))
 stopifnot(abs(ms2$estimate[ms2$term == "x1"] - ape1_inf$est) < 1e-6, abs(ms2$estimate[ms2$term == "x2"] - ape2_inf$est) < 1e-6)
 ci_i <- cross_partial_i(b2, X2, 2, 3, "probit")
 naive_inf <- avg_effect_inference(function(t) dnorm(drop(X2 %*% t)) * t[4], b2, V2)
-# the cross-partial along the latent index: averages within deciles of X_i'beta-hat (for the figure)
+# the latent index X_i'beta-hat of every firm (horizontal axis of the figure)
 u2 <- drop(X2 %*% b2)
 B2r <- list(coef = setNames(b2, colnames(X2)), se = setNames(sqrt(diag(V2)), colnames(X2)),
             coef_interaction = unname(b2[4]), se_interaction = se_int, se_interaction_robust = se_int_rob,

@@ -58,7 +58,7 @@ big <- gen_helix(5e6)
 ame_logit <- mean(a1 * dlogis(a0 + a1 * big$x))
 # marginal effect at the mean (MEM), x = 0:
 mem_logit <- a1 * dlogis(a0 + a1 * 0)
-base_rate <- mean(big$D)
+base_rate <- integrate(function(x) plogis(a0 + a1 * x) * dnorm(x), -Inf, Inf, rel.tol = 1e-12)$value   # exact P(D = 1)
 
 oracle <- list(
   a0 = a0, a1 = a1, b0 = b0, b1 = b1, theta_nb = theta_nb,
@@ -77,8 +77,8 @@ cat(sprintf("oracle AME (logit)= %.4f\n", ame_logit))
 cat(sprintf("oracle MEM (logit)= %.4f\n", mem_logit))
 
 # ============================================================================
-# Lines 1 to 77 above are the inherited legacy block B1, byte-identical (Phase 3: inherited blocks
-# first and unchanged; tests/test_dgp.R checks the md5 of those lines). Chapter 14 uses the adoption
+# Lines 1 to 77 above are the inherited legacy block B1, with the exact population adoption rate (numerical
+# integration) as base_rate in line 61; tests/test_dgp.R checks the md5 of those lines. Chapter 14 uses the adoption
 # outcome D (Y_i in the text) and x (X_i in the text); the usage count y of the legacy block is left in
 # helix_data.rds and is not used in this chapter. Everything below is new in v3.
 # ----------------------------------------------------------------------------
@@ -138,7 +138,8 @@ ng <- normal_grid()                                       # quadrature nodes for
 ## B1: truth of the inherited block by quadrature (no random numbers)
 ## =================================================================
 ## P(Y = 1 | X) = Lambda(beta0 + beta1 X), beta = (a0, a1) = (-0.40, 1.10), X ~ N(0, 1). The legacy
-## oracle (5,000,000 draws, seed 9001) is kept as B1$ame and B1$base_rate; the exact values are added.
+## oracle of the APE (5,000,000 draws, seed 9001) is kept as B1$ame and the exact value is added as B1$ame_exact;
+## B1$base_rate (integrate, line 61) and B1$base_rate_exact (this grid) are both exact.
 ## Because X is normal, the population linear projection slope of Y on X is Cov(X, Y) = E[X Lambda(.)]
 ## = E[Lambda'(.)] beta1 (Stein's lemma): the LPM slope estimates the APE exactly in this design.
 ## The probit pseudo-true value maximises the expected probit log likelihood under the logit truth.
@@ -263,15 +264,17 @@ rm(L4)
 ## true APE, the rate, the pooled-logit limit and the pooled-APE limit are two-dimensional Gauss-Hermite integrals
 ## (b5_quadrature in bin_fns.R, 120 nodes per dimension, stable at 60). The large draws (N_large firms, own seeds)
 ## are kept as CHECKS only, under $draw, and tests/test_dgp.R asserts them within their Monte Carlo error (sd about
-## 0.003 for the pooled limit, 0.00013 for the APE). The CRE-probit limits and the share of movers are not
-## quadrature values: they stay large-draw values (they are not needed as exact truths).
+## 0.003 for the pooled limit, 0.00013 for the APE). The limits of the pooled CRE probit (coefficients and APE) are exact
+## too: three-dimensional Gauss-Hermite integrals (b5_cre_quadrature in bin_fns.R, 60 nodes per dimension, stable at
+## 40), with the large-draw fits under $draw. The share of movers stays a large-draw value.
 ## Three designs, because "T = 4" means two different things (controller ruling 42):
 ##   T8        the T = 8 panel (the one-sample panel, seed B5): pooled limit 0.97690, APE 0.124527, pooled-APE limit 0.18877;
 ##   T4        a 4-month DGP, gen_B5(T = 4): alpha_i = xi0 + xi Xbar_i^(4) + a_i with the 4-month mean (the Monte
 ##             Carlo at T = 4 draws from this DGP; seed B5_large_T4): pooled limit 1.04498, APE 0.121431;
 ##   T8first4  months 1 to 4 of the T = 8 panel: alpha_i keeps the 8-month mean Xbar_i^(8). Because the law of
 ##             (X_it, alpha_i) does not depend on t, its pooled-logit limit, true APE, pooled-APE limit and rate EQUAL
-##             the T = 8 values exactly (0.97690, 0.124527, 0.18877); they differ from the T4 truths. The one-sample
+##             the T = 8 values exactly (0.97690, 0.124527, 0.18877); they differ from the T4 truths. Its CRE-probit
+##             limits differ from the T = 8 ones, because the regressor is the 4-month mean of X. The one-sample
 ##             "T = 4" panel (months 1 to 4 of helix_B5.rds) is compared with these. Its large draw (T = 8, keep t <= 4)
 ##             has its own seed B5_large_first4 and is a check, like the other two.
 P5 <- list(N = 1000, T = 8, T_short = 4, sigma_c = 0.7, sigma_a = 1, xi0 = -0.3, xi = 1.0, beta = 0.8,
@@ -299,15 +302,17 @@ set.seed(seed$B5_large_first4)
 T8first4 <- truth_large_B5(P5$T, first = P5$T_short)
 T8first4$T_dgp <- P5$T                                       # the DGP behind the four months
 # the truths are the quadrature values; the large draws move to $draw (checks)
-with_exact <- function(L, q) {
-  L$draw <- L[c("ape", "rate", "pooled_plim", "pooled_ape_plim")]
+with_exact <- function(L, q, qc) {                            # q: b5_quadrature, qc: b5_cre_quadrature
+  L$draw <- L[c("ape", "rate", "pooled_plim", "pooled_ape_plim", "cre_probit_plim", "cre_probit_ape_plim")]
   L[c("ape", "rate", "pooled_plim", "pooled_ape_plim")] <- q[c("ape", "rate", "pooled_plim", "pooled_ape_plim")]
+  L[c("cre_probit_plim", "cre_probit_ape_plim")] <- qc[c("cre_probit_plim", "cre_probit_ape_plim")]
   L$pooled_int <- q$pooled_int; L$quad_nodes <- 120L
   L
 }
 q8 <- b5_quadrature(P5, P5$T, 120L); q4 <- b5_quadrature(P5, P5$T_short, 120L)
-T8 <- with_exact(T8, q8); T4 <- with_exact(T4, q4)
-T8first4 <- with_exact(T8first4, q8)                         # months 1 to 4 of the T = 8 panel: the T = 8 values (same law in every month)
+T8 <- with_exact(T8, q8, b5_cre_quadrature(P5, P5$T)); T4 <- with_exact(T4, q4, b5_cre_quadrature(P5, P5$T_short))
+# months 1 to 4 of the T = 8 panel: the T = 8 values (same law in every month), except the CRE probit on the 4-month mean
+T8first4 <- with_exact(T8first4, q8, b5_cre_quadrature(P5, P5$T, K = P5$T_short))
 truth_B5 <- list(beta = P5$beta, ape = T8$ape, ape_T4 = T4$ape, T8 = T8, T4 = T4, T8first4 = T8first4)
 
 ## =================================================================
@@ -409,6 +414,9 @@ cat(sprintf("B5 Pro share %.3f, exact APE %.6f (4-month DGP: %.6f; months 1-4 of
             mean(B5$Y), truth_B5$ape, truth_B5$ape_T4, T8first4$ape, T8$pooled_plim, T4$pooled_plim, T8first4$pooled_plim))
 cat(sprintf("   large-draw checks: APE %.5f / %.5f / %.5f, pooled plim %.4f / %.4f / %.4f (T8 / 4-month DGP / months 1-4)\n",
             T8$draw$ape, T4$draw$ape, T8first4$draw$ape, T8$draw$pooled_plim, T4$draw$pooled_plim, T8first4$draw$pooled_plim))
+cat(sprintf("   CRE probit limits (T = 8), exact: X %.5f, Xbar %.5f, APE %.5f; large draw: X %.5f, Xbar %.5f, APE %.5f\n",
+            T8$cre_probit_plim[2], T8$cre_probit_plim[3], T8$cre_probit_ape_plim,
+            T8$draw$cre_probit_plim[2], T8$draw$cre_probit_plim[3], T8$draw$cre_probit_ape_plim))
 cat(sprintf("B6 rating shares %s, APE on P(5) %.5f (large %.5f)\n",
             paste(sprintf("%.3f", truth_B6$shares), collapse = " "), truth_B6$ape_top, truth_B6$large$ape_top))
 cat(sprintf("B7 shares (MNL) %s; nested %s\n", paste(sprintf("%.3f", truth_B7$shares), collapse = " "),
