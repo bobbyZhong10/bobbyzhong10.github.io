@@ -759,23 +759,32 @@ class="math inline">\mathbb{E}[\varepsilon \mid x, z] = 0</span>, that
 class="math inline">x</span> (that is, <span
 class="math inline">\mathbb{E}[e_z^2] &gt; 0</span> with <span
 class="math inline">e_z = z - \mathbb{E}[z \mid x]</span>), and that the
-estimation errors of the first-step estimates of <span
+first step satisfies the smoothness, kernel, bandwidth, and trimming
+conditions of Robinson (1988, p. 939), with estimation errors for <span
 class="math inline">\mathbb{E}[y \mid x]</span> and <span
-class="math inline">\mathbb{E}[z \mid x]</span> vanish faster than <span
-class="math inline">n^{-1/4}</span> (Robinson guarantees this through
-smoothness, bandwidth and trimming conditions). Then, although the
-nuisance function <span class="math inline">g</span> can be estimated
-only at the slow nonparametric rate, the double-residual estimator <span
-class="math inline">\hat\beta</span> still converges at the parametric
-<span class="math inline">\sqrt n</span> rate and is asymptotically
-normal:</p>
+class="math inline">\mathbb{E}[z \mid x]</span> that vanish faster than
+<span class="math inline">n^{-1/4}</span> (the article needs less than
+this rate: only the sample average of the product of the errors in the
+kernel estimates of <span class="math inline">g(x) = \mathbb{E}[y -
+\beta z \mid x]</span> and of <span class="math inline">\mathbb{E}[z
+\mid x]</span> has to vanish faster than <span
+class="math inline">n^{-1/2}</span>, pp. 937 and 947). Then, although
+the nuisance function <span class="math inline">g</span> can be
+estimated only at the slow nonparametric rate, the double-residual
+estimator <span class="math inline">\hat\beta</span> still converges at
+the parametric <span class="math inline">\sqrt n</span> rate and is
+asymptotically normal:</p>
 <p><span class="math display">\sqrt{n}\,(\hat\beta - \beta)
 \xrightarrow{d} \mathcal{N}(0, V).</span></p>
 <p>Here <span class="math inline">V = \mathbb{E}[\varepsilon^2
 e_z^2]/(\mathbb{E}[e_z^2])^2</span>, which reduces to <span
 class="math inline">\sigma^2/\mathbb{E}[e_z^2]</span> under
 homoskedasticity (<span class="math inline">\mathbb{E}[\varepsilon^2
-\mid x, z] = \sigma^2</span>).</p>
+\mid x, z] = \sigma^2</span>). Robinson proves the second form, with
+<span class="math inline">\varepsilon</span> independent of <span
+class="math inline">(x, z)</span>; the first is the extension to
+heteroskedasticity that he sketches, which needs stronger versions of
+the other conditions (pp. 944 and 946).</p>
 </div>
 <p>This conclusion is close to magical, and it is the core selling point
 of semiparametric methods: <span class="math inline">g</span> is
@@ -795,26 +804,28 @@ step estimates functions: if the derivative of the second-step score
 with respect to the first-step functions has conditional mean zero given
 price (as the double-residual score does), the first-step estimation
 error does not enter the asymptotic variance of the advertising
-coefficient to first order. Besides the smoothness, bandwidth, and
-trimming conditions in the parentheses of the theorem box, a remainder
-must be controlled: it is quadratic in the first-step errors, so when
-the first step converges faster than <span
-class="math inline">n^{-1/4}</span>, the square converges faster than
-the parametric rate, vanishes faster than the sampling error of the
-advertising coefficient, and can be ignored; this is exactly the
-condition in the theorem box (see Newey 1994). So you have neither
-forced a possibly wrong functional form on the price effect (<span
-class="math inline">g</span> bends freely) nor lost parametric precision
-for the advertising coefficient, and the curse of dimensionality is
-sidestepped as long as <span class="math inline">x</span> has few
-components: at the rate of Section 3.5 the first-step error is of order
-<span class="math inline">n^{-2/(4+d)}</span>, which is faster than
-<span class="math inline">n^{-1/4}</span> only for <span
-class="math inline">d &lt; 4</span>, so with four or more components the
-first step needs a smoother curve or more structure. Section 6 will show
-that under repeated sampling, the estimate that controls for price
-linearly averages 0.758 (systematically low), while the Robinson
-double-residual estimate averages 0.800, right on the true value.</p>
+coefficient to first order. Besides the smoothness, kernel, bandwidth,
+and trimming conditions in the theorem box (trimming drops the
+observations at which the estimated density of <span
+class="math inline">x</span> is close to zero), a remainder must be
+controlled: it is quadratic in the first-step errors, so when the first
+step converges faster than <span class="math inline">n^{-1/4}</span>,
+the square converges faster than the parametric rate, vanishes faster
+than the sampling error of the advertising coefficient, and can be
+ignored; this is exactly the condition in the theorem box (see Newey
+1994). So you have neither forced a possibly wrong functional form on
+the price effect (<span class="math inline">g</span> bends freely) nor
+lost parametric precision for the advertising coefficient, and the curse
+of dimensionality is sidestepped as long as <span
+class="math inline">x</span> has few components: at the rate of Section
+3.5 the first-step error is of order <span
+class="math inline">n^{-2/(4+d)}</span>, which is faster than <span
+class="math inline">n^{-1/4}</span> only for <span class="math inline">d
+&lt; 4</span>, so with four or more components the first step needs a
+smoother curve or more structure. Section 6 will show that under
+repeated sampling, the estimate that controls for price linearly
+averages 0.758 (systematically low), while the Robinson double-residual
+estimate averages 0.800, right on the true value.</p>
 <p>A neighboring family of semiparametric ideas is the single-index
 model, which compresses several regressors (here <span
 class="math inline">x</span> is a vector) into a single linear index
@@ -846,8 +857,8 @@ rate and, as long as <span class="math inline">x</span> has few
 components, the curse of dimensionality is avoided.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
-the chapter in three papers: one that founded the <span
-class="math inline">\sqrt n</span> semiparametric estimation of the
+the chapter in three papers: one that gave the general <span
+class="math inline">\sqrt n</span> semiparametric estimator of the
 partially linear model, one that established the boundary and efficiency
 advantages of local linear regression, and one that applied
 nonparametric demand estimation to a real policy evaluation. Each is
@@ -856,10 +867,14 @@ limitations.</p>
 <h3 id="robinson-1988">5.1 Robinson (1988)</h3>
 <div class="case">
 <p>Paper: “Root-N-Consistent Semiparametric Regression,” Econometrica
-56(4):931-954. It founded the semiparametric estimation of the partially
-linear model, and both the double-residual estimator of Section 4.3 of
-this chapter and the “<span class="math inline">g</span> slow, <span
-class="math inline">\beta</span> fast” conclusion come from it.</p>
+56(4):931-954. Earlier <span class="math inline">\sqrt n</span> results
+for the partially linear model covered a scalar nuisance variable that
+is a fixed design variable or uniformly distributed; Robinson allows a
+random nuisance variable with several components (p. 934). The
+double-residual estimator of Section 4.3 of this chapter and the “<span
+class="math inline">g</span> slow, <span
+class="math inline">\beta</span> fast” conclusion in its general form
+come from this article.</p>
 <p>Method (using this chapter’s notation, denoting the nuisance
 dimension by <span class="math inline">x</span> and the object of
 interest by <span class="math inline">z</span>): Robinson studies the
@@ -885,18 +900,21 @@ class="math inline">g</span> can be estimated only at the slow
 nonparametric rate, <span class="math inline">\beta</span> still
 converges at the parametric <span class="math inline">\sqrt n</span>
 rate and is asymptotically normal, with a consistently estimable
-variance (a trimming device handles the problem of the random
-denominator in the kernel estimate). This result, that the slow part
-does not drag down the fast part, is the cornerstone of the
-semiparametric partially linear model and a forerunner of the
-residual-orthogonalization logic of later double/debiased machine
-learning (Chapter 26).</p>
+variance (trimming, that is, dropping the observations at which the
+estimated density of <span class="math inline">x</span> falls below a
+cutoff that shrinks to zero as the sample grows, keeps the random
+denominator of the kernel estimate from being too small; pp. 935 and
+939). This result, that the slow part does not drag down the fast part,
+is the cornerstone of the semiparametric partially linear model and a
+forerunner of the residual-orthogonalization logic of later
+double/debiased machine learning (Chapter 26).</p>
 <p>Limitations: the partially linear model assumes that the variable of
 interest <span class="math inline">z</span> enters linearly, and if this
 assumption is wrong, <span class="math inline">\beta</span> is still
-biased; each of the two first-step nonparametric estimates requires its
-own bandwidth, which adds a layer of tuning; and trimming the random
-denominator involves practical choices of its own.</p>
+biased; the user has to choose the bandwidth of the first-step kernel
+estimates and the trimming cutoff; and the theorem restricts only how
+fast the two shrink, through conditions that Robinson calls “virtually
+useless to the practitioner” (p. 936).</p>
 </div>
 <p>This paper is exemplary because it demonstrated a deep and practical
 division of labor: parameterize the question you want to answer,
@@ -995,9 +1013,9 @@ nonparametric methods earn their keep in real economic problems, and
 honestly exposed their exacting demands on sample size and
 dimension.</p>
 <p>Taking the three together, the point of anchoring is clear: Robinson
-founded the <span class="math inline">\sqrt n</span> semiparametric
-estimation of the partially linear model, Fan clarified the advantages
-of local linear regression and fixed the boundary, and Hausman and Newey
+gave the general <span class="math inline">\sqrt n</span> semiparametric
+estimator of the partially linear model, Fan clarified the advantages of
+local linear regression and fixed the boundary, and Hausman and Newey
 applied nonparametric demand estimation to welfare evaluation. They
 share this chapter’s core idea: when the shape itself is the answer,
 only by not presupposing a functional form, and letting the data choose
@@ -2312,9 +2330,9 @@ parametric structure (additive, partially linear, single-index), and
 keep the nonparametric treatment only for the former. Semiparametrics
 has its own costs too: the partially linear model assumes that the
 variable of interest enters linearly, and if this assumption is wrong,
-<span class="math inline">\beta</span> is still biased; each of
-Robinson’s two first-step nonparametric estimates also needs its own
-bandwidth, which adds a layer of tuning.</p>
+<span class="math inline">\beta</span> is still biased; the first-step
+nonparametric estimates of Robinson’s estimator also need a bandwidth,
+which adds a layer of tuning.</p>
 <p>Stringing these failure modes together, the robustness of
 nonparametrics and semiparametrics ultimately rests on two judgments:
 one is whether the smoothness is tuned right and whether the conclusion
@@ -2341,11 +2359,12 @@ kernels, and splines in this chapter is drawn from it.</li>
 <li>Fan (1992, <em>JASA</em>). The key source for local linear
 regression and its boundary advantage, and the source of the boundary
 bias correction in Section 3.3 of this chapter.</li>
-<li>Robinson (1988, <em>Econometrica</em>). The founding work on <span
-class="math inline">\sqrt n</span> semiparametric estimation of the
-partially linear model, and the original source of the double-residual
-estimator of Section 4.3 and the “<span class="math inline">g</span>
-slow, <span class="math inline">\beta</span> fast” conclusion.</li>
+<li>Robinson (1988, <em>Econometrica</em>). The standard reference for
+<span class="math inline">\sqrt n</span> semiparametric estimation of
+the partially linear model, and the original source of the
+double-residual estimator of Section 4.3 and the “<span
+class="math inline">g</span> slow, <span
+class="math inline">\beta</span> fast” conclusion.</li>
 </ul>
 <p>Further reading:</p>
 <ul>

@@ -444,11 +444,13 @@ characteristics be uncorrelated with <span
 class="math inline">\xi_{jt}</span>, a condition that can fail if firms
 choose characteristics after learning <span
 class="math inline">\xi_{jt}</span>. The common construction is the sum
-of rival characteristics in the same market. The weakness is the one
-Armstrong (2016) points out: when the number of products per market is
-large, the markup tends to a constant, and this class of instrument
-loses its power to move price, degenerating into a weak instrument, at
-which point you still cannot do without a cost shifter.</p>
+of rival characteristics in the same market; when firms sell several
+products, Berry, Levinsohn, and Pakes add the sum over the firm’s own
+other products (p. 861). The weakness is the one Armstrong (2016) points
+out: when the number of products per market is large, the markup tends
+to a constant, and this class of instrument loses its power to move
+price, degenerating into a weak instrument, at which point you still
+cannot do without a cost shifter.</p>
 <p>The Hausman instrument, used for example by Nevo (2001), is the same
 product’s price in other markets. The logic is that prices in different
 markets share cost shocks but not the demand shocks specific to each
@@ -491,8 +493,9 @@ class="math inline">\delta</span> out.</p>
 <p>For a fixed <span class="math inline">\theta_2</span>, the <span
 class="math inline">\delta_t</span> we seek satisfies the <span
 class="math inline">J</span> equations “predicted shares equal observed
-shares.” BLP prove that the following iteration is a contraction
-mapping:</p>
+shares.” BLP prove that the following iteration is a contraction mapping
+once an upper bound is placed on its value, a bound that they never had
+to impose in practice (Appendix I, pp. 887 to 888):</p>
 <p><span class="math display">\delta_t^{(h+1)} = \delta_t^{(h)} + \ln
 S_t^{\text{obs}} - \ln s_t\big(\delta_t^{(h)}, \theta_2\big)</span></p>
 <p>The intuition is simple: if the current <span
@@ -507,8 +510,9 @@ utility by the same amount also raises the predicted share of product
 <span class="math inline">j</span> at the expense of the outside option.
 The sum approaches 1 as the mean utilities grow, so the contraction
 modulus is less than 1 on any bounded region but has no common bound
-below 1 over the whole space. Bounded regions are enough: measured by
-the largest gap across products, each iteration brings <span
+below 1 over the whole space, which is why the proof of BLP needs the
+upper bound. Bounded regions are enough: measured by the largest gap
+across products, each iteration brings <span
 class="math inline">\delta_t</span> closer to the solution, so the
 iterates never leave a bounded region around the solution, and repeated
 iteration converges to the unique <span
@@ -925,21 +929,29 @@ structural demand estimation.</p>
 inversion, GMM estimation, paired with the first-order condition of
 supply-side multiproduct Bertrand pricing. Random coefficients let the
 substitution pattern be governed by product characteristics rather than
-shares, escaping IIA; the BLP instrument (rival characteristics)
-supplies the exogenous variation needed for identification.</p>
+shares, escaping IIA; the BLP instrument (the characteristics of the
+firm’s other products and of rival products, each summed) supplies the
+exogenous variation needed for identification.</p>
 <p>Data: a product-level panel of the U.S. automobile market from 1971
 to 1990, with each model’s share, price, horsepower, size, fuel economy,
 and other characteristics.</p>
 <p>Results: the estimated own-price elasticities and substitution
-patterns are far more reasonable than logit’s, with substitution between
-similar models significantly stronger than the share-proportional
-prediction; estimating demand and supply together also recovers each
-model’s marginal cost and evaluates market power. This method has since
-become the standard language of empirical IO.</p>
-<p>Limitations: random coefficients, especially the one on price, are
-hard to identify and sensitive to both the instruments and the numerical
-implementation; mishandling the contraction tolerance or the number of
-simulation draws can bias the estimates. These implementation-level
+patterns are far more reasonable than logit’s. Of the 2,217 model-year
+observations, 1,494 have inelastic demand under logit estimated by least
+squares, 22 under logit with instruments, and none under the full model
+(pp. 872, 873, and 879). Substitution between similar models is much
+stronger than the share-proportional prediction (p. 881); estimating
+demand and supply together also recovers each model’s marginal cost and
+evaluates market power. This method has since become the standard
+language of empirical IO.</p>
+<p>Limitations: random coefficients are hard to identify. The authors
+had much more difficulty separating the means and the variances of
+tastes with a single cross section than with the panel (p. 877, note
+30), and they call the orthogonality of observed and unobserved product
+characteristics, on which the instruments rest, a strong assumption
+(p. 843). The estimates are also sensitive to the instruments and the
+numerical implementation; mishandling the contraction tolerance or the
+number of simulation draws can bias them. These implementation-level
 pitfalls gave rise to later work: Dubé, Fox, and Su’s (2012) MPEC,
 Reynaert and Verboven’s (2014) optimal instruments, and software such as
 pyblp that codifies best practice. Half of BLP’s greatness lies in the
@@ -959,25 +971,35 @@ fixed effects to absorb the product-level mean quality that does not
 vary across markets, which concentrates the endogeneity burden on the
 part of <span class="math inline">\xi</span> that varies across markets,
 and then uses instruments to deal with that part.</p>
-<p>Data: brand-level scanner data on ready-to-eat cereal across multiple
-cities and quarters, including shares, prices, characteristics, and city
-demographics. Cereal is the classic battlefield for
+<p>Data: brand-level scanner data on the shares and prices of 25 leading
+ready-to-eat cereal brands in up to 65 U.S. cities over 20 quarters,
+1988 to 1992, matched with product characteristics read from the cereal
+boxes and with city demographics from the Current Population Survey
+(pp. 317 to 318 and 338). Cereal is the classic battlefield for
 differentiated-consumer-good demand, with many brands and a rich
 substitution structure.</p>
 <p>Results: the estimated demand is quite elastic, and the backed-out
 markups show cereal makers do have considerable market power, but this
 power comes from product differentiation and from each firm pricing a
-portfolio of brands, rather than from collusion. The paper uses
-structural demand to take apart the antitrust core question of “does a
-high price equal collusion.”</p>
-<p>Limitations: fixed effects, while absorbing a great deal of
-endogeneity, also eat up part of the variation needed to identify the
-price coefficient, raising the strength requirement on the remaining
-instruments; identifying the random coefficients is still tight. The
-paper accounts for these trade-offs clearly. It demonstrates all the
-craft BLP needs to go from method to credible empirics: fixed effects,
-instruments, and an honest accounting of the sources of
-identification.</p>
+portfolio of brands, rather than from collusion. The median margin is
+35.8% of the price if each brand is priced by a separate firm, 42.2%
+under the actual ownership, and 72.6% if all 25 brands are priced
+jointly, against a rough accounting estimate of 46.0% (p. 333). The
+paper uses structural demand to take apart the antitrust core question
+of “does a high margin equal collusion.”</p>
+<p>Limitations: once brand fixed effects are included, characteristics
+cannot serve as instruments, because the characteristics of a brand do
+not vary across cities or quarters in these data (p. 320). The price
+coefficient is then identified by prices of the same brand in other
+cities, which fail as instruments if demand shocks to the brand are
+common to a region or to the whole country, and by proxies for
+city-level costs (pp. 320 to 321). Almost none of the standard
+deviations of the random coefficients is statistically significant
+(p. 328). On conduct, the margins rule out joint pricing by all firms
+but not cooperation among some of them (p. 336). The paper accounts for
+these limits clearly. It demonstrates all the craft BLP needs to go from
+method to credible empirics: fixed effects, instruments, and an honest
+accounting of the sources of identification.</p>
 </div>
 <p>Put the three together and the point of anchoring becomes clear:
 Berry exposes the inversion and makes demand estimation from aggregate
