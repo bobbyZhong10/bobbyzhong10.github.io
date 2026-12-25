@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
-# tests/test_reproduce.R -- the inherited static block P1 (legacy Nimbus code, set.seed(737))
-# reproduces the legacy numbers (chapter card, verbatim except for the Hausman field name:
-# the legacy 02_static_fe_re.R stores the statistic as haus_stat, not hausman).
+# tests/test_reproduce.R -- the static block P1 (set.seed(737))
+# reproduces its registered estimates and Hausman statistic (02_static_fe_re.R stores the
+# statistic as haus_stat).
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 r <- readRDS("res_static.rds")

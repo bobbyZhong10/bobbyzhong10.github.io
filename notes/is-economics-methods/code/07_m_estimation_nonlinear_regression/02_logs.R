@@ -31,7 +31,7 @@ local({
 source("m_fns.R")
 suppressPackageStartupMessages({ library(sandwich); library(fixest) })
 
-tr <- readRDS("truth05.rds")
+tr <- readRDS("truth.rds")
 M1 <- readRDS("larkspur_M1.rds")
 n <- nrow(M1)
 

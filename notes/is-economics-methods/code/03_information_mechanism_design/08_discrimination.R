@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 08_discrimination.R -- block V5 of chapter 3 (new section 3.9): statistical discrimination in Vireo's hiring of
+# 08_discrimination.R -- block V5 of chapter 3 (Section 3.9): statistical discrimination in Vireo's hiring of
 # remote ad reviewers, and calibration against error rates. Writes res_v5.rds. Uses no random numbers (no seed:
 # every number is a closed form, checked against numerical integration or a direct enumeration). Functions:
 # disc_fns.R.
@@ -7,8 +7,8 @@
 # Scene. Vireo hires remote ad reviewers from two applicant groups, A and B, through a timed online test.
 # A reviewer's ability theta is the value she creates for Vireo, in USD a month. Competing employers see the test
 # score and the group, not theta, and pay the expected ability (the wage equals the conditional mean).
-# Notation for the prose (notation_additions.md 5.13): the score is not written s or y, a group index is not g or
-# G, and the test's noise variance is declared apart from K.3's sigma^2 (code: sd_noise).
+# Names in the code and symbols in the chapter: mean_k is kappa_k, sd_ability is sigma_theta, sd_noise_k is
+# sigma_{nu,k}, the score is theta with a tilde, and its weight in the wage is gamma_k.
 #
 # (a) Signal extraction. Prior theta ~ N(mean_k, 600^2) in group k; score = theta + noise, noise ~ N(0, sd_noise_k^2).
 #     base       mean 4000 / 4000, sd_noise 600 / 600: same prior and precision, the wage lines coincide

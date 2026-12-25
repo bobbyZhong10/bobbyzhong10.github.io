@@ -1,12 +1,13 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers37(dir = "."): every quotable number of chapter 6 as a flat
-# named list of finite numeric scalars (the chapter's summary script, written in Task 27, passes it to
-# chapter_kit.R's write_numbers_json).
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 6 as a flat
+# named list of finite numeric scalars (08_summary.R passes it to chapter_kit.R's write_numbers_json).
 #
-# Reads res_n0.rds (01_theory.R), res_n3.rds (05_cascades_reviews.R) and res_n4.rds (06_contribution_contests.R)
-# in `dir`. Task 27 appends the prefixes dgp_, n1_, n2_ below the marked line.
+# Reads in `dir` res_n0.rds (01_theory.R), res_n3.rds (05_cascades_reviews.R) and res_n4.rds
+# (06_contribution_contests.R), then the Linnet data (02_dgp.R), res_n1.rds (03_network_games.R) and res_n2.rds
+# (04_diffusion.R).
 #
-# Name scheme: <prefix>_<object>_<field>. Prefixes: n0 (hand block N0), n3 (block N3), n4 (block N4).
+# Name scheme: <prefix>_<object>_<field>. Prefixes: n0 (hand block N0), n3 (block N3), n4 (block N4); dgp, n1, n2 (the
+# Linnet data, blocks N1 and N2) are described where they start.
 # Conventions:
 #   nodes        _i1 ... _i5 are the five users of block N0 (user 1 is the most-tied user, user 2 the key player)
 #   p            decimal point in a parameter value inside a key: p070 is precision 0.70, Q35 is quality 3.5
@@ -16,7 +17,7 @@
 #   amounts      USD unless the comment says otherwise; contributions in hours per week; ratings in stars
 # A non-finite value or a duplicate key is an error (put() stops).
 # ------------------------------------------------------------------
-collect_numbers37 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run the script that writes it first")
@@ -26,10 +27,10 @@ collect_numbers37 <- function(dir = ".") {
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers37: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers37: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers37: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -163,9 +164,9 @@ collect_numbers37 <- function(dir = ".") {
   put("n4_contest_low_n_recover", lo$n_recover)
   put("n4_contest_low_best_local_max", lo$table$best[lo$n_local_max]); put("n4_contest_low_best_local_min", lo$table$best[lo$n_local_min])
 
-  ## ==== Task 27 appends below this line (prefixes dgp_, n1_, n2_) =========================================
+  ## ==== prefixes dgp_, n1_, n2_ ===========================================================================
 
-  ## Task 27 (appended): Linnet data and blocks N1, N2. Prefixes dgp (02_dgp.R, truth37.rds, the panels), n1
+  ## The Linnet data and blocks N1, N2. Prefixes dgp (02_dgp.R, truth.rds, the panels), n1
   ## (03_network_games.R, res_n1.rds), n2 (04_diffusion.R, res_n2.rds). Conventions for these keys:
   ##   _mean, _sd, _mcse  replication mean, standard deviation, Monte Carlo standard error sd / sqrt(reps)
   ##   _range_lo/_hi      simulation range: 2.5% and 97.5% quantiles over the replications (_reps)
@@ -179,7 +180,10 @@ collect_numbers37 <- function(dir = ".") {
   ##                      nei2_p005 = fresh small worlds with 2 neighbours a side, probability 0.05
   ##   strategies (n2_seed_) random, degree, dispersed; panels (n2d) hom = homophily only, inf = influence 0.05,
   ##                      shuf = traits shuffled across users (no influence)
-  tr <- rd("truth37.rds"); n1 <- rd("res_n1.rds"); n2 <- rd("res_n2.rds")
+  ##   _long              the within-week coefficient on the share of followees who are adopted long-range followees
+  ##                      (numerator over the rewired ties, denominator all followees); _sd_over_influence divides its
+  ##                      replication standard deviation by the influence of the influence panel, 0.05, in both panels
+  tr <- rd("truth.rds"); n1 <- rd("res_n1.rds"); n2 <- rd("res_n2.rds")
   ph <- rd("linnet_panel_h.rds"); pmn <- rd("linnet_panel.rds"); gr <- rd("linnet_graph.rds")
   q2 <- function(v) unname(quantile(v, c(0.025, 0.975), type = 7))
   putr <- function(stem, v) { r <- q2(v); put(paste0(stem, "_range_lo"), r[1]); put(paste0(stem, "_range_hi"), r[2]) }
@@ -317,7 +321,7 @@ collect_numbers37 <- function(dir = ".") {
     put(paste0(st, "_adopters_prior_share"), rg$adopters[["share"]]); put(paste0(st, "_adopters_n"), rg$adopters[["n_adopters"]])
   }
   put("n2_hom_pred", hm$pred); put("n2_hom_mean_over_pred", mean(mc$H_naive) / hm$pred)
-  # controller ruling 2026-12-17 (report section 7): base rates and percentiles of further single draws
+  # base rates and percentiles of further single draws
   put("n2_hom_rate_all", sum(ph$adopt) / sum(ph$at_risk)); put("n2_inf_rate_all", sum(pmn$adopt) / sum(pmn$at_risk))
   put("n2_hom_naive_over_rate_all", hm$reg$H$naive$b / (sum(ph$adopt) / sum(ph$at_risk)))
   put("n2_hom_oracle_b_trait_pctile", pct(mc$H_oracle_trait, hm$reg$H$oracle$b[["trait"]]))
@@ -338,19 +342,25 @@ collect_numbers37 <- function(dir = ".") {
   put("n2_inf_mc_naive_bias_mean", mean(mc$I_naive) - tr$influence_main)
   put("n2_inf_naive_over_influence", hm$reg$I$naive$b / tr$influence_main)
   putmc("n2_inf_mc_adopt", mc$I_adopt)
+  for (pn in c("hom", "inf")) {
+    k <- if (pn == "hom") "H" else "I"; v <- mc[[paste0(k, "_long")]]
+    put(paste0("n2_", pn, "_long_b"), hm$reg[[k]]$long$b); putmc(paste0("n2_", pn, "_mc_long"), v)
+    put(paste0("n2_", pn, "_mc_long_sd_over_influence"), sd(v) / tr$influence_main)
+  }
   for (k in c("naive", "oracle", "pooled", "assort")) putmc(paste0("n2_shuf_mc_", k), mc[[paste0("S_", k)]])
   put("n2_shuf_mc_assort_max_abs", max(abs(mc$S_assort)))
   putmc("n2_shuf_mc_rate_s0", mc$S_rate_s0); putmc("n2_shuf_mc_rate_s50", mc$S_rate_s50)
   put("n2_shuf_mc_rate_ratio_mean", mean(mc$S_rate_s50 / mc$S_rate_s0))
   putmc("n2_shuf_mc_adopt", mc$S_adopt)
 
-  ## ---- n2d, fix round after the Task 28 review: where the naive coefficient comes from (stored H panel) ----------------
+  ## ---- n2d: where the naive coefficient comes from (stored H panel) ----------------------------------------------------
   ##   split_*      exact split of n2_hom_naive_b: shared trait through lattice ties and through rewired ties (the
   ##                followees' expected adoption given their traits, times own trait), followees' adoption luck times
   ##                own trait, own adoption luck times the share; _share = part / n2_hom_naive_b
   ##   pooled_*     n2_hom_pooled_b = w x within (= n2_hom_naive_b) + (1 - w) x between
   ##   pred_*       naive_predict with at-risk weights (= n2_hom_pred) and with all users; split by tie type
-  ##   relabel_*    the naive coefficient on the stored outcomes with whose adoption history sits at each node relabelled
+  ##   relabel_*    the naive coefficient on the stored panel after whole users, each with her own adoption record, are
+  ##                moved to random nodes of the graph
   ##   _gap_in_mcse (replication mean - truth) / mcse
   sp <- hm$split; sn <- sp$naive
   for (k in c("trait_lattice", "trait_rewired", "chance_followees", "chance_own")) {

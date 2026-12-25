@@ -1,9 +1,8 @@
 # tests/test_reproduce.R
-# The inherited R1 numbers that chapter 23 prints (sections 1 and 6), checked against
-# res_core.rds written by Task 7's 02_core.R from aster_R1.rds. Run from the code
+# The R1 numbers that chapter 23 prints (sections 1 and 6), checked against
+# res_core.rds written by 02_core.R from aster_R1.rds. Run from the code
 # directory:  Rscript tests/test_reproduce.R
-# Task 6 brief, verbatim; fails until 02_core.R exists (Task 7). Comparisons are at
-# printed precision (the legacy rds carries about 1e-7 drift), never identical() on doubles.
+# Comparisons are at printed precision, never identical() on doubles.
 r <- readRDS("res_core.rds")
 stopifnot(abs(r$naive - 1.891) < 5e-4, abs(r$sharp$est - 0.200) < 5e-4, abs(r$sharp$h - 1.876) < 5e-4,
           all(abs(r$sharp$ci_conv - c(0.133, 0.267)) < 5e-4), all(abs(r$sharp$ci_rob - c(0.111, 0.261)) < 5e-4),

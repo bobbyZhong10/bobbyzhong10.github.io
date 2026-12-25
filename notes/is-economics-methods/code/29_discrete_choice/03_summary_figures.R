@@ -3,7 +3,7 @@
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(15)
-D <- readRDS("ch27_data.rds"); E <- readRDS("ch27_estimates.rds")
+D <- readRDS("choice_data.rds"); E <- readRDS("choice_estimates.rds")
 grid<-D$grid; truth<-D$truth
 rbar<-E$rbar; pbar<-E$pbar
 
@@ -88,7 +88,7 @@ dev.off()
 cat("wrote fig_29_nest.svg\n")
 
 ## save headline numbers
-saveRDS(list(naive=naive), "ch27_naive.rds")
+saveRDS(list(naive=naive, own_elas_derivative=c(naive=pt_naive, truth=pt_truth)), "choice_naive.rds")
 cat("\n=== HEADLINE NUMBERS ===\n")
 cat("naive alpha", round(D$est$alpha_naive,3), "-> cf", round(D$est$alpha_cf,3),
     "-> mixed", round(E$est_m["alpha_bar"],3), "(truth 0.30)\n")

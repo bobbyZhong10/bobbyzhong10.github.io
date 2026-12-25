@@ -1,9 +1,9 @@
 # tests/run_tests_added.R
-# Run every Task 29 test of chapter 21, each in its own R process, from the code directory:
+# Run the tests of scripts 10 to 14 of chapter 21, each in its own R process, from the code directory:
 #   Rscript tests/run_tests_added.R
-# Order: helpers, inherited numbers (the frozen test_reproduce.R, which reads only stored .rds),
-# conclusions of the added blocks, registry freshness. tests/test_new.R (the old dCDH/HonestDiD
-# checks, about a minute) is not part of this set.
+# Order: helpers, main estimates of 02 to 04 (test_reproduce.R, which reads only stored .rds),
+# conclusions of 10 to 12, registry freshness. tests/test_new.R (the checks of 07 to 09, about a
+# minute) is not part of this set.
 # Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("added_fns.R") || !dir.exists("tests"))
   stop("run_tests_added.R: run it from the chapter 21 code directory (Rscript tests/run_tests_added.R)", call. = FALSE)

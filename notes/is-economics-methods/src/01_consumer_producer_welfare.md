@@ -1,11 +1,11 @@
 ---
-title: "Consumer, Producer & Welfare"
+title: "Consumer, Producer & Welfare Theory"
 subtitle: "Duality, Demand, and the Measurement of Welfare"
 seriesline: "Foundations of Information Systems Economics · Chapter 1"
 series: "Foundations of Information Systems Economics: Empirical Methods for Information Systems Economics"
 sidebartitle: "Foundations of Information Systems Economics"
 sidebarsub: "Empirical Methods for Information Systems Economics"
-chapterlabel: "Chapter 1 · Consumer, Producer & Welfare"
+chapterlabel: "Chapter 1 · Consumer, Producer & Welfare Theory"
 ---
 
 ## Introduction
@@ -368,7 +368,7 @@ Two quantities translate risk attitude into money: the certainty equivalent $\ma
 
 $$\pi(w)\approx \frac{1}{2}A(w)\operatorname{Var}(\widetilde\varepsilon).$$
 
-Suppose a seller's Bernoulli utility is $u(x) = \sqrt{x}$ and she faces a 50-50 lottery in which her wealth is either 144 or 64: expected wealth is 104, expected utility 10, the certainty equivalent 100, and the risk premium 4. The approximation, evaluated at 104, gives $A \approx 0.0048$, a variance of 1600, and an approximate premium of 3.846; the gap arises because this risk is not really small. The theorem below states the equivalent meanings of "more risk averse"; write $A(x; u)$ for the coefficient of utility $u$ at wealth $x$. For a symmetric risk, which wins or loses the same amount, the probability premium is the amount by which the probability of winning must exceed $1/2$ to make a person indifferent between taking the risk and refusing the risk.
+Suppose a seller's Bernoulli utility is $u(x) = \sqrt{x}$ and she faces a 50-50 lottery in which her wealth is either 144 or 64: expected wealth is 104, expected utility 10, the certainty equivalent 100, and the risk premium 4. The approximation, evaluated at 104, gives $A \approx 0.0048$, a variance of 1,600, and an approximate premium of 3.846; the gap arises because this risk is not really small. The theorem below states the equivalent meanings of "more risk averse"; write $A(x; u)$ for the coefficient of utility $u$ at wealth $x$. For a symmetric risk, which wins or loses the same amount, the probability premium is the amount by which the probability of winning must exceed $1/2$ to make a person indifferent between taking the risk and refusing the risk.
 
 ::: {.theorem}
 **Theorem 16 (equivalent characterizations of comparative risk aversion; MWG Proposition 6.C.2, p. 191; the Arrow-Pratt coefficient, Definition 6.C.3, p. 190)** Let $u_1$ and $u_2$ be two increasing, twice differentiable Bernoulli utilities. The following five statements are equivalent: (i) for all $x$, $A(x; u_2) \geq A(x; u_1)$; (ii) $u_2$ is an increasing concave transformation of $u_1$; (iii) for any distribution of payoffs, the certainty equivalent under $u_2$ is no higher than under $u_1$; (iv) for any wealth and any symmetric risk of any size, the probability premium required by $u_2$ is no lower than that required by $u_1$; (v) whenever $u_2$ finds a lottery no worse than some sure amount of wealth, so does $u_1$.

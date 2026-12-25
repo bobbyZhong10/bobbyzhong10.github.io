@@ -7,7 +7,7 @@
 #   methodResidCov = "noDfCor"), first-stage F_fs and F_eff, the control-function endogeneity test
 #   (Wooldridge 2010 eq. 6.15), the over-identification tests of the seller equation (robust Hansen J and
 #   Sargan), ivreg's diagnostics, the sample reduced form Pi_hat and its identification submatrices.
-#   Ruling 14: the seller equation is over-identified, so 3SLS differs from 2SLS on the buyer equation
+#   The seller equation is over-identified, so 3SLS differs from 2SLS on the buyer equation
 #   (the 3SLS - 2SLS differences are stored in `diff`) and coincides with 2SLS on the seller equation.
 # S1m (the seller equation omits coupon x buyers): the same estimators; 3SLS carries the seller
 #   equation's error into the buyer coefficient n_sellers, 2SLS of the buyer equation does not.
@@ -32,7 +32,7 @@ local({
 source("iv_fns.R")
 suppressPackageStartupMessages({ library(ivreg); library(systemfit) })
 
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 S1 <- readRDS("bramble_S1.rds")
 S1m <- readRDS("bramble_S1m.rds")
 b <- tr$S1$buyer[["n_sellers"]]

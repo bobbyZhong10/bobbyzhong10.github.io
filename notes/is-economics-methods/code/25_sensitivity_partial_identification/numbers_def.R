@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
 # numbers_def.R -- the number registry of chapter 25.
 #
-# collect_numbers23(dir = ".") -> named list of finite numeric scalars, read from the inherited
-#   nova_sensitivity.rds and nova_results.rds (keys legacy_*; the inherited DGP constants come from
-#   truth23.rds$nova$dgp, which 04_sensemakr.R reads off the lines of 01_dgp.R), and from
+# collect_numbers(dir = ".") -> named list of finite numeric scalars, read from
+#   nova_sensitivity.rds and nova_results.rds (keys legacy_*; the DGP constants come from
+#   truth.rds$nova$dgp, which 04_sensemakr.R reads off the lines of 01_dgp.R), and from
 #   res_sensemakr.rds (sm_*), res_benchmarks.rds (bm_*), res_falsification.rds (fal_*),
 #   res_lee_rosenbaum.rds (lee_*: attrition block, Lee and Manski bounds; ros_*: Rosenbaum),
-#   res_oster_conley.rds (ost_*, con_*) and truth23.rds; block seeds are read from the set.seed()
-#   lines of 06, 07 and 08 (bootstrap seeds from res_lee_rosenbaum.rds).
+#   res_oster_conley.rds (ost_*, con_*) and truth.rds; block seeds are read from the set.seed()
+#   lines of 06, 07 and 08 (bootstrap seeds from res_benchmarks.rds and res_lee_rosenbaum.rds).
 # Nothing is estimated here and no random numbers are drawn: the list is a pure function of those
 # files. 10_summary.R writes it to numbers.json; tests/test_numbers_fresh.R recomputes it.
 #
@@ -23,33 +23,35 @@
 # Blocks: fal_a_* / fal_b_* variant A (selection on observables holds) / B (fails); ctrl1 = control I
 #   (offered decliners), ctrl2 = control II (not offered), plac1/plac2 = lagged-outcome placebo with
 #   control I/II, ctrldiff = control II minus control I, did1/did2 = change from last year.
+#   bm_boot_k1_* / k2 / k3: bootstrap of the merchants for the adjusted estimate at 1x, 2x, 3x x
+#   (standard error, 95% percentile interval); bm_boot_b is the number of draws.
 #   ost_r13_* / ost_oracle_* / ost_one_*: Oster's quantities at R2max = 1.3 r1, the simulation's
 #   oracle R2, and 1. con_uci_010_* / con_uci_003_* / con_uci_sym010_*: union intervals over gamma in
 #   [0, 0.10], [0, 0.03], [-0.10, 0.10].
 # ------------------------------------------------------------------
 
-collect_numbers23 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers23: ", f, " is missing (run 01 to 08 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers: ", f, " is missing (run 01 to 08 first)", call. = FALSE)
     readRDS(p)
   }
   code <- function(file, pattern) {
     src <- readLines(file.path(dir, file), warn = FALSE)
     hit <- Filter(length, regmatches(src, regexec(pattern, src)))
-    if (length(hit) != 1L) stop("collect_numbers23: ", file, " has ", length(hit), " lines matching ", pattern, call. = FALSE)
+    if (length(hit) != 1L) stop("collect_numbers: ", file, " has ", length(hit), " lines matching ", pattern, call. = FALSE)
     as.numeric(hit[[1]][-1])
   }
   out <- list()
   put <- function(k, v) {
-    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers23: ", k, " is not one finite number", call. = FALSE)
-    if (!is.null(out[[k]])) stop("collect_numbers23: duplicate key ", k, call. = FALSE)
+    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers: ", k, " is not one finite number", call. = FALSE)
+    if (!is.null(out[[k]])) stop("collect_numbers: duplicate key ", k, call. = FALSE)
     out[[k]] <<- unname(as.numeric(v))
   }
   put_list <- function(prefix, L) for (k in names(L)) put(paste0(prefix, k), L[[k]])
 
-  ## ---- inherited Nova block (01 to 03, seed 1515; files untouched) -----------------------------
-  D <- rd("nova_sensitivity.rds"); R <- rd("nova_results.rds"); tr <- rd("truth23.rds"); dg <- tr$nova$dgp
+  ## ---- the Nova data and results of 01 to 03 (seed 1515) ---------------------------------------
+  D <- rd("nova_sensitivity.rds"); R <- rd("nova_results.rds"); tr <- rd("truth.rds"); dg <- tr$nova$dgp
   put("legacy_seed", code("01_dgp.R", "^set\\.seed\\(([0-9]+)\\)$")); put("legacy_n", nrow(D$data))
   put("legacy_adopt_share", mean(D$data$adopt)); put("legacy_truth", R$truth)
   put("legacy_naive_est", R$naive[["est"]]); put("legacy_naive_se", R$naive[["se"]]); put("legacy_naive_t", R$naive[["est"]] / R$naive[["se"]])
@@ -81,6 +83,8 @@ collect_numbers23 <- function(dir = ".") {
     for (f in c("r2dz", "r2yz", "adj_est", "adj_se", "adj_t", "adj_lo", "adj_hi")) put(paste0(p, f), b[[f]])
     put(paste0(p, "bias"), S$est - b$adj_est)
   }
+  put("bm_boot_seed", B$boot$seed); put("bm_boot_b", B$boot$B)
+  for (i in 1:3) for (f in c("se", "lo", "hi")) put(paste0("bm_boot_k", B$boot$table$k[i], "_", f), B$boot$table[[f]][i])
   tk <- B$truek
   for (f in c("kd", "ky", "r2dz", "r2yz", "adj_est", "adj_se", "adj_lo", "adj_hi")) put(paste0("bm_truek_", f), tk[[f]])
   put("bm_truek_adj_est_sensemakr", tk$adj_est_sensemakr); put("bm_truek_minus_oracle", tk$adj_est - S$true$oracle_est)
@@ -126,10 +130,10 @@ collect_numbers23 <- function(dir = ".") {
   for (arm in c("1", "0")) for (f in c("lo", "hi")) put(paste0("lee_manski_arm", arm, "_", f), A$manski_arms[arm, f])
   put("lee_se_lo", A$se_lo); put("lee_se_hi", A$se_hi); put("lee_im_lo", A$im[["lo"]]); put("lee_im_hi", A$im[["hi"]]); put("lee_im_c", A$im_c)
   put("lee_set_lo", A$set_ci[["lo"]]); put("lee_set_hi", A$set_ci[["hi"]])
-  g22 <- function(f) vapply(A$boot, function(b) b[[f]], numeric(1))
-  g22v <- function(f, s) vapply(A$boot, function(b) b[[f]][[s]], numeric(1))
-  for (f in c("se_lo", "se_hi")) { put(paste0("lee_boot_", f, "_min"), min(g22(f))); put(paste0("lee_boot_", f, "_max"), max(g22(f))) }
-  for (s in c("lo", "hi")) { put(paste0("lee_boot_im_", s, "_min"), min(g22v("im", s))); put(paste0("lee_boot_im_", s, "_max"), max(g22v("im", s))) }
+  over_seeds <- function(f) vapply(A$boot, function(b) b[[f]], numeric(1))
+  over_seeds_end <- function(f, s) vapply(A$boot, function(b) b[[f]][[s]], numeric(1))
+  for (f in c("se_lo", "se_hi")) { put(paste0("lee_boot_", f, "_min"), min(over_seeds(f))); put(paste0("lee_boot_", f, "_max"), max(over_seeds(f))) }
+  for (s in c("lo", "hi")) { put(paste0("lee_boot_im_", s, "_min"), min(over_seeds_end("im", s))); put(paste0("lee_boot_im_", s, "_max"), max(over_seeds_end("im", s))) }
   put("lee_full_diff", A$full_diff)          # difference in means with no outcome lost (the effect is 0.20 for every merchant)
   put("lee_truth_tau", TA$tau); put("lee_truth_q0", TA$q0); put("lee_truth_q1", TA$q1); put("lee_truth_p_trim", TA$p_trim)
   put("lee_truth_ymin", TA$ymin); put("lee_truth_ymax", TA$ymax)

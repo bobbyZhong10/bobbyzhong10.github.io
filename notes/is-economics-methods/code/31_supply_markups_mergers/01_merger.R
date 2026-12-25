@@ -3,13 +3,13 @@
 # simulate the merger of firm 1 and firm 2, compute GUPPI and welfare.
 # Done THREE ways (true / BLP-estimated / IV-logit demand) to show that
 # getting demand right changes the predicted merger effects.
-# Reuses ../30_demand_blp/ch28_dgp.rds, ch28_blp.rds and ch28_logit.rds.
+# Reuses ../30_demand_blp/demand_dgp.rds, demand_blp.rds and demand_logit.rds.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(17)
-D <- readRDS("../30_demand_blp/ch28_dgp.rds")
-B <- readRDS("../30_demand_blp/ch28_blp.rds")
-L <- readRDS("../30_demand_blp/ch28_logit.rds")
+D <- readRDS("../30_demand_blp/demand_dgp.rds")
+B <- readRDS("../30_demand_blp/demand_blp.rds")
+L <- readRDS("../30_demand_blp/demand_logit.rds")
 dt<-D$dt; J<-D$J; Tm<-D$Tm; truth<-D$truth
 R<-D$R; nu_x1<-D$nu_x1; nu_p<-D$nu_p
 setkey(dt,t,j)
@@ -120,5 +120,5 @@ for(nm in names(res)){r<-res[[nm]]
   cat(sprintf("%-7s  %+.1f%%  %+.1f%%   %+.1f%%     %.3f   %.3f    %+.4f   %+.4f\n",
       nm, 100*r$dP1,100*r$dP2,100*r$dPr,r$guppi1,r$guppi2,r$dCS,r$dPS))}
 
-saveRDS(list(res=res, H0=H0, H1=H1), "ch29_merger.rds")
-cat("saved ch29_merger.rds\n")
+saveRDS(list(res=res, H0=H0, H1=H1), "merger.rds")
+cat("saved merger.rds\n")

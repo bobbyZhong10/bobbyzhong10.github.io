@@ -4,7 +4,7 @@
 # markup is negative and the implied marginal cost lies ABOVE the price.
 # ============================================================
 suppressPackageStartupMessages({library(data.table); library(fixest)})
-D <- readRDS("ch28_dgp.rds"); dt <- D$dt; J <- D$J; truth <- D$truth
+D <- readRDS("demand_dgp.rds"); dt <- D$dt; J <- D$J; truth <- D$truth
 setkey(dt, t, j)
 
 ## Berry (1994) plain-logit inversion: y = ln(s_j) - ln(s0)
@@ -57,5 +57,5 @@ cat("OLS", round(median(dt$e_ols),3), " IV", round(median(dt$e_iv),3),
 
 saveRDS(list(a_ols=a_ols, a_iv=a_iv, ols=coef(ols), iv=coef(iv),
              mc_ols=mc_ols, mc_iv=mc_iv,
-             Fw=fitstat(iv,"ivf")[[1]]$stat), "ch28_logit.rds")   # Fw: joint first-stage F of w, sumx1_riv, sumx2_riv
-cat("saved ch28_logit.rds\n")
+             Fw=fitstat(iv,"ivf")[[1]]$stat), "demand_logit.rds")   # Fw: joint first-stage F of w, sumx1_riv, sumx2_riv
+cat("saved demand_logit.rds\n")

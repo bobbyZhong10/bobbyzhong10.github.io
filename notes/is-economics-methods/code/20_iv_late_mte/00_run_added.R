@@ -2,14 +2,14 @@
 # 20_iv_late_mte / 00_run_added.R
 # Run the added blocks end to end, each script in its own R process, then their tests.
 # Run from this directory:  Rscript 00_run_added.R   (about six minutes)
-#   08_cov_iv.R          meridian_cov.rds, truth18_added.rds, res_cov_iv.rds   (seeds 183001; Monte Carlo 18340000 + r)
+#   08_cov_iv.R          meridian_cov.rds, truth_added.rds, res_cov_iv.rds   (seeds 183001; Monte Carlo 18340000 + r)
 #   09_ineq_test.R       res_ineq.rds    (seeds 183011, 183501, 183101/183201/183301, 183100 + r)
 #   10_diagnostics.R     res_diag.rds    (reads meridian_data.rds and res_iv.rds; no random numbers)
 #   11_shiftshare.R      res_shiftshare.rds (seeds 183600 + r; 18320000 + r; 18330000 + r)
 #   12_figures_added.R   ../../assets/fig/fig_20_fs_rf.svg, fig_20_visual_iv.svg
 #   13_summary_added.R   numbers_added.json, sessionInfo.txt
 #   tests/run_tests_added.R  test_added_fns, test_reproduce, test_added, test_numbers_added_fresh
-# The old scripts 01 to 07 are not run here (their .rds files are stored and read only).
+# Scripts 01 to 07 are not run here (their stored .rds files are only read).
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # =====================================================================
 if (!file.exists("added_fns.R") || !file.exists("08_cov_iv.R"))

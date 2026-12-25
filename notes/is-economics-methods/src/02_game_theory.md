@@ -33,7 +33,7 @@ This prediction sounds perfectly reasonable, yet it is almost certainly wrong. T
 
 The right question is not "which outcome is good for both sides," but "given that the rival will respond in the way that is best for itself, which outcome sustains itself." Section 3 writes "self-sustaining" as the precise definition of a Nash equilibrium; Section 4 brings a twist: if the two firms meet not once but month after month, that 20 can be brought back to life under a clear condition.
 
-The empirical researcher's trouble does not stop there. The two platforms choose an interconnection standard in 4,000 local markets, and an analyst wants to use the choice frequencies to back out Osprey's payoff from coordinating on standard S1 (true value: USD 3 thousand a month). When markets that behave alike are grouped before inverting, the average estimate over 1,000 simulations is 3.01; when markets that play different equilibria are pooled in one group, the average estimate is only 1.09, and the middle 95% of the estimates lies far below the truth. Another data set holds prices for 200 markets over 300 months: in the tier with the largest demand shocks, 43.5% of market-months are in a price war, while no firm in the simulation ever betrayed the others. The first number says how data can mislead when the equilibrium is not unique; the second says that "seeing a price war" cannot be read as "collusion breaking down." Section 6 recomputes these numbers from scratch.
+The empirical researcher's trouble does not stop there. The two platforms choose an interconnection standard in 4,000 local markets, and an analyst wants to use the choice frequencies to back out Osprey's payoff from coordinating on standard S1 (true value: USD 3 thousand a month). When markets that behave alike are grouped before inverting, the average estimate over 40,000 simulations is 3.00; when markets that play different equilibria are pooled in one group, the average estimate is only 1.09, and the middle 95% of the estimates lies far below the truth. Another data set holds prices for 200 markets over 300 months: in the tier with the largest demand shocks, 43.5% of market-months are in a price war, while no firm in the simulation ever betrayed the others. The first number says how data can mislead when the equilibrium is not unique; the second says that "seeing a price war" cannot be read as "collusion breaking down." Section 6 recomputes these numbers from scratch.
 
 ## 2 The Primitives of a Game and the Target Quantity
 
@@ -143,7 +143,7 @@ The simultaneous-choice framework misses one dimension: order. Turn the compatib
 Backward induction works back from the ends of the tree: if Osprey chose S1, Boreal gets 1 from following with S1 and 0 from switching to S2; if Osprey chose S2, Boreal gets 3 from following with S2 and 0 from switching to S1, so Boreal always matches. Osprey foresees this: S1 would earn it 3 and S2 would earn it 1, so it chooses S1. The coordination failure under simultaneous choice is dissolved in one stroke by the order of moves, and this is exactly where the first-mover advantage comes from. The game has other Nash equilibria too: Boreal declares "whatever you choose, I will choose S2," Osprey is scared into choosing S2 as well, which gives the Nash equilibrium (S2, S2); but once Osprey has actually chosen S1, Boreal holding out with S2 gets 0, worse than the 1 from following, so this is an empty threat.
 
 ::: {.assumption}
-**G.3 (observed actions and discounting; MWG Definition 7.C.1, p. 226; Fudenberg and Tirole 1991, §4.2)** (a) The actions of each stage are seen by everyone before the next stage begins (a game of perfect information is the special case in which only one player moves at each stage), so every history $h^t$, the sequence of actions in the first $t$ periods, starts a subgame; (b) the number of periods is finite, or it is infinite with payoffs discounted by a discount factor $\delta \in (0, 1)$ and bounded stage payoffs.
+**G.3 (observed actions and discounting; MWG Definition 7.C.1, p. 226; for the discounting in (b), see Fudenberg and Tirole 1991, ch. 4)** (a) The actions of each stage are seen by everyone before the next stage begins (a game of perfect information is the special case in which only one player moves at each stage), so every history $h^t$, the sequence of actions in the first $t$ periods, starts a subgame; (b) the number of periods is finite, or it is infinite with payoffs discounted by a discount factor $\delta \in (0, 1)$ and bounded stage payoffs.
 :::
 
 G.3(a) rules out situations in which rivals' actions cannot be seen: oligopolists who see only the market price and not the rival's output do not satisfy it, and Section 4.2 switches to strategies that depend only on the public price. G.3(b) rules out infinite-horizon games without discounting, where Theorem 6 can fail.
@@ -159,7 +159,7 @@ In words: in a finite game of perfect information, SPE predicts not only the act
 An infinite-horizon game has no "last level," and backward induction has nowhere to start. The principle below shrinks the check to a one-shot deviation.
 
 ::: {.theorem}
-**Theorem 6 (one-shot deviation principle; Fudenberg and Tirole 1991, §4.2)** Under G.3, a strategy profile $s$ is an SPE if and only if no player has a profitable one-shot deviation: there is no $i$ and history $h^t$ such that $i$, changing its action only at $h^t$ and following $s_i$ thereafter, obtains a higher discounted payoff conditional on reaching $h^t$.
+**Theorem 6 (one-shot deviation principle; Fudenberg and Tirole 1991, ch. 4)** Under G.3, a strategy profile $s$ is an SPE if and only if no player has a profitable one-shot deviation: there is no $i$ and history $h^t$ such that $i$, changing its action only at $h^t$ and following $s_i$ thereafter, obtains a higher discounted payoff conditional on reaching $h^t$.
 :::
 
 The proof sketch has two steps. Necessity is obvious: an SPE allows no profitable deviation. Sufficiency, step one (the finite horizon of G.3(b)): if some deviating strategy is profitable, look at the history of its last deviation; only a one-shot deviation remains there, which by hypothesis is not profitable, so switching it back to $s_i$ loses nothing; removing the deviations backward one at a time, the deviating strategy is no better than $s_i$, a contradiction. Step two (discounting and boundedness in G.3(b)): take a deviation that gains $\varepsilon > 0$; after a late enough period $t_0$, switch it back to $s_i$; the loss is at most $\delta^{t_0}$ times the range of payoffs divided by $1 - \delta$, a bound that can be made smaller than $\varepsilon/2$, so we obtain a strategy that deviates only finitely often and still gains, and we are back in step one. The property that distant payoffs can be ignored is what Fudenberg and Tirole call continuity at infinity.
@@ -475,7 +475,7 @@ G1 has 4,000 local markets. The $\chi = 0.8$ block has 2,000 markets, with shift
 
 $$\frac{1}{\chi}\ln\frac{p}{1-p} - x_m = g_{\mathrm{S1}}\, q - g_{\mathrm{S2}}\,(1 - q)$$
 
-Here $g_{\mathrm{S1}}$ is the extra payoff Osprey gets from S1 over S2 when Boreal is on S1 (true value 3), and $g_{\mathrm{S2}}$ is the extra payoff from S2 when Boreal is on S2 (true value 1), in thousand USD a month. OLS without an intercept, run on the groups' frequencies, gives both. There are three groupings: the unique-QRE block in 25 groups by $x_m$; the high-precision block in only 5 groups by $x_m$, each group mixing markets that play different QRE; and the high-precision block in 10 groups by $x_m$ and history, that is, grouped by the equilibrium played. Sampling uncertainty is reported through a simulation that regenerates the data 1,000 times.
+Here $g_{\mathrm{S1}}$ is the extra payoff Osprey gets from S1 over S2 when Boreal is on S1 (true value 3), and $g_{\mathrm{S2}}$ is the extra payoff from S2 when Boreal is on S2 (true value 1), in thousand USD a month. OLS without an intercept, run on the groups' frequencies, gives both. There are three groupings: the unique-QRE block in 25 groups by $x_m$; the high-precision block in only 5 groups by $x_m$, each group mixing markets that play different QRE; and the high-precision block in 10 groups by $x_m$ and history, that is, grouped by the equilibrium played. Sampling uncertainty is reported through a simulation that regenerates the data 40,000 times.
 
 ```r
 source("games_fns.R"); tr <- readRDS("truth02.rds"); P1 <- tr$params$G1; G1 <- readRDS("osprey_G1.rds")
@@ -486,28 +486,28 @@ groups_of <- function(d, k) {                            # group frequencies p, 
   g <- g1_group_freq(d[d$block == designs[[k]]$block, ], designs[[k]]$by)
   g$chi <- P1$lambda[[designs[[k]]$block]]; g
 }
-sims <- setNames(lapply(designs, function(z) vector("list", 1000)), names(designs))
-set.seed(2102)                                           # Monte Carlo: 1,000 fresh draws of block G1
-for (r in 1:1000) {
+sims <- setNames(lapply(designs, function(z) vector("list", 40000)), names(designs))
+set.seed(2102)                                           # Monte Carlo: 40,000 fresh draws of block G1, about 10 minutes
+for (r in 1:40000) {
   d <- gen_G1(P1, tr$G1$eq)
   for (k in names(designs)) { g <- groups_of(d, k); g$rep <- r; sims[[k]][[r]] <- g }
 }
 round(t(sapply(names(designs), function(k) {             # OLS of log(p/(1-p))/chi - x on q and -(1-q)
   mc <- qre_logodds_ols(do.call(rbind, sims[[k]]))
   c(draw = qre_logodds_ols(groups_of(G1, k))$coef[["u11"]], mc_mean = mc$coef[["u11"]], mc$ci, u22 = mc$coef[["u22"]])
-})), 4)
+})), 2)
 #           p      q
 # [1,] 0.6101 0.3899
 # [2,] 0.1249 0.0067
 # [3,] 0.6645 0.3355
 # [4,] 0.9933 0.8751
-#             draw mc_mean     lo     hi    u22
-# unique    2.9946  3.0009 2.9399 3.0656 1.0008
-# pooled    1.0648  1.0908 1.0257 1.1548 0.6262
-# by_market 3.0207  3.0055 2.9358 3.0744 1.0005
+#           draw mc_mean   lo   hi  u22
+# unique    2.99    3.00 2.94 3.07 1.00
+# pooled    1.06    1.09 1.03 1.16 0.63
+# by_market 3.02    3.00 2.94 3.07 1.00
 ```
 
-In the code, `u11` and `u22` are $g_{\mathrm{S1}}$ and $g_{\mathrm{S2}}$. In the unique-QRE block, the simulation mean of $g_{\mathrm{S1}}$ is 3.0009, and the middle 95% of the 1,000 estimates, $[2.9399, 3.0656]$, covers the truth; grouped by the equilibrium played, the mean is 3.0055 and the range $[2.9358, 3.0744]$ covers it as well, so multiple equilibria by themselves do not break the inversion. When markets that play different equilibria are pooled into one group, the mean is only 1.0908, biased down 63.6%, the range $[1.0257, 1.1548]$ is far from 3, and $g_{\mathrm{S2}}$ also drops from 1 to 0.6262. Each of the three means of $g_{\mathrm{S1}}$ averages 1,000 replications, with a simulation standard error of about 0.001, so its last two decimals are not settled. The bias arises because log odds are nonlinear in frequencies: each group mixes markets where S1 entered first, in which Osprey almost always chooses S1, with markets where S2 entered first, in which it rarely does, so the average frequencies no longer satisfy the logit equation. Across the five groups the probability that S1 entered first rises with $x_m$ from about 17% to 83%, which raises Boreal's average frequency $q$, but the log odds of Osprey's average frequency rise by much less than the logit equation requires for that rise in $q$, so the estimated slope is too flat. The direction of the bias depends on where the two equilibria sit in this design; with another mixing proportion the bias need not be downward.
+In the code, `u11` and `u22` are $g_{\mathrm{S1}}$ and $g_{\mathrm{S2}}$. In the unique-QRE block, the simulation mean of $g_{\mathrm{S1}}$ is 3.00, and the middle 95% of the 40,000 estimates, $[2.94, 3.07]$, covers the truth; grouped by the equilibrium played, the mean is also 3.00 and the range, also $[2.94, 3.07]$, covers the truth as well, so multiple equilibria by themselves do not break the inversion. When markets that play different equilibria are pooled into one group, the mean is only 1.09, biased down by about 64%, the range $[1.03, 1.16]$ is far from 3, and $g_{\mathrm{S2}}$ also drops from 1 to 0.63. Each of the three means of $g_{\mathrm{S1}}$ averages 40,000 replications, with a simulation standard error of about 0.0002; the simulation standard errors of the ends of the ranges are at most 0.0007. The bias arises because log odds are nonlinear in frequencies: each group mixes markets where S1 entered first, in which Osprey almost always chooses S1, with markets where S2 entered first, in which it rarely does, so the average frequencies no longer satisfy the logit equation. Across the five groups the probability that S1 entered first rises with $x_m$ from about 17% to 83%, which raises Boreal's average frequency $q$, but the log odds of Osprey's average frequency rise by much less than the logit equation requires for that rise in $q$, so the estimated slope is too flat. The direction of the bias depends on where the two equilibria sit in this design; with another mixing proportion the bias need not be downward.
 
 ### 6.4 G2: The Price-War Panel
 
@@ -581,7 +581,7 @@ The joining share of the simulated populations crosses one half at 0.5427, 0.516
 
 The first failure mode is equilibrium multiplicity. The compatibility game has three Nash equilibria, the folk theorem gives a whole region of sustainable payoffs, and the theory itself often cannot select which one will be realized. There are several ways to cope: shrink the equilibrium set with refinements such as SPE (Sections 3.5 and 3.6); bring in selection principles from outside the model, such as focal points or history (an installed base, for example); or acknowledge the multiplicity and treat it as an incompleteness of the model, which Chapter 32 handles through partial identification. The tools of Sections 3.7 and 3.11 work in opposite directions: the global game collapses a region of coordination equilibria into a unique critical value, and multiplicity returns as soon as the public signal is precise; correlated equilibrium spreads the equilibrium set wider, so explanatory power grows and predictive power shrinks.
 
-The second is treating equilibrium selection as known. The inversion of Section 6.3 hits the truth when markets are grouped by the equilibrium played, and when they are pooled it falls 63.6% short; Bajari, Hong and Ryan (2010) estimate the equilibrium selection rule together with the payoff parameters, which is another route. On seeing a price war, one should likewise ask first which equilibrium is being played: in the Green-Porter equilibrium, price wars are part of collusion.
+The second is treating equilibrium selection as known. The inversion of Section 6.3 hits the truth when markets are grouped by the equilibrium played, and when they are pooled it falls about 64% short; Bajari, Hong and Ryan (2010) estimate the equilibrium selection rule together with the payoff parameters, which is another route. On seeing a price war, one should likewise ask first which equilibrium is being played: in the Green-Porter equilibrium, price wars are part of collusion.
 
 The third is the strength of the rationality assumption. Nash equilibrium assumes that players are not only rational but also correctly anticipate each other's equilibrium strategies. Experiments repeatedly show that people's depth of reasoning is limited; level-k and cognitive hierarchy models (Nagel 1995; Camerer, Ho and Chong 2004) write this into the model, while QRE writes mistakes as noise. Game theory is better used as a benchmark for "what fully rational players who fully understand the structure would do," and the direction in which reality deviates from the benchmark is itself often informative.
 

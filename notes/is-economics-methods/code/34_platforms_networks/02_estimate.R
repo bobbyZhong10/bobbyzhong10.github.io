@@ -24,9 +24,10 @@ library(data.table)
 library(lme4)
 library(sandwich)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 dt    <- readRDS(file.path(code_dir, "cadence_panel.rds"))
-truth <- readRDS(file.path(code_dir, "truth24.rds"))
+truth <- readRDS(file.path(code_dir, "truth.rds"))
 est   <- dt[month >= 2]
 
 sc <- function(delta, beta) delta / abs(beta)
@@ -83,5 +84,5 @@ saveRDS(list(tab = tab,
              naive = list(b = b_naive, se = se_naive),
              re = list(b = b_re, se = se_re),
              cre = list(b = b_cre, se = se_cre)),
-        file.path(code_dir, "res24_estimate.rds"))
-cat("Saved res24_estimate.rds\n")
+        file.path(code_dir, "res_estimate.rds"))
+cat("Saved res_estimate.rds\n")

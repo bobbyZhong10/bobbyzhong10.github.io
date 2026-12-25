@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers05(dir = "."): every quotable number of chapter 7 as a
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 7 as a
 # flat named list of finite numeric scalars (07_summary.R writes it to numbers.json with
 # chapter_kit.R's write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth05.rds and res_logs.rds, res_nls.rds, res_twostep.rds, res_mc.rds in `dir`.
+# Reads truth.rds and res_logs.rds, res_nls.rds, res_twostep.rds, res_mc.rds in `dir`.
 #
 # Name scheme: <prefix>_<block or object>_<field>. Prefixes: dgp (01_dgp.R: parameters, truth,
 # realised sample facts), logs (02, block M1), nls (03, blocks M2 and M2m), twostep (04, block M3),
@@ -21,21 +21,21 @@
 #                        (includes Var(mu) from x). Three different quantities: never compare across them.
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
-collect_numbers05 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 05 first")
     readRDS(p)
   }
-  tr <- rd("truth05.rds"); lg <- rd("res_logs.rds"); nl <- rd("res_nls.rds")
+  tr <- rd("truth.rds"); lg <- rd("res_logs.rds"); nl <- rd("res_nls.rds")
   ts <- rd("res_twostep.rds"); mc <- rd("res_mc.rds")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers05: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers05: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers05: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }

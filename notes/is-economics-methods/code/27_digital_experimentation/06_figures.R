@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# 06_figures.R -- Chapter figures (SVG) for Module 14.
+# 06_figures.R -- Figures (SVG) of chapter 27.
 #   fig_27_power.svg   : power vs sample size, plain vs CUPED
 #   fig_27_peeking.svg : type-I error vs number of looks, naive vs mSPRT
 #   fig_27_interf.svg  : design estimates vs true global ATE
 # ------------------------------------------------------------------
 suppressMessages({library(data.table); library(ggplot2)})
 
-code_dir <- dirname(normalizePath(sub("--file=", "",
-              grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
 
 p   <- readRDS(file.path(code_dir, "lumen_params.rds"))

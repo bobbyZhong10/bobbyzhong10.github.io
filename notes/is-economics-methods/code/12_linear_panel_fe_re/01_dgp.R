@@ -37,15 +37,15 @@ cat(sprintf("  implied pooled-OLS beta plim = beta + Cov(x,a)/Var(x) = %.3f\n",
             0.5 + 0.7/(0.7^2*1 + 1)))
 
 # ============================================================================
-# Lines 1 to 37 above are the inherited legacy block P1, byte-identical (Phase 3: inherited blocks
-# first and unchanged; tests/test_dgp.R checks the md5 of those lines). Everything below is new in v3.
+# Lines 1 to 37 above generate block P1, the static panel. It has
+# its own seed (737) and standardised units, and tests/test_dgp.R checks the md5 of those lines.
 # ----------------------------------------------------------------------------
-# 01_dgp.R (v3) -- the Nimbus simulation world for chapter 12 (linear panels: FE, RE, FD and CRE).
+# 01_dgp.R -- the Nimbus simulation world for chapter 12 (linear panels: FE, RE, FD and CRE).
 #
 # Nimbus is a (fictional) online marketplace; unit i is a merchant, period t a month. Money is in US
 # dollars: Y_it is monthly GMV in thousands of USD, X_it is monthly promotion spend in hundreds of USD
-# (the inherited block P1 keeps the legacy standardised units). One world, eight blocks:
-#   P1   inherited static panel (above): FE vs RE vs pooled OLS, Hausman.            nimbus.rds
+# (block P1 is in standardised units). One world, eight blocks:
+#   P1   static panel (above): FE vs RE vs pooled OLS, Hausman.                      nimbus.rds
 #   P2   FE vs FD: the same promotions and monthly shocks, iid errors vs random-walk errors;
 #        Monte Carlo (04_fe_fd_feedback.R) for the sampling SDs.                      nimbus_P2.rds
 #   P3   feedback: promotions respond to last month's shock (strict exogeneity fails). nimbus_P3.rds
@@ -56,18 +56,18 @@ cat(sprintf("  implied pooled-OLS beta plim = beta + Cov(x,a)/Var(x) = %.3f\n",
 #   P6   unbalanced panel: attrition on alpha_i vs attrition on the shock.            nimbus_P6.rds
 #   P7   heteroskedastic, serially correlated errors (RE.1 holds, RE.3 fails); one sample here,
 #        the size Monte Carlo of the classical and robust Hausman tests in 07_mc_hausman.R. nimbus_P7.rds
-#   truth10.rds   list(P1, P2, P3, P4, P5, P5b, P6, P7, params): truth, probability limits (closed form; P6 by
+#   truth.rds     list(P1, P2, P3, P4, P5, P5b, P6, P7, params): truth, probability limits (closed form; P6 by
 #                 numerical integration), large-sample checks, parameters and seeds.
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.8): Y_it, X_it, alpha_i, eps_it; T_i observed periods; varphi the RE
+# Notation: Y_it, X_it, alpha_i, eps_it; T_i observed periods; varphi the RE
 # quasi-demeaning parameter; b_i random slopes, beta = E[b_i], beta_* the FE probability limit
 # (P5$fe_plim); W_i and gamma for Hausman-Taylor; s_it the selection indicator of P6.
 #
-# Seeds (every block its own set.seed; P1 keeps the legacy 737): P2 1002, P3 1003, P4 1004, P5 1005,
+# Seeds (every block its own set.seed; P1 uses 737): P2 1002, P3 1003, P4 1004, P5 1005,
 # P5b 1015, P6 1006, P7 1007; Monte Carlo P2 1012, P7 1017; large-sample checks P1 1021, P3 1023,
 # P5 1025, P5b 1035, P6 1026.
-# Run with the working directory set to this folder (00_run_all.R does this), like the legacy block.
+# Run with the working directory set to this folder (00_run_all.R does this).
 # ============================================================================
 source("panel_fns.R")
 
@@ -76,11 +76,11 @@ seed <- list(P1 = 737, P2 = 1002, P3 = 1003, P4 = 1004, P5 = 1005, P5b = 1015, P
              P6_large = 1026)
 
 ## =================================================================
-## P1: truth of the inherited block (closed form) and a large-sample check
+## P1: truth (closed form) and a large-sample check
 ## =================================================================
-## Legacy DGP: alpha_i ~ N(0, 1), X_it = 0.7 alpha_i + N(0, 1), Y_it = 0.5 X_it + alpha_i + N(0, 1), N = 600,
-## T = 6 (unitless, as in the legacy text). Probability limits (N -> infinity, T = 6):
-##   pooled OLS: beta + ca / (ca^2 + 1)                       (the legacy 01_dgp.R prints 0.970)
+## DGP: alpha_i ~ N(0, 1), X_it = 0.7 alpha_i + N(0, 1), Y_it = 0.5 X_it + alpha_i + N(0, 1), N = 600,
+## T = 6 (unitless). Probability limits (N -> infinity, T = 6):
+##   pooled OLS: beta + ca / (ca^2 + 1)                       (0.970)
 ##   between:    beta + ca / (ca^2 + 1 / T)                   (Cov(Xbar_i, alpha_i) / Var(Xbar_i))
 ##   Swamy-Arora: sigma2_eps -> 1; T sigma2_alpha + sigma2_eps -> T (sigma2_alpha + 1/T - ca^2 / (ca^2 + 1/T)),
 ##   the between residual variance, because alpha_i is partly absorbed by Xbar_i; varphi_plim follows, and
@@ -241,7 +241,7 @@ saveRDS(dP7, "nimbus_P7.rds")
 tr <- list(P1 = truth_P1, P2 = truth_P2, P3 = truth_P3, P4 = truth_P4, P5 = truth_P5, P5b = truth_P5b,
            P6 = truth_P6, P7 = truth_P7,
            params = list(seed = seed, P1 = P1, P2 = P2, P3 = P3, P4 = P4, P5 = P5, P5b = P5b, P6 = P6, P7 = P7))
-saveRDS(tr, "truth10.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("P1 plims: pooled %.4f, between %.4f, RE %.4f (varphi %.4f); large sample: %.4f %.4f %.4f %.4f\n",
             tr$P1$plim_pols, tr$P1$plim_be, tr$P1$plim_re, tr$P1$varphi_plim,
@@ -252,4 +252,4 @@ cat(sprintf("P4: certified share %.3f; P5: avg slope %.3f, FE plim %.4f (large %
             mean(dP4$w[dP4$t == 1]), tr$P5$avg_slope, tr$P5$fe_plim, tr$P5$large$fe, tr$P5$large$mg, tr$P5b$large$fe))
 cat(sprintf("P6: kept %.3f (alpha) %.3f (shock); FE plim %.4f (shock); large-sample FE %.4f (alpha) %.4f (shock)\n",
             mean(dP6$s_alpha), mean(dP6$s_eps), tr$P6$fe_eps_plim, tr$P6$large$fe_alpha, tr$P6$large$fe_eps))
-cat("Saved nimbus_P2.rds ... nimbus_P7.rds, truth10.rds\n")
+cat("Saved nimbus_P2.rds ... nimbus_P7.rds, truth.rds\n")

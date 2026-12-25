@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 05_hand_examples.R -- the two hand examples of the chapter-36 insertions (Task 54). No random numbers.
+# 05_hand_examples.R -- the two hand examples of chapter 36 (sections 2.3 and 2.7). No random numbers.
 #
 # (a) Section 2.3 card: the real option of adopting an AI system. The present value V of its benefits follows a
 #     geometric Brownian motion with drift g = 0 and volatility sigma_V; adoption costs I = USD 1 million once;
@@ -15,7 +15,7 @@
 #     table; the cross difference measures complementarity. A contrast case replaces "no judgment" by a
 #     misjudged loss (USD 20 thousand instead of 80): there the cross difference is negative.
 #
-# Writes res34_hand.rds. Notation of the chapter (partI_additions/notation_additions.md 5.14): volatility
+# Writes res_hand.rds. Notation of the chapter: volatility
 # sigma with a subscript (sigma_V), the interest rate with a subscript or in words, the threshold V* without
 # an overbar; code names: r -> interest rate, g -> drift of V, b -> root of the characteristic equation.
 # ------------------------------------------------------------------
@@ -62,5 +62,5 @@ print(round(pj$value, 4))
 cat(sprintf("cross difference = %.4f; contrast (misjudged loss) values %s, cross difference = %.4f\n",
             pj$cross, paste(round(pj$alt$value, 4), collapse = ", "), pj$alt$cross))
 
-saveRDS(list(params = params, ro = ro, pj = pj), "res34_hand.rds")
-cat("Saved res34_hand.rds\n")
+saveRDS(list(params = params, ro = ro, pj = pj), "res_hand.rds")
+cat("Saved res_hand.rds\n")

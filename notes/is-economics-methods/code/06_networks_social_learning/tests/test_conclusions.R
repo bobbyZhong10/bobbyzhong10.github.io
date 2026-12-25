@@ -1,22 +1,21 @@
 # ------------------------------------------------------------------
-# tests/test_conclusions.R -- chapter 6, Task 27: the conclusions of blocks N1 (03_network_games.R,
+# tests/test_conclusions.R -- chapter 6: the conclusions of blocks N1 (03_network_games.R,
 # res_n1.rds) and N2 (04_diffusion.R, res_n2.rds), with direction. Run from the chapter code directory
 # (tests/run_tests.R does this; covers() comes from chapter_kit.R).
 #
-# Every direction and threshold was fixed before the first registered run, from the model, and is derived in
-# task-27-evidence/thresholds.md (rule K1.1). Ranges are recomputed here from the stored replication draws
+# Directions and thresholds follow from the model. Ranges are recomputed here from the stored replication draws
 # (2.5% and 97.5% quantiles); registered single-draw estimates are re-estimated here from the saved panels with
 # explicit dummy regressions, not read back from the same computation.
 # ------------------------------------------------------------------
 source("network_fns.R")
 suppressPackageStartupMessages(library(igraph))
-tr <- readRDS("truth37.rds"); gr <- readRDS("linnet_graph.rds"); n1 <- readRDS("res_n1.rds"); n2 <- readRDS("res_n2.rds")
+tr <- readRDS("truth.rds"); gr <- readRDS("linnet_graph.rds"); n1 <- readRDS("res_n1.rds"); n2 <- readRDS("res_n2.rds")
 ph <- readRDS("linnet_panel_h.rds"); pm <- readRDS("linnet_panel.rds")
 P <- tr$params; n <- tr$n_users
 q2 <- function(v) unname(quantile(v, c(0.025, 0.975), type = 7))
 hm <- n2$homophily; mc <- hm$mc; B <- n2$bass; ct <- n2$contagion$runs; se <- n2$seeding; gm <- n1$game
 
-## ---- the brief's assertions ----------------------------------------------------------------------------------
+## ---- main conclusions ----------------------------------------------------------------------------------------
 # (d) homophily only: the naive range lies above 0, the oracle range covers 0; traits shuffled: the naive range
 # covers 0; influence panel: the oracle range covers the influence coefficient
 stopifnot(q2(mc$H_naive)[1] > 0, covers(q2(mc$H_oracle), tr$influence_h), covers(q2(mc$S_naive), 0),
@@ -34,8 +33,8 @@ stopifnot(fm("lattice5", "complex_final") > fm("p1", "complex_final"),
 # (c) seeding the most-tied users covers on average at least as much as random seeding (same budget, graph, draws)
 stopifnot(mean(se$cover$degree) >= mean(se$cover$random))
 # N1: the key player's removal lowers total effort at least as much as that of every user with the most ties, and
-# strictly more than at least one of them (controller ruling 2026-12-17, thresholds.md N1-B amended). It can fail only
-# if every most-tied user's drop equals the key player's (for example a single most-tied user who is the key player).
+# strictly more than at least one of them. The second part can fail only if every most-tied user's drop equals the key
+# player's (for example a single most-tied user who is the key player).
 # The informative comparison on Linnet is the registered n1_key_over_maxdeg_mean (1.055).
 stopifnot(gm$key_drop >= max(gm$maxdeg_drop), any(gm$key_drop > gm$maxdeg_drop))
 # N1: after deleting three tenths of the ties at random the Bonacich ranking is no longer the same
@@ -45,7 +44,7 @@ rand_sets <- setdiff(unique(ct$setting), c("lattice5", "lattice2"))
 stopifnot(nrow(mc) >= 200, nrow(B$est) >= 200, nrow(se$cover) >= 200, length(n1$deletion$spearman) >= 200,
           all(vapply(rand_sets, function(s) sum(ct$setting == s), 0) >= 200))
 
-## ---- added checks: (d) homophily and influence ---------------------------------------------------------------
+## ---- (d) homophily and influence ---------------------------------------------------------------
 # the registered homophily panel itself shows the "contagion": a positive naive coefficient
 stopifnot(hm$reg$H$naive$b > 0, hm$reg$I$naive$b > tr$influence_main)
 # re-estimate the registered coefficients with explicit week dummies (lm.fit) on the saved panels
@@ -73,7 +72,7 @@ for (k in c("H", "I")) {
             abs(dh[["trait"]] + infl + dh[["noise"]] - dh[["b"]]) < 1e-12)
 }
 stopifnot(hm$reg$H$decomp$trait > 0, hm$reg$H$decomp$delta > 0)
-# the prediction of section D4 (thresholds.md): recomputed from the truth and the graph; the replication mean of the
+# the model's prediction (naive_predict): recomputed from the truth and the graph; the replication mean of the
 # naive coefficient lies within 10% of it; the noise part has mean zero (within 3 Monte Carlo standard errors);
 # the trait part is positive in every replication
 pred <- naive_predict(edge_index(gr$edges, n), tr$trait, tr$h0, tr$b_trait, tr$weeks)
@@ -87,7 +86,7 @@ stopifnot(q2(mc$I_naive)[1] > tr$influence_main, covers(q2(mc$S_assort), 0), max
 # the oracle's trait coefficient recovers b_trait in both panels
 stopifnot(covers(q2(mc$H_oracle_trait), tr$b_trait), covers(q2(mc$I_oracle_trait), tr$b_trait))
 
-## ---- added checks: (a) Bass ----------------------------------------------------------------------------------
+## ---- (a) Bass ----------------------------------------------------------------------------------
 stopifnot(mean(B$valid) >= 0.99, B$reg$valid, B$reg$m > 0, B$reg$other_root < 0,
           abs(B$true$a - tr$bass$p_inn * tr$bass$m) < 1e-12, abs(B$true$b - (tr$bass$q_imi - tr$bass$p_inn)) < 1e-15,
           abs(B$true$c + tr$bass$q_imi / tr$bass$m) < 1e-15, length(B$reg_new) == tr$bass$weeks, sum(B$reg_new) <= tr$bass$m)
@@ -95,7 +94,7 @@ rb <- bass_ols(B$reg_new); stopifnot(abs(rb$m - B$reg$m) < 1e-9, abs(rb$q_imi - 
 # the root used for m is the positive one: m = (-b - sqrt(b^2 - 4ac)) / (2c) solves c m^2 + b m + a = 0
 with(as.list(B$reg$coef), stopifnot(abs(c * B$reg$m^2 + b * B$reg$m + a) < 1e-6 * a))
 
-## ---- added checks: (b) contagion -----------------------------------------------------------------------------
+## ---- (b) contagion -----------------------------------------------------------------------------
 # lattices are deterministic: from a seed neighbourhood (one user and her 2 nei neighbours) a simple contagion adds
 # 2 nei users a round, a complex one 2 (nei - 1); half the users are reached when the block first holds n / 2
 half_pred <- function(nei, add) ceiling((n / 2 - (2 * nei + 1)) / add)
@@ -105,9 +104,9 @@ stopifnot(fm("lattice5", "simple_final") == 1, fm("lattice5", "complex_final") =
 # simple contagion reaches every user of a connected graph; the same seed set is used for both contagions
 stopifnot(all(ct$simple_final[ct$connected == 1] == 1), all(ct$connected[ct$setting %in% c("lattice5", "lattice2", "linnet")] == 1),
           all(ct$complex_final <= ct$simple_final + 1e-15),
-          all(ct$n_seeds == 1 + ct$seed_degree))   # controller ruling 2026-12-17: exact bookkeeping identity (seed set = user + her ties)
+          all(ct$n_seeds == 1 + ct$seed_degree))   # exact bookkeeping identity (seed set = user + her ties)
 
-## ---- added checks: (c) seeding -------------------------------------------------------------------------------
+## ---- (c) seeding -------------------------------------------------------------------------------
 # same budget for the three strategies; the same weekly draws: the first three replications re-run here
 stopifnot(all(se$seed_sizes == se$B), length(se$degree_seeds) == se$B)
 ixg <- edge_index(gr$edges, n)
@@ -118,7 +117,7 @@ for (r in 1:3) {
 }
 stopifnot(all(se$cover$degree >= se$B / n), mean(ixg$deg[se$degree_seeds]) > mean(ixg$deg))
 
-## ---- added checks: N1 ----------------------------------------------------------------------------------------
+## ---- N1 ----------------------------------------------------------------------------------------
 gs <- n1$graphs
 L <- setNames(gs$L, gs$graph); C <- setNames(gs$C, gs$graph)
 stopifnot(C[["linnet"]] > 0.5 * C[["lattice"]], C[["linnet"]] > 10 * C[["er"]],               # small world (Watts and Strogatz)
@@ -138,7 +137,7 @@ stopifnot(gm$key == which.max(gm$intercentrality), all(ixg$deg[gm$maxdeg] == max
 dl <- n1$deletion
 stopifnot(all(dl$spearman > 0), all(dl$top_overlap >= 0 & dl$top_overlap <= 1), abs(dl$share - 0.3) < 1e-15)
 
-## ---- fix round after the Task 28 review: where the naive coefficient comes from (stored homophily panel) ---------------
+## ---- where the naive coefficient comes from (stored homophily panel) -------------------------------------------------
 sp <- hm$split; sn <- sp$naive; bh <- hm$reg$H$naive$b
 # the parts sum to the registered coefficient; they refine the registered trait and noise parts
 stopifnot(abs(sn$b - bh) < 1e-12,
@@ -161,8 +160,29 @@ stopifnot(abs(pl$w * pl$within + (1 - pl$w) * pl$between - hm$reg$H$pooled$b) < 
 # prediction: the at-risk version is the registered one; lattice + rewired = total
 stopifnot(abs(sp$pred["at_risk", "total"] - hm$pred) < 1e-12,
           max(abs(sp$pred[, "lattice"] + sp$pred[, "rewired"] - sp$pred[, "total"])) < 1e-12)
-# relabelling placebo: identity relabelling reproduces the coefficient; with histories unrelated to own trait the range
-# covers 0 (thresholds.md, amendment 2); its seed is the chapter's own and used nowhere else
+# relabelling placebo: identity relabelling reproduces the coefficient; with the followees' histories unrelated to the
+# user's own trait the range covers 0; its seed is the chapter's own and used nowhere else
 rs <- tr$params$n2d$relabel_seed
 stopifnot(abs(sp$relabel_identity - bh) < 1e-12, length(sp$relabel) == tr$params$n2d$relabel_reps, length(sp$relabel) >= 200,
           covers(q2(sp$relabel), 0), rs %in% 3701:3799, !(rs %in% c(unlist(tr$seeds), 3703, 3704)))
+# the first relabelling by another route: moving user p1[j] to node j leaves every at-risk row and outcome as stored and
+# gives the user the ties of her new node, so the ties are renamed and the shares recomputed with a dense matrix
+set.seed(rs); p1 <- sample.int(n); e1 <- cbind(p1[gr$edges[, 1]], p1[gr$edges[, 2]])
+A1 <- matrix(0, n, n); A1[e1] <- 1; A1[e1[, 2:1]] <- 1
+lag_adopted <- function(p) cbind(0, matrix(p$adopted[order(p$week, p$user)], n)[, -tr$weeks])
+s1 <- dmw(((A1 %*% lag_adopted(ph)) / rowSums(A1))[cbind(d$user, d$week)])
+stopifnot(abs(sum(s1 * d$adopt) / sum(s1^2) - sp$relabel[1]) < 1e-12)
+
+## ---- the coefficient on adopted long-range followees (Section 7, second trap) -----------------------------------------
+# the registered panels' coefficients recomputed with dense matrices: numerator over the rewired ties, denominator all ties
+long_here <- function(p) {
+  q <- p[p$at_risk == 1, ]; v <- (((A - Al) %*% lag_adopted(p)) / rowSums(A))[cbind(q$user, q$week)]; v <- v - ave(v, q$week)
+  sum(v * q$adopt) / sum(v^2)
+}
+stopifnot(abs(long_here(ph) - hm$reg$H$long$b) < 1e-12, abs(long_here(pm) - hm$reg$I$long$b) < 1e-12)
+# over the replications the coefficient is near 0 without influence and positive on average with it
+stopifnot(covers(q2(mc$H_long), 0), abs(mean(mc$H_long)) < 0.1 * tr$influence_main, mean(mc$I_long) > 0.5 * tr$influence_main)
+# its standard deviation is over a third (no influence) and nearly half (influence) of the influence that was set, and each
+# registered panel's coefficient lies inside the other design's range: a single panel does not separate the two
+stopifnot(sd(mc$H_long) > tr$influence_main / 3, sd(mc$I_long) > sd(mc$H_long), sd(mc$I_long) < tr$influence_main / 2,
+          covers(q2(mc$I_long), hm$reg$H$long$b), covers(q2(mc$H_long), hm$reg$I$long$b))

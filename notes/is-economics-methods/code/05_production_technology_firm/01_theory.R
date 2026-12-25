@@ -6,10 +6,10 @@
 # knowledge hierarchy). No random numbers: every number is a closed form, a root (uniroot) or a numerical
 # optimum (optim), so two runs give byte-identical files. Functions and their sources: firm_fns.R (header).
 #
-# Scenario (design 5.1 and section 10; names_additions.md): Heron is a panel of 1,500 mid-sized firms that
+# Scenario: Heron is a panel of 1,500 mid-sized firms that
 # invest in IT. Block F0 works through one representative Heron firm. Amounts are in thousand USD unless a
-# field name or comment says otherwise. Every parameter below is the executor's choice (design section 10),
-# illustrative and internally consistent; none is a published estimate.
+# field name or comment says otherwise. Every parameter below is chosen for illustration and
+# internally consistent; none is a published estimate.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -152,12 +152,12 @@ res_f0 <- list(params = P[c("shares", "growth", "holdup", "relational", "multita
                shares = shares, growth = growth, task = task, holdup = holdup, relational = relational,
                multitask = multitask, delegation = delegation, span = span, training = training, gpt = gpt,
                make_or_buy = make_or_buy, spillover = spillover)
-## range thresholds for F0 (fix round 1): roots, not typed values
+## range thresholds for F0: roots, not typed values
 gap_rel <- function(dP) { r <- relational_bgm(max(Rl$QL, Rl$PL + dP + 1), Rl$dQ, Rl$PL, dP, Rl$kappa, Rl$bonus)
   r$delta_min_market - r$delta_min_integrated }        # independent of Q_L (only Q_L > P_H is required)
 e2_of <- function(s2) multitask_effort(multitask_rates(Mt$b, Mt$C, diag(c(Mt$Sigma11, s2)), Mt$A), Mt$C)[2]
 res_f0$thresholds <- list(
-  # (e) smallest Delta P with market - integrated cutoff >= 0.05 (C15 threshold), and the simple direction condition
+  # (e) smallest Delta P with market - integrated cutoff >= 0.05, and the simple direction condition
   relational_dP_min_gap05 = stats::uniroot(function(d) gap_rel(d) - 0.05, c(Rl$dQ, Rl$dP), tol = 1e-12)$root,
   relational_dP_gt_dQ = as.integer(Rl$dP > Rl$dQ),
   # (f) noise variance of task 2 above which task 2's effort turns negative (cost (1/2) e'Ce, no e_bar)
@@ -185,7 +185,7 @@ so_so <- shift(Tk$A_K_so_so); brilliant <- shift(Tk$A_K_brilliant)
 scen <- data.frame(case = c("so_so", "brilliant"), constrained = c(so_so$chk[["constrained"]], brilliant$chk[["constrained"]]),
                    assumption3 = c(so_so$chk[["assumption3"]], brilliant$chk[["assumption3"]]))
 so_so$chk <- NULL; brilliant$chk <- NULL
-## range thresholds (fix round 1): every value is a root found by uniroot, none is typed in
+## range thresholds: every value is a root found by uniroot, none is typed in
 te <- function(I, A_K) task_eq(I, Tk$N, Tk$K, Tk$L, A_K = A_K, g = Tk$g)
 root <- function(f, lo, hi) stats::uniroot(f, c(lo, hi), tol = 1e-13)$root
 a3_margin <- function(I, A_K) { e <- te(I, A_K); log(e$R / A_K) - log(e$w / task_gamma(Tk$N, Tk$g)) }   # > 0: Assumption 3 holds

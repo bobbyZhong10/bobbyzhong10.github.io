@@ -36,7 +36,7 @@ X1 <- cbind(const = 1, y2 = y2, z1 = z1, w = w)
 X2 <- cbind(const = 1, y1 = y1, z2 = z2, z3 = z3, w = w)
 eqs <- list(e1 = y1 ~ y2 + z1 + w, e2 = y2 ~ y1 + z2 + z3 + w)
 
-## ---- chapter card: return values -------------------------------------------------------------
+## ---- main functions: return values -----------------------------------------------------------
 t1 <- tsls(y1, X1, Z)
 stopifnot(is.list(t1), all(c("b", "V") %in% names(t1)), length(t1$b) == 4, all(dim(t1$V) == c(4, 4)),
           identical(names(t1$b), colnames(X1)))

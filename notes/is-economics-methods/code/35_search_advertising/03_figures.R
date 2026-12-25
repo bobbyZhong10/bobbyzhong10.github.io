@@ -9,11 +9,12 @@
 library(data.table)
 library(ggplot2)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
 d      <- readRDS(file.path(code_dir, "lumen_log.rds"))
-truth  <- readRDS(file.path(code_dir, "truth25.rds"))
-res    <- readRDS(file.path(code_dir, "res25_estimate.rds"))
+truth  <- readRDS(file.path(code_dir, "truth.rds"))
+res    <- readRDS(file.path(code_dir, "res_estimate.rds"))
 log_dt <- d$log; setDT(log_dt)
 
 okabe <- c(orange = "#D55E00", blue = "#0072B2", green = "#009E73", grey = "grey40")
@@ -63,20 +64,19 @@ est <- data.table(
   method = factor(c("Naive full-info logit", "Inspected-set logit", "Structural search (SMM)"),
                   levels = rev(c("Naive full-info logit", "Inspected-set logit", "Structural search (SMM)"))),
   alpha  = c(res$a_naive, res$a_insp, res$a_hat),
-  se     = c(res$se_naive, res$se_insp, NA))
+  se     = c(res$se_naive, res$se_insp, res$se_smm[["alpha"]]))
 est[, `:=`(lo = alpha - 1.96 * se, hi = alpha + 1.96 * se)]
 
 p3 <- ggplot(est, aes(alpha, method)) +
   geom_vline(xintercept = truth$alpha, colour = okabe["grey"],
              linetype = "dashed", linewidth = 0.5) +
-  ## label on the top row, clear of the SMM point label next to the line;
-  ## the SMM estimate has no SE, so it has no error bar
+  ## label on the top row, clear of the SMM point label next to the line
   geom_text(data = data.table(alpha = truth$alpha,
               method = factor("Naive full-info logit", levels = levels(est$method))),
             label = "true alpha = 0.030", hjust = -0.05, vjust = -1.4,
             colour = okabe["grey"], size = 3.2) +
   geom_errorbar(aes(xmin = lo, xmax = hi), orientation = "y", width = 0.15,
-                colour = okabe["blue"], linewidth = 0.5, na.rm = TRUE) +
+                colour = okabe["blue"], linewidth = 0.5) +
   geom_point(size = 2.6, colour = okabe["blue"]) +
   ## the SMM label ends at its point, clear of the dashed line
   geom_text(aes(label = sprintf("%.4f", alpha)), vjust = -1.1, size = 3.2,

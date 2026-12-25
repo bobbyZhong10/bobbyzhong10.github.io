@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 26_causal_ml_dml / 08_stacking.R  --  Task 35 block 2: stacked nuisance learners in DML (R 4.6.1)
+# 26_causal_ml_dml / 08_stacking.R  --  stacked nuisance learners in DML (Section 6.6, R 4.6.1)
 #
 # Question: does a stack of three learners predict the nuisances l(X) = E[Y | X] and m(X) = E[D | X] of the
 # Halcyon PLR better than its best single member, and what does it do to the DML estimate?
@@ -16,7 +16,7 @@
 # formulas of 01_dgp.R, halcyon_nuisance()); MSE against the observed Y and D, with paired SEs of the
 # differences stack minus learner. Truth for the estimate: res_dml.rds$theta_plr_true (0.144 in the text).
 #
-# Seeds: 243101 outer folds (brief); inner folds, glmnet CV folds and ranger seeds of outer fold k use the
+# Seeds: 243101 outer folds; inner folds, glmnet CV folds and ranger seeds of outer fold k use the
 #   learner seed 20 * 243101 + k (l) and 20 * 243101 + 10 + k (m), k = 1..5 (4,862,021-4,862,035).
 # Reads: halcyon.rds, res_dml.rds. Writes: res_stacking.rds.
 # Run from this directory:  Rscript 08_stacking.R   (about 3 minutes)

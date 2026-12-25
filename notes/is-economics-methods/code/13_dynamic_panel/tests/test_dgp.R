@@ -1,28 +1,28 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Nimbus panels and truth11.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Nimbus panels and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("dyn_fns.R")
-tr <- readRDS("truth11.rds"); P <- tr$params
+tr <- readRDS("truth.rds"); P <- tr$params
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 md5_lines <- function(lines) { f <- tempfile(); on.exit(unlink(f)); writeLines(lines, f); unname(tools::md5sum(f)) }
 
-## ---- truth11 fields named on the chapter card ------------------------------------------------
+## ---- truth.rds: the main true values ---------------------------------------------------------
 stopifnot(fin(tr$rho), fin(tr$rho_persist), fin(tr$D3$beta), fin(tr$D4$rho),
           tr$rho == 0.70, tr$rho_persist == 0.90, tr$D5$rho == tr$rho)
-# every block has its own seed, all different; the inherited blocks keep 808, 7372 (inside gen_dyn) and 303
+# every block has its own seed, all different; blocks D1, D1p and D1T have 808, 7372 (inside gen_dyn) and 303
 sd <- unlist(P$seed)
 stopifnot(length(sd) >= 15, !anyDuplicated(sd), all(sd == round(sd)), P$seed$D2_mis == 1132, P$seed$D1p_ah_mc == 1161,
           P$seed$D1 == 808, P$seed$D1p == 7372, P$seed$D1T == 303)
 
-## ---- inherited blocks: legacy code byte-identical and first; data regenerate exactly -------------
+## ---- blocks D1, D1p, D1T: lines 1 to 42 of 01_dgp.R and 03 are fixed; data regenerate exactly ---
 src <- readLines("01_dgp.R")
-stopifnot(md5_lines(src[1:42]) == "b65e31996335360e68b102279e887d44",          # = the legacy 01_dgp.R with its two comment lines in the 37-chapter numbering
+stopifnot(md5_lines(src[1:42]) == "b65e31996335360e68b102279e887d44",          # the lines that generate D1 and D1p
           md5_lines(readLines("03_dynamic_nickell.R")) == "8162c1bf0b557f991df9b6f3dd14f346",
           grep("^gen_dyn <- function", src)[1] == 21, grep("set.seed", src)[1] == 22,
           grep("seed = 808", src)[1] == 32, grep("seed = 7372", src)[1] == 33,
           grep("set.seed", readLines("03_dynamic_nickell.R")) == 43)
-e1 <- new.env(); eval(parse(text = src[21:31]), e1)                              # the legacy gen_dyn definition
+e1 <- new.env(); eval(parse(text = src[21:31]), e1)                              # the definition of gen_dyn
 nb <- readRDS("nimbus.rds")
 stopifnot(identical(e1$gen_dyn(N = 500, T = 8, rho = 0.70, seed = 808), nb$dyn_main),
           identical(e1$gen_dyn(N = 500, T = 8, rho = 0.90, seed = 7372), nb$dyn_persist),
@@ -34,7 +34,7 @@ stopifnot(abs(tr$D1$fe_plim - (0.70 + nickell_bias(0.70, 7))) < 1e-15,
           abs(tr$D1p$fe_plim - (0.90 + nickell_bias(0.90, 7))) < 1e-15,
           identical(tr$D1T$T_obs, c(4, 8, 16, 32)),
           max(abs(tr$D1T$fe_plim - (0.70 + nickell_bias(0.70, c(4, 8, 16, 32) - 1)))) < 1e-15,
-          # the legacy row nickell_approx = rho - (1 + rho)/(T_obs - 1) is the order-1/T bias -(1 + rho)/T
+          # the row nickell_approx = rho - (1 + rho)/(T_obs - 1) is the order-1/T bias -(1 + rho)/T
           max(abs(tr$D1T$legacy_approx - (0.70 - 1.7 / (c(4, 8, 16, 32) - 1)))) < 1e-15,
           max(abs(tr$D1T$first_factor_plim - (0.70 + nickell_first_factor(0.70, c(4, 8, 16, 32) - 1)))) < 1e-15)
 
@@ -97,32 +97,32 @@ stopifnot(cor(d$y[f1] - d$m_true[f1], d$alpha_true[f1]) < -0.3,                 
 # large-sample GMM (seed D4_large, N = 20,000): AB near rho, BB far from it, BB fine on the stationary twin
 stopifnot(tr$D4$large$N >= 2e4, abs(tr$D4$large$ab - P4$rho) < 0.05, tr$D4$large$bb - P4$rho > 0.1,
           abs(tr$D4$large$bb_stat - P4$rho) < 0.03)
-# the same large sample, ONE-step (fix round 2, 11.3b C1): with invalid level moments the one-step and the two-step
+# the same large sample, ONE-step: with invalid level moments the one-step and the two-step
 # system GMM have different pseudo-true values (about 0.817 against 0.806), so the one-step limit is its own number;
 # one-step AB is consistent for rho like the two-step AB (both near 0.60)
 stopifnot(fin(tr$D4$large$ab_onestep), fin(tr$D4$large$bb_onestep), abs(tr$D4$large$ab_onestep - P4$rho) < 0.05,
           tr$D4$large$bb_onestep - P4$rho > 0.1, abs(tr$D4$large$bb_onestep - tr$D4$large$bb) > 0.005,
           abs(tr$D4$large$bb_onestep - tr$D4$large$bb) < 0.05)
 
-## ---- D5: the D1 design (legacy gen_dyn) at T_obs = 8, 16, 32 months; exact limits ----------------------
+## ---- D5: the D1 design (gen_dyn) at T_obs = 8, 16, 32 months; exact limits ----------------------
 P5 <- P$D5
 stopifnot(identical(P5$T_obs, c(8, 16, 32)), P5$R_mc >= 1000, P5$rho == tr$rho, P5$N == 500,
           identical(tr$D5$T, P5$T_obs - 1),
           max(abs(tr$D5$fe_plim - (P5$rho + nickell_bias(P5$rho, tr$D5$T)))) < 1e-15,
           max(abs(tr$D5$hk_plim - hk_correct(tr$D5$fe_plim, tr$D5$T))) < 1e-15,
-          # Dhaene and Jochmans (2015) eqs. (2.2), (2.4): each piece of a cut weighted by |S|/T (fix round 2); the two cuts of
+          # Dhaene and Jochmans (2015) eqs. (2.2), (2.4): each piece of a cut weighted by |S|/T; the two cuts of
           # an odd T have the same limit (floor(T/2) b(floor(T/2)) + ceiling(T/2) b(ceiling(T/2)))/T
           max(abs(tr$D5$spj_plim - sapply(tr$D5$T, function(T) {
             b <- function(k) nickell_bias(P5$rho, k)
             lim_cut <- function(k) (k * b(k) + (T - k) * b(T - k)) / T
             P5$rho + 2 * b(T) - mean(lim_cut(unique(c(floor(T / 2), ceiling(T / 2)))))
           }))) < 1e-15,
-          max(abs(round(tr$D5$spj_plim, 4) - c(0.6747, 0.7092, 0.7059))) < 1e-12,               # 11.3a E1: 0.6845, 0.7104, 0.7060 before
+          max(abs(round(tr$D5$spj_plim, 4) - c(0.6747, 0.7092, 0.7059))) < 1e-12,               # the exact limits to four digits
           all(abs(tr$D5$spj_plim - P5$rho) < abs(tr$D5$fe_plim - P5$rho)),
           all(abs(tr$D5$hk_plim - P5$rho) < abs(tr$D5$fe_plim - P5$rho)))
 
-## ---- D1p: Anderson-Hsiao with the differenced instrument, Monte Carlo (fix round 2, 11.3b I2) ----------------
-# The D1p design (legacy gen_dyn, N = 500, T_obs = 8, rho = 0.90), seed D1p_ah_mc, R = 1,000 samples; the stored
+## ---- D1p: Anderson-Hsiao with the differenced instrument, Monte Carlo ----------------------------------------
+# The D1p design (gen_dyn, N = 500, T_obs = 8, rho = 0.90), seed D1p_ah_mc, R = 1,000 samples; the stored
 # (estimate, SE) of every sample regenerate from the seed (the first ten are re-drawn here).
 Pa <- P$D1p_ah; ah <- readRDS("res_d1.rds")$D1p$ah_diff_mc
 stopifnot(is.list(Pa), is.list(ah), Pa$N == 500, Pa$T_obs == 8, Pa$rho == tr$rho_persist, Pa$R_mc >= 1000, ah$R == Pa$R_mc, nrow(ah$draws) == ah$R,

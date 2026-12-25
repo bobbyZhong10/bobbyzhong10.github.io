@@ -26,7 +26,7 @@ local({
 })
 source("gmm_fns.R")
 
-tr <- readRDS("truth07.rds")
+tr <- readRDS("truth.rds")
 P1 <- tr$params$G1
 G1 <- readRDS("tamarind_G1.rds")
 G1h <- readRDS("tamarind_G1h.rds")

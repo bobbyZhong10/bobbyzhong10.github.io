@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# 06_figures.R -- Chapter figures (SVG) for Module 13.
+# 06_figures.R -- Chapter figures (SVG).
 #   fig_26_mc.svg     : sampling distribution, naive ML vs DML (MC)
 #   fig_26_cate.svg   : GATES calibration, estimated vs true by quintile
 #   fig_26_policy.svg : value vs fraction treated (targeting curve)
 # ------------------------------------------------------------------
 suppressMessages({library(data.table); library(ggplot2)})
 
-code_dir <- dirname(normalizePath(sub("--file=", "",
-              grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
 
 mc    <- as.data.table(readRDS(file.path(code_dir, "mc_frame.rds")))

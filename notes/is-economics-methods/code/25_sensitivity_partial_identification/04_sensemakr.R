@@ -1,9 +1,9 @@
 # =====================================================================
 # 25_sensitivity_partial_identification / 04_sensemakr.R
-# sensemakr on the inherited Nova regression (nova_sensitivity.rds, seed 1515, not redrawn),
-# reconciled with the hand formulas of sens_fns.R (design 5.7: the inherited RV 0.287 was computed
-# by hand in 02_sensitivity_bounds.R; here sensemakr 0.1.6 computes it again).
-#   Regression: lm(log_sales ~ adopt + x), the inherited "naive adjusted" fit (0.696, se 0.023).
+# sensemakr on the Nova regression of 02_sensitivity_bounds.R (nova_sensitivity.rds, seed 1515),
+# reconciled with the hand formulas of sens_fns.R (02_sensitivity_bounds.R computes the RV 0.287
+# by hand; here sensemakr 0.1.6 computes it again).
+#   Regression: lm(log_sales ~ adopt + x), the "naive adjusted" fit (0.696, se 0.023).
 #   Robustness value RV: the common partial R2 that an omitted confounder would need with the
 #   treatment (R2_{D~Z|X}) AND with the outcome (R2_{Y~Z|D,X}), equal on both sides, to bring the
 #   estimate to zero (alpha = 0) or its 95% interval to zero (RV_alpha, alpha = 0.05). It bounds
@@ -17,7 +17,7 @@
 #   res_sensemakr.rds   $rv, $rv_alpha, $r2yd_x, $f2yd_x, $est, $se, $t, $df (sensemakr), $hand (same
 #                       fields by hand), $stats (sensemakr's sensitivity_stats), $true (r2dz, r2yz,
 #                       bias_formula, bias_actual, oracle_est, oracle_se)
-#   truth23.rds         creates the file with $nova: the inherited DGP constants read from the lines
+#   truth.rds           creates the file with $nova: the DGP constants read from the lines
 #                       of 01_dgp.R, tau, U's partial R2 values, the actual bias, the oracle R2
 # Seeds: none (no random numbers).  Run from this directory after 01 to 03:  Rscript 04_sensemakr.R
 # =====================================================================
@@ -26,7 +26,7 @@ suppressPackageStartupMessages(library(sensemakr))
 
 D <- readRDS("nova_sensitivity.rds"); dat <- D$data
 
-## ---- the inherited DGP constants, read from 01_dgp.R (not retyped) ----------------------------
+## ---- the DGP constants, read from 01_dgp.R (not retyped) --------------------------------------
 src <- readLines("01_dgp.R", warn = FALSE)
 grab <- function(pattern) {
   hit <- Filter(length, regmatches(src, regexec(pattern, src)))
@@ -67,7 +67,7 @@ saveRDS(res, "res_sensemakr.rds")
 
 truth <- list(nova = list(tau = D$truth, dgp = dgp, r2dz = r2dz, r2yz = r2yz, bias_actual = true$bias_actual,
                           rmax_oracle = summary(fit_or)$r.squared))
-saveRDS(truth, "truth23.rds")
+saveRDS(truth, "truth.rds")
 
 cat(sprintf("04_sensemakr: estimate %.3f (se %.3f, t %.2f, df %d) | RV sensemakr %.6f hand %.6f | RV_0.05 %.6f / %.6f | partial R2 %.6f / %.6f\n",
             res$est, res$se, res$t, as.integer(res$df), res$rv, hand$rv, res$rv_alpha, hand$rv_alpha, res$r2yd_x, hand$r2yd_x))

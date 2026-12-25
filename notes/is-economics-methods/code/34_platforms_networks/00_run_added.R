@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # 00_run_added.R -- rebuild the duopoly block of chapter 34 (section 2.3), then run the chapter's tests.
-#   05_twosided_duopoly.R  (a) both sides single-home, (b) competitive bottleneck, (c) merger -> res32_duopoly.rds
-#   06_summary_added.R     numbers_added.json (this block and the numbers of 01 and 02), added/sessionInfo.txt
+#   05_twosided_duopoly.R  (a) both sides single-home, (b) competitive bottleneck, (c) merger -> res_duopoly.rds
+#   06_summary_added.R     numbers_added.json (this block and the numbers of 01, 02 and 03), added/sessionInfo.txt
 #   tests/run_tests.R      test_duopoly_fns, test_duopoly, test_state_dependence, test_numbers_added_fresh
 # Does not rerun 01 to 04 (00_run_all.R does) and writes none of their outputs; run it after 00_run_all.R, whose
 # results the summary and the tests read.

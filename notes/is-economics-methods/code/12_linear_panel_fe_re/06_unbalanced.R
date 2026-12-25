@@ -5,7 +5,7 @@
 #   T_i observed months) and its two-way version (with the unit averages of the month dummies), and the
 #   naive two-way Mundlak regression without them; RE on the unbalanced panel (varphi_i varies with T_i)
 #   and the robust Hausman test.
-# Reads nimbus_P6.rds, truth10.rds; writes res_p6.rds. "se" is cluster-robust by merchant (CR0).
+# Reads nimbus_P6.rds, truth.rds; writes res_p6.rds. "se" is cluster-robust by merchant (CR0).
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -13,7 +13,7 @@ local({
 })
 source("panel_fns.R")
 suppressPackageStartupMessages(library(plm))
-tr <- readRDS("truth10.rds"); P6 <- tr$params$P6
+tr <- readRDS("truth.rds"); P6 <- tr$params$P6
 d6 <- readRDS("nimbus_P6.rds")
 inside <- function(ci, v) as.numeric(ci[1] <= v && v <= ci[2])
 

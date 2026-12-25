@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers13(dir = "."): every quotable number of chapter 15 as a flat
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 15 as a flat
 # named list of finite numeric scalars (08_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth13.rds, res_qte.rds and res_extra.rds in `dir`.
+# Reads truth.rds, res_qte.rds and res_extra.rds in `dir`.
 #
 # Name scheme: <prefix>_<block>_<object>_<field>. Prefixes: dgp (01_dgp.R: seeds, parameters, truth,
 # population checks), qte (02, blocks Q1 and Q1r), rif (03, block Q2: RIF, conditional QR, distribution
@@ -21,23 +21,23 @@
 #   panel_mc_*           Monte Carlo (R = 1000) mean, bias, sd, rmse of estimator (pooled, dummies, canay)
 #                        at panel length T5 or T20 (\mathcal{T} = 5 or 20)
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json. No p-values are
-# stored (ruling 30 would store a tiny one as log10).
+# stored.
 # ------------------------------------------------------------------
-collect_numbers13 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 06 first")
     readRDS(p)
   }
-  tr <- rd("truth13.rds"); q <- rd("res_qte.rds"); x <- rd("res_extra.rds")
+  tr <- rd("truth.rds"); q <- rd("res_qte.rds"); x <- rd("res_extra.rds")
   for (b in c("Q2", "Q3", "Q4", "Q5", "cross")) if (is.null(x[[b]])) stop("res_extra.rds has no element ", b, ": run 03 to 06")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers13: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers13: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers13: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }

@@ -1,6 +1,6 @@
 # =====================================================================
 # 25_sensitivity_partial_identification / 08_oster_conley.R
-# Part 1, Oster's delta on Nova's inherited data (nova_sensitivity.rds, seed 1515, not redrawn).
+# Part 1, Oster's delta on the Nova data of 01_dgp.R (nova_sensitivity.rds, seed 1515).
 #   Short regression lm(log_sales ~ adopt): b0, r0; long regression lm(log_sales ~ adopt + x): b1 =
 #   0.696, r1. Oster (2019) assumes proportional selection: the unobserved index W2 relates to the
 #   treatment delta times as strongly as the observed index W1 = (coefficient) * x, each scaled by its
@@ -21,7 +21,7 @@
 #   (0.9 / 0.65) / (0.7 / 0.45) = 0.890 in the DGP (Stein's lemma: Cov(x, D) and Cov(u, D) are 0.7
 #   and 0.9 times the same constant), and the sample value is cov(W2, D)/var(W2) over
 #   cov(W1, D)/var(W1). Also the R2max at which delta_bd = 1 (approximation).
-# Part 2, IV block (new data, stored inside res_oster_conley.rds$iv$data): a randomized call and a
+# Part 2, IV block (its own data, stored inside res_oster_conley.rds$iv$data): a randomized call and a
 #   direct effect of the instrument. DGP (IV_PAR, draw_iv() below), 8,000 Nova merchants:
 #   x, u ~ N(0,1), e ~ N(0, 0.75^2); exactly 4,000 merchants get a call from an account manager who
 #   recommends the AI assistant (Z, complete randomization); adoption D = 1{U < plogis(-1.2 + 1.5 Z +
@@ -44,15 +44,15 @@
 #                          delta_dgp, delta_sample, rmax_delta1_zero; $iv: data, par, tsls (est, se,
 #                          lo, hi, fs_est, fs_se, fs_F), ols, itt, uci (per range: range, lo, hi,
 #                          lo_ends, hi_ends, grid), gamma_bd, mc
-#   truth23.rds            adds $ost (delta_dgp) and $iv (tau, beta_z, par)
-# Seeds: set.seed(233021) for the IV block and set.seed(233221) for its Monte Carlo (new; the
-#   chapter's inherited seed is 1515). Part 1 draws no random numbers.
+#   truth.rds              adds $ost (delta_dgp) and $iv (tau, beta_z, par)
+# Seeds: set.seed(233021) for the IV block and set.seed(233221) for its Monte Carlo (the
+#   Nova data of 01_dgp.R use seed 1515). Part 1 draws no random numbers.
 # Run from this directory:  Rscript 08_oster_conley.R   (about 20 seconds)
 # =====================================================================
 source("sens_fns.R")
 
 ## ---- Part 1: Oster on Nova ---------------------------------------------------------------------
-N <- readRDS("nova_sensitivity.rds")$data; tr <- readRDS("truth23.rds"); dg <- tr$nova$dgp
+N <- readRDS("nova_sensitivity.rds")$data; tr <- readRDS("truth.rds"); dg <- tr$nova$dgp
 fs <- summary(lm(log_sales ~ adopt, N)); fl <- summary(lm(log_sales ~ adopt + x, N)); fo <- summary(lm(log_sales ~ adopt + x + u_management, N))
 b0 <- coef(fs)["adopt", 1]; r0 <- fs$r.squared; b1 <- coef(fl)["adopt", 1]; r1 <- fl$r.squared; r_or <- fo$r.squared
 var_y <- var(N$log_sales); var_x <- var(N$adopt); tau_x <- var(resid(lm(adopt ~ x, N)))
@@ -124,7 +124,7 @@ iv <- list(data = data.frame(merchant_id = sprintf("C%04d", seq_along(V$x)), x =
            uci = uci, gamma_bd = gamma_bd, mc = mc, draws = draws)
 saveRDS(list(ost = ost, iv = iv), "res_oster_conley.rds")
 tr$ost <- list(delta_dgp = ost$delta_dgp); tr$iv <- list(tau = IV_PAR$tau, beta_z = IV_PAR$beta_z, par = IV_PAR)
-saveRDS(tr, "truth23.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("08 Oster: short %.3f (R2 %.4f), long %.3f (R2 %.4f), oracle R2 %.4f; true delta %.3f (DGP), %.3f (sample)\n", b0, r0, b1, r1, r_or,
             ost$delta_dgp, ost$delta_sample))

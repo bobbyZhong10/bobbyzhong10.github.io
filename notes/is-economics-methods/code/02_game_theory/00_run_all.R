@@ -6,10 +6,11 @@
 #   03_green_porter.R   block G2: on-path price wars, one-shot deviation checks     -> res_gp.rds
 #   04_learning.R       block G3: regret matching, fictitious play                  -> res_learn.rds
 #   05_global_game.R    block G4: thresholds as noise shrinks, uniqueness bound     -> res_gg.rds
-#   06_figures.R        figures/fig_02_*.svg (Ruling P2)
+#   06_figures.R        figures/fig_02_*.svg
 #   07_summary.R        numbers.json, sessionInfo.txt
 #   tests/run_tests.R   test_fns, test_dgp, test_inherit, test_conclusions, test_numbers_fresh
-# Usage: Rscript 00_run_all.R (from any directory). About 25 seconds on the author's machine.
+# Usage: Rscript 00_run_all.R (from any directory). About 10 minutes on the author's machine, almost all of it
+# the 40,000 replications of 02_qre.R.
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------
 local({

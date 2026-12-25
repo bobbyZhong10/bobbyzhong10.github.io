@@ -16,7 +16,7 @@ local({
 })
 source("qr_fns.R")
 suppressPackageStartupMessages(library(quantreg))
-tr <- readRDS("truth13.rds"); P <- tr$params; taus <- P$taus; taus_fine <- P$taus_fine
+tr <- readRDS("truth.rds"); P <- tr$params; taus <- P$taus; taus_fine <- P$taus_fine
 Q1 <- readRDS("marigold_Q1.rds"); Q1r <- readRDS("marigold_Q1r.rds")
 z975 <- qnorm(0.975)
 

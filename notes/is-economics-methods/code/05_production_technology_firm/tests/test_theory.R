@@ -1,22 +1,22 @@
-# tests/test_theory.R -- chapter 5, Task 11: the conclusions of 01_theory.R's three result files.
-# The first block is the brief's (Task 11 Step 1), verbatim. Added tests follow, clearly separated.
+# tests/test_theory.R -- chapter 5: the conclusions of 01_theory.R's three result files.
+# The first block asserts the main conclusions; the later blocks add sizes, side conditions and the thresholds.
 
 f0 <- readRDS("res_f0.rds"); tk <- readRDS("res_task.rds"); kh <- readRDS("res_hierarchy.rds"); hu <- f0$holdup
-stopifnot(all(hu$surplus[c("none", "B", "S")] < hu$surplus[["first_best"]]))               # 任何所有权下都投资不足
+stopifnot(all(hu$surplus[c("none", "B", "S")] < hu$surplus[["first_best"]]))               # underinvestment under every ownership structure
 stopifnot(hu$e_B[["B"]] > hu$e_B[["none"]], hu$e_B[["none"]] > hu$e_B[["S"]], hu$e_S[["S"]] > hu$e_S[["none"]])
-stopifnot(hu$best_owner_B_important == "B", hu$best_owner_S_important == "S")              # 谁的投资更要紧，资产归谁
-stopifnot(f0$relational$delta_min_integrated != f0$relational$delta_min_market)            # 一体化改变的是违约诱惑
+stopifnot(hu$best_owner_B_important == "B", hu$best_owner_S_important == "S")              # the party whose investment matters more owns the assets
+stopifnot(f0$relational$delta_min_integrated != f0$relational$delta_min_market)            # integration changes the temptation to renege
 stopifnot(f0$delegation$delegate_small_bias == 1, f0$delegation$delegate_large_bias == 0)
-stopifnot(f0$training$firm_share_competitive == 0, f0$training$firm_share_compressed > 0)  # 通用培训：竞争市场里企业不出钱，工资压缩时出一部分
+stopifnot(f0$training$firm_share_competitive == 0, f0$training$firm_share_compressed > 0)  # general training: the firm pays nothing in a competitive market and a part under wage compression
 stopifnot(f0$gpt$invest_decentralized < f0$gpt$invest_joint)
-stopifnot(f0$make_or_buy$k_star_low_coord > f0$make_or_buy$k_star_base)                    # 协调成本下降，门槛右移，更多交易走市场
-stopifnot(all(diff(tk$table$labor_share) < 0))                                             # 阈值上移，劳动份额单调下降
+stopifnot(f0$make_or_buy$k_star_low_coord > f0$make_or_buy$k_star_base)                    # lower coordination costs move the threshold to the right: more transactions go through the market
+stopifnot(all(diff(tk$table$labor_share) < 0))                                             # the labour share falls monotonically as the automation threshold rises
 stopifnot(tk$so_so$dY > 0, tk$so_so$dw < 0, tk$brilliant$dw > 0, tk$so_so$dshare < 0, tk$brilliant$dshare < 0)
-stopifnot(kh$half_c$z_worker > kh$base$z_worker, kh$half_h$z_worker < kh$base$z_worker)    # 两种成本对工人自主范围的预测相反
+stopifnot(kh$half_c$z_worker > kh$base$z_worker, kh$half_h$z_worker < kh$base$z_worker)    # the two costs have opposite effects on the range of problems workers solve themselves
 stopifnot(kh$half_c$span > kh$base$span, kh$base$z_worker > 0, is.finite(kh$base$span))
 
-## ==== added tests (Task 11 executor; not part of the brief's block) ====================================
-## Ruling C15: direction and threshold of the relational-contract comparison, fixed before 01_theory.R first ran.
+## ==== sizes and side conditions ====================================
+## direction and size of the relational-contract comparison.
 ## Model: Baker, Gibbons and Murphy (2002), Proposition p.56 and their first result (p.59): with widely varying
 ## supply prices (dP large relative to dQ) integration removes the alternative-use value from the reneging
 ## temptation, so the integrated cutoff is LOWER. Threshold: at least 0.05 apart (visible at two decimals).
@@ -35,7 +35,7 @@ stopifnot(f0$delegation$b_small < f0$delegation$b_del, f0$delegation$b_large > f
 ## knowledge hierarchy: cheaper communication also widens the span (Garicano 2000, Proposition 5(2)); optimiser converged
 stopifnot(kh$half_h$span > kh$base$span, kh$base$convergence == 0, kh$half_c$convergence == 0, kh$half_h$convergence == 0)
 
-## ==== added tests, fix round 1: each registered threshold does what its name says ====================
+## ==== each registered threshold does what its name says ====================
 source("firm_fns.R")
 th <- f0$thresholds; tt <- tk$thresholds; Tk <- tk$params
 te <- function(I, a) task_eq(I, Tk$N, Tk$K, Tk$L, A_K = a, g = Tk$g)

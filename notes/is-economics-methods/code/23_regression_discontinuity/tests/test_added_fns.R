@@ -1,11 +1,11 @@
 # tests/test_added_fns.R
-# Helpers of the Task 32 additions to chapter 23 (added_fns.R). Run from the code directory:
+# Helpers of scripts 09 to 12 of chapter 23 (added_fns.R). Run from the code directory:
 #   Rscript tests/test_added_fns.R
 # Seeds: none new. The generators are checked against the chapter's own stored draws (aster_R1.rds,
 # seed 101; aster_R1c.rds, seed 2101), which they must reproduce exactly.
 source("added_fns.R")
 
-## ---- placebo_cutoffs: brief toy (uniform data) ---------------------------------------------------
+## ---- placebo_cutoffs: toy case (uniform data) ---------------------------------------------------
 # x uniform on a fine grid over [0, 100], true cutoff 50: each side's 1/6, ..., 5/6 quantiles are
 # 8.33, ..., 41.67 and 58.33, ..., 91.67; with h = 5 all ten are at least h from the cutoff
 x_toy <- seq(0, 100, length.out = 10001)
@@ -19,7 +19,7 @@ stopifnot(length(pc9) == 8L, all(abs(pc9 - 50) >= 9))
 # k sets the number of quantiles per side
 stopifnot(length(placebo_cutoffs(x_toy, c = 50, h = 1, k = 3)) == 6L)
 
-## ---- G24: candidate cutoffs come from the running variable's quantiles; the drop rule uses the main bandwidth ------------------------------------
+## ---- candidate cutoffs come from the running variable's quantiles; the drop rule uses the main bandwidth ------------------------------------
 # (a) the selection function has no outcome argument and its body reads no data
 stopifnot(identical(names(formals(placebo_cutoffs)), c("x", "c", "h", "k")))
 body_pc <- paste(deparse(placebo_cutoffs), collapse = "\n")

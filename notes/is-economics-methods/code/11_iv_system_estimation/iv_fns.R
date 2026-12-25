@@ -1,18 +1,18 @@
 # ------------------------------------------------------------------
 # iv_fns.R -- functions for chapter 11 (instrumental variables and system estimation).
 #
-# Notation (notation_v3.md 1.4 and 1.7): structural equation y_i = x_i' beta + eps_i with instruments
+# Notation: structural equation y_i = x_i' beta + eps_i with instruments
 # z_i (r x 1), E[z_i eps_i] = 0 and rank E[z_i x_i'] = k; stacked over observations y, X (n x k), Z (n x r),
 # P_Z = Z (Z'Z)^-1 Z', X_hat = P_Z X. The single-equation first stage is x_i' = z_i' Pi_fs + v_i'
 # (Pi_fs is r x k). A system has M equations (index m); Omega = E[eps_i eps_i'] (M x M) is the error
-# variance matrix, Omega_hat its estimate (the card's `Sigma`). A simultaneous system is
+# variance matrix, Omega_hat its estimate (the argument `Sigma`). A simultaneous system is
 # y_i' Gamma + z_i' Delta + eps_i' = 0 with reduced form y_i' = z_i' Pi + v_i', Pi = -Delta Gamma^-1
-# (r x M), v_i' = -eps_i' Gamma^-1; Pi_(m) is the identification submatrix of equation m (the card's
+# (r x M), v_i' = -eps_i' Gamma^-1; Pi_(m) is the identification submatrix of equation m (the argument
 # `Pi_sub`). The Anderson-Rubin null value is beta_circ (H0: beta = beta_circ); F_fs and F_eff are the
 # first-stage and Montiel Olea-Pflueger (2013) effective F. Wooldridge (2010) writes G equations, u for
 # errors and Sigma for the structural error variance; the book writes M, eps and Omega.
 #
-# Chapter card interface:
+# Main functions:
 #   tsls(y, X, Z, vcov = c("robust", "homo"))       -> list(b, V)          2SLS, Wooldridge eqs. 5.22, 5.27, 5.34
 #   sur_fgls(ylist, Xlist, Sigma = NULL)            -> list(b, V, Sigma)   SUR by FGLS, eqs. 7.40, 7.54 (Theorem 7.4)
 #   three_sls(ylist, Xlist, Z, Sigma = NULL, vcov = c("homo", "robust"))
@@ -31,7 +31,7 @@
 #   gen_S1, gen_S1m, gen_S2, gen_S3, gen_S4, gen_S4v  the Bramble data generators (parameters and seeds in 01_dgp.R)
 # Only base R (stats) is used here.
 #
-# Arguments and the registered symbols they stand for (notation_v3.md 1.7):
+# Arguments and the symbols of the chapter they stand for:
 #   y            $\mathbf{y}$ (n x 1)                X       $\mathbf{X}$ (n x k), rows $\mathbf{x}_i'$
 #   Z            $\mathbf{Z}$ (n x r), rows $\mathbf{z}_i'$; in three_sls the common instruments, $\mathbf{Z}_i = I_M \otimes \mathbf{z}_i'$
 #   ylist[[m]]   column m of the n x M matrix with rows $\mathbf{y}_i'$     Xlist[[m]]  n x k_m, rows $\mathbf{x}_{im}'$
@@ -48,7 +48,7 @@
 # ------------------------------------------------------------------
 
 ## =================================================================
-## Card functions
+## Main functions
 ## =================================================================
 
 #' Two-stage least squares. y: the n-vector y; X: the n x k regressor matrix X (exogenous columns
@@ -148,7 +148,7 @@ order_condition <- function(n_excluded_exog, n_included_endog) {
   n_excluded_exog >= n_included_endog
 }
 
-#' Rank condition for equation m under exclusion restrictions (Wooldridge 2010 eq. 9.10; registry 1.7):
+#' Rank condition for equation m under exclusion restrictions (Wooldridge 2010 eq. 9.10):
 #' Pi_sub = Pi_(m), the block of the reduced form Pi with the exogenous variables excluded from equation m
 #' as rows and the right-hand-side endogenous variables of equation m as columns. The equation is
 #' identified when Pi_(m) has full column rank. rank = number of singular values above
@@ -414,7 +414,7 @@ s4_mats <- function(d) {
 }
 
 ## =================================================================
-## Bramble data generators (parameters and seeds: 01_dgp.R, stored in truth09.rds$params)
+## Bramble data generators (parameters and seeds: 01_dgp.R, stored in truth.rds$params)
 ## =================================================================
 
 #' S1 (and S1m with kappa != 0, S3 with r = 0 and a small fee_sd): one month in n local markets.

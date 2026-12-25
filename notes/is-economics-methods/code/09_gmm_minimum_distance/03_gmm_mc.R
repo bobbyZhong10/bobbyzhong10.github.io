@@ -2,7 +2,7 @@
 # 03_gmm_mc.R -- block G2: overidentified linear demand moments, experimental price shocks as instruments.
 #
 # Moments g_i(theta) = z_i (y_i - beta0 - theta log p_i), z_i = (1, z_i1, ..., z_i10): r = 11, k = 2, 9
-# overidentifying restrictions (linear in the parameters: the case Windmeijer 2005 proves; ruling 16).
+# overidentifying restrictions (linear in the parameters: the case Windmeijer 2005 proves).
 # Estimators of theta (the elasticity), each with its 95% Wald interval est -/+ qnorm(0.975) SE:
 #   one_step        2SLS, W^(1) = (Z'Z / n)^-1, robust sandwich SE (gmm_sandwich)
 #   identity        W = I_r with the experiments in their recorded units (USD, pp), robust sandwich SE
@@ -25,7 +25,7 @@ local({
 })
 source("gmm_fns.R")
 
-tr <- readRDS("truth07.rds")
+tr <- readRDS("truth.rds")
 P2 <- tr$params$G2
 G2 <- readRDS("tamarind_G2.rds")
 z <- qnorm(0.975)

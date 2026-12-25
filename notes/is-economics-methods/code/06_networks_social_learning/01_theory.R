@@ -8,7 +8,7 @@
 # numerical solutions and enumerations in tests/test_fns.R; the conclusions in tests/test_theory.R.
 #
 # Scenario: Linnet is a review and user-generated-content community with a follow network. Every parameter below is
-# the executor's choice, illustrative and internally consistent; none is a published estimate. Amounts in USD.
+# illustrative and internally consistent with the others; none is a published estimate. Amounts in USD.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -24,8 +24,8 @@ P <- list(
   # 3.1-3.2 five Linnet users. User 1 follows and is followed by users 2, 4 and 5 (ordinary ties, weight 1); user 2
   # and user 3 are a strong tie (weight 2: they reply to each other every day). Linear-quadratic game in posting
   # effort: u_i = a x_i - (cost/2) x_i^2 + comp x_i sum_j g_ij x_j with a = 1, cost = 1, comp = 0.2.
-  # No unweighted five-node graph has a key player different from the most-tied user (exhaustive search,
-  # task-26-evidence/thresholds.md); the strong tie is what separates the two here.
+  # No unweighted five-node graph has a key player different from the most-tied user (exhaustive search); the
+  # strong tie is what separates the two here.
   network = list(G = G5, a = 1, cost = 1, comp = 0.2),
   # 3.4 binary signals of precision 0.7 (the BHW coin rule for indifferent agents)
   cascade = list(prec = 0.7),

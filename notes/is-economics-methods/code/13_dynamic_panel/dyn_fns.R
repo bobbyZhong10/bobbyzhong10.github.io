@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # dyn_fns.R -- estimators, bias formulas and data generators for chapter 13 (dynamic panels).
 #
-# Notation (notation_v3.md 1.4, 1.8 and 1.9): unit i = 1..N (a Nimbus merchant), period t (a month).
+# Notation: unit i = 1..N (a Nimbus merchant), period t (a month).
 # Model
 #     Y_it = rho Y_{i,t-1} + X_it' beta + alpha_i + eps_it,
 # rho the AR coefficient (bare rho is only the AR coefficient in chapter 13), alpha_i the merchant
@@ -10,13 +10,13 @@
 # months, consecutive within a unit); X (optional) is the n x k matrix of X_it.
 #
 # Two period counts, never mixed up:
-#   T_obs  months observed per merchant (Y_i1, ..., Y_iT_obs); the legacy code's T (gen_dyn(T = 8))
+#   T_obs  months observed per merchant (Y_i1, ..., Y_iT_obs); the argument T of gen_dyn (T = 8)
 #          and the instrument count (T_obs - 1)(T_obs - 2)/2 of difference GMM use T_obs;
 #   T      the number of REGRESSION periods, T = T_obs - 1 (the first month only supplies a lag).
 #          nickell_bias, nickell_first_factor and hk_correct take this T, as in Nickell (1981) and
 #          Hahn and Kuersteiner (2001 working paper, model (5): t = 1, ..., T with Y_i0 known).
 #
-# Card functions:
+# Main functions:
 #   anderson_hsiao(y, id, t, inst)  -> list(est, se, ci, n, inst): rho_hat_AH, IV on the first-differenced
 #                                      equation with Y_{i,t-2} ("level") or Delta Y_{i,t-2} ("diff")
 #   spj_fe(y, id, t)                -> numeric: rho_hat_SPJ = 2 rho_hat_FE - bar_rho_{1/2}, the halves weighted
@@ -25,7 +25,7 @@
 #   n_instruments(fit)              -> integer: r, the number of instrument columns of a plm::pgmm fit
 # Helpers: lag_within, fe_ar1, pooled_ar1, ols_diff_ar1, spj_parts, nickell_bias, nickell_first_factor,
 # fe_plim_D3, ab_mtest, gmm_summary, ci95; data generators gen_D2, gen_D2_ma, gen_D3, gen_D4 (blocks D1,
-# D1p and the Nickell Monte Carlo D1T use the inherited legacy generator gen_dyn in 01_dgp.R; block D5 reuses
+# D1p and the Nickell Monte Carlo D1T use the generator gen_dyn in 01_dgp.R; block D5 reuses
 # gen_dyn).
 # Cluster-robust variances are by unit without a small-sample factor (CR0 = plm's
 # vcovHC(method = "arellano", type = "HC0")).
@@ -107,7 +107,7 @@ pooled_ar1 <- function(y, id, t, time_fe = FALSE) {
 
 #' OLS of Delta Y_it on Delta Y_{i,t-1} (no intercept): the first-differenced equation without
 #' instruments, kept as a reference value (block D2 stores it). It is NOT the estimator that
-#' proliferation pulls GMM towards (controller Ruling 41, correcting Ruling 15): with the standard
+#' proliferation pulls GMM towards: with the standard
 #' one-step weight H = D D' (D the differencing matrix), GLS on the differenced equation equals
 #' within-groups (FE) exactly, so difference GMM with many instruments is pulled towards FE; system GMM
 #' is pulled towards OLS in levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with
@@ -121,7 +121,7 @@ ols_diff_ar1 <- function(y, id, t) {
   list(est = b, se = sqrt(sum(s^2)) / sum(dyl[ok]^2), n = sum(ok))
 }
 
-## ---- card function: Anderson-Hsiao ---------------------------------------------------------
+## ---- Anderson-Hsiao ---------------------------------------------------------
 #' Anderson-Hsiao (1981, 1982) IV estimator rho_hat_AH of the first-differenced AR(1) equation
 #'     Delta Y_it = rho Delta Y_{i,t-1} + Delta eps_it,
 #' instrumenting Delta Y_{i,t-1} with Y_{i,t-2} (inst = "level", lag order s = 2 of the Arellano-Bond
@@ -145,7 +145,7 @@ anderson_hsiao <- function(y, id, t, inst = c("level", "diff")) {
   list(est = est, se = se, ci = ci95(est, se), n = sum(ok), inst = inst)
 }
 
-## ---- card functions: bias formulas and corrections -----------------------------------------
+## ---- bias formulas and corrections -----------------------------------------
 #' Exact probability limit (N -> infinity, T fixed) of rho_hat_FE - rho in the AR(1) panel with fixed
 #' effects and a stationary start, Nickell (1981); T = number of regression periods (Y_i0 known, t = 1..T):
 #'   -(1 + rho)/(T - 1) * [1 - (1/T)(1 - rho^T)/(1 - rho)]
@@ -161,7 +161,7 @@ nickell_bias <- function(rho, T) {
 
 #' The first factor -(1 + rho)/(T - 1) of nickell_bias (T = regression periods). It is not the whole
 #' leading-order bias: to order 1/T the bias is -(1 + rho)/T (Hahn and Kuersteiner), which is what the
-#' legacy table row "nickell_approx" prints (it uses the number of months T_obs - 1 = T).
+#' table row "nickell_approx" of 03_dynamic_nickell.R prints (it uses the number of months T_obs - 1 = T).
 nickell_first_factor <- function(rho, T) -(1 + rho) / (T - 1)
 
 #' Hahn and Kuersteiner analytic bias correction of the FE estimator rho_fe = rho_hat_FE:
@@ -180,8 +180,8 @@ hk_correct <- function(rho_fe, T) ((T + 1) / T) * rho_fe + 1 / T
 #' and eq. (2.4): rho_hat_SPJ = 2 rho_hat_FE - bar_rho_{1/2}, with bar_rho_{1/2} the average of bar_rho_cut over
 #' the cuts: one cut (k = T/2) for even T, where the weights are 1/2 and 1/2 and nothing is weighted; two cuts
 #' for odd T, (k, T - k) = (floor(T/2), ceiling(T/2)) and (ceiling(T/2), floor(T/2)), where the pieces have
-#' (T -/+ 1)/2 periods and the weights are (T -/+ 1)/(2T), not 1/2 (fix round 2: the earlier code gave the
-#' four half-panel estimates equal weight 1/4 for odd T, which is not their estimator).
+#' (T -/+ 1)/2 periods and the weights are (T -/+ 1)/(2T), not 1/2 (equal
+#' weights 1/4 on the four half-panel estimates of an odd T would be a different estimator).
 #' Returns list(fe, halves (a 2-column matrix: one row per cut, columns S1 and S2), weights (same shape: |S|/T),
 #' half_mean (bar_rho_{1/2}), spj, T).
 spj_parts <- function(y, id, t) {
@@ -209,7 +209,7 @@ spj_parts <- function(y, id, t) {
 #' periods (equal weights for even T; for odd T the two cuts are averaged, see spj_parts); y is Y_it, id is i,
 #' t is t. Returns a numeric scalar.
 #' Arguments: y is $Y_{it}$, id is $i$, t is $t$; returns $\hat\rho_{SPJ}$ (halves $\hat\rho_{FE,1}$ and $\hat\rho_{FE,2}$,
-#' notation_v3.md 1.9, each weighted by its share |S|/T of the regression periods $T$; equal weights 1/2 for even $T$).
+#' each weighted by its share |S|/T of the regression periods $T$; equal weights 1/2 for even $T$).
 spj_fe <- function(y, id, t) spj_parts(y, id, t)$spj
 
 #' Number of instruments r of a plm::pgmm fit (the columns of each unit's instrument matrix Z_i:
@@ -251,12 +251,12 @@ ab_mtest <- function(fit, order, vcov) {
 #' se_conv = the uncorrected two-step SE (vcov; NA for one-step, whose plm vcov is unscaled); ci from
 #' se; r = n_instruments; Hansen J (sargan(fit, "twosteps"): the quadratic form of the moments in the
 #' inverse of sum_i Z_i' e_i e_i' Z_i, which summary.pgmm prints as "Sargan test" for a two-step fit and
-#' which is the legacy "Sargan p 0.290") with df and p; the m_1 and m_2 serial-correlation tests with the robust
+#' which is the Sargan p of 0.290 in 03_dynamic_nickell.R) with df and p; the m_1 and m_2 serial-correlation tests with the robust
 #' variance (plm::mtest, as summary.pgmm, for difference GMM; ab_mtest above for system GMM).
 #' There is no one-step Sargan statistic here: plm::sargan(fit, "onestep") returns the unscaled quadratic
 #' form z' A1 z (A1 the one-step weight matrix, without the scale 1/(N sigma_eps^2)), e.g. 12,012.9
 #' against a properly scaled 22.79 on the D1 sample, so its p-value is 0 for any sample; it is a plm
-#' artifact and not a test, so it is neither computed nor stored (Task 11.1 fix round 1).
+#' artifact and not a test, so it is neither computed nor stored.
 #' Arguments: fit is a pgmm fit ($\hat\rho^{(1)}_{AB}$, $\hat\rho^{(2)}_{AB}$ or $\hat\rho_{BB}$), par the coefficient
 #' name; r is $r$, J is Hansen's $J$, m1 and m2 are $m_1$ and $m_2$.
 gmm_summary <- function(fit, par = "lag(y, 1)") {
@@ -274,7 +274,7 @@ gmm_summary <- function(fit, par = "lag(y, 1)") {
        m2 = unname(m2$statistic), m2_p = unname(m2$p.value))
 }
 
-## ---- data generators (new blocks; each script calls set.seed before a generator) ----------
+## ---- data generators (blocks D2 to D4; each script calls set.seed before a generator) ----------
 #' Stack an N x T matrix by unit: data frame (id, t) with t = 1..T and the columns of `cols`.
 .stack <- function(N, TT, cols) {
   out <- data.frame(id = rep(seq_len(N), each = TT), t = rep(seq_len(TT), times = N))
@@ -319,7 +319,7 @@ gen_D2_ma <- function(P) {
 #' alpha_i ~ N(a_mean, a_sd^2); promotion spend (hundreds of USD)
 #'     X_it = x_mean + x_alpha alpha_i + feedback eps_{i,t-1} + eps_x_it,  eps_x ~ N(0, eps_x_sd^2),
 #' eps_x_it the promotion shock (a code symbol only: it is not the outcome error eps_it, and u is not an
-#' error symbol in notation_v3.md),
+#' error symbol in this chapter),
 #' and GMV (thousands of USD) Y_it = rho Y_{i,t-1} + beta X_it + alpha_i + eps_it, eps ~ N(0, sigma_e^2).
 #' X_it is sequentially exogenous (it depends on eps_{i,t-1}, not on eps_it), not strictly exogenous.
 #' Start at the long-run mean (alpha_i + beta (x_mean + x_alpha alpha_i))/(1 - rho) + eps, `burn` months
@@ -365,7 +365,7 @@ fe_plim_D3 <- function(P, feedback = P$feedback) {
 #' below its long-run level, so Y_i1 - m_i is correlated with alpha_i and mean stationarity fails);
 #' then Y_it = rho Y_{i,t-1} + alpha_i + eps_it. y_stat_true is the same merchants with the same draws
 #' had they joined at their long-run level (start_share = 1): y_stat_true - y = rho^(t - 1) (1 - start_share) m_i.
-#' (The start share is not called lambda: lambda_t is the time effect of notation_v3.md 1.8.)
+#' (The start share is not called lambda: lambda_t is the time effect.)
 #' Draw order: m (N), w (N), then eps month by month.
 gen_D4 <- function(P) {
   m <- stats::rnorm(P$N, P$m_mean, P$m_sd); alpha <- (1 - P$rho) * m

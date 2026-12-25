@@ -415,7 +415,7 @@ Every numerical example can be recomputed with a few lines of code, and changing
 The DGP of F1 is described in Section 1: log value added equals productivity plus $0.25\ln K + 0.55\ln L + 0.05\ln K_{\mathrm{IT}} + 0.15\ln K_{\mathrm{org}}$ plus noise; IT capital is chosen a year ahead on the basis of the productivity known in the previous year, and organizational capital closes 15% of its gap with IT each year.
 
 ```r
-d <- readRDS("heron_panel.rds"); tr <- readRDS("truth36.rds")  # F1, seed 3601: 1,500 firms x 10 years
+d <- readRDS("heron_panel.rds"); tr <- readRDS("truth.rds")  # F1, seed 3601: 1,500 firms x 10 years
 lev <- levels_ols(d)                                          # y on k, l, kit and year dummies
 b <- sapply(c(d1 = 1, d3 = 3, d5 = 5, d7 = 7), function(l) long_diff_ols(d, l)$b_it)
 round(c(share = tr$share_it, levels = lev$b_it, ratio = lev$b_it / tr$share_it, b), 3)

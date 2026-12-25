@@ -8,8 +8,11 @@
 #             recipe 03_s1_modern.R uses for S1's pre-RMSPE)
 #   ASC       augsynth ridge, scm = TRUE (Ben-Michael, Feller, Rothstein
 #             2021): SC weights plus a ridge correction that may go
-#             negative, which is how ASC extrapolates outside the hull
-#   SDID      synthdid (unit intercept absorbs the level gap), placebo se
+#             negative, which is how ASC extrapolates outside the hull;
+#             conformal p-value over all permutations (asc_conformal_p() in
+#             sc_fns.R)
+#   SDID      synthdid (unit intercept absorbs the level gap), exact placebo se
+#             (placebo_se_exact() in sc_fns.R: each donor once as treated)
 #   DiD       synthdid::did_estimate (= the 2x2 DiD), for reference
 #   penalized penalized_sc() (Abadie and L'Hour 2021, objective
 #   SC        ||X1 - X0 w||^2 + pen * sum_j w_j ||X1 - X0_j||^2 on the
@@ -27,7 +30,7 @@
 #             computed as a sensitivity check and stored, not used.
 #             Uniqueness: penalized_sc has no starting point (the QP solver
 #             is deterministic), so the weights are recomputed under 20
-#             random orderings of the donors (est_seeds22) and the largest
+#             random orderings of the donors (est_seeds) and the largest
 #             absolute weight difference is stored.
 # Writes res_hull.rds. Run from this directory:  Rscript 04_hull.R
 # =====================================================================
@@ -39,7 +42,7 @@ suppressWarnings(suppressMessages({
 source("sc_fns.R")
 source("est_seeds.R")
 
-S2 <- readRDS("aster_S2.rds"); tr <- readRDS("truth22.rds")
+S2 <- readRDS("aster_S2.rds"); tr <- readRDS("truth.rds")
 Y  <- S2$Y
 n_pre <- S2$meta$n_pre                       # 24
 Tt <- ncol(Y); post <- (n_pre + 1):Tt
@@ -60,12 +63,11 @@ sc <- list(est = gs$est, pre_rmspe = gs$pre_rmspe, w = w_sc, n_nonzero = sum(w_s
 # ---- ASC (augsynth ridge) -------------------------------------------
 pan <- subset(S2$panel, select = -unit)      # augsynth breaks on an integer column named unit
 asc_fit <- suppressMessages(augsynth(log_gmv ~ treat_it, metro, month, pan, progfunc = "ridge", scm = TRUE))
-set.seed(est_seeds22[["s2_asc_summary"]])
-asc_sum <- suppressMessages(summary(asc_fit))
+asc_sum <- suppressMessages(summary(asc_fit, inf_type = "none"))
 asc_w <- setNames(drop(asc_fit$weights), rownames(asc_fit$weights))[donors]
 att_path <- asc_sum$att
 asc_gap <- att_path$Estimate[match(1:Tt, att_path$Time)]
-asc <- list(est = asc_sum$average_att$Estimate, p_conformal = asc_sum$average_att$p_val, w = asc_w,
+asc <- list(est = asc_sum$average_att$Estimate, p_conformal = asc_conformal_p(asc_fit), w = asc_w,
             n_neg = sum(asc_w < 0), min_w = min(asc_w), max_w = max(asc_w), sum_w = sum(asc_w),
             ridge_lambda = asc_fit$lambda, pre_rmspe = sqrt(mean(asc_gap[1:n_pre]^2)), gap = asc_gap,
             synth = y1 - asc_gap)
@@ -73,8 +75,7 @@ asc <- list(est = asc_sum$average_att$Estimate, p_conformal = asc_sum$average_at
 # ---- SDID and DiD (synthdid) ----------------------------------------
 Ysd <- rbind(Y[-1, ], Y[1, , drop = FALSE]); N0 <- nrow(Ysd) - 1
 sdid_fit <- synthdid_estimate(Ysd, N0, n_pre)
-set.seed(est_seeds22[["s2_sdid_placebo"]])
-se_sdid <- sqrt(as.numeric(vcov(sdid_fit, method = "placebo", replications = 500)))
+se_sdid <- placebo_se_exact(sdid_fit)$se
 w_sdid <- attr(sdid_fit, "weights")
 # SDID's implied path: treated minus (omega-weighted donors + intercept), the intercept being
 # the lambda-weighted pre-period level difference (synthdid_curves logic, written out)
@@ -83,7 +84,7 @@ synth_sdid_raw <- drop(t(Y[-1, ]) %*% om)
 shift <- sum(la * y1[1:n_pre]) - sum(la * synth_sdid_raw[1:n_pre])
 sdid <- list(est = as.numeric(sdid_fit), se = se_sdid, ci = as.numeric(sdid_fit) + c(-1, 1) * z * se_sdid,
              omega = setNames(om, donors), lambda = la, n_omega_nonzero = sum(om > 1e-6),
-             n_lambda_nonzero = sum(la > 1e-6), level_shift = shift, synth = synth_sdid_raw + shift)
+             n_lambda_nonzero = sum(la > 1e-6), n_placebo = N0, level_shift = shift, synth = synth_sdid_raw + shift)
 did <- list(est = as.numeric(synthdid::did_estimate(Ysd, N0, n_pre)))
 
 # ---- penalized SC: penalty by leave-one-out CV (Abadie and L'Hour 2021, Section 4.1) ----
@@ -113,7 +114,7 @@ fit_pen <- function(p) {
 }
 pen <- fit_pen(pen_loo)
 # uniqueness across donor orderings
-set.seed(est_seeds22[["s2_pen_orderings"]])
+set.seed(est_seeds[["s2_pen_orderings"]])
 n_orderings <- 20L
 diffs <- vapply(seq_len(n_orderings), function(k) {
   o <- sample.int(ncol(Y0))

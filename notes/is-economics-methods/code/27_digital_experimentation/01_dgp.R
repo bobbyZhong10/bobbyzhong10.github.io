@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 01_dgp.R -- Lumen A/B platform DGP for Module 14 (Digital experiments).
+# 01_dgp.R -- Lumen A/B platform DGP for chapter 27 (digital experiments).
 #
 # Setting: Lumen is a delivery marketplace running online controlled
 # experiments (A/B tests). The flagship metric is 14-day revenue per

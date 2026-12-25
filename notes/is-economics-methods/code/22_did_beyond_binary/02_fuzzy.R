@@ -6,16 +6,19 @@
 # control-group take-up rises).
 #
 # Estimators: the hand-coded functions in fuzzy_did_fns.R (authoritative;
-# de Chaisemartin & D'Haultfoeuille 2018, checked in Task 10).
+# de Chaisemartin & D'Haultfoeuille 2018).
 #
-# Bootstrap: B = 999 resamples of CITIES (the cluster). Each resample draws
+# Bootstrap: B = 100,000 resamples of CITIES (the cluster). Each resample draws
 # the 80 treatment-group cities and the 80 control-group cities separately,
 # with replacement (the group is a feature of the design, so strata keep the
 # four (g, t) cells non-empty), takes all couriers of the drawn cities, and
 # recomputes the three estimators. Intervals are percentile intervals, the 2.5%
-# and 97.5% quantiles of the 999 draws (quantile type 7); se is the standard
-# deviation of the draws. The same seed is used for A and A', so both
-# variants see the same 999 city resamples.
+# and 97.5% quantiles of the draws (quantile type 7); se is the standard
+# deviation of the draws. A and A' use the same city resamples. The resamples
+# are drawn first, in one stream from SEED, and the estimators are then computed
+# on N_CORES cores, so the results do not depend on the number of cores. With
+# 100,000 draws the standard deviation of a bound across seeds is 0.002 to 0.005,
+# so the bounds are quoted with two decimals.
 #
 # Output res_fuzzy.rds:
 #   $did, $tc, $cic   list(est, lo, hi, se)   block A (tessera_A)
@@ -23,25 +26,22 @@
 #   $parts            first-stage and building blocks: DID_Y, DID_D, E(D_gt),
 #                     delta_0, delta_1 (Wald-TC), for A and A'
 #   $cells            cell means (n, take-up rate, mean y) by (g, t), A and A'
-#   $boot             999 x 3 matrices of bootstrap draws (A, A')
 #   $meta             B, seed, stratification, runtime, warnings
 # ------------------------------------------------------------------
-suppressPackageStartupMessages(library(data.table))
+suppressPackageStartupMessages({ library(data.table); library(parallel) })
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 source(file.path(code_dir, "fuzzy_did_fns.R"))
 
-B_BOOT <- 999L
-SEED   <- 20201L
+B_BOOT  <- 100000L
+SEED    <- 20201L
+N_CORES <- 6L
 
 A  <- readRDS(file.path(code_dir, "tessera_A.rds"))
 AR <- readRDS(file.path(code_dir, "tessera_A_rising.rds"))
-tr <- readRDS(file.path(code_dir, "truth20.rds"))
+tr <- readRDS(file.path(code_dir, "truth.rds"))
 stopifnot(identical(A$city, AR$city), identical(A$unit, AR$unit))   # same couriers, so the same resamples apply
-
-warn_log <- character()
-with_log <- function(expr) withCallingHandlers(expr, warning = function(w) {
-  warn_log <<- c(warn_log, conditionMessage(w)); invokeRestart("muffleWarning") })
 
 est3 <- function(X) c(did = wald_did(X, "y", "d", "g", "t")$estimate,
                       tc  = wald_tc (X, "y", "d", "g", "t")$estimate,
@@ -57,26 +57,35 @@ point <- function(X) {
 pA <- point(A); pAR <- point(AR)
 
 ## ---- city-cluster bootstrap -----------------------------------------------------------
-## row indices of each city, and the cities of each group
+## row indices of each city, and the cities of each group (positions in rows_by_city)
 rows_by_city <- split(seq_len(nrow(A)), A$city)
-cities_by_g  <- lapply(split(unique(A[, .(city, g)]), by = "g", keep.by = FALSE), function(z) as.character(z$city))
+cities_by_g  <- lapply(split(unique(A[, .(city, g)]), by = "g", keep.by = FALSE), function(z) match(z$city, names(rows_by_city)))
 cities_by_g  <- cities_by_g[c("0", "1")]
 
-boot_both <- function(B, seed) {
+boot_both <- function(B, seed, cores) {
   set.seed(seed)
-  outA <- outAR <- matrix(NA_real_, B, 3, dimnames = list(NULL, c("did", "tc", "cic")))
-  for (b in seq_len(B)) {
-    drawn <- unlist(lapply(cities_by_g, function(cc) sample(cc, length(cc), replace = TRUE)), use.names = FALSE)
-    rows  <- unlist(rows_by_city[drawn], use.names = FALSE)
-    outA[b, ]  <- with_log(est3(A[rows]))
-    outAR[b, ] <- with_log(est3(AR[rows]))
+  drawn <- matrix(NA_integer_, sum(lengths(cities_by_g)), B)            # one column per resample
+  for (b in seq_len(B))
+    drawn[, b] <- unlist(lapply(cities_by_g, function(cc) sample(cc, length(cc), replace = TRUE)), use.names = FALSE)
+  part <- function(bs) {                                                # the estimators on the resamples bs
+    outA <- outAR <- matrix(NA_real_, length(bs), 3, dimnames = list(NULL, c("did", "tc", "cic")))
+    warn <- character()
+    withCallingHandlers(for (i in seq_along(bs)) {
+      rows <- unlist(rows_by_city[drawn[, bs[i]]], use.names = FALSE)
+      outA[i, ]  <- est3(A[rows])
+      outAR[i, ] <- est3(AR[rows])
+    }, warning = function(w) { warn <<- c(warn, conditionMessage(w)); invokeRestart("muffleWarning") })
+    list(A = outA, AR = outAR, warn = warn)
   }
-  list(A = outA, AR = outAR)
+  r <- mclapply(splitIndices(B, 20L * cores), part, mc.cores = cores)
+  stopifnot(all(vapply(r, is.list, TRUE)))                              # no worker failed
+  list(A = do.call(rbind, lapply(r, `[[`, "A")), AR = do.call(rbind, lapply(r, `[[`, "AR")),
+       warn = unlist(lapply(r, `[[`, "warn")))
 }
 t0 <- Sys.time()
-bt <- boot_both(B_BOOT, SEED)
+bt <- boot_both(B_BOOT, SEED, N_CORES)
 runtime_boot <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-stopifnot(all(is.finite(bt$A)), all(is.finite(bt$AR)))     # no degenerate resample
+stopifnot(nrow(bt$A) == B_BOOT, all(is.finite(bt$A)), all(is.finite(bt$AR)))     # no degenerate resample
 
 summ <- function(est, draws) {
   q <- quantile(draws, c(0.025, 0.975), names = FALSE)
@@ -98,11 +107,10 @@ res_fuzzy <- list(
   rising = resAR,
   parts = list(A = pA$parts, rising = pAR$parts),
   cells = rbind(cells(A, "A"), cells(AR, "A_rising")),
-  boot = bt,
   meta = list(B = B_BOOT, seed = SEED, ci = "percentile 95%, city bootstrap stratified by group",
               n_cities = c(treated = length(cities_by_g[["1"]]), control = length(cities_by_g[["0"]])),
               n_couriers = uniqueN(A$unit), runtime_boot_sec = runtime_boot,
-              warnings = warn_log)
+              warnings = as.character(bt$warn))
 )
 saveRDS(res_fuzzy, file.path(code_dir, "res_fuzzy.rds"))
 
@@ -120,5 +128,5 @@ for (k in c("did", "tc", "cic"))
 cat("\nCell means:\n"); print(res_fuzzy$cells, digits = 4, row.names = FALSE)
 cat("\nBuilding blocks (A):\n"); str(pA$parts)
 cat("\nBuilding blocks (A'):\n"); str(pAR$parts)
-cat(sprintf("\nWarnings logged: %d\n", length(warn_log)))
+cat(sprintf("\nWarnings logged: %d\n", length(bt$warn)))
 cat("Saved res_fuzzy.rds\n")

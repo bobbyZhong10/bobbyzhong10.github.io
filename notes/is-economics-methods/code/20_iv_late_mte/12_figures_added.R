@@ -6,7 +6,8 @@
 # Written to ../../assets/fig/; shown in Section 6.8.
 # Run from this directory:  Rscript 12_figures_added.R
 # ============================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 g <- readRDS(file.path(here, "res_diag.rds")); iv <- readRDS(file.path(here, "res_iv.rds"))
 fig <- file.path(here, "..", "..", "assets", "fig")

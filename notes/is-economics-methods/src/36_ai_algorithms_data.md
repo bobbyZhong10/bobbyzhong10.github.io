@@ -21,7 +21,7 @@ What this means is that "used artificial intelligence" is far from a sufficient 
 ## 1 A number that does not add up
 
 ::: {.case}
-Imagine a researcher studying the effect of product-review sentiment on sales. The true sentiment $x^\ast$ is a latent variable that cannot be observed directly, so the researcher uses a large language model to score the sentiment of each product's reviews, obtains a measure $\hat{x}$, then regresses sales $y$ on $\hat{x}$ and reads off the coefficient. We use simulated data to tell this story, and the advantage is that the data-generating process is fully known, so every estimator's performance can be reconciled against the truth, a teaching condition that real data can never give you. The setup is as follows: 4000 products, and the true model is $y = 1 + 2\,x^\ast + \varepsilon$, so the true effect of sentiment on sales is $\beta = 2.0$. The LLM's score is noisy, $\hat{x} = x^\ast + u$, where $u$ is the LLM's measurement error, whose variance makes the reliability of this measure exactly 0.5, meaning that half of the variance of $\hat{x}$ is true signal and half is noise.
+Imagine a researcher studying the effect of product-review sentiment on sales. The true sentiment $x^\ast$ is a latent variable that cannot be observed directly, so the researcher uses a large language model to score the sentiment of each product's reviews, obtains a measure $\hat{x}$, then regresses sales $y$ on $\hat{x}$ and reads off the coefficient. We use simulated data to tell this story, and the advantage is that the data-generating process is fully known, so every estimator's performance can be reconciled against the truth, a teaching condition that real data can never give you. The setup is as follows: 4,000 products, and the true model is $y = 1 + 2\,x^\ast + \varepsilon$, so the true effect of sentiment on sales is $\beta = 2.0$. The LLM's score is noisy, $\hat{x} = x^\ast + u$, where $u$ is the LLM's measurement error, whose variance makes the reliability of this measure exactly 0.5, meaning that half of the variance of $\hat{x}$ is true signal and half is noise.
 
 Because this is a simulation, we know the answer is $\beta = 2.0$.
 :::
@@ -263,7 +263,7 @@ If you can estimate the reliability $\lambda$, the attenuation can be inverted d
 
 $$\hat\beta_{\text{corrected}} = \frac{\hat\beta_{\text{OLS}}}{\hat\lambda}$$
 
-In this case the gold sample gives $\hat\lambda = 0.482$ (truth 0.500), and the corrected coefficient is about 2.068 (computed from the unrounded value), almost exactly the truth of 2.0. The standard error requires a bootstrap that also captures the uncertainty of the generating step; it comes to 0.108, honestly wider than the naive 0.023. But it is also wider than the gold-only 0.080: $\hat\lambda$ is estimated from only 400 labels, its error passes through the division into the coefficient, and the ratio estimator does not use the pairing of $y$ with $x^\ast$ in the gold sample. So in this design the reliability correction is not more precise than the gold sample alone; its usefulness lies in settings where the gold sample verifies $x^\ast$ but contains no $y$. This correction is equivalent to first calibrating the machine measure back to the truth with the gold sample and then running the regression, a procedure known as regression calibration; the two routes give the same number.
+In this case the gold sample gives $\hat\lambda = 0.482$ (truth 0.500), and the corrected coefficient is about 2.068 (computed from the unrounded value), within one standard error of the truth of 2.0. The standard error requires a bootstrap that also captures the uncertainty of the generating step; it comes to 0.108, honestly wider than the naive 0.023. But it is also wider than the gold-only 0.080: $\hat\lambda$ is estimated from only 400 labels, its error passes through the division into the coefficient, and the ratio estimator does not use the pairing of $y$ with $x^\ast$ in the gold sample. So in this design the reliability correction is not more precise than the gold sample alone; its usefulness lies in settings where the gold sample verifies $x^\ast$ but contains no $y$. This correction is equivalent to first calibrating the machine measure back to the truth with the gold sample and then running the regression, a procedure known as regression calibration; the two routes give the same number.
 
 ### 4.4 SIMEX and modern prediction-powered methods
 
@@ -379,7 +379,7 @@ Now we run three of these threads (machine-generated variables, algorithmic coll
 
 ### 6.1 Generated regressor: from 0.998 to 2.07
 
-The design parameters are as follows: 4000 products, the true model $y = 1 + 2\,x^\ast + \varepsilon$, the LLM measure $\hat{x} = x^\ast + u$, with measurement error that makes the reliability 0.5; 400 of the products are human-verified, which yields the gold standard $x^\ast$.
+The design parameters are as follows: 4,000 products, the true model $y = 1 + 2\,x^\ast + \varepsilon$, the LLM measure $\hat{x} = x^\ast + u$, with measurement error that makes the reliability 0.5; 400 of the products are human-verified, which yields the gold standard $x^\ast$.
 
 ```r
 set.seed(22)
@@ -409,9 +409,9 @@ reliab_hat <- coef(lm(x_star[lab] ~ x_hat[lab]))[2]          # 0.482
 b_eiv <- coef(m_naive)["x_hat"] / reliab_hat                 # 2.068
 ```
 
-The gold sample gives $\hat\lambda = 0.482$ (truth 0.500), and the corrected coefficient is 2.068, almost exactly on the truth. The standard error comes from a bootstrap with 200,000 draws, each of which resamples the products together with their label status and recomputes both the naive slope and $\hat\lambda$; the bootstrap folds in the uncertainty of the generating step and gives 0.108.
+The gold sample gives $\hat\lambda = 0.482$ (truth 0.500), and the corrected coefficient is 2.068, within one standard error of the truth. The standard error comes from a bootstrap with 200,000 draws, each of which resamples the products together with their label status and recomputes both the naive slope and $\hat\lambda$; the bootstrap folds in the uncertainty of the generating step and gives 0.108.
 
-![The three estimates of the sentiment effect $\beta$ against the truth (dashed line, 2.0). Naive OLS takes the LLM measure as the truth, so the coefficient attenuates to about half, with an extremely narrow standard error; the gold-sample-only estimate is unbiased, with a wider interval than the naive one; the reliability correction is almost exactly on the truth and has the widest interval, because it also accounts for the estimation error in $\hat\lambda$.](assets/fig/fig_36_genreg.svg)
+![The three estimates of the sentiment effect $\beta$ against the truth (dashed line, 2.0). Naive OLS takes the LLM measure as the truth, so the coefficient attenuates to about half, with an extremely narrow standard error; the gold-sample-only estimate is unbiased, with a wider interval than the naive one; the reliability correction lies within one standard error of the truth and has the widest interval, because it also accounts for the estimation error in $\hat\lambda$.](assets/fig/fig_36_genreg.svg)
 
 The figure above plots the three estimates together with their confidence intervals. The naive estimate's point is far to the left of the truth with a suspiciously narrow interval, the gold-sample estimate is on target with a wider interval, and the corrected estimate is on target with the widest interval. Together the three show this chapter's two pitfalls and its one remedy at a glance: attenuation, overconfidence, and calibration with gold annotations.
 
@@ -442,7 +442,7 @@ The limits of this exercise must be stated honestly. This simulation is a simpli
 Finally, we run the synchronous-updating comparison of Section 2.1: each period, given the rival's actual price, the Q-values of all 11 of a firm's own prices are updated together; demand, the grid, the definition of the state, the learning rate, the decay of the exploration rate, the discount factor, the learning period, and the seeds are all unchanged, and the random draws for exploration are also the same, so these are six paired comparisons, not twelve independent sessions. The price-based collusion indices of the six synchronous sessions are 0.259, 0.140, 0.259, 0.140, 0.140, and 0.167; in every pair the synchronous index is lower than the asynchronous one, and the six are also more concentrated than the asynchronous spread from 0.41 to 0.79. In the last 5% of periods, sessions 1 to 5 stay 99% of the time at the same pair of symmetric prices (1.590 or 1.536, one or two grid points above the higher one-shot equilibrium price on the grid, 1.482), and session 6 alternates between two pairs of prices. The average price of each of the six sessions is still above the competitive level; these are only six pairs of sessions under one parameterization, which do not show that synchronous updating eliminates collusion and cannot be extended to other demand, grids, discount factors, or learning periods. The code below reads these numbers from the stored results:
 
 ```r
-s <- readRDS("res34_sync.rds")
+s <- readRDS("res_sync.rds")
 round(s$sync$delta, 3)                     # 0.259 0.140 0.259 0.140 0.140 0.167
 round(c(sync = mean(s$sync$delta), async = mean(s$async_rerun$delta)), 3)   # 0.184 0.642
 ```

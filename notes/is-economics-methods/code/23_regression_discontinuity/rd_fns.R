@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # rd_fns.R -- hand-coded RD helpers and the Aster block generators for chapter 23
 #
-# Helpers (Task 6 brief interfaces):
+# Helpers:
 #   ll_jump(y, x, c, h, kernel, deriv)        local-linear jump (deriv = 0) or slope change
 #                                             (deriv = 1) at c: weighted least squares on each
 #                                             side, kernel weights K((x - c) / h)
@@ -14,10 +14,10 @@
 #                                             RD puts on each cutoff's effect: sample analog of
 #                                             Cattaneo, Keele, Titiunik and Vazquez-Bare (2016,
 #                                             Journal of Politics) Lemma 1
-# Generators (ruling R4): gen_R1c, gen_R1h, gen_R2, gen_R3, gen_R4, gen_R4g, each
+# Generators: gen_R1c, gen_R1h, gen_R2, gen_R3, gen_R4, gen_R4g, each
 #   gen_<block>(n, seed, ...) -> list(<equal-length column vectors>, meta = list(...))
-#   (ruling R2 layout). 01_dgp.R calls them with the seeds stored in each block's meta;
-#   Task 7's Monte Carlo redraws R2 with gen_R2(n, seed = NULL) inside one set.seed().
+#   01_dgp.R calls them with the seeds stored in each block's meta;
+#   The Monte Carlo of 03_discrete_honest.R redraws R2 with gen_R2(n, seed = NULL) inside one set.seed().
 #   Columns ending in _true are simulation truth, not observable data.
 #
 # Base R only. Code and comments in English; money in USD.
@@ -144,9 +144,9 @@ pooled_cutoff_weights <- function(cutoff_of_unit, x, h) {
 }
 
 ## =================================================================================
-## Block generators (ruling R4). Each gen_<block>(n, seed) draws one sample of the
+## Block generators. Each gen_<block>(n, seed) draws one sample of the
 ## block's world; seed = NULL draws from the caller's current random stream (used by
-## Task 7's Monte Carlo), any number calls set.seed(seed) first. The outcome y is the
+## the Monte Carlo of 03_discrete_honest.R), any number calls set.seed(seed) first. The outcome y is the
 ## log of monthly GMV in USD throughout (exp(5.6), the R1 level at the cutoff, is about
 ## USD 270 a month). Block-level design notes are in 01_dgp.R; the numbers are here.
 ## =================================================================================
@@ -163,7 +163,7 @@ pooled_cutoff_weights <- function(cutoff_of_unit, x, h) {
     .rd_stop(what, ": n must be a whole number >= 100")
 }
 
-# Y(0) mean of the inherited R1 world (01_dgp_rdd.R, unchanged): smooth, steep, wiggly
+# Y(0) mean of the R1 world (the same formula as in 01_dgp.R): smooth, steep, wiggly
 .r1_mu0 <- function(score) {
   s <- (score - 80) / 10
   5.60 + 0.95 * s + 0.20 * s^2 + 0.50 * sin(4 * s)
@@ -254,7 +254,7 @@ gen_R1h <- function(n = 12000, seed = NULL) {
 #' Sellers below 3.0 are suspended, so the sample has the 21 support points 3.0, ..., 5.0.
 #'   y = 5.3 + 0.04 q + tau(x) + eps,  eps ~ N(0, 0.30^2)
 #'   tau(x) = 1{x >= 4.25} [0.15 + 0.25 (L((x - 4.50) / 0.06) - L(-0.25 / 0.06))],  L = plogis
-#' 0.15 is the filter effect at the threshold (the RD jump, truth21$R2$jump). The filtered
+#' 0.15 is the filter effect at the threshold (the RD jump, truth$R2$jump). The filtered
 #' list is sorted by underlying average, so from about 4.4 up sellers reach the first page,
 #' a further gain of up to 0.25 that levels off once on it. Quality q moves GMV only a
 #' little (0.04 per sd) beyond the displayed stars. E[y(0) | x] = 5.3 + 0.04 E[q | x] is
@@ -392,7 +392,7 @@ gen_R4 <- function(n = 24000, seed = NULL) {
 #' (local demand falls with distance from the center; buyers on the east side value
 #' same-day delivery more, so the effect rises with x1; seller directions are uniform, so
 #' seller density does not differ by side). The six boundary points at 0, 60, ..., 300
-#' degrees have effects 0.30, 0.25, 0.15, 0.10, 0.15, 0.25 (truth21$R4g$tau_b).
+#' degrees have effects 0.30, 0.25, 0.15, 0.10, 0.15, 0.25 (truth$R4g$tau_b).
 #' meta stores every design constant the draw uses (the number registry reads them there).
 gen_R4g <- function(n = 40000, seed = NULL) {
   .rd_check_n(n, "gen_R4g")

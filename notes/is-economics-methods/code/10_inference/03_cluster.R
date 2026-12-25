@@ -1,8 +1,12 @@
 # ============================================================================
-# 03_cluster.R  --  the "significant" result that isn't: naive i.i.d. SEs on
-# a city-clustered rollout vastly overstate precision. Cluster-robust SEs fix
-# it; with FEW clusters even they over-reject (size study below). The wild
-# cluster bootstrap is applied to one G = 10 sample.
+# 03_cluster.R  --  a city-level policy measured on user sessions.
+# G = 40 sample: the naive i.i.d. SE overstates precision (t = 13.76); with the
+# city-cluster SE the effect is still significant (t = 3.50).
+# Size study (true effect zero): naive i.i.d. inference rejects about two thirds
+# of the time; cluster SEs bring the rate near 5%, but with G = 10 and normal
+# critical values they still over-reject.
+# G = 10 sample (true effect 0.25): for the same cluster t, the normal p-value is
+# below 5%, the t(9) and wild cluster bootstrap p-values are above 5%.
 # ============================================================================
 
 suppressMessages({ library(sandwich); library(lmtest) })

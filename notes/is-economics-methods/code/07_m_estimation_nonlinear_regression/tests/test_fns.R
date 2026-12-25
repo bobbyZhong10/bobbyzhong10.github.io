@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of m_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The first block is the chapter card's assertions, verbatim; the rest checks the
-# helpers that 02 to 05 use against packages (stats::nls, glm, sandwich) and
-# against numerical derivatives (numDeriv).
+# The first block checks gauss_newton() on noise-free data and two_step_vcov() with
+# F2 = 0; the rest checks the helpers that 02 to 05 use against packages (stats::nls,
+# glm, sandwich) and against numerical derivatives (numDeriv).
 # ------------------------------------------------------------------
 source("m_fns.R")
 
-## ---- chapter card (verbatim) ---------------------------------------------------
+## ---- gauss_newton on noise-free data; two_step_vcov with F2 = 0 --------------------
 x <- seq(0, 1, length.out = 200); y <- exp(0.5 + 1.2 * x)                       # noise-free: GN converges exactly
 gn <- gauss_newton(y, cbind(1, x), function(X, b) exp(drop(X %*% b)), function(X, b) exp(drop(X %*% b)) * X, c(0, 0))
 stopifnot(gn$converged, max(abs(gn$theta - c(0.5, 1.2))) < 1e-8)

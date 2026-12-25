@@ -7,7 +7,7 @@
 #     model    sigma^2 (sum grad m' grad m)^-1, valid only under homoskedasticity (vcov(nls));
 #     robust   the heteroskedasticity-robust NLS sandwich, eq. 12.52 = m_vcov(S, A) with
 #              A = mean grad m' grad m (eq. 12.44); equal to sandwich::sandwich(nls) and to
-#              sandwich::vcovCL(type = "HC0", cadjust = FALSE) (Task 2e: vcovHC() errors on nls);
+#              sandwich::vcovCL(type = "HC0", cadjust = FALSE) (vcovHC() does not accept an nls fit);
 #     full     the same with the full Hessian (eq. 12.42, eq. 12.48); same limit as robust here.
 # M2m (working mean exp(b0 + b1 x), true mean exp(a0 + a1 x + a2 x^2)):
 #   NLS converges to the pseudo-true value theta_* (White 1981). Inference on theta_* needs the
@@ -26,7 +26,7 @@ source("m_fns.R")
 source("../../tools/R/chapter_kit.R")   # covers()
 suppressPackageStartupMessages({ library(sandwich); library(numDeriv) })
 
-tr <- readRDS("truth05.rds")
+tr <- readRDS("truth.rds")
 M2 <- readRDS("larkspur_M2.rds")
 M2m <- readRDS("larkspur_M2m.rds")
 rel <- function(a, b) max(abs(a - b)) / max(abs(b))

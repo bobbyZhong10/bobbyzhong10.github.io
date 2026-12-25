@@ -3,14 +3,14 @@
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 
-## ---- the brief's assertions (unchanged) ----
+## ---- the four conclusions of section 4.5 ----
 w4 <- readRDS("res_w4.rds")
 stopifnot(w4$pb$period_naive > w4$pb$period_sophisticated, w4$pb$period_sophisticated >= w4$pb$period_exponential, w4$pb$loss_naive > 0)
 stopifnot(w4$attn$theta > 0, w4$attn$theta < 1, w4$attn$response_hidden_fee < w4$attn$response_posted_price)
 stopifnot(abs(sum(w4$ri$prob) - 1) < 1e-12, w4$ri$prob_best_cheap_info > w4$ri$prob_best_costly_info)
-stopifnot(w4$ref$response_price_rise > w4$ref$response_price_cut)                            # 损失厌恶：涨价的反应大于同幅降价
+stopifnot(w4$ref$response_price_rise > w4$ref$response_price_cut)                            # loss aversion: a price rise moves demand more than a cut of the same size
 
-## ---- added tests (Task 17 implementer) ----
+## ---- consistency of the stored results ----
 # the stored results are what the functions give on the stored parameters
 source("behavioral_fns.R")
 P <- w4$params

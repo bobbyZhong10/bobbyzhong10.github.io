@@ -1,22 +1,21 @@
 # ------------------------------------------------------------------
 # 09_figures.R -- chapter 13 figures (SVG), same style as 07_m_estimation_nonlinear_regression/06_figures.R
-# and 12_linear_panel_fe_re/09_figures.R (replaces the legacy 04_figures.R).
-#   fig_13_estimators.svg     blocks D1 (rho = 0.70) and D1p (rho = 0.90), the inherited samples: pooled
+# and 12_linear_panel_fe_re/09_figures.R.
+#   fig_13_estimators.svg     blocks D1 (rho = 0.70) and D1p (rho = 0.90), one sample each: pooled
 #                             OLS, FE, the two FE bias corrections, Anderson-Hsiao, Arellano-Bond one- and
 #                             two-step, Blundell-Bond with 95% intervals, the probability limits of pooled
-#                             OLS and FE, and the truth (redrawn at 9 in wide; the legacy figure showed
-#                             four bars for D1 only)
-#   fig_13_nickell.svg        block D1T (the inherited Monte Carlo) and D5: FE against the months per merchant
+#                             OLS and FE, and the truth (9 in wide)
+#   fig_13_nickell.svg        block D1T (the Monte Carlo of 03) and D5: FE against the months per merchant
 #                             T_obs, with the exact Nickell limit, its first factor, the order-1/T term (the
-#                             "nickell_approx" row of the inherited table; in the figure it is labelled as the
-#                             order-1/T bias that Hahn-Kuersteiner remove: readers never see "legacy"),
-#                             Arellano-Bond, and the two bias corrections (the inherited right panel,
-#                             rho -> 1, is now the D1p panel of fig_13_estimators)
+#                             "nickell_approx" row of the table of 03; in the figure it is labelled as the
+#                             order-1/T bias that Hahn-Kuersteiner remove),
+#                             Arellano-Bond, and the two bias corrections (rho -> 1 is the D1p panel of
+#                             fig_13_estimators)
 #   fig_13_proliferation.svg  block D2: one-step system GMM and its Hansen J p-value against the number of
 #                             instruments r, every lag against collapsed, with OLS in levels, FE and the truth;
 #                             the region r >= N of the J panel is shaded: there J = N exactly and the p-value
 #                             depends on the degrees of freedom alone (the J test has no information)
-# Reads truth11.rds, res_dynamic.rds, res_extra.rds.
+# Reads truth.rds, res_dynamic.rds, res_extra.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -26,7 +25,7 @@ suppressPackageStartupMessages(library(ggplot2))
 source("dyn_fns.R")
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth11.rds"); dy <- readRDS("res_dynamic.rds"); x <- readRDS("res_extra.rds")
+tr <- readRDS("truth.rds"); dy <- readRDS("res_dynamic.rds"); x <- readRDS("res_extra.rds")
 
 col_true <- "grey25"; col_blue <- "#0072B2"; col_orange <- "#D55E00"; col_green <- "#009E73"
 base_theme <- theme_minimal(base_size = 11) +

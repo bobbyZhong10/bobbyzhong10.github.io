@@ -1,12 +1,12 @@
 # tests/test_added.R
 # The conclusions of the two-measures block, checked against res_two_measures.rds written by
-# 04_two_measures.R. Thresholds were fixed before the first registered run (thresholds.md).
+# 04_two_measures.R. Thresholds were fixed before the first registered run.
 # Run from the code directory:  Rscript tests/test_added.R
 source("../../tools/R/chapter_kit.R")
 r <- readRDS("res_two_measures.rds")
 N <- r$n; ratio_min <- 8
 
-# ---- the brief ------------------------------------------------------------------
+# ---- the three estimators against the truth -----------------------------------------
 stopifnot(covers(r$iv, r$truth))                                   # the instrument recovers the slope
 stopifnot(abs(r$ols$est - r$lambda * r$truth) < 3 * r$ols$se)      # OLS converges to lambda * beta
 stopifnot(!covers(r$ols, r$truth))                                 # and misses the truth

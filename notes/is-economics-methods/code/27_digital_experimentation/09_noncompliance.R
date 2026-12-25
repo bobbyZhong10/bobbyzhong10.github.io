@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 09_noncompliance.R -- non-compliance in a Lumen experiment: ITT, first stage, Wald complier effect, and the biased
-# per-protocol and as-treated comparisons (chapter 27 added block).
+# per-protocol and as-treated comparisons (chapter 27, Section 6.6).
 #
 # ESTIMAND: super-population. Users are drawn from the DGP below; each Monte Carlo replication draws a new sample of
 # 20,000 users. Target: the population complier average effect CACE = E[tau_i | complier] (analytic below). Standard

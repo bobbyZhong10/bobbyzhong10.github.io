@@ -18,7 +18,7 @@
 #     total effort, expected best quality, entrants' expected payoff; the threshold kappa_bar below which the
 #     expected best entry improves with every added entrant, and, in the low-uncertainty setting, where the
 #     expected best entry has its local maximum and minimum and from which n it exceeds the local maximum again.
-# Parameters are the executor's choices, illustrative; none is a published estimate.
+# Parameters are illustrative; none is a published estimate.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))

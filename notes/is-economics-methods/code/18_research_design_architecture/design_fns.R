@@ -1,20 +1,20 @@
 # ============================================================================
-# design_fns.R  --  hand-coded helpers of the chapter 18 additions
+# design_fns.R  --  hand-coded helpers of blocks O, L and M of chapter 18
 #   (sourced by 05_obs_design.R, 07_lord_magnitude.R and tests/test_design_fns.R; the
-#   inherited Aurora scripts 01 to 03 do not use it)
+#   scripts 01 to 03 do not use it)
 #
 #   smd(x, d, w = NULL)        standardized difference in means, treated minus control.
 #                              Means are w-weighted within each group (w = NULL: equal
 #                              weights); the denominator is always the UNWEIGHTED pooled SD
 #                              sqrt((var_treated + var_control) / 2), so a weighting scheme is
 #                              judged on a fixed scale. Same definition as chapter 17's
-#                              balance_fns.R (ruling C10: each chapter's code is self-contained).
+#                              balance_fns.R (each chapter's code is self-contained).
 #   implied_effect(itt, share) the per-affected-unit effect implied by an intention-to-treat
 #                              effect: itt / share. share is the share of the assigned units
 #                              that the treatment actually reaches; share <= 0 (or > 1, or not
 #                              one finite number) is an error.
 #
-#   Nothing else lives here (fix round 1): the design stage (05_obs_design.R) sources this file,
+#   Nothing else lives here: the design stage (05_obs_design.R) sources this file,
 #   so it holds no data-generating or outcome code. The data-generating processes and their
 #   parameters are in the scripts that draw the data: block O in 04_obs_dgp.R, blocks L and M
 #   in 07_lord_magnitude.R.

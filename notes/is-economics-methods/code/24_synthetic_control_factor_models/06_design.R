@@ -54,7 +54,7 @@
 
 source("sc_fns.R")
 source("est_seeds.R")
-S4 <- readRDS("aster_S4.rds"); tr <- readRDS("truth22.rds")
+S4 <- readRDS("aster_S4.rds"); tr <- readRDS("truth.rds")
 m4 <- S4$meta
 J <- m4$N; T_pre <- m4$T_pre; m_max <- m4$m_pilot; R <- m4$R; tau <- tr$S4$tau
 stopifnot(tau == m4$tau)
@@ -93,7 +93,7 @@ for (k in seq_len(m_max)) {
   objs <- vapply(cand, function(o) fit_set(c(greedy, o))$obj, numeric(1))
   greedy <- c(greedy, cand[which.min(objs)])
 }
-set.seed(est_seeds22[["s4_search_starts"]])
+set.seed(est_seeds[["s4_search_starts"]])
 n_starts <- 100L
 starts <- c(list(sort(greedy)), lapply(seq_len(n_starts), function(k) sort(sample.int(J, m_max))))
 t0 <- proc.time()[["elapsed"]]
@@ -132,7 +132,7 @@ err_syn <- vapply(seq_len(R), function(r) mean(drop(contrast %*% reps[r, , ])), 
 # (tau enters as sum_j w_j tau = tau, so estimate - tau = the untreated contrast)
 est_syn <- tau + err_syn
 
-set.seed(est_seeds22[["s4_random_draws"]])
+set.seed(est_seeds[["s4_random_draws"]])
 draws <- lapply(seq_len(R), function(r) sort(sample.int(J, m_max)))
 hist_mean <- rowMeans(S4$Y0[, 1:T_pre])
 err_dim <- err_did <- numeric(R)

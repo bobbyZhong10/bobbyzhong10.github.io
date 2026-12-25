@@ -4,13 +4,13 @@
 #
 # Bramble is a (fictional) two-sided marketplace for local food producers: households (buyers)
 # order from home bakers, small farms and independent kitchens (sellers) in 1,500 local markets.
-# Money is in US dollars. One world, six blocks (all new in v3; nothing is inherited):
+# Money is in US dollars. One world, six blocks:
 #   S1   one month of the two-sided equilibrium: a buyer equation (active buyers respond to the
 #        number of sellers) and a seller equation (active sellers respond to the number of buyers),
 #        solved jointly. Buyer-side shifters that enter only the buyer equation: the ad budget shock
 #        and the first-order coupon; seller-side shifter that enters only the seller equation: the
 #        monthly onboarding fee. The buyer equation is just identified, the seller equation is
-#        over-identified by one (ruling 14). The city plan pairs deeper coupons with fee waivers
+#        over-identified by one. The city plan pairs deeper coupons with fee waivers
 #        (corr(coupon, fee) = -0.7); this link is what lets 3SLS improve on 2SLS for the cross-side
 #        coefficient n_sellers (with independent shifters the gain is exactly zero, see pop_avar).
 #   S1m  a new sample from the S1 design, but the true seller equation has a coupon x buyers term (coupon-driven
@@ -25,7 +25,7 @@
 #        bonus) randomized in one quarter; in S4 the referral bonus also brings buyers directly
 #        (it violates the exclusion restriction), in S4v it does not. Errors are heteroskedastic in
 #        the referral bonus.
-# Every number in chapter 11 comes from these data and from truth09.rds.
+# Every number in chapter 11 comes from these data and from truth.rds.
 #
 # Outputs (in this directory):
 #   bramble_S1.rds, bramble_S1m.rds, bramble_S3.rds  data.frame: market buyers n_sellers ad_budget coupon fee log_pop
@@ -33,17 +33,17 @@
 #   bramble_S2.rds    data.frame: market free_ship_min premium_share loyalty basket_usd orders_pb eps_basket_true eps_orders_true
 #   bramble_S4.rds, bramble_S4v.rds  data.frame: market buyers n_sellers ad_budget coupon fee payout_days referral_bonus
 #                                    log_pop eps_buyer_true eps_seller_true h_true
-#   truth09.rds       list(S1, S1m, S2, S3, S4, params): truth, population quantities and parameters
+#   truth.rds         list(S1, S1m, S2, S3, S4, params): truth, population quantities and parameters
 # Columns ending in _true are simulation truth, not observable data. Units: buyers in thousands of
 # active buyers, n_sellers in hundreds of active sellers, ad_budget in USD thousands per month, coupon,
 # fee, free_ship_min, basket_usd and referral_bonus in USD, payout_days in days, log_pop standardized.
 #
-# Notation (notation_v3.md 1.7): M = 2 equations; y_i = (buyers, n_sellers)'; z_i = (1, ad_budget,
+# Notation: M = 2 equations; y_i = (buyers, n_sellers)'; z_i = (1, ad_budget,
 # coupon, fee, log_pop)'; y_i' Gamma + z_i' Delta + eps_i' = 0, Pi = -Delta Gamma^-1, Pi_(m) the
 # identification submatrix; Omega = Var(eps_i), Omega_v = (Gamma^-1)' Omega Gamma^-1 the reduced-form
 # error variance; mu2 the concentration parameter of the weak fee pilot.
 #
-# Seeds (every block its own set.seed, nothing inherited): S1 9101, S1m 9102, S2 9103, S3 9104,
+# Seeds (every block has its own set.seed): S1 9101, S1m 9102, S2 9103, S3 9104,
 # S4 9105, S4v 9106; large-sample checks S1 9111, S1m 9112; the Monte Carlo seeds used by 02, 04 and
 # 05 are stored here too (S1 9121, S1m 9122, S3 9124 and 94000 + j for grid point j, S4 9125 for the
 # valid design and 9126 for the invalid one). The large-sample contagion step 02b_contagion_r0.R has its own
@@ -273,7 +273,7 @@ saveRDS(S1, "bramble_S1.rds"); saveRDS(S1m, "bramble_S1m.rds"); saveRDS(S2, "bra
 saveRDS(S3, "bramble_S3.rds"); saveRDS(S4, "bramble_S4.rds"); saveRDS(S4v, "bramble_S4v.rds")
 tr <- list(S1 = truth_S1, S1m = truth_S1m, S2 = truth_S2, S3 = truth_S3, S4 = truth_S4,
            params = list(seed = seed, N_large = N_large, S1 = P1, S1m = P1m, S2 = P2, S3 = P3, S4 = P4, S4v = P4v))
-saveRDS(tr, "truth09.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("S1: %d markets; mean buyers %.2f thousand, sellers %.2f hundred; corr(coupon, fee) %.3f; corr(eps_B, v_S) %.3f\n",
             nrow(S1), mean(S1$buyers), mean(S1$n_sellers), cor(S1$coupon, S1$fee), corr_eB_v))
@@ -288,4 +288,4 @@ cat(sprintf("S1m plim: 2SLS %.4f, 3SLS %.4f; seller 2SLS %.4f; rho_hat %.3f; J_s
             plim_S1m$tsls_buyer, plim_S1m$three_sls_buyer, plim_S1m$tsls_seller, plim_S1m$rho_hat, plim_S1m$J_seller_per_n))
 cat(sprintf("S3: fee_sd %.4f USD, mu2 %.2f, pi_f %.4f, sigma_v %.4f, OLS plim %.4f\n",
             P3$fee_sd, P3$mu2, pi_f, sigma_v, truth_S3$plim_ols))
-cat("Saved bramble_S1.rds ... bramble_S4v.rds, truth09.rds\n")
+cat("Saved bramble_S1.rds ... bramble_S4v.rds, truth.rds\n")

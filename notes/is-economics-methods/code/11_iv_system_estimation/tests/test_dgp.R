@@ -1,15 +1,15 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Bramble data and truth09.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Bramble data and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("iv_fns.R")
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 S1 <- readRDS("bramble_S1.rds"); S1m <- readRDS("bramble_S1m.rds"); S2 <- readRDS("bramble_S2.rds")
 S3 <- readRDS("bramble_S3.rds"); S4 <- readRDS("bramble_S4.rds"); S4v <- readRDS("bramble_S4v.rds")
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 P <- tr$params
 
-## ---- truth09 fields named on the chapter card -------------------------------------------
+## ---- truth fields: lengths and names --------------------------------------------------
 stopifnot(fin(tr$S1$buyer, 5L), fin(tr$S1$seller, 4L), fin(tr$S2$beta, 6L), fin(tr$S3$beta), fin(tr$S4$beta),
           identical(names(tr$S1$buyer), c("const", "n_sellers", "ad_budget", "coupon", "log_pop")),
           identical(names(tr$S1$seller), c("const", "buyers", "fee", "log_pop")),

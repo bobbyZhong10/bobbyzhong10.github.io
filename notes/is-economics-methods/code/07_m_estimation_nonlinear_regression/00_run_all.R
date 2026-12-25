@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # 00_run_all.R -- rebuild everything for chapter 7 (M-estimation and nonlinear regression),
 # then run the tests.
-#   01_dgp.R          Larkspur data (M1 to M4) and truth05.rds
+#   01_dgp.R          Larkspur data (M1 to M4) and truth.rds
 #   02_logs.R         block M1: log(1 + y) against PPML            -> res_logs.rds
 #   03_nls.R          blocks M2, M2m: NLS, pseudo-true value         -> res_nls.rds
 #   04_twostep.R      block M3: two-step variance, Monte Carlo       -> res_twostep.rds

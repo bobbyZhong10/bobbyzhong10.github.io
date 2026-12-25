@@ -1,19 +1,19 @@
 # ==================================================================================================
-# 23_regression_discontinuity / 10_pred_outcome.R  --  continuity of a predicted outcome at 80 (Task 32)
+# 23_regression_discontinuity / 10_pred_outcome.R  --  continuity of a predicted outcome at 80
 #   Block R1c (aster_R1c.rds): the R1 world with two predetermined covariates, gmv_prev (log monthly GMV
 #   in the year before the badge launched) and tenure (years on Aster).
 #   (1) Prediction from covariates only: OLS of y on an intercept, gmv_prev and tenure, fitted on all
 #       12,000 sellers (both sides, all scores; no score, no treatment indicator). RD (rdrobust defaults)
 #       of the prediction at 80: estimate and robust 95% interval. The same with a 2-fold cross-fit
 #       (folds from seed 213011), to show whether fitting on the same sample matters.
-#   (2) Contrast, violation V3 (sorting on demand; report-only): gen_R1c_viol(seed 213001, sort = TRUE),
+#   (2) Contrast, violation V3 (sorting on demand; reported, not tested): gen_R1c_viol(seed 213001, sort = TRUE),
 #       sellers with true score in [78, 80) and persistent demand a > 0.2 re-reviewed into (80, 81]; and
 #       its twin with sort = FALSE (same sellers). Same procedure, plus the RD on y and rddensity at 80.
 #   (3) Monte Carlo, R = 1000 (seeds 213200 + r, shared with 09: replication r has the same scores as
 #       in 09, with different outcomes): rejection rate of the predicted-outcome check under the valid
 #       design and under V3 (paired: same draw, sorting on / off).
 # Output: res_pred_outcome.rds.  Run from this directory:  Rscript 10_pred_outcome.R  (about 1 min)
-# Seeds: 213001 (V3 sample and its twin; paired, G9), 213011 (cross-fit folds), 213201 to 214200 (MC).
+# Seeds: 213001 (V3 sample and its twin; paired), 213011 (cross-fit folds), 213201 to 214200 (MC).
 # ==================================================================================================
 suppressWarnings(suppressMessages({ library(rdrobust); library(rddensity); library(parallel) }))
 source("added_fns.R")

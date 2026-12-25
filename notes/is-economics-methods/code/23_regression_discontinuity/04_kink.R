@@ -21,7 +21,8 @@ suppressWarnings(suppressMessages({
   library(rdrobust)
 }))
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "rd_fns.R"))
 B <- readRDS(file.path(here, "aster_R3.rds"))

@@ -8,12 +8,12 @@
 #   willig  dCS_i + eta_i dCS_i^2 / (2 w_i), eta_i the form's income elasticity at (2, w_i)   (willig_cv)
 #   cv, ev  exact CV and EV of the fitted demand (Vartia ODE; EV along the reversed path)   (vartia_cv)
 #   cv_rep  the representative consumer's CV: the fitted demand at mean income treated as one consumer
-#   cv_out  the CV of raising p1 from 2 to 12 USD (Ruling P7: far outside the 2 to 4 USD support)
+#   cv_out  the CV of raising p1 from 2 to 12 USD (far outside the 2 to 4 USD support)
 # The headline numbers use the income-term form, the only one whose functional form contains the Stone-Geary
 # conditional mean when beta is independent of income:
 #   w1$dcs, w1$willig, w1$vartia, w1$cv_rep (W1), w1$cv_rep_g (W1g).
 # spread_in_range = (max - min) / mean of the three forms' CV from 2 to 4 USD; spread_outside the same from
-# 2 to 12 USD. willig_check (Ruling P13): the card's Willig formula against the exact CV of W0 and of every
+# 2 to 12 USD. willig_check: the Willig formula against the exact CV of W0 and of every
 # W1 / W1g subscriber (true dCS_i and eta_i), with the opposite sign and with coefficient 1 for contrast.
 # Reads truth01.rds, plover_W1.rds, plover_W1g.rds; writes res_welfare.rds.
 # ------------------------------------------------------------------
@@ -56,7 +56,7 @@ analyse_variant <- function(d, P) {
 res_W1 <- analyse_variant(W1, P1)
 res_W1g <- analyse_variant(W1g, P1)
 
-## ---- Ruling P13: the Willig formula against exact CVs --------------------------------------------
+## ---- the Willig formula against exact CVs --------------------------------------------------------
 W0 <- tr$W0
 removed <- function(approx, exact, base) 1 - abs(approx - exact) / abs(base - exact)   # share of the base error removed
 willig_W0 <- list(cv = W0$cv, ev = W0$ev, dcs = W0$dcs, eta = W0$eta,
@@ -104,6 +104,6 @@ cat(sprintf("Headline (income-term form): dCS %.4f, Willig %.4f, Vartia %.4f vs 
 cat(sprintf("  |Willig - CV| / |dCS - CV| = %.4f; CV^rep W1 %.4f (true mean %.4f), W1g %.4f (true mean %.4f)\n",
             abs(res$willig - tr$W1$cv_mean) / abs(res$dcs - tr$W1$cv_mean), res$cv_rep, tr$W1$cv_mean,
             res$cv_rep_g, tr$W1g$cv_mean))
-cat(sprintf("Willig check (P13): W0 removes %.4f of the CS error; W1 truth removes %.4f; W1g %.4f\n",
+cat(sprintf("Willig check: W0 removes %.4f of the CS error; W1 truth removes %.4f; W1g %.4f\n",
             willig_W0$share_removed, willig_check$W1$share_removed, willig_check$W1g$share_removed))
 cat("Saved res_welfare.rds\n")

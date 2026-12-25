@@ -1,14 +1,15 @@
 # tests/test_added.R
 # The conclusions of the chapter 20 added blocks, checked against the result files written by
-# 08_cov_iv.R, 09_ineq_test.R, 10_diagnostics.R and 11_shiftshare.R. The thresholds p_min and b_min,
-# and every tolerance below, were fixed before the first registered run
-# (sdd_causal/task-23-evidence/thresholds.md). Run from the code directory:  Rscript tests/test_added.R
+# 08_cov_iv.R, 09_ineq_test.R, 10_diagnostics.R and 11_shiftshare.R. Run from the code
+# directory:  Rscript tests/test_added.R
+# p_min: the power the inequality test must reach at the violation delta = -3 (200 replications).
+# b_min: the least bias of the IV under non-random exposure, in Monte Carlo standard errors.
 source("../../tools/R/chapter_kit.R")
-c <- readRDS("res_cov_iv.rds"); t <- readRDS("truth18_added.rds")
+c <- readRDS("res_cov_iv.rds"); t <- readRDS("truth_added.rds")
 i <- readRDS("res_ineq.rds");   g <- readRDS("res_diag.rds");  s <- readRDS("res_shiftshare.rds")
 p_min <- 0.8; b_min <- 5
 
-## ==== the brief ===========================================================================
+## ==== the main conclusion of each block ====================================================
 # saturated 2SLS equals the sat2sls_weights average of the cell Wald ratios (sample identity)
 stopifnot(abs(c$sat$est - sum(c$weights$sat_w * c$cells$wald)) < 1e-8)
 # with the covariate entering linearly, the population value is not any convex average of the cell LATEs
@@ -17,10 +18,10 @@ stopifnot(!(c$unsat_pop >= min(c$cells$late_true) && c$unsat_pop <= max(c$cells$
 stopifnot(covers(c$kappa, t$late), covers(c$sat, t$late_sat_weighted))
 # inequality test: size under the valid DGP, power under the violation DGP
 stopifnot(i$mc$valid_rate <= 0.05 + 2 * i$mc$valid_mcse, i$mc$viol_rate >= p_min)
-# randomised encouragement: the instrument is balanced on the pre-treatment covariates (old Meridian data)
+# randomised encouragement: the instrument is balanced on the pre-treatment covariate, firm size (data of 01_dgp.R)
 stopifnot(g$balance$p_joint > 0.05)
-# shift-share (bounds of the controller ruling of 2026-12-14, replacing "within 3 mcse of the truth", which asks a
-# consistent IV estimator to be unbiased): as-good-as-random shocks and the recentred instrument land within 5 % of
+# shift-share (bounds relative to beta and to the non-random-exposure bias, not in mcse of the truth: a consistent
+# IV estimator is biased in finite samples): as-good-as-random shocks and the recentred instrument land within 5 % of
 # beta and within a tenth of the non-random-exposure bias; non-random exposure is biased by at least b_min mcse
 near_truth <- function(x, nr) abs(x$mean - x$truth) <= 0.05 * abs(x$truth) && abs(x$mean - x$truth) <= 0.1 * abs(nr$bias)
 stopifnot(near_truth(s$exo, s$nonrandom), near_truth(s$recentered, s$nonrandom),
@@ -56,11 +57,11 @@ stopifnot(s$params$R == 500, length(s$params$M) == 2)
 stopifnot(near_truth(s$recentered_small, s$nonrandom))                           # M = 100 re-draws
 stopifnot(s$r2000$R == 2000L, near_truth(s$r2000$exo, s$r2000$nonrandom), near_truth(s$r2000$recentered, s$r2000$nonrandom),
           abs(s$r2000$nonrandom$bias) > b_min * s$r2000$nonrandom$mcse)
-stopifnot(s$more_shocks$R == 500L, s$more_shocks$params$K == 4L * s$params$K)     # more shocks: report only
+stopifnot(s$more_shocks$R == 500L, s$more_shocks$params$K == 4L * s$params$K)     # more shocks: size of the run only, no bound on its bias
 stopifnot(max(s$shock_equiv_maxdiff, s$r2000$shock_equiv_maxdiff, s$more_shocks$shock_equiv_maxdiff) < 1e-8)  # BHJ Prop. 1
 stopifnot(!is.null(s$exo$cover_shock), !is.null(s$recentered$cover_shock))
 
-## ==== block 08 Monte Carlo (controller ruling): the mechanism holds across samples ====================
+## ==== block 08 Monte Carlo: the mechanism holds across samples ====================
 stopifnot(c$mc$R == 500L, !(c$mc$unsat$mean >= min(c$cells$late_true) && c$mc$unsat$mean <= max(c$cells$late_true)))
 stopifnot(s$exo$truth == s$nonrandom$truth, s$nonrandom$truth == s$recentered$truth)
 cat("test_added: OK\n")

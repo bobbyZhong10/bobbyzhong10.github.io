@@ -1,12 +1,12 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers10(dir = "."): every quotable number of chapter 12 as a flat named
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 12 as a flat named
 # list of finite numeric scalars (10_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth10.rds, res_static.rds (legacy 02) and res_extra.rds (08) in `dir`.
+# Reads truth.rds, res_static.rds (02) and res_extra.rds (08) in `dir`.
 #
 # Name scheme: <prefix>_<object>_<field>. Prefixes: dgp (01_dgp.R: parameters, seeds, truth,
-# probability limits, large-sample checks), static (the legacy res_static.rds, block P1),
+# probability limits, large-sample checks), static (res_static.rds, block P1),
 # p1 to p7 and p5b (blocks P1 to P7: 03 to 07), mundlak (the identities collected by 08). Conventions:
 #   *_est, *_se, *_lb, *_ub   estimate, cluster-robust (by merchant, CR0) standard error, 95% interval
 #                             est -/+ qnorm(0.975) se; *_se_classic is the non-robust textbook formula
@@ -19,21 +19,21 @@
 #   sd_*, mean_*, size_*      Monte Carlo sampling SD, mean, rejection rate
 #   0p05                      a decimal point written p (nominal level 0.05)
 #   usd                       an amount in US dollars (Y is GMV in thousands of USD, X promotion spend in
-#                             hundreds of USD; P1 keeps the legacy standardised units)
+#                             hundreds of USD; P1 is in standardised units)
 # ------------------------------------------------------------------
-collect_numbers10 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 08 first")
     readRDS(p)
   }
-  tr <- rd("truth10.rds"); st <- rd("res_static.rds"); x <- rd("res_extra.rds")
+  tr <- rd("truth.rds"); st <- rd("res_static.rds"); x <- rd("res_extra.rds")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers10: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L || !is.finite(value)) stop("collect_numbers10: ", name, " is not a finite scalar")
+    if (length(value) != 1L || !is.finite(value)) stop("collect_numbers: ", name, " is not a finite scalar")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -95,10 +95,10 @@ collect_numbers10 <- function(dir = ".") {
 
   put_list("dgp_P7", P$P7)
 
-  ## ---- static: the legacy res_static.rds (block P1) ---------------------------------------------
+  ## ---- static: res_static.rds (block P1) --------------------------------------------------------
   for (k in names(st)) put(paste0("static_", k), st[[k]])
 
-  ## ---- p1: block P1 beyond the legacy script ------------------------------------------------------
+  ## ---- p1: block P1 beyond 02_static_fe_re.R ------------------------------------------------------
   X1 <- x$P1
   for (k in c("pool", "re", "fe", "fd")) put_row(paste0("p1_", k), X1[[k]])
   put_row("p1_be", X1$be)

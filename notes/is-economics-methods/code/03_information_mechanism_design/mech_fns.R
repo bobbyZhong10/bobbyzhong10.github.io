@@ -2,7 +2,7 @@
 # mech_fns.R -- functions for chapter 3 (information economics, contracts, mechanism design, auctions,
 # matching). Sourced by every script and test of this directory.
 #
-# Models, in the text's notation (notation_v3.md 5.4):
+# Models, in the chapter's notation:
 #   Auctions (assumptions I.1, I.2). n bidders with values v_i iid with distribution F and density f > 0 on
 #     [lower, upper]. Virtual value Psi(v) = v - (1 - F(v)) / f(v); optimal reserve r* solves Psi(r*) = 0.
 #     First-price symmetric equilibrium with reserve r (r = 0: no reserve):
@@ -22,7 +22,7 @@
 #     are unacceptable). deferred_acceptance returns, for each proposer, the receiver it is matched to (NA
 #     if unmatched): the proposer-optimal stable matching (Gale and Shapley 1962).
 #
-# Card functions: fpa_bid, gpv_quantile, optimal_menu, len_bstar, deferred_acceptance, is_stable.
+# Main functions: fpa_bid, gpv_quantile, optimal_menu, len_bstar, deferred_acceptance, is_stable.
 # Money is in US dollars (USD per click in the auction blocks).
 # ------------------------------------------------------------------
 suppressPackageStartupMessages(library(data.table))
@@ -76,7 +76,7 @@ optimal_reserve <- function(dist) {
 ## Auctions
 ## =================================================================
 
-#' First-price symmetric equilibrium bid b(v) = v - int_r^v F^(n-1) / F(v)^(n-1) (card function).
+#' First-price symmetric equilibrium bid b(v) = v - int_r^v F^(n-1) / F(v)^(n-1).
 #' v: values; n >= 2 bidders; Fcdf: the value CDF; reserve: r (0 = no reserve). NA for v < r (no bid);
 #' b(r) = r; where F(v) = 0 the bid is v.
 fpa_bid <- function(v, n, Fcdf, reserve = 0) {
@@ -139,7 +139,7 @@ auction_outcomes <- function(V, reserve, bid_fp, bid_fp_res) {
              rev_sp_res = ifelse(sold, pmax(v2, reserve), 0), rev_fp_res = fp_res)
 }
 
-#' GPV inversion in quantile form (card function): v_hat(tau) = b(tau) + tau b'(tau) / (n - 1), where b(tau)
+#' GPV inversion in quantile form: v_hat(tau) = b(tau) + tau b'(tau) / (n - 1), where b(tau)
 #' is the empirical tau-quantile of the bids (type 7) and b'(tau) a finite difference over
 #' [tau - h, tau + h] cut to [0, 1]: central when h <= tau <= 1 - h, off-centre (shorter on the boundary
 #' side) within h of 0 or 1. Returns data.table(tau, b, v_hat).
@@ -172,7 +172,7 @@ pava <- function(y, w) {
   out
 }
 
-#' Optimal nonlinear menu for types on the grid theta with density values dens (card function). F is the
+#' Optimal nonlinear menu for types on the grid theta with density values dens. F is the
 #' cumulative trapezoid of dens, normalised to F(theta_hi) = 1; w are the trapezoid masses of the grid
 #' points (they sum to 1). iron = TRUE irons Psi (pava); iron = FALSE uses Psi itself (the menu is then not
 #' incentive compatible where Psi falls). Returns data.table(theta, f, F, w, psi, psi_bar, q, q_eff, U, t,
@@ -248,7 +248,7 @@ screening_two_type <- function(theta_L, theta_H, mu, cost2) {
 ## Moral hazard: the LEN contract
 ## =================================================================
 
-#' Optimal slope of the linear contract (card function): beta* = 1 / (1 + r sigma2 c2), r = CARA coefficient
+#' Optimal slope of the linear contract: beta* = 1 / (1 + r sigma2 c2), r = CARA coefficient
 #' (A in the text), sigma2 = output noise variance, c2 = c''.
 len_bstar <- function(r, sigma2, c2) 1 / (1 + r * sigma2 * c2)
 
@@ -288,7 +288,7 @@ invert_match <- function(match, n_other) {
   out
 }
 
-#' Deferred acceptance with pref_prop proposing (card function). Lists are vectors of partner indices, most
+#' Deferred acceptance with pref_prop proposing. Lists are vectors of partner indices, most
 #' preferred first; unlisted partners are unacceptable. Proposers propose one at a time (McVitie-Wilson
 #' order; the outcome does not depend on the order). Returns an integer vector: the receiver of each
 #' proposer, NA if unmatched.
@@ -319,7 +319,7 @@ deferred_acceptance <- function(pref_prop, pref_recv) {
 #' Is the matching (match[i] = receiver of proposer i, NA if single) stable for the lists? Checks that it is
 #' one to one, individually rational (matched partners find each other acceptable) and has no blocking pair
 #' (a proposer and a receiver who are acceptable to each other and each prefer the other to its partner,
-#' being single counting as worse than any acceptable partner) (card function).
+#' being single counting as worse than any acceptable partner).
 is_stable <- function(match, pref_prop, pref_recv) {
   np <- length(pref_prop); nr <- length(pref_recv)
   match <- as.integer(match)

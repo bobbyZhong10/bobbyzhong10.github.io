@@ -1,11 +1,12 @@
 # ------------------------------------------------------------------
-# numbers_def_added.R -- collect_numbers34_added(dir = "."): every quotable number of the chapter-36 insertions
-# (Task 54) as a flat named list of finite numeric scalars. 07_summary_added.R writes it to numbers_added.json
+# numbers_def_added.R -- collect_numbers_added(dir = "."): the registered numbers of chapter 36 as a flat
+# named list of finite numeric scalars. 07_summary_added.R writes it to numbers_added.json
 # with chapter_kit.R's write_numbers_json(..., file = "numbers_added.json"); tests/test_numbers_added_fresh.R
-# checks the file against it. The chapter has no numbers.json; its old files are not touched.
+# checks the file against it. The chapter has no numbers.json.
 #
-# Reads, in `dir`: res34_hand.rds (05_hand_examples.R), res34_sync.rds (06_algo_sync.R) and the results of the
-# old scripts, res26_genreg.rds (01_generated_regressor.R) and res26_collusion.rds (02_algo_collusion.R; read only).
+# Reads, in `dir`: res_hand.rds (05_hand_examples.R), res_sync.rds (06_algo_sync.R), res_genreg.rds
+# (01_generated_regressor.R), res_collusion.rds (02_algo_collusion.R) and res_complements.rds
+# (04_adoption_complements.R).
 #
 # Name scheme
 #   h34_ro_*      section 2.3 card, real option of adoption; money in USD million. Parameters I, V0, r (interest
@@ -28,38 +29,46 @@
 #                 Summaries: q34_sync_delta_<mean|min|max|q025|q975|sd>, q34_sync_delta_mean_mcse,
 #                 q34_sync_delta_mean_pct, q34_sync_pbar_<mean|min|max>, q34_async_delta_mean_mcse,
 #                 q34_diff_delta_<mean|min|max>, q34_diff_delta_mean_mcse, q34_n_sync_below_async,
-#                 q34_sync_n_supra (Delta > 0.1, the old script's criterion), q34_sync_n_below_nash (Delta < 0),
-#                 q34_bound (the assertion's bound, half the old mean Delta). MCSE = sd / sqrt(6).
+#                 q34_sync_n_supra (Delta > 0.1), q34_sync_n_below_nash (Delta < 0),
+#                 q34_bound (half the asynchronous mean Delta, the bound that tests/test_sync.R checks).
+#                 MCSE = sd / sqrt(6).
 #                 Collusion index on profits (average profit of the two firms, last 5% of steps): q34_pi_nash,
 #                 q34_pi_mon (profit per firm at the two benchmark prices), q34_async_profit_delta_k (session k),
 #                 q34_async_profit_delta_<mean|min|max>.
 #                 One-shot benchmark on the 11-price grid: q34_grid_n_ne (number of symmetric pairs at which the
 #                 price is a static best response to itself), q34_grid_ne_price_hi and q34_grid_ne_delta_hi (the
 #                 higher of them and its Delta).
-#   legacy_*      old numbers of 02_algo_collusion.R read from res26_collusion.rds (printed in the frozen chapter at
-#                 L364, L365, L368, L375, L381, L403): pnash, pmon, pbar_1..6, delta_1..6, delta_mean, delta_min,
-#                 delta_max, delta_mean_pct (100 x mean), n_sessions, n_supra (Delta > 0.1), m, tmax;
-#                 legacy_genreg_*: the reliability-corrected estimate of 01_generated_regressor.R (section 6.1), read
-#                 from res26_genreg.rds: se_eiv (bootstrap standard error), boot_draws (number of bootstrap draws),
-#                 se_ratio (se_eiv over the naive standard error)
+#   legacy_*      results of scripts 01, 02 and 04, read from their result files.
+#                 legacy_<name>: the asynchronous sessions of 02_algo_collusion.R (section 6.2), from
+#                 res_collusion.rds: mu (differentiation parameter of the logit demand), pnash, pmon, pbar_1..6,
+#                 delta_1..6, delta_mean, delta_min, delta_max, delta_mean_pct (100 x mean), n_sessions, n_supra
+#                 (Delta > 0.1), m, tmax.
+#                 legacy_genreg_*: the estimates of 01_generated_regressor.R (section 6.1), from res_genreg.rds:
+#                 b_naive, se_naive (OLS on the LLM measure), b_gold, se_gold (OLS on the gold sample), reliab_hat
+#                 (estimated reliability), b_eiv (reliability-corrected coefficient), se_eiv (its bootstrap standard
+#                 error), boot_draws (number of bootstrap draws), se_ratio (se_eiv over se_naive).
+#                 legacy_compl_*: the 2 x 2 factorial of 04_adoption_complements.R (section 6.3), from
+#                 res_complements.rds: ai_without, ai_with (effect of AI access without and with workflow training),
+#                 interaction (their difference), interaction_se (its OLS standard error, computed here from the
+#                 stored fit)
 #   cited_*       numbers read in a paper (source, year, page in the key)
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
-collect_numbers34_added <- function(dir = ".") {
+collect_numbers_added <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run the script that writes it first")
     readRDS(p)
   }
-  h <- rd("res34_hand.rds"); s <- rd("res34_sync.rds"); old <- rd("res26_collusion.rds")
-  gr <- rd("res26_genreg.rds")
+  h <- rd("res_hand.rds"); s <- rd("res_sync.rds"); old <- rd("res_collusion.rds")
+  gr <- rd("res_genreg.rds"); cm <- rd("res_complements.rds")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers34_added: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers_added: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers34_added: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers34_added: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers_added: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers_added: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -121,7 +130,8 @@ collect_numbers34_added <- function(dir = ".") {
   put("q34_grid_n_ne", length(s$grid_ne)); put("q34_grid_ne_price_hi", s$grid_ne_price_hi)
   put("q34_grid_ne_delta_hi", s$grid_ne_delta_hi)
 
-  ## ---- legacy: the old asynchronous block, read from res26_collusion.rds ----
+  ## ---- legacy_: the asynchronous sessions of section 6.2, read from res_collusion.rds ----
+  put("legacy_mu", old$params$mu)
   put("legacy_pnash", old$pNash); put("legacy_pmon", old$pMon)
   for (k in seq_along(old$pbars)) {
     put(paste0("legacy_pbar_", k), old$pbars[k])
@@ -132,10 +142,21 @@ collect_numbers34_added <- function(dir = ".") {
   put("legacy_delta_mean_pct", 100 * old$Delta_mean)
   put("legacy_n_sessions", length(old$pbars)); put("legacy_n_supra", sum(old$Delta_vec > 0.1))
   put("legacy_m", old$m); put("legacy_tmax", old$Tmax)
+
+  ## ---- legacy_genreg_: the three estimates of section 6.1, read from res_genreg.rds ----
+  for (k in c("b_naive", "se_naive", "b_gold", "se_gold", "reliab_hat", "b_eiv"))
+    put(paste0("legacy_genreg_", k), gr[[k]])
   put("legacy_genreg_se_eiv", gr$se_eiv); put("legacy_genreg_boot_draws", gr$B)
   put("legacy_genreg_se_ratio", gr$se_eiv / gr$se_naive)
 
-  ## ---- cited: numbers read in Bick, Blandin and Deming (2026), checked against the PDF (K8: source and page) ----
+  ## ---- legacy_compl_: AI access and workflow training (section 6.3), read from res_complements.rds ----
+  put("legacy_compl_ai_without", cm$effects[["AI_without_training.ai_access"]])
+  put("legacy_compl_ai_with", cm$effects[["AI_with_training.ai_access"]])
+  put("legacy_compl_interaction", cm$effects[["complementarity.ai_access:workflow_training"]])
+  ia <- "ai_access:workflow_training"
+  put("legacy_compl_interaction_se", sqrt(vcov(cm$fit)[ia, ia]))
+
+  ## ---- cited: numbers read in Bick, Blandin and Deming (2026), source and page in the key ----
   put("cited_bickblandindeming_2026_p8443_work_use_pct", 32.1)          # employed, 18 to 64, pooled Aug and Nov 2024
   put("cited_bickblandindeming_2026_p8447_exposure_adoption_corr", 0.65) # across occupations, exposure and work use
 

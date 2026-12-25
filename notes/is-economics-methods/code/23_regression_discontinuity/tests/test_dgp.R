@@ -2,15 +2,15 @@
 # Checks on the simulated Aster blocks written by 01_dgp.R.
 # Run from the code directory AFTER 01_dgp.R:  Rscript tests/test_dgp.R   (a few seconds)
 #
-# Part 1 is the Task 6 brief's test, verbatim. Part 2 adds the non-vacuous guards of
-# ruling R2 (every vector a check reads exists and is non-empty; every block has the
-# R2 layout) and the design properties each block promises in its 01_dgp.R header.
+# Part 0 checks that every vector the later parts read exists and is non-empty. Part 1 checks
+# the features the chapter relies on. Part 2 checks the layout of every block (is_block() in
+# helpers.R) and the design properties each block promises in the header of 01_dgp.R.
 source("rd_fns.R"); source("tests/helpers.R")      # helpers.R: is_block()
 
-R1 <- readRDS("aster_R1.rds"); R1c <- readRDS("aster_R1c.rds"); tr <- readRDS("truth21.rds")
+R1 <- readRDS("aster_R1.rds"); R1c <- readRDS("aster_R1c.rds"); tr <- readRDS("truth.rds")
 R4g <- readRDS("aster_R4g.rds")
 
-## ---- Part 0: guards (ruling R2) ---------------------------------------------------------
+## ---- Part 0: guards ---------------------------------------------------------
 R2 <- readRDS("aster_R2.rds"); R3 <- readRDS("aster_R3.rds"); R4 <- readRDS("aster_R4.rds"); H <- readRDS("aster_R1h.rds")
 nonempty <- function(v) !is.null(v) && length(v) > 0
 stopifnot(nonempty(R2$x), nonempty(R4$cutoff), nonempty(H$x), is.function(R3$meta$b_fun),
@@ -19,21 +19,21 @@ stopifnot(nonempty(R2$x), nonempty(R4$cutoff), nonempty(H$x), is.function(R3$met
 stopifnot(any(H$x == 79), any(H$x == 80))          # the heaping comparison below is not against an empty cell
 stopifnot(length(unique(R2$x)) >= 10)              # R2 is discrete but not degenerate
 
-## ---- Part 1: the brief ------------------------------------------------------------------
+## ---- Part 1: main features ------------------------------------------------------------------
 stopifnot(length(unique(R2$x)) <= 60, min(table(R2$x)) >= 10)                 # finite support, mass at every point
 bf <- R3$meta$b_fun; cc <- R3$meta$cutoff                                     # policy continuous at cutoff, slope changes
 stopifnot(abs(bf(cc + 1e-9) - bf(cc - 1e-9)) < 1e-6, abs((bf(cc + 1) - bf(cc)) - (bf(cc) - bf(cc - 1))) > 1e-6)
-stopifnot(length(unique(R4$cutoff)) >= 3, diff(range(readRDS("truth21.rds")$R4$tau_c)) > 0.1)
+stopifnot(length(unique(R4$cutoff)) >= 3, diff(range(readRDS("truth.rds")$R4$tau_c)) > 0.1)
 stopifnot(mean(H$x == 80) > 3 * mean(H$x == 79))                                 # heaping is there
 
-## ---- Part 2: layout (ruling R2) ------------------------------------------------------------
+## ---- Part 2: layout ------------------------------------------------------------
 blocks <- list(R1c = R1c, R1h = H, R2 = R2, R3 = R3, R4 = R4, R4g = R4g)
 for (nm in names(blocks)) {
   B <- blocks[[nm]]
   stopifnot(is_block(B), all(c("x", "y") %in% names(B)) || nm == "R4g", nonempty(B$y), all(is.finite(B$y)),
             B$meta$N == length(B$y), is.numeric(B$meta$seed))
   # the stored block is what its generator gives for the stored n and seed: doubles (and
-  # meta) at tolerance 1e-9, since libm may drift across machines (as for ruling R1);
+  # meta) at tolerance 1e-9, since libm may drift across machines;
   # integer and character columns exactly
   G <- get(paste0("gen_", nm))(n = B$meta$N, seed = B$meta$seed)
   stopifnot(identical(names(G), names(B)), isTRUE(all.equal(G$meta, B$meta, tolerance = 1e-9)))
@@ -42,24 +42,24 @@ for (nm in names(blocks)) {
     else stopifnot(identical(G[[v]], B[[v]]))
   }
 }
-# the seven new and inherited seeds are distinct
+# the seven seeds are distinct
 seeds <- c(101, vapply(blocks, function(B) B$meta$seed, 1))
 stopifnot(!anyDuplicated(seeds))
 
-## ---- Part 2: truth21 fields -----------------------------------------------------------------
+## ---- Part 2: truth.rds, fields ---------------------------------------------------------------
 fin <- function(v, n = 1) is.numeric(v) && length(v) >= n && all(is.finite(v))
 stopifnot(fin(tr$R1$jump), fin(tr$R1h$jump), fin(tr$R2$jump), fin(tr$R3$kink_effect),
           fin(tr$R4$tau_c, 3), fin(tr$R4$tau_extrap), fin(tr$R4g$tau_b, 3))
 stopifnot(abs(tr$R1$jump - 0.20) < 1e-12, abs(tr$R1h$jump - 0.20) < 1e-12)
 
-## ---- Part 2: R1, the inherited block (legacy layout and printed numbers) ---------------------
+## ---- Part 2: R1 (layout and printed numbers) ---------------------
 stopifnot(identical(names(R1), c("dat", "meta")), is.data.frame(R1$dat), nrow(R1$dat) == 12000,
           identical(names(R1$dat), c("score", "s", "mu0", "D_sharp", "y_sharp", "D_fuzzy", "y_fuzzy")),
           R1$meta$c_cut == 80, abs(R1$meta$tau_true - 0.20) < 1e-12,
           abs(R1$meta$naive_diff - 1.891) < 5e-4, R1$meta$n_below == 8436, R1$meta$n_above == 3564)
 # the fuzzy half of the R1 stream (drawn after the sharp half): badge shares at the printed
-# precision of 01_dgp_rdd.R (0.098, 0.849) and column checksums (integer exact, doubles at
-# relative tolerance), so a shifted stream fails here before Task 7's res_core.rds exists
+# precision of 01_dgp.R (0.098, 0.849) and column checksums (integer exact, doubles at
+# relative tolerance), so a shifted stream fails here before res_core.rds is computed
 stopifnot(abs(R1$meta$frac_badge_below - 0.098) < 5e-4, abs(R1$meta$frac_badge_above - 0.849) < 5e-4,
           sum(R1$dat$D_fuzzy) == 3848L, sum(R1$dat$D_sharp) == 3564L,
           isTRUE(all.equal(sum(R1$dat$y_fuzzy), 64967.19029935, tolerance = 1e-9)),

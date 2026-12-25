@@ -5,9 +5,9 @@
 #   full        every available lag, lag(y, 2:99): 134 instruments for 70 merchants (r > N)
 #   collapsed   the same lags, collapse = TRUE (Roodman 2009): 30 instruments
 #   path        lag depth 2:L for L in params$D2$lags, uncollapsed and collapsed (fig_13_proliferation)
-# Where proliferation pulls GMM (controller Ruling 41, which corrects Ruling 15; Roodman 2009): with the
+# Where proliferation pulls GMM (Roodman 2009): with the
 # standard one-step weight H = D D', GLS on the differenced equation is exactly within-groups, so DIFFERENCE
-# GMM with many instruments is pulled towards FE (0.5494 = FE on this sample, review check D), while SYSTEM GMM
+# GMM with many instruments is pulled towards FE (0.5494 = FE on this sample), while SYSTEM GMM
 # is pulled towards OLS in levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with
 # fsm = "GI", which is not used, the limit on this sample would put a weight of 0.12 on within-groups). D2 is
 # system GMM, so its non-instrumented counterpart ols_transformed is OLS on the level equation: pooled OLS
@@ -16,21 +16,21 @@
 # is singular: plm then uses a generalised inverse (warning suppressed); for the same reason the Hansen J of
 # the full set is mechanically N whatever the data (chapter 9's many-moment problem): J = N exactly when
 # r >= N (see below), so the p-value P(chi2_df > N) depends on the instrument count alone.
-# Fix round 1: D2's Hansen p > 0.99 is therefore no evidence that the moments are valid. The evidence that
+# D2's Hansen p > 0.99 is therefore no evidence that the moments are valid. The evidence that
 # proliferation destroys the power of the J test is the misspecified MA(1) twin of D2 (gen_D2_ma, seed
 # D2_mis, 200 samples): with Y_{i,t-2} an invalid instrument the full set never rejects (J = N), the middle
 # set (lags 2:4, r = 68 < N) rejects only sometimes, the collapsed set (r = 30) rejects almost always.
 # Monte Carlo: R_mc = 500 samples of the same design (seed D2_mc) for the averages the text quotes, with the
 # Hansen J of the full, the middle (lags 2:mid_lag) and the collapsed set; then the 200-sample MA(1) twin.
-# Phase 4 fix (audit ch11-1): two J statistics per set in both Monte Carlos. J (keys J_*, rej_*) is the J of the
+# There are two J statistics per set in both Monte Carlos. J (keys J_*, rej_*) is the J of the
 # one-step fit, the moments and the weight both from the one-step residuals (chapter Theorem 6; exactly N when
 # r >= N). J2 (keys J2_*, rej2_*) is the Hansen J of chapter Theorem 4 (iv) (Roodman 2009a, Stata Journal,
 # section 2.5): sargan() of the two-step fit, the same weight evaluated at the two-step estimate, which
 # minimises that quadratic form, so J2 <= J in every sample and J2 <= N when r >= N. One-step system GMM does
 # not use the efficient weight, so its J is not chi2(r - k) and over-rejects (collapsed set: share of p < 0.05
 # under the correct model 0.266 with J, 0.056 with J2); the chapter reads size and power from J2. The two-step
-# fits draw no random numbers, so every one-step number is unchanged.
-# Reads nimbus_D2.rds, truth11.rds; writes res_d2.rds.
+# fits draw no random numbers, so they do not affect the one-step results.
+# Reads nimbus_D2.rds, truth.rds; writes res_d2.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -38,7 +38,7 @@ local({
 })
 source("dyn_fns.R")
 suppressPackageStartupMessages(library(plm))
-tr <- readRDS("truth11.rds"); P <- tr$params$D2
+tr <- readRDS("truth.rds"); P <- tr$params$D2
 d <- readRDS("nimbus_D2.rds")
 
 sys_fit <- function(pd, L, coll, model = "onestep") {

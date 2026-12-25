@@ -1,6 +1,6 @@
 # =====================================================================
 # 25_sensitivity_partial_identification / 07_lee_rosenbaum.R
-# Part 1, attrition block L (new data, nova_attrition.rds): Lee bounds and Manski bounds when a
+# Part 1, attrition block L (its own data, nova_attrition.rds): Lee bounds and Manski bounds when a
 # randomized rollout loses outcomes selectively. Notation of chapter 18, 3.8: R_i(d) = 1 if merchant
 # i's outcome would be recorded under treatment status d; R_i = R_i(D_i); q_d = P(R_i = 1 | D_i = d).
 # DGP (ATT_PAR, draw_att() below), 8,000 Nova merchants, exactly 4,000 given the AI assistant at
@@ -22,14 +22,14 @@
 # Estimates: complete-case difference (OLS on the recorded, classical se, t interval); lee_bounds()
 #   and manski_bounds() (sens_fns.R); bootstrap standard errors of the two Lee bounds (1,000 resamples
 #   within each arm, arm sizes fixed as in the design), the Imbens-Manski interval for the effect and
-#   the wider interval [lo - 1.96 se_lo, hi + 1.96 se_hi] for the identified set. G22: the bootstrap
-#   runs with seed 233101 (registered results) and again with 233102, 233103, 233104 on the same data
-#   (ranges registered).
+#   the wider interval [lo - 1.96 se_lo, hi + 1.96 se_hi] for the identified set. Seed
+#   dependence: the bootstrap runs with seed 233101 (the results the chapter prints) and again with
+#   233102, 233103, 233104 on the same data (numbers.json holds the ranges over the four seeds).
 # Monte Carlo: R = 1,000 new samples from set.seed(233211): coverage of 0.20 by the complete-case
 #   interval, the Lee bounds and the Manski bounds; how often Lee is narrower; mean bounds (the
 #   population identified sets up to Monte Carlo error).
 #
-# Part 2, Rosenbaum bounds on Nova's inherited data (nova_sensitivity.rds, seed 1515, not redrawn):
+# Part 2, Rosenbaum bounds on the Nova data of 01_dgp.R (nova_sensitivity.rds, seed 1515):
 #   adopters matched 1:1 to non-adopters on baseline performance x (pair_match(): greedy nearest
 #   neighbour without replacement, adopters in decreasing x, caliper 0.1 sd of x; unmatched adopters
 #   dropped). Sign test on the within-pair differences in log sales. Rosenbaum's model: within a
@@ -55,9 +55,9 @@
 #                          (t, c, x_t, x_c, diff, u_t, u_c), counts, mean_diff, mean_diff_se,
 #                          p_g1_log10, log10 p at Gamma 1.5, 2, 2.5, gamma_bd_0, gamma_bd_truth,
 #                          p_curve, pair odds-ratio quantiles, bench (logit coefficient, odds ratio)
-#   truth23.rds            adds $att (tau, par, q0, q1, p_trim, ymin, ymax) and $ros (or_u_1sd)
-# Seeds: set.seed(233011) for block L; bootstrap 233101 (and 233102-233104 for G22); Monte Carlo
-#   233211 (new; the chapter's inherited seed is 1515). Part 2 draws no random numbers.
+#   truth.rds              adds $att (tau, par, q0, q1, p_trim, ymin, ymax) and $ros (or_u_1sd)
+# Seeds: set.seed(233011) for block L; bootstrap 233101 (and 233102-233104 for the seed ranges); Monte Carlo
+#   233211 (the Nova data of 01_dgp.R use seed 1515). Part 2 draws no random numbers.
 # Run from this directory:  Rscript 07_lee_rosenbaum.R   (about 30 seconds)
 # =====================================================================
 source("sens_fns.R")
@@ -92,7 +92,7 @@ cc <- cc_fit(A)
 lee <- lee_bounds(A$y, A$treat, A$retained)
 man <- manski_bounds(A$y, A$treat, A$retained, ymin, ymax)
 
-# bootstrap within arms (G22: the registered seed and three more on the same data)
+# bootstrap within arms (the seed of the printed results and three more on the same data)
 boot_lee <- function(seed, B = 1000L) {
   set.seed(seed)
   i1 <- which(A$treat == 1); i0 <- which(A$treat == 0)
@@ -141,7 +141,7 @@ att <- list(n = length(A$x), n_arm = c(t = sum(A$treat == 1), c = sum(A$treat ==
             mc = mc, draws = draws)
 
 ## ---- Part 2: Rosenbaum bounds on Nova's matched pairs -------------------------------------------
-N <- readRDS("nova_sensitivity.rds")$data; tr <- readRDS("truth23.rds"); dg <- tr$nova$dgp
+N <- readRDS("nova_sensitivity.rds")$data; tr <- readRDS("truth.rds"); dg <- tr$nova$dgp
 caliper <- 0.1 * sd(N$x)
 pm <- pair_match(N$x, N$adopt, caliper)
 pairs <- data.frame(t = pm$t, c = pm$c, x_t = N$x[pm$t], x_c = N$x[pm$c], diff = N$log_sales[pm$t] - N$log_sales[pm$c],
@@ -169,13 +169,13 @@ saveRDS(list(att = att, ros = ros), "res_lee_rosenbaum.rds")
 tr$att <- list(tau = ATT_PAR$tau, par = ATT_PAR, q0 = q_exact[1], q1 = q_exact[2], p_trim = (q_exact[2] - q_exact[1]) / q_exact[2],
                ymin = ymin, ymax = ymax)
 tr$ros <- list(or_u_1sd = exp(dg$adopt_u), or_x_1sd = exp(dg$adopt_x))
-saveRDS(tr, "truth23.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("07 block L: recorded %d/%d (treated) and %d/%d (control): q1 %.4f q0 %.4f trim %.4f (exact %.4f)\n", att$n_rec[["t"]], att$n_arm[["t"]],
             att$n_rec[["c"]], att$n_arm[["c"]], att$q1, att$q0, att$p_trim, tr$att$p_trim))
 cat(sprintf("    complete case %.3f [%.3f, %.3f] | Lee [%.3f, %.3f] (bootstrap se %.3f, %.3f; IM %.3f, %.3f, c %.3f) | Manski [%.3f, %.3f] | truth %.2f\n",
             cc$est, cc$lo, cc$hi, lee[["lo"]], lee[["hi"]], bm$se_lo, bm$se_hi, bm$im[["lo"]], bm$im[["hi"]], bm$im_c, man[["lo"]], man[["hi"]], ATT_PAR$tau))
-cat(sprintf("    G22 bootstrap seeds: se_lo %.4f-%.4f, se_hi %.4f-%.4f\n", min(sapply(boots, `[[`, "se_lo")), max(sapply(boots, `[[`, "se_lo")),
+cat(sprintf("    four bootstrap seeds: se_lo %.4f-%.4f, se_hi %.4f-%.4f\n", min(sapply(boots, `[[`, "se_lo")), max(sapply(boots, `[[`, "se_lo")),
             min(sapply(boots, `[[`, "se_hi")), max(sapply(boots, `[[`, "se_hi"))))
 cat(sprintf("    MC (R = %d, %.0f s): cover truth cc %.4f, Lee %.4f, Manski %.4f; Lee narrower %.4f; mean Lee [%.3f, %.3f], Manski [%.3f, %.3f], cc %.3f\n",
             R, secs, mc$cc_cover, mc$lee_cover, mc$manski_cover, mc$lee_narrower, mc$lee_lo_mean, mc$lee_hi_mean, mc$manski_lo_mean, mc$manski_hi_mean, mc$cc_est_mean))

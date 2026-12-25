@@ -1,8 +1,8 @@
 # ------------------------------------------------------------------
 # 02_dgp.R -- the Heron data for chapter 5: blocks F1 and F1c (production panel), F2
 # (computer prices) and F3 (market values). Generators: firm_fns.R (sim_heron_panel, sim_heron_prices,
-# sim_heron_value; equations in their headers). Every parameter is the executor's choice (design section 10),
-# illustrative and internally consistent; none is a published estimate.
+# sim_heron_value; equations in their headers). Every parameter is chosen for illustration and internally
+# consistent; none is a published estimate.
 #
 # Heron: 1,500 mid-sized firms observed for 10 years. Amounts in thousand USD (prices of computers in USD).
 #   F1   production panel. Log value added y depends on productivity omega (the firm sees it, the researcher
@@ -21,7 +21,7 @@
 #              coefficient rises with l from near 0.05 towards 0.20 (plus a small productivity term, zero at l = 1);
 #          (c) F1c is the same draw with organisation capital switched off; there productivity is the only omitted
 #              variable, the proxy m is strictly increasing in it, and the control function's target is 0.05.
-#   F2   computer prices (redesigned in fix rounds 1 and 2): 40 new models a year; each cohort's speed, memory and
+#   F2   computer prices: 40 new models a year; each cohort's speed, memory and
 #        storage are 0.2 log points better than the last. A new model is priced at the frontier, whose price for
 #        given characteristics falls 20% a year; an incumbent's price falls 0.07 log points a year more slowly
 #        (log price = year effect + characteristics + 0.07 x age + noise). Models leave at random (20% a year)
@@ -33,14 +33,12 @@
 #        per USD of IT capital, from F1's korg) is not on the balance sheet, so a regression of market value on
 #        the recorded assets gives IT capital a coefficient far above one.
 #
-# Seeds (H9; each simulated block sets its own): F1 3601 (F1 and F1c come from this one draw, a paired variant:
+# Seeds (each simulated block sets its own): F1 3601 (F1 and F1c come from this one draw, a paired variant:
 # the generator returns both panels from the same shocks, so F1c differs from F1 only in elas_org), F2 3602,
 # F3 3603. The Monte Carlo scripts use their own seeds: 03_production.R 3611, 04_hedonic_accounting.R 3612,
-# 05_market_value.R 3613. Fix round 1 adds: the measurement-error variant F1me (03_production.R, report only)
-# 3604 for its registered draw and 3614 for its Monte Carlo; the unconditional F3 Monte Carlo (05) 3615. The
-# parameters were calibrated on throw-away seeds (9001 to 9801, outside this directory) before these seeds were
-# fixed; the seeds were not tuned. F2's price process was redesigned by a controller ruling after review (fix
-# round 1), not after a failed assertion; its seeds stayed 3602 and 3612.
+# 05_market_value.R 3613. The measurement-error variant F1me (03_production.R) uses 3604 for its registered draw
+# and 3614 for its Monte Carlo; the unconditional F3 Monte Carlo (05) uses 3615. The parameters were calibrated on
+# throw-away seeds (9001 to 9801, outside this directory) before these seeds were fixed; the seeds were not tuned.
 #
 # Outputs (in this directory):
 #   heron_panel.rds     F1: firm year y k l kit m va wage_bill k_cost it_cost (logs: y k l kit m; thousand USD:
@@ -48,7 +46,7 @@
 #   heron_panel_cf.rds  F1c: the same columns
 #   heron_prices.rds    F2: model year entry speed (GHz) memory (GB) storage (GB) price (USD)
 #   heron_value.rds     F3: firm value k_usd it_usd other_usd (thousand USD)
-#   truth36.rds         elas_it, share_it, elas_it_longrun, cf_target, price_decline, params, the hidden
+#   truth.rds           elas_it, share_it, elas_it_longrun, cf_target, price_decline, params, the hidden
 #                       productivity and organisation capital, F1's last year, F3's organisation capital
 # ------------------------------------------------------------------
 local({
@@ -83,7 +81,7 @@ P <- list(
     lambda1 = log(1000) - 0.25 * 1 - 0.15 * 4, dlambda = log(0.80),
     age_premium = 0.07,                              # incumbents' prices fall 0.07 log points a year more slowly
     p_exit = 0.20, max_age = 6),                     # exit at random (not on price) or at age 6
-  # measurement-error variant F1me (report only): F1 with elas_org = 0 and kappa = 0, error sd in measured kit
+  # measurement-error variant F1me: F1 with elas_org = 0 and kappa = 0, error sd in measured kit
   F1me = list(sd_me = c(0.10, 0.20)),
   F3 = list(org_per_it = 8, other_ratio = 0.4, sd_other = 0.5, sd_nu = 0.25))
 P$F3$gap <- P$F1$g_it * (1 - P$F1$adj_org) / P$F1$adj_org          # steady-state lag of korg (log points)
@@ -131,6 +129,6 @@ truth <- list(
   F1_last_year = last,
   F3 = list(org_usd = f3$org_usd))
 truth$approx$b_pred <- P$F1$elas_it + P$F1$elas_org * truth$approx$f_org + truth$approx$omega_part
-saveRDS(truth, "truth36.rds")
-cat(sprintf("02_dgp.R: wrote heron_panel.rds (%d rows), heron_panel_cf.rds, heron_prices.rds (%d rows), heron_value.rds, truth36.rds\n",
+saveRDS(truth, "truth.rds")
+cat(sprintf("02_dgp.R: wrote heron_panel.rds (%d rows), heron_panel_cf.rds, heron_prices.rds (%d rows), heron_value.rds, truth.rds\n",
             nrow(f1$panel), nrow(prices)))

@@ -1,11 +1,11 @@
 # ------------------------------------------------------------------
 # tests/test_conclusions.R -- the teaching conclusions of chapter 4.
-# The first block is the chapter card, verbatim (comment translated, Ruling P6). The blocks after it lock the
-# further conclusions the text states from C1 to C4.
+# The first block asserts the main conclusion of each block C1 to C4; the blocks after it assert the further
+# conclusions the text states.
 # Run from the chapter code directory after 01 to 05 (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 
-## ---- chapter card (verbatim) ---------------------------------------------------------------------------
+## ---- the main conclusions ------------------------------------------------------------------------------
 source("../../tools/R/chapter_kit.R")
 c1 <- readRDS("res_logit.rds"); c2 <- readRDS("res_pd.rds"); c3 <- readRDS("res_bundle.rds"); c4 <- readRDS("res_leader.rds")
 stopifnot(c1$pt_own_bertrand > 0, c1$pt_own_bertrand < 1, c1$pt_cross_bertrand > 0, all(c1$p_joint > c1$p_bertrand))

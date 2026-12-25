@@ -1,11 +1,12 @@
 # ------------------------------------------------------------------
-# 00_run_added.R -- rebuild the chapter-36 insertions (Task 54), then run their tests.
-#   05_hand_examples.R   the two hand examples (real option of adoption; prediction and judgment) -> res34_hand.rds
-#   06_algo_sync.R       the synchronous-update control of the Q-learning block, seeds 1 to 6 -> res34_sync.rds
+# 00_run_added.R -- run scripts 05 to 07 of chapter 36 in order, then the tests.
+#   05_hand_examples.R   the two hand examples (real option of adoption; prediction and judgment) -> res_hand.rds
+#   06_algo_sync.R       the synchronous-update control of the Q-learning block, seeds 1 to 6 -> res_sync.rds
 #                        (about one and a half minutes)
-#   07_summary_added.R   numbers_added.json, added/sessionInfo.txt
-#   tests/run_tests.R    the four new test files (the old scripts have no tests)
-# Does not rerun 01 to 04 (00_run_all.R does) and writes none of their outputs.
+#   07_summary_added.R   numbers_added.json (from the results of 01, 02, 04, 05 and 06), added/sessionInfo.txt
+#   tests/run_tests.R    the four test files
+# Does not rerun 01 to 04 (00_run_all.R does) and writes none of their outputs; 06 and 07 read the result files
+# of 01, 02 and 04.
 # Usage: Rscript 00_run_added.R (from any directory). Stops at the first script that fails and exits with
 # status 1; the last line of a full run is the test runner's "<k> of <k> test files passed".
 # ------------------------------------------------------------------

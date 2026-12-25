@@ -224,7 +224,7 @@ Taking the three together, the point of anchoring is clear: Robinson gave the ge
 
 ## 6 A Full Walkthrough on Solstice Data
 
-Now we run the earlier tools on Solstice from start to finish. The code below uses R 4.6.1. The random seed of the data-generating process is fixed at 848, and each Monte Carlo experiment sets its own seed (9, 31, 55 and 72, in scripts 03 to 06 of `code/16_nonparametrics/`); every number quoted in the text comes from the actual output of this code. Scripts 03, 04, and 06 draw only the regressors in their Monte Carlo experiments: given the regressors, each estimate is a weighted sum of the outcomes, so the average over the noise is computed exactly (and, in script 06, so is the average over the signs of the regressors). To reduce the simulation error further, script 04 uses Latin hypercube draws, which spread the price of each product evenly over its range across the samples.
+Now we run the earlier tools on Solstice from start to finish. The code below uses R 4.6.1. The random seed of the data-generating process is fixed at 848, and each Monte Carlo experiment sets its own seed (9, 31, 55 and 72, in scripts 03 to 06 of `code/16_nonparametrics/`); every number quoted in the text comes from the actual output of this code. Scripts 03, 04, and 06 draw only the regressors in their Monte Carlo experiments: given the regressors, each estimate is a weighted sum of the outcomes, so the average over the noise is computed exactly. To reduce the simulation error further, script 04 uses Latin hypercube draws, which spread the price of each product evenly over its range across the samples.
 
 ### 6.1 The Data-Generating Process
 
@@ -305,7 +305,20 @@ Four approaches give four numbers: only $z$ dropping price gives 0.159 (heavily 
 
 ### 6.6 The Curse of Dimensionality
 
-Finally, we measure the curse of dimensionality. To enclose $10\%$ of the data in a $d$-dimensional unit cube, the fraction each edge of the neighborhood must span, $0.1^{1/d}$, is: 0.100 in one dimension, 0.316 in two, 0.631 in five, 0.794 in ten. In ten dimensions you must span nearly eight-tenths on every coordinate axis to hold a tenth of the data, and "local" is entirely gone. In estimation, with the sample size fixed at $n = 2{,}000$ and Nadaraya-Watson with a bandwidth of 0.8 in every dimension used to estimate the additive function $\sum_j \sin(x_j)$ at the origin (regressors independent and uniform on $[-1, 1]$, noise standard deviation 0.3, 20,000 draws), the mean squared error rises from 0.000144 in one dimension to 0.000636 in five (about 4.4 times as large), worsening steadily with dimension. In this symmetric design the bias at the origin is zero, so the increase is all variance: mainly because each added regressor brings another component $\sin(x_j)$ that varies inside the neighborhood, and to a lesser extent because fewer observations receive appreciable weight. This is why, with several regressors, one turns to semiparametric methods, using parametric structure to hold down the dimensions that do not need flexibility.
+Finally, we measure the curse of dimensionality. To enclose $10\%$ of the data in a $d$-dimensional unit cube, the fraction each edge of the neighborhood must span, $0.1^{1/d}$, is: 0.100 in one dimension, 0.316 in two, 0.631 in five, 0.794 in ten. In ten dimensions you must span nearly eight-tenths on every coordinate axis to hold a tenth of the data, and "local" is entirely gone.
+
+Conversely, a neighborhood of fixed size empties as regressors are added, and the estimate loses precision. Fix the sample size at $n = 2{,}000$, with regressors independent and uniform on $[-1, 1]$, and let the outcome be $\cos(2x_1)$ plus noise with standard deviation 0.3. Only the first regressor matters, but the analyst does not know that the other $d - 1$ regressors are irrelevant. The analyst therefore uses one bandwidth $h$ for all regressors and estimates the value at the origin by Nadaraya-Watson, with a product of Gaussian kernels, one for each regressor, as the weight. The function to be estimated is the same for every $d$; only the number of regressors changes. The effective number of observations, $(\sum_i w_i)^2 / \sum_i w_i^2$, where $w_i$ is the kernel weight of observation $i$, measures how much data the neighborhood holds: the weighted average has the same noise variance as a simple average of that many observations. For each $d$, 400,000 samples are drawn. The effective numbers in the table are averages over the samples, and the best bandwidth is the one with the smallest mean squared error on a grid from 0.04 to 0.30 in steps of 0.01:
+
+| Number of regressors $d$ | 1 | 2 | 3 | 5 |
+|---|---|---|---|---|
+| Effective observations at bandwidth 0.07 | 248 | 31 | 4.9 | 1.4 |
+| Best bandwidth $h$ | 0.07 | 0.11 | 0.15 | 0.21 |
+| Effective observations at the best bandwidth | 248 | 76 | 38 | 17 |
+| Bias$^2$ | 0.0001 | 0.0006 | 0.0020 | 0.0076 |
+| Variance | 0.0004 | 0.0012 | 0.0024 | 0.0062 |
+| MSE | 0.0005 | 0.0018 | 0.0044 | 0.0138 |
+
+The bandwidth 0.07 is the best one with a single regressor. If the bandwidth stays at 0.07, the effective number of observations falls from 248 to 1.4 with five regressors, and the neighborhood is almost empty: the aperture of Section 3.2 holds about $nh$ points, and with $d$ regressors the number is of order $nh^d$. A wider bandwidth brings back only part of the observations and adds bias. With five regressors the best bandwidth is 0.21, three times as wide. The effective number of observations is still only 17, and the squared bias and the variance are both far larger than with one regressor. The mean squared error rises from 0.00046 with one regressor to 0.0138 with five, about 30 times as large, although the function to be estimated has not changed. The bandwidths in the table are chosen with knowledge of the true function, so the increase does not come from a poor choice of bandwidth. The loss of precision is why, with several regressors, one turns to semiparametric methods, using parametric structure to hold down the dimensions that do not need flexibility.
 
 ### 6.7 The Full Reconciliation
 

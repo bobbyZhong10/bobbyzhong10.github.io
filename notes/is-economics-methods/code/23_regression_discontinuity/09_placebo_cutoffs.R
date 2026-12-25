@@ -1,13 +1,13 @@
 # ==================================================================================================
-# 23_regression_discontinuity / 09_placebo_cutoffs.R  --  placebo cutoffs on block R1 (Task 32)
+# 23_regression_discontinuity / 09_placebo_cutoffs.R  --  placebo cutoffs on block R1
 #   (1) Selection: placebo_cutoffs(score, 80, h). The candidate points are quantiles of the running
-#       variable; the drop rule uses h = r1_sharp_h of numbers.json (the old main estimate's MSE-optimal
+#       variable; the drop rule uses h = r1_sharp_h of numbers.json (the main estimate's MSE-optimal
 #       bandwidth, which was estimated from the outcome). No placebo estimate is consulted, and this file
-#       reads the outcome column only after the selection (G24; tests/test_added_fns.R checks the line order).
+#       reads the outcome column only after the selection (tests/test_added_fns.R checks the line order).
 #   (2) rdrobust at each placebo cutoff on its own side of 80 (the true jump never enters a placebo fit):
 #       every estimate with its robust bias-corrected 95% interval; how many exclude zero; how many would
 #       by chance; any rejection raw and Holm-adjusted.
-#   (3) Two constructed violations on the same stored sample, same cutoffs (report-only):
+#   (3) Two constructed violations on the same stored sample, same cutoffs (reported, not tested):
 #       V1 5-point display bands, a 0.20 step at 50, 55, ..., 95 (incl. 80): placebo cutoffs can see it;
 #       V2 a second programme from score 80 (+0.10 at 80 only): placebo cutoffs cannot see it.
 #   (4) Monte Carlo, R = MC_R = 1000 fresh draws of the R1 world (gen_R1), the procedure as a whole in

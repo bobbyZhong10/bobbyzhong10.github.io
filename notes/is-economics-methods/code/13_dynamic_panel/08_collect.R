@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
-# 08_collect.R -- res_extra.rds: the results of 02 and 04 to 07 under the field names of the chapter card
-# (tests/test_conclusions.R reads it together with res_dynamic.rds and truth11.rds).
+# 08_collect.R -- res_extra.rds: the results of 02 and 04 to 07 collected in one list
+# (tests/test_conclusions.R reads it together with res_dynamic.rds and truth.rds).
 #   ah, ah_diff, ab_onestep, ab_twostep, bb_twostep   block D1 (02): Anderson-Hsiao with the level and the
 #                                                     differenced instrument, Arellano-Bond one-step (robust
 #                                                     SE) and two-step, Blundell-Bond two-step (Windmeijer SE)

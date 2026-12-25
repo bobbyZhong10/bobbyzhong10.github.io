@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # gmm_fns.R -- functions for chapter 9 (GMM and minimum distance).
 #
-# Notation (notation_v3.md 1.3 and 1.6): moment function g(w, theta) (r x 1), sample moment
+# Notation: moment function g(w, theta) (r x 1), sample moment
 # gbar_n(theta) = n^-1 sum_i g(w_i, theta); r moments, k = dim(theta), r - k overidentifying
 # restrictions; weight matrix W; Jacobian D_0 = E[dg(w, theta_0) / dtheta'] (r x k; a matrix of
 # derivatives, not a treatment); moment variance S_0 = E[g g']; S_n(theta) = n^-1 sum_i g_i(theta) g_i(theta)'
@@ -12,19 +12,19 @@
 # A moment function `gfun(theta, data)` returns the n x r matrix whose row i is g(w_i, theta)'.
 # `data` can be anything gfun understands (a data frame or a list of matrices).
 #
-# Chapter card interface:
+# Main functions:
 #   md_fit(pi_hat, V_pi, h, theta0, W = solve(V_pi))         -> list(theta, vcov, J, df, ...)
 #   gmm_fit(gfun, theta0, data, type = c("two_step", "iterated", "cue"))  -> list(theta, vcov, J, df, ...)
 #   windmeijer_vcov(gfun, theta1, theta2, data, W1)           -> k x k matrix
 #   s_set(gfun, grid, data, level = 0.95)                     -> data.frame(theta, S, p, in_set)
-# Arguments and the registered symbols they stand for (notation_v3.md 1.3, 1.6):
+# Arguments and the symbols of the chapter they stand for:
 #   pi_hat is $\hat\pi$ (r x 1); V_pi is $\hat\Sigma_\pi / n$, the estimated variance of $\hat\pi$ itself;
 #   h is $h(\theta)$; W is $W$; md_fit's H is $\partial h / \partial\theta' = -D_0$;
 #   gfun is $g(w, \theta)$, returned as the n x r matrix of $g(w_i, \theta)'$; colMeans(gfun) is $\bar g_n(\theta)$;
 #   theta0 is a starting value (not the true $\theta_0$); W1 is $W^{(1)}$; theta1 is $\hat\theta^{(1)}$,
 #   theta2 is $\hat\theta^{(2)}$; the returned D is $\hat D$ (sample $D_0$), S is $\hat S$ (sample $S_0$),
 #   moment_var(G) is $\hat S_n(\theta)$; s_stat and the S column of s_set are $\mathcal{S}_n(\theta)$; J is $J$;
-#   df is $r - k$; Lambda (03_gmm_mc.R) is $\hat\Lambda = -(\hat D' W \hat D)^{-1} \hat D' W$ (AGS 2017, the registry's $\Lambda_0$).
+#   df is $r - k$; Lambda (03_gmm_mc.R) is $\hat\Lambda = -(\hat D' W \hat D)^{-1} \hat D' W$ (AGS 2017), the sample analogue of $\Lambda_0$.
 # Helpers: gbar_jac, moment_var, gmm_min, gmm_sandwich, s_stat, cue_global (CUE with one parameter by a
 # global search; block G3), cue_grid_start (a second starting value for the CUE of block G2); the moment functions g_iv, g_conc,
 # g_pool of blocks G1 to G3 and their data builders iv_data, pool_data; market_slopes; the Tamarind
@@ -44,7 +44,7 @@ gbar_jac <- function(gfun, theta, data) {
 }
 
 #' Moment variance from the n x r matrix G of moments g_i(theta)': S_n = n^-1 sum_i g_i g_i' (uncentred, the
-#' registry's S_n(theta) and Windmeijer's W_N(theta)); centered = TRUE subtracts gbar gbar' (Hansen 2014, eq. 13.4).
+#' chapter's S_n(theta) and Windmeijer's W_N(theta)); centered = TRUE subtracts gbar gbar' (Hansen 2014, eq. 13.4).
 moment_var <- function(G, centered = FALSE) {
   G <- as.matrix(G)
   if (centered) G <- sweep(G, 2L, colMeans(G))
@@ -102,16 +102,16 @@ gmm_sandwich <- function(D, W, S, n) {
 }
 
 ## =================================================================
-## Card functions
+## Main functions
 ## =================================================================
 
 #' Classical minimum distance (Wooldridge 2010, section 14.5, eqs. 14.63 to 14.69).
 #' pi_hat: the r-vector of reduced-form estimates, the book's pi-hat. V_pi: r x r, the estimated variance matrix of
-#'   pi_hat itself, i.e. the registry's Sigma_pi-hat / n (with markets of different sizes there is no common n, so
+#'   pi_hat itself, i.e. the chapter's Sigma_pi-hat / n (with markets of different sizes there is no common n, so
 #'   the variance of pi_hat is passed directly). h: function(theta) -> r-vector, the map h(theta) from structural to
 #'   reduced-form parameters. theta0: start. W: r x r weight; the default solve(V_pi) is the optimal MD weight.
 #' Minimises (pi_hat - h(theta))' W (pi_hat - h(theta)) by Gauss-Newton with step halving; H = dh/dtheta' by
-#' numDeriv::jacobian (H = -D_0 in the registry's GMM reading of MD).
+#' numDeriv::jacobian (H = -D_0 when MD is read as GMM).
 #' vcov = (H'WH)^-1 H'W V_pi W H (H'WH)^-1, which is (H' V_pi^-1 H)^-1 (eq. 14.67) when W = solve(V_pi).
 #' J = (pi_hat - h(theta_hat))' W (pi_hat - h(theta_hat)), the overidentification statistic of eq. (14.69), chi^2 with
 #' df = r - k under H0 when W = solve(V_pi) (for another W the value is reported but is not chi^2); p its p-value.
@@ -161,7 +161,7 @@ md_fit <- function(pi_hat, V_pi, h, theta0, W = solve(V_pi), tol = 1e-12, maxit 
 #' GMM: two-step, iterated, or continuously updated (Hansen 1982; Hansen, Heaton and Yaron 1996; Wooldridge 2010,
 #' section 14.1; Hansen 2014, sections 13.4 and 13.5).
 #' gfun(theta, data): n x r moments. theta0: start of the first step. W1: the first-step weight W^(1) (r x r;
-#' NULL = I_r). centered: whether S is centred (FALSE: S_n(theta) = n^-1 sum g g', the registry's definition and
+#' NULL = I_r). centered: whether S is centred (FALSE: S_n(theta) = n^-1 sum g g', the chapter's definition and
 #' Windmeijer's W_N; TRUE: Hansen 2014 eq. 13.4).
 #'   first step   theta^(1) = argmin gbar' W1 gbar
 #'   two_step     theta^(2) = argmin gbar' S(theta^(1))^-1 gbar
@@ -238,7 +238,7 @@ gmm_fit <- function(gfun, theta0, data, type = c("two_step", "iterated", "cue"),
 }
 
 #' Windmeijer (2005) finite-sample corrected variance of the two-step GMM estimator, for moments LINEAR in theta
-#' (the case the paper proves; Phase 3 ruling 16). No R GMM package implements it for general moments.
+#' (the case the paper proves). No R GMM package implements it for general moments.
 #' gfun: moments; theta1: first-step estimate theta^(1) (obtained with weight W1 = W^(1)); theta2: two-step estimate
 #' theta^(2) (weight S(theta^(1))^-1); W1: the first-step weight matrix; centered as in gmm_fit.
 #'   V2 = (D'S1^-1 D)^-1 / n            naive two-step variance, S1 = S(theta^(1))
@@ -286,7 +286,7 @@ windmeijer_vcov <- function(gfun, theta1, theta2, data, W1, centered = FALSE) {
 }
 
 #' Stock and Wright (2000) S statistic at theta: S_n(theta) = n gbar(theta)' S_n(theta)^-1 gbar(theta), with the
-#' uncentred moment variance S_n(theta) evaluated at the same theta (the registry's calligraphic S_n). Under
+#' uncentred moment variance S_n(theta) evaluated at the same theta (the chapter's calligraphic S_n). Under
 #' H0: theta = theta_0 it is asymptotically chi^2 with r degrees of freedom whatever the strength of identification.
 s_stat <- function(gfun, theta, data) {
   G <- as.matrix(gfun(theta, data))
@@ -388,7 +388,7 @@ pool_data <- function(d) {
 g_pool <- function(b, d) d$Z * (d$y - b[d$mk] - b[d$r + 1L] * d$lp)
 
 ## =================================================================
-## Tamarind data generators (parameters and seeds: 01_dgp.R, stored in truth07.rds$params)
+## Tamarind data generators (parameters and seeds: 01_dgp.R, stored in truth.rds$params)
 ## =================================================================
 
 #' G1 and G1h: one price A/B test per metro market. In market m, n[m] households (an even number) are split at
@@ -448,7 +448,7 @@ gen_G3 <- function(par, n = par$n) gen_G2(par, n)
 
 #' Population moments of the G2 / G3 design (closed form; z_j independent across experiments, e independent of z with
 #' E[e^2] = 1, sigma_i depends on T_{het_on} only), for moments g = z (y - beta0 - theta log p), z = (1, z_1, ..., z_K):
-#'   D0 = -E[z x'] with x = (1, log p);  S0 = E[z z' sigma_i^2]  (the registry's D_0 and S_0)
+#'   D0 = -E[z x'] with x = (1, log p);  S0 = E[z z' sigma_i^2]  (the chapter's D_0 and S_0)
 #' and the asymptotic standard errors (at sample size par$n) of GMM with W = E[zz']^-1 (2SLS), S0^-1 (efficient)
 #' and I_r (identity), the AGS sensitivity Lambda_0 = -(D0'WD0)^-1 D0'W of theta (efficient W), the concentration
 #' parameter mu^2 = n sum_j Var(gamma_j z_j) / sigma_v^2, the first-stage R^2 and the OLS probability limit.

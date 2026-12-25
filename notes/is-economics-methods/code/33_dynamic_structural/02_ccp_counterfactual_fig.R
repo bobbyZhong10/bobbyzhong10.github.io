@@ -1,10 +1,10 @@
 # ============================================================
 # Chapter 33 - Hotz-Miller CCP estimator (no fixed point), a policy
-# counterfactual (upgrade subsidy), and figures. Reuses ch31_dgp.rds.
+# counterfactual (upgrade subsidy), and figures. Reuses dgp.rds.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(19)
-D<-readRDS("ch31_dgp.rds")
+D<-readRDS("dgp.rds")
 dat<-D$dat; Tr<-D$Tr; xs<-D$xs; K<-D$K; beta<-D$beta; pj<-D$pj; truth<-D$truth
 Tkeep<-Tr$Pk; Tup<-Tr$P0
 
@@ -114,7 +114,7 @@ for(r in 1:nrow(nc)) cat(sprintf(
   as.integer(nc[r,"kappa"]), nc[r,"RC"], nc[r,"ccp_gap"], nc[r,"d_fixed"], nc[r,"d_prop"]))
 
 saveRDS(list(Phat=P1, ccp=coef(ccp), cf_true=cf_true, cf_dyn=cf_dyn, cf_myo=cf_myo,
-             norm_check=nc, sol=D$sol), "ch31_ccp.rds")
+             norm_check=nc, sol=D$sol), "ccp.rds")
 
 ## ---------- Figure 1: optimal policy P(upgrade|x) vs staleness ----------
 svglite::svglite("../../assets/fig/fig_33_policy.svg", width=8.2, height=4.4)

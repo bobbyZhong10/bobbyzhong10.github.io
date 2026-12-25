@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers06(dir = "."): every quotable number of chapter 8 as a
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 8 as a
 # flat named list of finite numeric scalars (07_summary.R writes it to numbers.json with
 # chapter_kit.R's write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth06.rds, the four sorrel_C*.rds data sets and res_cens.rds, res_qmle.rds,
+# Reads truth.rds, the four sorrel_C*.rds data sets and res_cens.rds, res_qmle.rds,
 # res_grouped.rds, res_twostep.rds in `dir`.
 #
 # Name scheme: <prefix>_<block or object>_<field>. Prefixes: dgp (01_dgp.R: parameters, truth,
@@ -20,30 +20,30 @@
 #                        log kappa, kappa); fee in USD per month; times in months
 #   m01 ... m24          grouped-duration interval m (block C3)
 # Scales of the block C1 naive-regression keys (OLS of log tenure on x, ols_weibull):
-#   cens_ols_*_fee_*     the PH (hazard) scale of truth06$C1$beta: beta_fee = -kappa_hat b_fee with
+#   cens_ols_*_fee_*     the PH (hazard) scale of truth$C1$beta: beta_fee = -kappa_hat b_fee with
 #                        kappa_hat = pi / sqrt(6 s2) from the same regression; on censored spells this mixes
 #                        two distortions, the attenuated slope b_fee and the shrunken residual variance
 #                        (cens_ols_observed_kappa = 1.014 against the true 0.9)
 #   cens_ols_*_slope_*,  the raw log-tenure (AFT) slope b_fee, no kappa involved; its truth is
 #   cens_aft_*           cens_aft_truth = -beta_fee / kappa
-# cens_mle_fee_est (with _se, _lb, _ub) and cens_mle_b_fee_est are the same number (the first is the
-# interval row the card's test uses, the second part of the full parameter listing); both are kept.
+# cens_mle_fee_est (with _se, _lb, _ub) and cens_mle_b_fee_est are the same number (the first is part
+# of the row with the interval, the second part of the full parameter listing); both are kept.
 # ------------------------------------------------------------------
-collect_numbers06 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 05 first")
     readRDS(p)
   }
-  tr <- rd("truth06.rds"); C1 <- rd("sorrel_C1.rds"); C2 <- rd("sorrel_C2.rds"); C4 <- rd("sorrel_C4.rds")
+  tr <- rd("truth.rds"); C1 <- rd("sorrel_C1.rds"); C2 <- rd("sorrel_C2.rds"); C4 <- rd("sorrel_C4.rds")
   c1 <- rd("res_cens.rds"); c2 <- rd("res_qmle.rds"); c3 <- rd("res_grouped.rds"); c4 <- rd("res_twostep.rds")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers06: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers06: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers06: ", name, " is not finite")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite")
     nums[[name]] <<- value
     invisible(NULL)
   }

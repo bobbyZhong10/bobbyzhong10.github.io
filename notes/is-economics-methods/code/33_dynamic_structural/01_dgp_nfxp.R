@@ -100,5 +100,5 @@ cat("log-likelihood: dynamic", round(-fit$value,2), "| myopic", round(-fit_my$va
 saveRDS(list(dat=dat, sol=sol, Tr=Tr, xs=xs, K=K, beta=beta, pj=pj,
              truth=list(theta1=theta1_true, RC=RC_true),
              nfxp=list(par=fit$par, se=se), myopic=fit_my$par,
-             solve_V_args=list()), "ch31_dgp.rds")
-cat("saved ch31_dgp.rds\n")
+             solve_V_args=list()), "dgp.rds")
+cat("saved dgp.rds\n")

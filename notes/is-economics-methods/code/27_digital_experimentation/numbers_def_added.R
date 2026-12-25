@@ -1,10 +1,10 @@
 # ------------------------------------------------------------------
-# numbers_def_added.R -- the number registry of the added blocks of chapter 27.
+# numbers_def_added.R -- the number registry of chapter 27.
 #
-# collect_numbers25_added(dir = ".") -> named list of finite numeric scalars, read from res_rerand.rds (07),
-# res_strat_adjust.rds (08), res_noncompliance.rds (09), res_ri_strat.rds (10) and, for the legacy keys, the old
-# lumen_params.rds, res_cuped.rds, res_power.rds, res_peek.rds, res_interf.rds and the four pmin(..., 0.95) lines of
-# 05_interference.R. No random numbers are drawn: the list is a pure function of those files.
+# collect_numbers_added(dir = ".") -> named list of finite numeric scalars, read from res_rerand.rds (07),
+# res_strat_adjust.rds (08), res_noncompliance.rds (09), res_ri_strat.rds (10) and, for the legacy_ keys,
+# lumen_params.rds, res_cuped.rds, res_power.rds, res_peek.rds, res_interf.rds, the target power in 02_power_mde.R and the
+# four pmin(..., 0.95) lines of 05_interference.R. No random numbers are drawn: the list is a pure function of those files.
 # 12_summary_added.R writes it to numbers_added.json; tests/test_numbers_added_fresh.R recomputes it.
 #
 # Units: revenue per user over 14 days in the currency of 01_dgp.R. Estimands: rr_, st_, adj_, ri_ finite population
@@ -42,17 +42,26 @@
 #   ri_*   10 randomization inference: registered experiment (seed 253031) with shares (0.5, 0.5, 0.5, 0.25); p-values
 #          within / across strata for the stratified statistic and for the difference in means (B = 4,999); size on the
 #          placebo outcome x_pre over 200 replications (ri_size_*).
-#   legacy_* old Lumen numbers from the stored .rds files (asserted against the printed values in tests/test_reproduce.R).
+#   legacy_* the numbers of scripts 01 to 06 from the stored .rds files (asserted against the printed values in
+#          tests/test_reproduce.R).
 #          legacy_rho, legacy_rho2, legacy_one_minus_rho2 exact from the DGP parameters. legacy_msprt_fprK: type I error
 #          of mSPRT with K equally spaced looks, exact (numerical integration over the looks in 04_peeking.R).
+#          legacy_mde_run, _mde_run_rel, _power_run: 80 % MDE in currency units and relative to the mean, analytic power of
+#          the opening run; legacy_power_run_sim: its rejection rate over 2,000 simulated experiments; legacy_power_nN:
+#          analytic power at N users per arm (02_power_mde.R). legacy_power_sim_plain, _cuped: rejection rates of the two
+#          tests over 3,000 simulated experiments (03_cuped.R). legacy_peek_fprK: type I error of the fixed 0.05 threshold
+#          with K looks, legacy_msprt_power: power of mSPRT, each over 4,000 simulated experiments (04_peeking.R).
+#          legacy_order_p0, _p1: probability of ordering under the old and the new page (05_interference.R).
+#          legacy_alpha, legacy_power_target and what follows from them: legacy_z_alpha, legacy_z_beta (normal quantiles
+#          of the MDE formula), legacy_fwer_20 = 1 - (1 - alpha)^20 (20 independent tests of true nulls).
 #          legacy_cuped_bias: mean of the 3,000 simulated CUPED estimates minus the true effect (03_cuped.R).
 # Integers (sample sizes, seeds, counts) are registered too.
 # ------------------------------------------------------------------
 
-collect_numbers25_added <- function(dir = ".") {
+collect_numbers_added <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers25_added: ", f, " is missing (run 07 to 10 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers_added: ", f, " is missing (run 07 to 10 first)", call. = FALSE)
     readRDS(p)
   }
   r <- rd("res_rerand.rds"); sa <- rd("res_strat_adjust.rds"); nc <- rd("res_noncompliance.rds"); ri <- rd("res_ri_strat.rds")
@@ -61,10 +70,10 @@ collect_numbers25_added <- function(dir = ".") {
   n <- list()
   put <- function(key, v) {
     v <- unname(v)
-    if (!is.numeric(v) && !is.logical(v)) stop("collect_numbers25_added: ", key, " is not numeric", call. = FALSE)
+    if (!is.numeric(v) && !is.logical(v)) stop("collect_numbers_added: ", key, " is not numeric", call. = FALSE)
     v <- as.numeric(v)
-    if (length(v) != 1L || !is.finite(v)) stop("collect_numbers25_added: ", key, " is not a finite number", call. = FALSE)
-    if (!is.null(n[[key]])) stop("collect_numbers25_added: duplicate key ", key, call. = FALSE)
+    if (length(v) != 1L || !is.finite(v)) stop("collect_numbers_added: ", key, " is not a finite number", call. = FALSE)
+    if (!is.null(n[[key]])) stop("collect_numbers_added: duplicate key ", key, call. = FALSE)
     n[[key]] <<- v
   }
   pm <- function(key, est, mcse) { put(key, est); put(sub("_(mean|rate)$", "_mcse", key), mcse) }
@@ -213,25 +222,37 @@ collect_numbers25_added <- function(dir = ".") {
   put("ri_size_placebo_dim_sd_across", iz$placebo_dim_sd_across)
   put("ri_size_placebo_centre_in_sd", iz$placebo_dim_null_centre / iz$placebo_dim_sd_across)
 
-  ## ==== legacy_ : old Lumen numbers (stored results) ==================================================================
+  ## ==== legacy_ : numbers of scripts 01 to 06 (stored results) ==================================================================
   put("legacy_n_run", pw$n_run)
   put("legacy_plain_est", cu$plain["est"]); put("legacy_plain_se", cu$plain["se"]); put("legacy_plain_t", cu$plain["t"])
   put("legacy_plain_p", cu$plain["p"])
   put("legacy_cuped_est", cu$cuped["est"]); put("legacy_cuped_se", cu$cuped["se"]); put("legacy_cuped_t", cu$cuped["t"])
-  put("legacy_cuped_theta", cu$cuped["theta"])
+  put("legacy_cuped_theta", cu$cuped["theta"]); put("legacy_cuped_p", cu$cuped["p"])
   put("legacy_vr_emp", cu$vr_emp); put("legacy_one_minus_rho2", cu$one_minus_rho2); put("legacy_rho", cu$rho)
   put("legacy_rho2", cu$rho^2)
   put("legacy_cuped_bias", cu$bias_cv)
+  put("legacy_mde_run", pw$mde_run); put("legacy_mde_run_rel", pw$mde_run_rel)
+  put("legacy_power_run", pw$power_run); put("legacy_power_run_sim", pw$emp_power_run)
+  for (i in seq_len(nrow(pw$curve))) put(sprintf("legacy_power_n%d", as.integer(pw$curve$n[i])), pw$curve$power[i])
+  put("legacy_power_sim_plain", cu$power["plain"]); put("legacy_power_sim_cuped", cu$power["cuped"])
+  src <- grep("zb <- qnorm(", readLines(file.path(dir, "02_power_mde.R"), warn = FALSE), fixed = TRUE, value = TRUE)
+  if (length(src) != 1L) stop("collect_numbers_added: the target power of 02_power_mde.R is not unique", call. = FALSE)
+  target <- as.numeric(sub(".*zb <- qnorm\\(([0-9.]+)\\).*", "\\1", src))      # the power that 02_power_mde.R designs for
+  put("legacy_alpha", pk$alpha); put("legacy_power_target", target)
+  put("legacy_z_alpha", qnorm(1 - pk$alpha / 2)); put("legacy_z_beta", qnorm(target))
+  put("legacy_fwer_20", 1 - (1 - pk$alpha)^20)
   put("legacy_n_plain", cu$n_plain); put("legacy_n_cuped", cu$n_cuped)
   put("legacy_delta", lp$delta); put("legacy_rel_lift", lp$rel_lift); put("legacy_sd_y0", lp$sd_Y0)
   put("legacy_sd_idio", lp$sd_idio)
   pm("legacy_userab_mean", it$userAB["mean"], sd(it$est$userAB) / sqrt(length(it$est$userAB)))
   put("legacy_true_ate", it$true_ate); put("legacy_userab_ratio", it$userAB["mean"] / it$true_ate)
-  put("legacy_peek_fpr14", pk$naive_curve$fpr[pk$naive_curve$looks == 14])
+  put("legacy_userab_bias", it$userAB["bias"]); put("legacy_order_p0", it$params["p0"]); put("legacy_order_p1", it$params["p1"])
+  for (i in seq_len(nrow(pk$naive_curve))) put(paste0("legacy_peek_fpr", pk$naive_curve$looks[i]), pk$naive_curve$fpr[i])
+  put("legacy_msprt_power", pk$msprt_power)
   for (i in seq_len(nrow(pk$msprt_curve))) put(paste0("legacy_msprt_fpr", pk$msprt_curve$looks[i]), pk$msprt_curve$fpr[i])
   cap <- unique(as.numeric(sub(".*pmin\\(.*, ([0-9.]+)\\).*", "\\1",
                                grep("pmin\\(.*, 0\\.95\\)", readLines(file.path(dir, "05_interference.R")), value = TRUE))))
-  if (length(cap) != 1L) stop("collect_numbers25_added: the order-probability cap of 05_interference.R is not unique", call. = FALSE)
+  if (length(cap) != 1L) stop("collect_numbers_added: the order-probability cap of 05_interference.R is not unique", call. = FALSE)
   put("legacy_order_cap", cap)
   n
 }

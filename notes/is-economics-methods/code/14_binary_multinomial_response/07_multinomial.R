@@ -2,9 +2,12 @@
 # 07_multinomial.R -- blocks B6 (ordered rating) and B7 (plan choice) -> res_mult.rds
 #   B6   ordinal::clm ordered probit with a scale part for managed accounts (correct specification):
 #        APE of engagement on P(rating = 5) with a standard error (delta method plus the sampling
-#        variance of the X_i); the homoskedastic ordered probit (clm, = MASS::polr) for comparison;
+#        variance of the X_i); the homoskedastic ordered probit (clm, = MASS::polr) for comparison
+#        (misspecified: its APE standard error uses the sandwich variance of the parameters, whose bread is the sample
+#        Hessian (vcov of a clm fit is its inverse), and also has twice the covariance of the two parts, argument infl
+#        of avg_effect_inference; homo$se is model-based);
 #        the Bond and Lang (2019) latent-scale comparison from the estimated location and scale; a Monte
-#        Carlo of the APE (R = 1,000 samples, seeds 1260000 + r; ruling 29, the one-sample interval misses)
+#        Carlo of the APE (R = 1,000 samples, seeds 1260000 + r; the one-sample interval misses)
 #   B7   MNL by nnet::multinom on the IIA sample (coefficients beta_Pro, beta_Ent, base Free; APEs of
 #        engagement and seats on each plan's probability); the Hausman and McFadden test that drops Free
 #        (hm_test; = mlogit::hmftest, checked below on both samples) on the IIA sample and on the nested
@@ -13,17 +16,17 @@
 #        positive semidefinite. The over-rejection under IIA (7.0% at 5%, about 3.9% at 1%) comes from that
 #        near-singular, often non-PSD V_r - V_f, not from a coding error: the stacked-score (suest-type)
 #        statistic hm_test_stacked, PSD by construction, is computed on the same Monte Carlo draws as a contrast
-#        (rejection rates at 1, 5 and 10%, share of negative statistics = 0). The main test stays hm_test
+#        (rejection rates at 1, 5 and 10%, share of negative statistics = 0). The main test is hm_test
 #        (= mlogit::hmftest).
-# Reads helix_B6.rds, helix_B7.rds, helix_B7n.rds, truth12.rds.
+# Reads helix_B6.rds, helix_B7.rds, helix_B7n.rds, truth.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
 })
 source("bin_fns.R")
-suppressPackageStartupMessages({ library(ordinal); library(nnet); library(mlogit); library(marginaleffects) })
-tr <- readRDS("truth12.rds"); seed <- tr$params$seed; P6 <- tr$params$B6; P7 <- tr$params$B7
+suppressPackageStartupMessages({ library(ordinal); library(nnet); library(mlogit); library(marginaleffects); library(sandwich) })
+tr <- readRDS("truth.rds"); seed <- tr$params$seed; P6 <- tr$params$B6; P7 <- tr$params$B7
 cores <- max(1L, min(8L, parallel::detectCores() - 2L))
 covers_num <- function(ci, v) as.numeric(ci[1] <= v && v <= ci[2])
 
@@ -41,7 +44,8 @@ ms6 <- avg_slopes(f6, variables = "x1")
 stopifnot(abs(ms6$estimate[ms6$group == "5"] - top_inf$est) < 1e-5)
 f6h <- clm(rating ~ x1 + bill_kusd + G, data = d6, link = "probit")
 thh <- coef(f6h); Vh <- vcov(f6h)
-toph_inf <- avg_effect_inference(function(t) oprobit_top_i(t[5], drop(Xo %*% t[5:7]), t[4], 1), unname(thh), Vh)
+toph_inf <- avg_effect_inference(function(t) oprobit_top_i(t[5], drop(Xo %*% t[5:7]), t[4], 1), unname(thh),
+                                 sandwich(f6h), infl = estfun(f6h) %*% Vh)       # misspecified: no scale part
 p6 <- MASS::polr(rating ~ x1 + bill_kusd + G, data = d6, method = "probit", Hess = TRUE)
 stopifnot(max(abs(coef(p6) - thh[5:7])) < 1e-4)
 lr_scale <- 2 * (as.numeric(logLik(f6)) - as.numeric(logLik(f6h)))
@@ -65,7 +69,7 @@ B6r <- list(coef = setNames(unname(th), c("mu1", "mu2", "mu3", "mu4", "x1", "bil
             mean_rating_G = c(self_serve = mean(as.integer(d6$rating[d6$G == 0])), managed = mean(as.integer(d6$rating[d6$G == 1]))),
             n = nrow(d6), share_managed = mean(d6$G), mean_bill_kusd = mean(d6$bill_kusd), median_bill_kusd = median(d6$bill_kusd))
 B6r$covers_truth <- covers_num(B6r$ape_top_ci, tr$B6$ape_top)
-# Monte Carlo of the B6 design (ruling 29: the one-sample interval above misses its truth): R = 1,000 samples,
+# Monte Carlo of the B6 design (the one-sample interval above misses its truth): R = 1,000 samples,
 # seeds 1260000 + r; mean of the APE estimate and coverage of its nominal 95% interval
 fit_B6 <- function(d) {
   f <- clm(rating ~ x1 + bill_kusd + G, scale = ~ G, data = d, link = "probit")

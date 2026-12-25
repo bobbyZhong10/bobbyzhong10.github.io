@@ -1,12 +1,11 @@
 # ==================================================================================================
-# 23_regression_discontinuity / 11_figures_added.R  --  two ways of drawing an RD plot (Task 32)
+# 23_regression_discontinuity / 11_figures_added.R  --  two ways of drawing an RD plot
 #   ../../assets/fig/fig_23_rdplot_styles.svg, block R1 (aster_R1.rds), house style of 07_figures.R:
 #     left   means in PLOT_NBINS_SMALL = 40 equal-width bins per side, no fitted line;
 #     right  means in PLOT_NBINS_LARGE = 5 bins per side with a global polynomial of order 4 fitted on
-#            each side to the raw data (the model of the old key r1_poly4_est).
+#            each side to the raw data (the model behind the key r1_poly4_est of numbers.json).
 #   The numbers in the labels come from plot_numbers() (added_fns.R; the same function numbers_def_added.R
-#   registers) and from numbers.json (r1_sharp_est). The figure stays in the scratch copy until the prose
-#   task cites it (G6). Labels in English (the figure files are shared with the English edition).
+#   registers) and from numbers.json (r1_sharp_est). Labels in English (the figure files are shared with the English edition).
 # Run from this directory:  Rscript 11_figures_added.R  (a few seconds). Seeds: none.
 # ==================================================================================================
 suppressWarnings(suppressMessages({ library(ggplot2); library(svglite); library(patchwork) }))

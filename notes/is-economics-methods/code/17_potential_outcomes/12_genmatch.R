@@ -46,7 +46,7 @@
 #   What the method does by construction: it improves the balance measure it is told to
 #   optimise. Whether that lowers the bias of the estimate is a separate matter; this
 #   script reports the estimate and does not claim either.
-#   Caveats on the search (fix round 1):
+#   Caveats on the search:
 #   - the result depends on the search seeds, so the search is repeated with three
 #     further seed triples (seed sensitivity, $seed_runs); the main run (seeds below,
 #     fixed first) stays the headline;
@@ -55,10 +55,10 @@
 #   - individual weight-matrix entries are not stable across seeds; only their ratios
 #     matter, and two entries of the main run (size, eff) equal the package's numerical
 #     floor 1.49e-8 (the ridge), not estimates.
-#   Run time: about 12 minutes (697.6 s measured on 2026-12-14 on the author's Mac: four
-#   searches of roughly 2 to 4.5 minutes each; the main search alone took 253 s).
+#   Run time: about 12 minutes (four searches of roughly 2 to 4.5 minutes each; the main search
+#   alone took 253 s).
 # Seeds: main run set.seed(151201); rgenoud unif.seed = 151202, int.seed = 151203. Seed
-#   sensitivity (fixed by the controller before any of them was run): (151211, 151212,
+#   sensitivity (fixed before any of them was run): (151211, 151212,
 #   151213), (151221, 151222, 151223), (151231, 151232, 151233), each as (set.seed,
 #   unif.seed, int.seed). None is one of the chapter's existing seeds (20260711, 101, 202,
 #   150601, 150701, 150901, 150902).
@@ -200,7 +200,7 @@ W <- setNames(diag(gen$Weight.matrix), colnames(Z))
 att <- list(est = unname(m_gm$est[1]), se = unname(m_gm$se[1]))
 n_ctrl <- length(unique(m_gm$index.control))
 
-# ---- seed sensitivity (fix round 1): three further seed triples, same data and settings ----
+# ---- seed sensitivity: three further seed triples, same data and settings ----
 SENS_SEEDS <- list(c(set.seed = 151211L, unif.seed = 151212L, int.seed = 151213L),
                    c(set.seed = 151221L, unif.seed = 151222L, int.seed = 151223L),
                    c(set.seed = 151231L, unif.seed = 151232L, int.seed = 151233L))

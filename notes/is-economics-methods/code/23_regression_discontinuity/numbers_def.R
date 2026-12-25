@@ -1,15 +1,15 @@
 # ------------------------------------------------------------------
 # numbers_def.R -- the number registry of chapter 23.
 #
-# collect_numbers21(dir = ".") -> named list of finite numeric scalars, read from the
-# res_*.rds files (02 to 06), truth21.rds and the block metadata in aster_*.rds, plus four
-# constants of the legacy R1 block read from the 01_dgp.R lines that use them (aster_R1.rds
-# keeps the legacy meta, which does not store them; the stored scores are checked against
+# collect_numbers(dir = ".") -> named list of finite numeric scalars, read from the
+# res_*.rds files (02 to 06), truth.rds and the block metadata in aster_*.rds, plus four
+# constants of the R1 block read from the 01_dgp.R lines that use them (the meta of
+# aster_R1.rds does not store them; the stored scores are checked against
 # the score constants). Nothing is estimated here, no random numbers are drawn and no
 # design value is typed in: the list is a pure function of those files. A field that is
 # not a finite number stops the collection with its key. 08_summary.R writes the list to
-# numbers.json; tests/test_numbers_fresh.R recomputes it and compares. Task 8 may add keys
-# (ruling R13), never rename them.
+# numbers.json; tests/test_numbers_fresh.R recomputes it and compares. Keys may be
+# added but are never renamed.
 #
 # Key scheme: <block>_<object>_<field>, block in r1, r1c, r1h, r2, r3, r4, r4g.
 #   *_est, *_se          conventional point estimate and standard error
@@ -30,13 +30,13 @@
 # Integers (sample sizes, seeds) are registered too; the number checker ignores them.
 # ------------------------------------------------------------------
 
-collect_numbers21 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers21: ", f, " is missing (run 01 to 06 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers: ", f, " is missing (run 01 to 06 first)", call. = FALSE)
     readRDS(p)
   }
-  tr <- rd("truth21.rds")
+  tr <- rd("truth.rds")
   core <- rd("res_core.rds"); disc <- rd("res_discrete.rds"); kink <- rd("res_kink.rds")
   multi <- rd("res_multi.rds"); extra <- rd("res_extra.rds")
   R1 <- rd("aster_R1.rds"); m_R1 <- R1$meta
@@ -46,11 +46,11 @@ collect_numbers21 <- function(dir = ".") {
 
   nums <- list()
   put <- function(name, value) {
-    if (!is.character(name) || length(name) != 1L || !nzchar(name)) stop("collect_numbers21: bad key", call. = FALSE)
-    if (name %in% names(nums)) stop("collect_numbers21: duplicate key ", name, call. = FALSE)
+    if (!is.character(name) || length(name) != 1L || !nzchar(name)) stop("collect_numbers: bad key", call. = FALSE)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name, call. = FALSE)
     if (is.logical(value)) value <- as.numeric(value)
     if (!(is.numeric(value) && length(value) == 1L && is.finite(value)))
-      stop("collect_numbers21: ", name, " is not a finite numeric scalar", call. = FALSE)
+      stop("collect_numbers: ", name, " is not a finite numeric scalar", call. = FALSE)
     nums[[name]] <<- as.numeric(value)
     invisible(NULL)
   }
@@ -71,7 +71,7 @@ collect_numbers21 <- function(dir = ".") {
       } else if (is.numeric(v) && length(v) == 2L) {
         # a pair this function does not know how to name: stop instead of dropping it silently
         # (register it by hand and pass its name in `skip`)
-        stop("collect_numbers21: ", key, " is a length-2 numeric field that put_obj cannot name; ",
+        stop("collect_numbers: ", key, " is a length-2 numeric field that put_obj cannot name; ",
              "register it explicitly and skip it here", call. = FALSE)
       }
     }
@@ -79,17 +79,16 @@ collect_numbers21 <- function(dir = ".") {
   id <- function(v) gsub("-", "m", gsub("\\.", "p", format(v, scientific = FALSE, drop0trailing = TRUE)))  # 4.25 -> 4p25
 
   ## ==================================================================
-  ## R1 (inherited block): design, truth, sample facts, res_core.rds
+  ## R1: design, truth, sample facts, res_core.rds
   ## ==================================================================
   put("dgp_r1_seed", tr$seeds[["R1"]]); put("dgp_r1_n", m_R1$N); put("dgp_r1_cutoff", m_R1$c_cut)
   put("dgp_r1_sigma_e", m_R1$sigma_e)
-  # constants of the legacy R1 block that its meta does not store (aster_R1.rds must stay the
-  # legacy file): the score distribution and the fuzzy badge probabilities, read from the
+  # constants of the R1 block that its meta does not store: the score distribution and the fuzzy badge probabilities, read from the
   # 01_dgp.R lines that draw with them (test_reproduce.R and test_dgp.R lock that stream)
   r1_code <- function(pattern) {
     src <- readLines(file.path(dir, "01_dgp.R"), warn = FALSE)
     hit <- Filter(length, regmatches(src, regexec(pattern, src)))
-    if (length(hit) != 1L) stop("collect_numbers21: 01_dgp.R has ", length(hit), " lines matching ", pattern, call. = FALSE)
+    if (length(hit) != 1L) stop("collect_numbers: 01_dgp.R has ", length(hit), " lines matching ", pattern, call. = FALSE)
     as.numeric(hit[[1]][-1])
   }
   sc <- r1_code("^raw +<- rnorm\\(N, mean = ([0-9.]+), sd = ([0-9.]+)\\)")

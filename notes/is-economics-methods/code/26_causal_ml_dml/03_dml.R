@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 03_dml.R -- Double/Debiased ML for the ATE, Module 13.
+# 03_dml.R -- Double/Debiased ML for the ATE.
 #   (1) hand-rolled PLR: cross-fit Neyman-orthogonal residual-on-residual
 #       - contrast NO cross-fitting vs 5-fold cross-fitting
 #   (2) DoubleML package: PLR and IRM (AIPW) with honest SEs

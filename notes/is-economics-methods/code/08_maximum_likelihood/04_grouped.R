@@ -16,7 +16,7 @@
 #   sum_{m < m_i} log alpha_m(x_i) + delta_i log[1 - alpha_m_i(x_i)]
 #   = sum_{m = 1}^{m_i - 1 + delta_i} { y_im log[1 - alpha_m(x_i)] + (1 - y_im) log alpha_m(x_i) } = sum_m ell_im,
 # for both censored spells (rows 1, ..., m_i - 1, all y_im = 0) and uncensored ones (rows 1, ..., m_i, y_im = 1
-# in the last). ell_im (the registry's ℓ_im) is the Bernoulli log likelihood of row (i, m), success probability
+# in the last). ell_im (the text's ℓ_im) is the Bernoulli log likelihood of row (i, m), success probability
 # 1 - exp(-exp(eta_m + x_i'beta)), the inverse complementary log-log link (Prentice and Gloeckler 1978).
 # (In ml_fns.R, grouped_data's mi is the number of rows, m_i - 1 + delta_i: the exit interval for an
 # observed exit, the number of intervals survived completely for a censored spell.)
@@ -24,9 +24,9 @@
 # Because each row's density is conditional on survival to the start of its interval, the pooled
 # likelihood is the full likelihood (the scores of a spell's rows are uncorrelated: the "dynamically
 # complete" case of Wooldridge 2010 section 13.8.3), so the usual and the subscriber-clustered SEs agree
-# up to sampling error. Both are reported; no ordering is tested (controller decision).
+# up to sampling error. Both are reported; no ordering is tested.
 # The continuous Weibull MLE of C1 estimates the same beta: with a PH hazard, grouping with one free
-# eta_m per interval is exact, eta_m = beta_0 + log(m^kappa - (m - 1)^kappa) (truth06$C3$eta).
+# eta_m per interval is exact, eta_m = beta_0 + log(m^kappa - (m - 1)^kappa) (truth$C3$eta).
 #
 # Output: res_grouped.rds
 # ------------------------------------------------------------------
@@ -37,7 +37,7 @@ local({
 source("ml_fns.R")
 suppressPackageStartupMessages(library(sandwich))
 
-tr <- readRDS("truth06.rds")
+tr <- readRDS("truth.rds")
 P3 <- tr$params$C3
 C1 <- readRDS("sorrel_C1.rds")
 C3 <- readRDS("sorrel_C3.rds")

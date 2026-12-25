@@ -3,7 +3,7 @@
 # {name: number} object (numbers.json, full precision), and write sessionInfo.txt
 # (package versions stored with the results of 03 and 04, then this session).
 #
-# Run this script LAST (after 01, 02, 03, 04): it reads truth20.rds, the five
+# Run this script LAST (after 01, 02, 03, 04): it reads truth.rds, the five
 # tessera_*.rds data sets and res_fuzzy.rds, res_dose.rds, res_switch.rds.
 #
 # Name scheme: <script prefix>_<object>_<field>. Prefixes: dgp (01: parameters,
@@ -11,11 +11,11 @@
 # (this script: biases, gaps, coverage flags). Conventions:
 #   *_est, *_se       point estimate and standard error
 #   *_lb, *_ub        interval produced by the package or by the bootstrap
-#                     (percentile 95% for fuzzy_*; the package's own CI for
+#                     (percentile 95% for fuzzy_* and *_boot; the package's own CI for
 #                     did_had, did_multiplegt_stat and did_multiplegt_dyn)
 #   *_lb95, *_ub95    est -/+ qnorm(.975) * se (contdid) or the t-based interval
 #                     of fixest (TWFE regressions)
-#   *_truth           the true value (truth20.rds)
+#   *_truth           the true value (truth.rds)
 #   l<k>, e<k>        horizon l = k (DID_l); placebo k is pl<k>
 #   d0p5, d1p5        dose 0.5, 1.5 (decimal point written p)
 #   A, Arising        block A and variant A'; B; C
@@ -28,11 +28,12 @@
 library(data.table)
 library(jsonlite)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
-need <- c("truth20.rds", "tessera_A.rds", "tessera_A_rising.rds", "tessera_B.rds", "tessera_B_had.rds", "tessera_C.rds",
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
+need <- c("truth.rds", "tessera_A.rds", "tessera_A_rising.rds", "tessera_B.rds", "tessera_B_had.rds", "tessera_C.rds",
           "res_fuzzy.rds", "res_dose.rds", "res_switch.rds")
 for (f in need) if (!file.exists(file.path(code_dir, f))) stop(f, " is missing: run 01-04 before 06_summary.R")
-tr <- readRDS(file.path(code_dir, "truth20.rds"))
+tr <- readRDS(file.path(code_dir, "truth.rds"))
 A  <- readRDS(file.path(code_dir, "tessera_A.rds")); AR <- readRDS(file.path(code_dir, "tessera_A_rising.rds"))
 B  <- readRDS(file.path(code_dir, "tessera_B.rds")); H <- readRDS(file.path(code_dir, "tessera_B_had.rds"))
 C  <- readRDS(file.path(code_dir, "tessera_C.rds"))
@@ -283,7 +284,7 @@ stopifnot(identical(sort(names(chk)), sort(names(nums))),
           max(abs(unlist(chk)[names(nums)] - unlist(nums)) / pmax(1, abs(unlist(nums)))) < 1e-13)
 cat(sprintf("\nSaved numbers.json (%d numbers)\n", length(nums)))
 
-## ---- sessionInfo.txt: lists every package that 02-05 attach -------------------------------------
+## ---- sessionInfo.txt: lists every contributed package that 02-05 attach -------------------------------------
 suppressPackageStartupMessages({
   library(fixest); library(splines2); library(contdid); library(DIDHAD); library(DIDmultiplegtSTAT); library(TwoWayFEWeights)
   library(polars); library(DIDmultiplegtDYN); library(ggplot2); library(svglite)

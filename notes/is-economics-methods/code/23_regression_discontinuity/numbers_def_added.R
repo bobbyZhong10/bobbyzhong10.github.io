@@ -1,9 +1,9 @@
 # ==================================================================================================
-# numbers_def_added.R  --  the number registry of the chapter 23 additions (Task 32)
-#   collect_numbers21_added(): a named list of finite scalars read from res_placebo_cutoffs.rds,
-#   res_pred_outcome.rds, and (plot block, deterministic) plot_numbers() on aster_R1.rds plus the old key
+# numbers_def_added.R  --  the number registry of scripts 09 to 11 of chapter 23
+#   collect_numbers_added(): a named list of finite scalars read from res_placebo_cutoffs.rds,
+#   res_pred_outcome.rds, and (plot block, deterministic) plot_numbers() on aster_R1.rds plus the key
 #   r1_sharp_est of numbers.json. Written to numbers_added.json by 12_summary_added.R; checked by
-#   tests/test_numbers_added_fresh.R. The old numbers stay in numbers.json (no legacy_ keys).
+#   tests/test_numbers_added_fresh.R. The numbers of 01 to 07 are in numbers.json.
 #
 # Key families (every key starts with pc_, pred_ or plot_):
 #   pc_<s><j>_*        placebo cutoff on side s (l: x < 80, r: x >= 80) at that side's j/6 quantile of the
@@ -19,7 +19,7 @@
 #   pc_mc_<sc>_*       Monte Carlo, 1000 draws of the R1 world, procedure as a whole (own h, own cutoffs);
 #                      sc in valid, v1, v2: _any_raw, _any_holm (familywise rejection rates), _per_test (share
 #                      of single placebo tests rejecting), _p_ge3 (share of draws with >= 3 rejections: the
-#                      false-alarm rate of the brief's rule), _mean_m, _main_mean/_main_bias/_main_reject
+#                      false-alarm rate of the rule 'at most 2 exclude zero'), _mean_m, _main_mean/_main_bias/_main_reject
 #                      (RD at 80); *_mcse Monte Carlo SE. pc_mc_v1_near_rate / _far_rate: single-cutoff
 #                      rejection rate under V1 for cutoffs < 0.5 / >= 0.5 score points from a band edge
 #   pred_*             predicted outcome on aster_R1c.rds: OLS of y on gmv_prev and tenure (all 12,000
@@ -30,22 +30,22 @@
 #   pred_mc_<sc>_*     Monte Carlo (1000 draws): _reject (rate the prediction's robust CI excludes 0), _mcse,
 #                      _pred_mean, _y_bias (RD on y minus 0.20)
 #   plot_*             the two pictures of fig_23_rdplot_styles.svg (R1 data): _nbins_*, _width_*, _poly_p,
-#                      _poly_jump (= old r1_poly4_est), _gap_poly_minus_local and _ratio_poly_to_local
-#                      (against old r1_sharp_est), _small_gap_adjacent / _large_gap_adjacent (mean of the
+#                      _poly_jump (= r1_poly4_est), _gap_poly_minus_local and _ratio_poly_to_local
+#                      (against r1_sharp_est), _small_gap_adjacent / _large_gap_adjacent (mean of the
 #                      first bin right of 80 minus the last bin left of 80); plot_mc_*: poly-4 jump and local
 #                      estimate over the 1000 valid draws (_mean, _sd, _rmse around 0.20, _share_poly_farther)
 # Integers (counts, seeds) are registered too; the number checker ignores them.
 # Seeds: none (reads results).
 # ==================================================================================================
 source("added_fns.R")
-collect_numbers21_added <- function() {
+collect_numbers_added <- function() {
   pc <- readRDS("res_placebo_cutoffs.rds"); pr <- readRDS("res_pred_outcome.rds")
   R1 <- readRDS("aster_R1.rds"); nj <- jsonlite::read_json("numbers.json")
   n <- list()
   put <- function(k, v) {
-    if (k %in% names(n)) stop("collect_numbers21_added: duplicate key ", k, call. = FALSE)
+    if (k %in% names(n)) stop("collect_numbers_added: duplicate key ", k, call. = FALSE)
     if (is.logical(v)) v <- as.numeric(v)
-    if (!(is.numeric(v) && length(v) == 1L && is.finite(v))) stop("collect_numbers21_added: ", k, " is not a finite scalar", call. = FALSE)
+    if (!(is.numeric(v) && length(v) == 1L && is.finite(v))) stop("collect_numbers_added: ", k, " is not a finite scalar", call. = FALSE)
     n[[k]] <<- as.numeric(v)
   }
   put_tab <- function(prefix, tab) {

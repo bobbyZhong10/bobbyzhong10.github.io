@@ -1,11 +1,11 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of pricing_fns.R against closed forms and brute force.
-# The first block is the chapter card, verbatim (comment translated, Ruling P6).
+# The first block checks known values of the main functions; the later blocks take the functions one by one.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("pricing_fns.R")
 
-## ---- chapter card (verbatim) -------------------------------------------------------------
+## ---- known values of the main functions ---------------------------------------------------
 stopifnot(abs(cournot_n(12, 1, 2, 2)$p - 16/3) < 1e-12, abs(passthrough_cournot(3) - 3/4) < 1e-12)
 pr <- bertrand_logit(delta = c(1, 1), alpha = 1, c = c(1, 1)); s <- logit_share(pr, c(1, 1), 1)
 stopifnot(max(abs(pr - 1 - 1 / (1 - s))) < 1e-10)                                   # single-product logit markup
@@ -127,7 +127,7 @@ for (k in c(cases[1:2], duos[2:3])) {                                # alpha = 1
 stopifnot(identical(opt_price(c(1, 2, 3)), 2), opt_price(c(1, 2, 3), cost = 1.5) == 3, opt_price(c(5, 5, 1)) == 5)
 b0 <- bundle_opt(c(1, 2, 3))
 stopifnot(b0$price == 2, abs(b0$rev - 4/3) < 1e-15, abs(b0$dwl - 1/3) < 1e-15)
-# legacy 6.5: two merchant types valuing (A, B) at (10, 2) and (2, 10); the pure bundle sells at 12 to both
+# two merchant types valuing (A, B) at (10, 2) and (2, 10); the pure bundle sells at 12 to both
 bl <- bundle_opt(matrix(c(10, 2, 2, 10), nrow = 2, byrow = TRUE))
 stopifnot(bl$price == 12, bl$rev == 12, bl$dwl == 0)
 # separate selling of good A to the same two types: price 10 to one of two (revenue 5 per consumer), 2 lost
@@ -184,7 +184,7 @@ bh <- bbm_segment(c(1, 2, 3), rep(1/3, 3))
 stopifnot(max(abs(bh$segments$weight - c(2/3, 1/6, 1/6))) < 1e-12, identical(bh$segments$price, c(1, 2, 2)))
 
 ## ---- linear_pd: third-degree discrimination with linear segment demands (output test) ------------------
-lp <- linear_pd(a = c(12, 8), b = c(1, 1), cost = 2)                   # legacy 6.2 segments
+lp <- linear_pd(a = c(12, 8), b = c(1, 1), cost = 2)                   # the two segments of block C0
 stopifnot(abs(lp$p_uniform - 6) < 1e-12, max(abs(lp$p_pd - c(7, 5))) < 1e-12,
           abs(lp$Q_uniform - 8) < 1e-12, abs(lp$Q_pd - 8) < 1e-12,
           abs(lp$profit_uniform - 32) < 1e-12, abs(lp$profit_pd - 34) < 1e-12,

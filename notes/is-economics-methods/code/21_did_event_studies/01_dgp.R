@@ -110,7 +110,8 @@ print(true_theta_e[event_time %in% c(0, 3, 6, 9, 12, 18, 23),
                    .(event_time, theta = round(theta, 4))])
 
 ## ---- Save --------------------------------------------------------
-out_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+out_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 saveRDS(dt, file.path(out_dir, "kestrel_panel.rds"))
 fwrite(dt, file.path(out_dir, "kestrel_panel.csv"))
 saveRDS(list(true_att_simple = true_att_simple,

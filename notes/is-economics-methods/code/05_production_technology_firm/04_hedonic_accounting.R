@@ -1,31 +1,31 @@
 # ------------------------------------------------------------------
 # 04_hedonic_accounting.R -- block F2: four price indexes for computers and industry growth accounting for the
-# Heron firms with IT capital deflated by each. (Fix round 2, Ruling (F2, second): cohorts improve, and the chapter's
-# hedonic index is the brief's regression run on the models in their year of entry; the caller selects those rows.)
+# Heron firms with IT capital deflated by each. Cohorts improve, and the chapter's hedonic index is the regression
+# run on the models in their year of entry; the caller selects those rows.
 #   hedonic   (the chapter's index; fields adj_decline, adj_ci, hedonic) OLS of log price on log speed, log memory,
 #             log storage and year dummies (hedonic_index) on the ENTRY-YEAR rows: every model there sits on the
 #             frontier at age 0, so the omitted age term vanishes; average annual quality-adjusted price change with a
 #             conventional 95% interval
 #   all       the same regression on ALL model-years: the version that fails without a vintage control (older
-#             cohorts are worse, so age and characteristics are correlated within a year); age (report only): the
+#             cohorts are worse, so age and characteristics are correlated within a year); age: the
 #             all-model regression with the model's age added, which removes the bias
 #   matched   chained mean log price change of the models sold in both adjacent years (matched_model_index); it holds
-#             the model fixed but misses the decline that arrives with new models. The brief's "unadjusted" fields
-#             and keys (ga$contrib_unadjusted, *_unadjusted) mean DEFLATED BY THE MATCHED-MODEL INDEX
+#             the model fixed but misses the decline that arrives with new models. The "unadjusted" fields and
+#             keys (ga$contrib_unadjusted, *_unadjusted) mean DEFLATED BY THE MATCHED-MODEL INDEX
 #   unit value  the change in the mean log price of all models on sale: no quality adjustment at all (unit_value_change;
-#             growth accounting with it: ga$*_unitvalue, report only)
+#             growth accounting with it: ga$*_unitvalue)
 #   residuals mean residual of entrants (models in their first year) and of continuing models in the ALL-model
 #             regression: the vintage premium shows up as residuals (entrants below, continuing models above)
-#   organisation capital (fix round 1) its contribution to output growth implied by the DGP, elas_org times the
-#             average annual growth of the aggregate organisation capital (sum of exp(korg), hidden in truth36),
+#   organisation capital: its contribution to output growth implied by the DGP, elas_org times the
+#             average annual growth of the aggregate organisation capital (sum of exp(korg), hidden in truth),
 #             beside the accounting residual
 #   accounting  the 1,500 Heron firms summed (industry_growth, growth_accounting): average annual growth of value
 #             added and of each input over years 1 to 10, average cost shares; contributions share x growth and
 #             the residual, with nominal IT capital deflated by the hedonic, matched-model and unit-value indexes
 # Monte Carlo: R = 1000 fresh price data sets (the panel stays the registered one), the 2.5% and 97.5%
 # quantiles of each estimate, the share of replications whose 95% interval (entrant regression) covers the true decline.
-# Seed of this Monte Carlo block: 3612 (truth36$params$seed$F2_mc).
-# Reads heron_prices.rds, heron_panel.rds, truth36.rds; writes res_hedonic.rds.
+# Seed of this Monte Carlo block: 3612 (truth$params$seed$F2_mc).
+# Reads heron_prices.rds, heron_panel.rds, truth.rds; writes res_hedonic.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -33,14 +33,14 @@ local({
 })
 source("../../tools/R/chapter_kit.R")                    # covers()
 source("firm_fns.R")
-prices <- readRDS("heron_prices.rds"); d <- readRDS("heron_panel.rds"); tr <- readRDS("truth36.rds")
+prices <- readRDS("heron_prices.rds"); d <- readRDS("heron_panel.rds"); tr <- readRDS("truth.rds")
 P <- tr$params
 
 ## ---- the four price indexes on the registered data ----------------------------------------------
 entrant <- prices$entry == prices$year
 hed <- hedonic_index(prices[entrant, ])                      # the chapter's hedonic index: entrants only
 hed_all <- hedonic_index(prices)                             # all models, no vintage control
-hed_age <- hedonic_index(prices, with_age = TRUE)            # all models, age added (report only)
+hed_age <- hedonic_index(prices, with_age = TRUE)            # all models, age added
 mm <- matched_model_index(prices)                            # matched model; also the unit-value series
 resid_entrants <- mean(hed_all$resid[entrant]); resid_continuing <- mean(hed_all$resid[!entrant])
 

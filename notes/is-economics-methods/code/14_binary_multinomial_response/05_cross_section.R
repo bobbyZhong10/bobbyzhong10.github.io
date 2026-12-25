@@ -10,9 +10,10 @@
 #        the LPM slope
 # APE standard errors: delta method plus the sampling variance of the X_i (avg_effect_inference in
 # bin_fns.R), so that the intervals are for the population APE. The naive probit of B3 is misspecified (Z shifts D,
-# so the error given (X, D) is not normal): the standard error of its APE also has twice the covariance of the two
-# parts (argument infl), with the model-based variance of the coefficients, as in the other fits of this file.
-# Reads helix_B2.rds, helix_B3.rds, helix_B4.rds, truth12.rds.
+# so the error given (X, D) is not normal): the standard error of its APE uses the sandwich variance of the coefficients,
+# with the sample Hessian as its bread (probit_infl in bin_fns.R), and also has twice the covariance of the two parts
+# (argument infl). The coefficient standard errors stored in naive$se are model-based.
+# Reads helix_B2.rds, helix_B3.rds, helix_B4.rds, truth.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -20,7 +21,7 @@ local({
 })
 source("bin_fns.R")
 suppressPackageStartupMessages({ library(sandwich); library(marginaleffects) })
-tr <- readRDS("truth12.rds"); seed <- tr$params$seed
+tr <- readRDS("truth.rds"); seed <- tr$params$seed
 cores <- max(1L, min(8L, parallel::detectCores() - 2L))
 covers_num <- function(ci, v) as.numeric(ci[1] <= v && v <= ci[2])
 
@@ -69,8 +70,8 @@ d3 <- readRDS("helix_B3.rds")
 Xe <- cbind("(Intercept)" = 1, X = d3$X)
 Xn <- cbind(Xe, D = d3$D)
 mn <- binary_mle(d3$Y, Xn, "probit")
-infl_n <- mn$scores %*% mn$vcov_model                        # contribution of each firm to the coefficients
-naive_inf <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, mn$vcov_model, infl = infl_n)
+infl_n <- probit_infl(d3$Y, Xn, mn$coef)                     # contribution of each firm to the coefficients
+naive_inf <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, crossprod(infl_n), infl = infl_n)
 naive <- list(coef = setNames(mn$coef, colnames(Xn)), se = setNames(sqrt(diag(mn$vcov_model)), colnames(Xn)),
               ape = naive_inf$est, ape_se = naive_inf$se, ape_ci = naive_inf$ci)
 fs <- lm(D ~ X + Z, data = d3)

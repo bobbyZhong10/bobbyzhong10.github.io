@@ -18,7 +18,7 @@
 #             covariate tenure (Cattaneo, Frandsen and Titiunik 2015): difference in means,
 #             randomization p-value and test-inversion interval (rdrandinf), plus the hand
 #             lr_diffmeans and the window sensitivity (rdsensitivity)
-# Monte Carlo (ruling R11): REPS draws of gen_R2 at the block's n; per-draw seeds are drawn from the
+# Monte Carlo: REPS draws of gen_R2 at the block's n; per-draw seeds are drawn from the
 # master seed MASTER_SEED, so the results do not depend on the number of cores. Coverage of
 # 0.15 and mean interval length for conv, robust, crv, honest (M_bound; the test's column),
 # honest at the per-draw RDSmoothnessBound lower bound and point estimate, and local
@@ -35,7 +35,8 @@ suppressWarnings(suppressMessages({
   library(parallel)
 }))
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "rd_fns.R"))
 B <- readRDS(file.path(here, "aster_R2.rds"))

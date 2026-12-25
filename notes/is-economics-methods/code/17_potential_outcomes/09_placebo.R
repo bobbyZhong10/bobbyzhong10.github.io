@@ -1,6 +1,6 @@
 # ============================================================================
 # 09_placebo.R  —  placebo test on a pre-treatment outcome, CIA arm and CIA-fails arm
-#   New data block: a pre-treatment outcome Y_pre for the same 6000 Study B firms, written
+#   Data block: a pre-treatment outcome Y_pre for the same 6000 Study B firms, written
 #   to northwind_pre.rds (northwind.rds is not touched). Y_pre is last year's untreated
 #   outcome, built from the same structural pieces as Y(0) in 01_dgp.R with a fresh noise:
 #       Y_pre_i = mu(X_i) + phi_pre * U_i + eps_pre_i,  phi_pre = phi = 0.30,

@@ -126,8 +126,8 @@ collect_numbers04_added <- function(dir = ".") {
   gb <- iv$gn$bertrand
   for (k in c("pi_incumbent", "pi_entrant", "wtp_incumbent", "wtp_entrant")) put(paste0("innov_gn_bertrand_", k), gb[[k]])
 
-  ## ---- cited: numbers read in the papers (K8: keys named by source and page; checked against the PDFs in
-  ## partI_papers/ on 2026-12-17; page = the journal page printed on that page) -------------------------------
+  ## ---- cited: numbers read in the papers (keys named by source and page; page = the page number printed in the
+  ## journal) -------------------------------------------------------------------------------------------------
   cited <- list(
     # Cunningham, Ederer and Ma (2021), Journal of Political Economy 129(3): abstract, p. 649
     cited_cunninghamedererma_jpe2021_p649_killer_share_lo_pct = 5.3,

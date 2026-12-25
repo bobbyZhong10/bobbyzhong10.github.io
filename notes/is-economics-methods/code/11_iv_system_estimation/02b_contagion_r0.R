@@ -25,7 +25,7 @@ local({
 })
 source("iv_fns.R")
 
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 P1m <- tr$params$S1m
 N_large <- tr$params$N_large
 seed_contagion <- list(r0 = 9113, r_minus0p7 = 9114)

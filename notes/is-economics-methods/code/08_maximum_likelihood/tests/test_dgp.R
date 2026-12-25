@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Sorrel data and truth06.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Sorrel data and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("ml_fns.R")
-tr <- readRDS("truth06.rds")
+tr <- readRDS("truth.rds")
 C1 <- readRDS("sorrel_C1.rds"); C2 <- readRDS("sorrel_C2.rds"); C3 <- readRDS("sorrel_C3.rds"); C4 <- readRDS("sorrel_C4.rds")
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 
-## ---- truth06 fields named on the chapter card ---------------------------------------------------
+## ---- truth: names and types --------------------------------------------------------------------
 stopifnot(fin(tr$C1$beta), fin(tr$C1$shape), fin(tr$C2$pseudo), fin(tr$C4$beta))
 # every random block has its own seed, all different (C3 has none: it is C1 regrouped)
 sd <- unlist(tr$params$seed)

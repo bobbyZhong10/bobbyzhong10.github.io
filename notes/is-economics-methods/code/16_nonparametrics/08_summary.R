@@ -1,6 +1,15 @@
 # ============================================================================
-# 08_summary.R  --  master reconciliation of every number chapter 16 cites.
+# 08_summary.R  --  prints the results of scripts 01 to 06 in the order of the
+# chapter and writes its registered numbers: numbers.json = collect_numbers16()
+# (numbers_def.R), written by write_numbers_json() of tools/R/chapter_kit.R
+# (full precision, keys sorted). Run after scripts 01 to 06, whose result files
+# it reads; nothing is estimated or drawn here. Numbers read in papers are in
+# numbers_cited.json.
 # ============================================================================
+local({
+  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
+})
 S <- readRDS("solstice.rds"); truth <- S$truth
 rl <- readRDS("res_linear.rds"); rk <- readRDS("res_kernel.rds")
 rc <- readRDS("res_cv.rds"); rr <- readRDS("res_robinson.rds"); rcu <- readRDS("res_curse.rds")
@@ -38,7 +47,13 @@ L("MC: linear-in-x = %.4f ; Robinson = %.4f ; Robinson SD = %.4f",
 cat("\n--- curse of dimensionality ---\n")
 L("edge length e_d(0.1) for d=1/2/5/10 = %.3f / %.3f / %.3f / %.3f",
   rcu$edge[1], rcu$edge[2], rcu$edge[3], rcu$edge[4])
-L("NW MSE at x=0 vs d=1/2/3/5 (n=2000) = %.6f / %.6f / %.6f / %.6f ; d5/d1 = %.1f",
-  rcu$mse_dim[1], rcu$mse_dim[2], rcu$mse_dim[3], rcu$mse_dim[4],
-  rcu$mse_dim[4] / rcu$mse_dim[1])
+L("NW at x=0, n = %d, %.0f draws; one column per dimension d = 1/2/3/5:", rcu$n, rcu$draws)
+print(signif(rcu$curse, 4))
+L("MSE d5/d1 = %.1f", rcu$curse["mse", "5"] / rcu$curse["mse", "1"])
 cat("\n================================================================\n")
+
+source("../../tools/R/chapter_kit.R")
+source("numbers_def.R")
+nums <- collect_numbers16(".")
+write_numbers_json(nums, ".")
+cat(sprintf("Saved numbers.json (%d numbers)\n", length(nums)))

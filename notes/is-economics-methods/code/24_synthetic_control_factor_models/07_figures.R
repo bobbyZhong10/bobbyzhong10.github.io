@@ -3,9 +3,7 @@
 # The chapter 24 figures (SVG, ggplot2 + svglite), written to
 # ../../assets/fig/:
 #   fig_24_synth.svg      S1: treated vs synthetic path + placebo-gaps panel
-#                         (the inherited figure; the plotting code is the
-#                         legacy 05_figures.R code, reading res_sc_core.rds,
-#                         so the file stays byte-identical)
+#                         (from res_sc_core.rds)
 #   fig_24_scpi.svg       S1: scpi prediction intervals for each post-month
 #                         effect against the true effect path
 #   fig_24_hull.svg       S2: Aster-Capital outside the donor hull; SC, ASC
@@ -25,7 +23,8 @@ suppressWarnings(suppressMessages({
   library(patchwork)
 }))
 
-in_dir <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+in_dir <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(in_dir) == 0 || in_dir == "") in_dir <- "."
 fig_dir <- normalizePath(file.path(in_dir, "..", "..", "assets", "fig"),
                          mustWork = FALSE)
@@ -37,8 +36,8 @@ theme_set(theme_minimal(base_size = 12) +
                 legend.position = "top"))
 
 # =====================================================================
-# FIGURE 2 -- Synthetic control   (legacy 05_figures.R, unchanged except
-# that it reads res_sc_core.rds, written by 02_core.R)
+# fig_24_synth.svg: S1, treated vs synthetic path and placebo gaps (reads
+# res_sc_core.rds, written by 02_core.R)
 # =====================================================================
 res_sc <- readRDS(file.path(in_dir, "res_sc_core.rds"))
 traj   <- res_sc$traj
@@ -105,12 +104,12 @@ col_tr  <- "#d95f0e"   # treated metro, DiD family
 col_sc  <- "#2c7fb8"   # synthetic control
 col_asc <- "#31a354"   # augmented SC
 col_sd  <- "#756bb1"   # synthetic DiD
-tr22 <- readRDS(file.path(in_dir, "truth22.rds"))
+tr <- readRDS(file.path(in_dir, "truth.rds"))
 
 # ---- fig_24_scpi.svg: S1 prediction intervals per post month --------
 s1 <- readRDS(file.path(in_dir, "res_s1_ext.rds"))
 dS <- data.frame(month = 25:36, est = s1$scpi$est, lo = s1$scpi$lo, hi = s1$scpi$hi,
-                 truth = tr22$S1$tau_path)
+                 truth = tr$S1$tau_path)
 # labels built from the stored interval level, so a change of u_alpha or e_alpha cannot leave
 # the figure contradicting numbers.json (coverage at least 1 - u_alpha - e_alpha, CFT 2021)
 lab_pi <- sprintf("scpi prediction interval (at least %g%%)", 100 * (1 - s1$scpi$u_alpha - s1$scpi$e_alpha))
@@ -157,7 +156,7 @@ pH1 <- ggplot() +
 dG <- data.frame(month = rep(mo, 3),
                  gap = c(s2$sc$gap, s2$asc$gap, s2$y1 - s2$sdid$synth),
                  series = factor(rep(c(lab_sc, lab_asc, lab_sd), each = 36), levels = c(lab_sc, lab_asc, lab_sd)))
-dT <- data.frame(month = mo, truth = c(rep(0, 24), tr22$S2$tau_path))
+dT <- data.frame(month = mo, truth = c(rep(0, 24), tr$S2$tau_path))
 pH2 <- ggplot() +
   geom_hline(yintercept = 0, colour = "grey40") +
   geom_line(data = dG, aes(month, gap, colour = series, linetype = series), linewidth = 0.9) +
@@ -176,7 +175,7 @@ cat("wrote", file.path(fig_dir, "fig_24_hull.svg"), "\n")
 s3 <- readRDS(file.path(in_dir, "res_stag.rds"))
 keys <- c("twfe", "cs", "cs_nyt", "ife", "mc_default", "mc", "multisynth", "sdid_cohort")
 labs3 <- c(twfe = "TWFE", cs = "Callaway-Sant'Anna (never-treated)", cs_nyt = "Callaway-Sant'Anna (not-yet-treated)",
-           ife = "Interactive FE (fect, CV r)", mc_default = "Matrix completion (fect default)",
+           ife = "Interactive FE (refit, tight tol)", mc_default = "Matrix completion (fect default)",
            mc = "Matrix completion (refit, tight tol)", multisynth = "Staggered SC (multisynth)",
            sdid_cohort = "Synthetic DiD by cohort")
 fam <- c(twfe = "DiD family", cs = "DiD family", cs_nyt = "DiD family", ife = "factor / SC family",
@@ -198,10 +197,10 @@ lvl_s3 <- sprintf("%g%%", 100 * level_s3)
 ms_leads <- s3$design$n_months - max(s3$design$waves) + 1
 p31 <- ggplot(d3, aes(y = label, colour = family)) +
   geom_vline(xintercept = 0, colour = "grey40") +
-  geom_vline(xintercept = tr22$S3$att, linetype = "dashed", colour = "grey20") +
+  geom_vline(xintercept = tr$S3$att, linetype = "dashed", colour = "grey20") +
   geom_errorbar(aes(xmin = lo, xmax = hi), orientation = "y", width = 0.3, linewidth = 0.8) +
   geom_point(aes(x = est), size = 2.4) +
-  annotate("text", x = tr22$S3$att, y = length(keys) + 0.6, label = sprintf("true effect %s", format(tr22$S3$att)), hjust = -0.05,
+  annotate("text", x = tr$S3$att, y = length(keys) + 0.6, label = sprintf("true effect %s", format(tr$S3$att)), hjust = -0.05,
            size = 3.2, colour = "grey20") +
   scale_colour_manual(values = cols_f) +
   coord_cartesian(clip = "off") +

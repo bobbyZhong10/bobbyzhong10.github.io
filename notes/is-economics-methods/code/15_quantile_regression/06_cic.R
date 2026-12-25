@@ -3,13 +3,13 @@
 #   cic, qdid  Q5 (sharp): CIC QTT (cic_qtt, Athey and Imbens 2006) and quantile DiD (qdid) on the grid
 #              0.05, ..., 0.95; bootstrap that resamples within each region-quarter cell, 999 draws,
 #              seed 13501, the same draws for both estimators; intervals est -/+ 1.96 se.
-#              x$Q5$cic$ci and x$Q5$qdid$ci: lists of c(lo, hi), one per tau in taus (the card's test)
+#              x$Q5$cic$ci and x$Q5$qdid$ci: lists of c(lo, hi), one per tau in taus (read by the tests)
 #   lqte       Q5f (fuzzy): the switchers' LQTE at tau = 0.5 (cic_lqte, dCDH 2018 Theorem 3), bootstrap
 #              within cells, 999 draws, seed 13502; point estimates at every tau (no bootstrap); the
 #              Wald-CIC (switchers' LATE) = num / first_stage from the same call
 #   cross      toy data sets (columns y, d, g, t) and this chapter's Wald-CIC numerators
 #              E(Y11) - E(Q_{D10}(Y10)) for the cross-check against chapter 22's wald_cic, which only
-#              tests/test_conclusions.R reads (the card: ../22_did_beyond_binary/ is read only in tests)
+#              tests/test_conclusions.R reads (../22_did_beyond_binary/ is read only in tests)
 # Output: res_extra.rds elements Q5 and cross (save_extra).
 # ------------------------------------------------------------------
 local({
@@ -17,7 +17,7 @@ local({
   if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
 })
 source("qr_fns.R")
-tr <- readRDS("truth13.rds"); P <- tr$params; taus <- P$taus; taus_fine <- P$taus_fine
+tr <- readRDS("truth.rds"); P <- tr$params; taus <- P$taus; taus_fine <- P$taus_fine
 Q5 <- readRDS("marigold_Q5.rds"); Q5f <- readRDS("marigold_Q5f.rds")
 z975 <- qnorm(0.975)
 

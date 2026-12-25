@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers09(dir = "."): every quotable number of chapter 11 as a flat named
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 11 as a flat named
 # list of finite numeric scalars (07_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth09.rds and res_system.rds, res_contagion_r0.rds, res_sur.rds, res_weak.rds, res_overid.rds in `dir`.
+# Reads truth.rds and res_system.rds, res_contagion_r0.rds, res_sur.rds, res_weak.rds, res_overid.rds in `dir`.
 #
 # Name scheme: <prefix>_<object>_<field>. Prefixes: dgp (01_dgp.R: parameters, truth, population and
 # large-sample quantities), sys (02, block S1), mis (02, block S1m), sur (03, block S2), weak (04, block S3),
@@ -38,21 +38,21 @@
 # Rounding-level diagnostics (differences that are zero in exact arithmetic, *_max_abs*, sur_pkg_*) are
 # stored to 3 significant digits (put_tiny): only their order of magnitude means anything.
 # ------------------------------------------------------------------
-collect_numbers09 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 05 first")
     readRDS(p)
   }
-  tr <- rd("truth09.rds"); s1 <- rd("res_system.rds"); s2 <- rd("res_sur.rds"); s3 <- rd("res_weak.rds"); s4 <- rd("res_overid.rds")
+  tr <- rd("truth.rds"); s1 <- rd("res_system.rds"); s2 <- rd("res_sur.rds"); s3 <- rd("res_weak.rds"); s4 <- rd("res_overid.rds")
   s1c <- rd("res_contagion_r0.rds")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers09: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers09: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers09: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }

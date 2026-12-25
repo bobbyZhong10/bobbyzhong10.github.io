@@ -1,8 +1,8 @@
 # tests/run_tests.R
-# Run every Task 14 test of chapter 17, each in its own R process, from the code directory:
+# Run every test of chapter 17, each in its own R process, from the code directory:
 #   Rscript tests/run_tests.R
-# Order: helpers, inherited numbers, conclusions of the added blocks, genetic matching
-# (Task 14b), registry freshness.
+# Order: helpers, printed numbers of scripts 01 to 06, conclusions of 07 to 09, genetic matching,
+# registry freshness.
 # Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("balance_fns.R") || !dir.exists("tests"))
   stop("run_tests.R: run it from the chapter 17 code directory (Rscript tests/run_tests.R)", call. = FALSE)

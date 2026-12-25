@@ -1,15 +1,16 @@
 # ------------------------------------------------------------------
-# numbers_def_added.R -- the number registry of the two-measures block of chapter 19.
+# numbers_def_added.R -- the number registry of chapter 19.
 #
-# collect_numbers17_added(dir = ".") -> named list of finite numeric scalars, read from
-# res_two_measures.rds (04_two_measures.R), lyra_two_measures.rds, and the old files
-# lyra_results.rds and lyra_labels.rds. Nothing is estimated here beyond the two legacy means
-# and no random numbers are drawn: the list is a pure function of those files. 06_summary_added.R
-# writes it to numbers_added.json (the old chapter has no numbers.json, and this file never
-# replaces one); tests/test_numbers_added_fresh.R recomputes it and compares.
+# collect_numbers_added(dir = ".") -> named list of finite numeric scalars, read from
+# res_two_measures.rds and lyra_two_measures.rds (04_two_measures.R), lyra_results.rds
+# (02_naive_validation_correction.R) and lyra_labels.rds (01_dgp.R). Nothing is estimated here
+# beyond group means of the label error and the logged share, and no random numbers are drawn:
+# the list is a pure function of those files and of two coefficients in the text of 01_dgp.R.
+# 06_summary_added.R writes it to numbers_added.json (the chapter has no numbers.json);
+# tests/test_numbers_added_fresh.R recomputes it and compares.
 #
 # Key scheme (USD for spend, satisfaction points for the construct):
-#   tm_*       the new block. Estimators: ols (OLS of y on the LLM-coded measure m1), iv (m2 as
+#   tm_*       the two-measures block. Estimators: ols (OLS of y on the LLM-coded measure m1), iv (m2 as
 #              instrument for m1, independent errors), ivc (same, errors correlated, rho = tm_rho).
 #              *_est, *_se, *_ci_lo, *_ci_hi  estimate, HC1 standard error, 95% interval
 #              *_bias       estimate minus the true slope (tm_beta)
@@ -25,25 +26,28 @@
 #                           Monte Carlo standard error), _sd, _bias, _cover (share of replications
 #                           whose 95% interval covers the true value), _cover_mcse, _avg_se
 #                           (average estimated se); tm_mc_reps, tm_mc_seed0
-#   legacy_*   old numbers the new text recites: lyra_results.rds (the four estimators of 6.2)
-#              and the two mean label errors printed only by 01_dgp.R lines 22 to 24, recomputed
-#              from lyra_labels.rds with the same expression; each asserted to round to the
-#              printed value of the chapter.
+#   legacy_*   numbers of scripts 01 and 02: lyra_results.rds (the four estimators of 6.2); the
+#              mean label errors by arm, over all conversations (legacy_llm_err_*, the expression
+#              that 01_dgp.R prints) and over the audited ones (legacy_gold_err_*); the logged
+#              share; the true effect and the differential label error of the DGP, read from
+#              01_dgp.R. Each is asserted to round to the printed value of the chapter.
+#   legacy_misclass_*  the binary example of 4.6: true shares and error rates by arm (constants of
+#              the example) and the observed shares that follow from them.
 # Integers (sample sizes, seeds, reps) are registered too; the number checker ignores them.
 # ------------------------------------------------------------------
 
-collect_numbers17_added <- function(dir = ".") {
+collect_numbers_added <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers17_added: ", f, " is missing (run 04 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers_added: ", f, " is missing (run 04 first)", call. = FALSE)
     readRDS(p)
   }
   r <- rd("res_two_measures.rds"); d <- rd("lyra_two_measures.rds")
   old <- rd("lyra_results.rds"); lab <- rd("lyra_labels.rds")
   n <- list()
   put <- function(key, v) {
-    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers17_added: ", key, " is not a finite number", call. = FALSE)
-    if (!is.null(n[[key]])) stop("collect_numbers17_added: duplicate key ", key, call. = FALSE)
+    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers_added: ", key, " is not a finite number", call. = FALSE)
+    if (!is.null(n[[key]])) stop("collect_numbers_added: duplicate key ", key, call. = FALSE)
     n[[key]] <<- v
   }
   est_block <- function(k, e) {                  # estimate, se, interval
@@ -95,9 +99,9 @@ collect_numbers17_added <- function(dir = ".") {
   mc_block("ols", r$mc$ols); mc_block("iv", r$mc$iv); mc_block("ivc", r$mc$iv_corr)
   mc_block("lamhat", r$mc$lambda_hat); mc_block("lamhatc", r$mc$lambda_hat_corr, truth_known = FALSE)
 
-  ## legacy numbers the new text recites (G23 c); each rounds to the value the chapter prints
+  ## numbers of scripts 01 and 02; each rounds to the value the chapter prints
   chk <- function(key, v, printed) {
-    if (abs(round(v, 3) - printed) > 1e-9) stop("collect_numbers17_added: ", key, " = ", v, " does not round to ", printed, call. = FALSE)
+    if (abs(round(v, 3) - printed) > 1e-9) stop("collect_numbers_added: ", key, " = ", v, " does not round to ", printed, call. = FALSE)
     put(key, v)
   }
   chk("legacy_oracle_est", old$treatment[1], 0.419); chk("legacy_oracle_se", old$se[1], 0.012)
@@ -109,10 +113,26 @@ collect_numbers17_added <- function(dir = ".") {
   err <- function(a) mean(lab$llm_satisfaction[lab$treatment == a] - lab$true_satisfaction[lab$treatment == a])
   chk("legacy_llm_err_control", err(0), 0.038); chk("legacy_llm_err_treatment", err(1), 0.251)
   put("legacy_llm_err_gap", err(1) - err(0))
+  # the same means over the audited conversations (gold == 1), and the share of conversations logged
+  gerr <- function(a) with(lab[lab$gold == 1 & lab$treatment == a, ], mean(llm_satisfaction - true_satisfaction))
+  chk("legacy_gold_err_control", gerr(0), 0.056); chk("legacy_gold_err_treatment", gerr(1), 0.274)
+  chk("legacy_logged_share", mean(lab$logged), 0.242)
   # the true treatment effect is a DGP constant of 01_dgp.R (0.40 * treatment): read from that line
   src <- readLines(file.path(dir, "01_dgp.R"), warn = FALSE)
   ln <- grep("^true_satisfaction <- 3 \\+", src, value = TRUE)
   tau <- as.numeric(sub("^.*\\+ ([0-9.]+) \\* treatment.*$", "\\1", ln))
   chk("legacy_true_effect", tau, 0.4)
+  # so is the label error that treatment adds given x (0.30 * treatment)
+  ln <- grep("^llm_satisfaction <- true_satisfaction \\+", src, value = TRUE)
+  chk("legacy_llm_err_dgp_gap", as.numeric(sub("^.*\\+ ([0-9.]+) \\* treatment.*$", "\\1", ln)), 0.3)
+
+  ## the binary example: P(observed = 1) = P(Y = 1) (1 - FNR) + P(Y = 0) FPR in each arm
+  p1 <- c(control = 0.55, treatment = 0.50); fnr <- c(control = 0.10, treatment = 0.10); fpr <- c(control = 0.10, treatment = 0.30)
+  obs1 <- p1 * (1 - fnr) + (1 - p1) * fpr
+  for (a in names(p1)) {
+    put(paste0("legacy_misclass_true_", a), p1[[a]]); put(paste0("legacy_misclass_false_", a), 1 - p1[[a]])
+    put(paste0("legacy_misclass_fnr_", a), fnr[[a]]); put(paste0("legacy_misclass_fpr_", a), fpr[[a]])
+  }
+  chk("legacy_misclass_observed_control", obs1[["control"]], 0.54); chk("legacy_misclass_observed_treatment", obs1[["treatment"]], 0.60)
   n
 }

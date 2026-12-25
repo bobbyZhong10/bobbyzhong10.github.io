@@ -3,8 +3,8 @@
 # Run the whole chapter 23 pipeline end to end, each script in its own R process, then
 # every test. Run from this directory:  Rscript 00_run_all.R   (about 1.5 minutes on 16
 # cores; the Monte Carlo of 03_discrete_honest.R takes most of it)
-#   01_dgp.R               data blocks R1 (inherited), R1c, R1h, R2, R3, R4, R4g; truth21.rds
-#   02_core.R              R1: inherited sharp, fuzzy, bandwidth, polynomial, density numbers
+#   01_dgp.R               data blocks R1, R1c, R1h, R2, R3, R4, R4g; truth.rds
+#   02_core.R              R1: sharp, fuzzy, bandwidth, polynomial, density numbers
 #   03_discrete_honest.R   R2: conventional, robust, clustered, honest, local randomization; MC
 #   04_kink.R              R3: regression kink
 #   05_multi.R             R4, R4g: multiple cutoffs, extrapolation, geographic RD

@@ -1,12 +1,12 @@
 # ------------------------------------------------------------------
-# tests/test_fns.R -- chapter 6 ("networks, social learning and collective action"), Task 26:
+# tests/test_fns.R -- chapter 6 ("networks, social learning and collective action"):
 # the theory functions of network_fns.R.
 #
 # Rule of this file: every closed form is checked against something computed another way -- a power series,
 # a hand-written ODE solver, an exhaustive enumeration, a numerical optimisation of each player's own payoff
 # (mutual best responses), numerical integration, or igraph's own implementation -- never against a
 # rearrangement of the same formula. No random numbers: every graph and parameter is fixed below.
-# Directions and thresholds: task-26-evidence/thresholds.md (written before the first registered run).
+# Directions and thresholds follow from the models described in the header of network_fns.R.
 # ------------------------------------------------------------------
 source("network_fns.R")
 suppressPackageStartupMessages(library(igraph))

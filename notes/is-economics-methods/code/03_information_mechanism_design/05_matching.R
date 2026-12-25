@@ -6,7 +6,7 @@
 # 2. Manipulation checks (seed 3105), the other agents always truthful, outcomes judged by true lists:
 #    workers (proposers): 1,000 random truncations and 1,000 random swaps of two entries; firms (receivers):
 #    1,000 random truncations, and for every firm the targeted truncation of Section 4.6: cut the list just
-#    below the firm's partner in the firm-optimal stable matching (Gale and Sotomayor 1985).
+#    below the firm's partner in the firm-optimal stable matching.
 #    A misreport is profitable when it leaves the agent with a partner higher on its true list.
 # Output: res_match.rds.
 # ------------------------------------------------------------------
@@ -74,7 +74,7 @@ m4 <- list(n_workers = nw, n_firms = nf, match_P = mP, match_R = mR,
            random_recv_worse = sum(recv_rand[, "gain"] < 0),
            prop_misreports = prop_all, recv_random = recv_rand, recv_targeted = recv_target)
 m4$stable_both <- m4$stable_P && m4$stable_R
-# receiver_gain_any (the card's field) counts profitable firm reports over both checks, random plus targeted
+# receiver_gain_any counts profitable firm reports over both checks, random plus targeted
 # truncations, so a firm can count more than once; it is not a number of firms. receiver_gain_n_firms counts
 # the distinct firms with at least one profitable report, receiver_gain_random_n_firms those found by the
 # random truncations alone.

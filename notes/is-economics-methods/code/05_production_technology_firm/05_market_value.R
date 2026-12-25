@@ -1,23 +1,23 @@
 # ------------------------------------------------------------------
 # 05_market_value.R -- block F3: market value of the Heron firms in year 10 on their recorded assets.
 #   b_it         OLS of market value on ordinary capital, IT capital and other assets: the coefficient on IT capital
-#   oracle_b_it  the same regression with organisation capital added (possible only in a simulation: truth36)
+#   oracle_b_it  the same regression with organisation capital added (possible only in a simulation: truth)
 # Conventional OLS standard errors. Monte Carlo: R = 1000 fresh draws of other assets and valuation noise with the
 # firms' capital stocks held at the registered F1 values (so the ranges show valuation noise, not a new panel);
-# 2.5% and 97.5% quantiles. Seed of this Monte Carlo block: 3613 (truth36$params$seed$F3_mc).
-# Fix round 1 adds: implied_b_it, the coefficient the DGP implies on the registered stocks (1 + the partial slope of
-# organisation capital on IT capital given the other regressors; value_implied); and an UNCONDITIONAL Monte Carlo
-# (R = 1000, seed 3615) that redraws the whole F1 panel (with its own seed stream) as well as the valuation, so its
+# 2.5% and 97.5% quantiles. Seed of this Monte Carlo block: 3613 (truth$params$seed$F3_mc).
+# implied_b_it is the coefficient the DGP implies on the registered stocks (1 + the partial slope of
+# organisation capital on IT capital given the other regressors; value_implied). An UNCONDITIONAL Monte Carlo
+# (R = 1000, seed 3615) redraws the whole F1 panel (with its own seed stream) as well as the valuation, so its
 # range shows how far a fresh Heron sample can land. Conventional standard errors here understate the spread (the
 # noise is heteroskedastic and other assets are redrawn): the text quotes the replication sd and ranges.
-# Reads heron_value.rds, truth36.rds; writes res_value.rds.
+# Reads heron_value.rds, truth.rds; writes res_value.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
 })
 source("firm_fns.R")
-v <- readRDS("heron_value.rds"); tr <- readRDS("truth36.rds")
+v <- readRDS("heron_value.rds"); tr <- readRDS("truth.rds")
 P <- tr$params
 org <- tr$F3$org_usd
 
@@ -34,7 +34,7 @@ mc <- t(vapply(seq_len(R), function(r) {
 }, numeric(2)))
 q <- function(x) unname(quantile(x, c(0.025, 0.975), type = 7))
 
-## ---- fix round 1: unconditional Monte Carlo (new panel and new valuation in every replication) --------------
+## ---- unconditional Monte Carlo (new panel and new valuation in every replication) --------------
 stopifnot(P$seed$F3_mc_uncond == 3615)
 set.seed(3615)
 yT <- P$F1$n_year

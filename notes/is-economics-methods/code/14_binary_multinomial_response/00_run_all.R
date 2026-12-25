@@ -1,12 +1,12 @@
 # ------------------------------------------------------------------
 # 00_run_all.R -- rebuild everything for chapter 14 (binary and multinomial response), then run the tests.
-#   01_dgp.R            Helix data: inherited block B1 (legacy, set.seed(512) and set.seed(9001)) first,
-#                       then B2 to B7 and truth12.rds
-#   02_lpm_naive.R      inherited legacy script, block B1: the LPM and its fitted values (prints only)
-#   03_mle_logit.R      inherited legacy script, block B1: logit MLE, SEs, AME, consistency simulation
+#   01_dgp.R            Helix data: block B1 (set.seed(512) and set.seed(9001)) first,
+#                       then B2 to B7 and truth.rds
+#   02_lpm_naive.R      block B1: the LPM and its fitted values (prints only)
+#   03_mle_logit.R      block B1: logit MLE, SEs, AME, consistency simulation
 #                       (set.seed(778))                                                    -> res_mle.rds
-#   04_helix.R          block B1 under the card's field names, probit comparison, legacy
-#                       reconciliation print (the former 04_summary.R)                     -> res_helix.rds
+#   04_helix.R          block B1: LPM, logit and probit results under one set of field names, and a
+#                       summary print                                                      -> res_helix.rds
 #   05_cross_section.R  blocks B2 (interaction), B3 (control function, 499 bootstrap draws),
 #                       B4 (omitted heterogeneity)                                          -> res_cs.rds
 #   06_panel.R          block B5: FE logit, bias correction, CMLE, CRE; 1,000-panel Monte Carlo per T;
@@ -14,7 +14,7 @@
 #                       the Monte Carlo T = 4 a 4-month DGP                                  -> res_panel.rds
 #   07_multinomial.R    blocks B6 (ordered probit, 1,000-sample Monte Carlo) and B7 (MNL, Hausman-McFadden
 #                       with the stacked-score contrast, 4,000-sample Monte Carlo)          -> res_mult.rds
-#   08_collect.R        res_extra.rds (the chapter card's field names)
+#   08_collect.R        res_extra.rds (the results of 05 to 07 in one list, by block)
 #   09_figures.R        ../../assets/fig/fig_14_*.svg
 #   10_summary.R        numbers.json, sessionInfo.txt
 #   tests/run_tests.R   test_fns, test_dgp, test_reproduce, test_conclusions, test_numbers_fresh

@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 05_figures.R -- chapter 1 figures (SVG), same style as 07_m_estimation_nonlinear_regression/06_figures.R.
-# Ruling P2: written to figures/ in this directory only (the text tasks copy them into assets/fig/).
+# Writes to figures/ in this directory; the chapter page shows copies of these files.
 #   fig_01_budget.svg          block W0: budget lines at p1 = 2 and 4 USD, indifference curves u0 and u1,
 #                              the compensated budget at p1 = 4 (income e(p1 = 4, u0)) and the Hicks decomposition
 #   fig_01_welfare_areas.svg   block W0: Marshallian demand and the two Hicksian demands; the areas to their
@@ -110,7 +110,10 @@ fm <- w1$W1$forms
 nm_c <- c(truth = "True mean demand", linear = "Linear form", loglinear = "Log-linear form",
           income = "Income-term form")
 cv_lab <- function(cv_in, cv_out) sprintf("CV 2 to 4 USD = %s, CV 2 to 12 USD = %s", usd(cv_in), usd(cv_out))
-lab_c <- c(truth = paste0(nm_c[["truth"]], ": ", cv_lab(tr$W1$cv_mean, tr$W1$cv12_mean)),
+# every CV in the legend is an average over subscribers; the first label says so, because the CV computed from
+# the true mean demand curve itself is a different number (the representative consumer's CV)
+lab_c <- c(truth = sprintf("%s (average of subscribers' CVs: 2 to 4 USD = %s, 2 to 12 USD = %s)", nm_c[["truth"]],
+                           usd(tr$W1$cv_mean), usd(tr$W1$cv12_mean)),
            linear = paste0(nm_c[["linear"]], ": ", cv_lab(fm$linear$cv, fm$linear$cv_out)),
            loglinear = paste0(nm_c[["loglinear"]], ": ", cv_lab(fm$loglinear$cv, fm$loglinear$cv_out)),
            income = paste0(nm_c[["income"]], ": ", cv_lab(fm$income$cv, fm$income$cv_out)))

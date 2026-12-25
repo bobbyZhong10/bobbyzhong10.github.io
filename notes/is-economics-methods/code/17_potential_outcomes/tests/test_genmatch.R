@@ -2,7 +2,7 @@
 # Genetic matching on the CIA arm (12_genmatch.R -> res_genmatch.rds) and its gm_ keys in
 # numbers_added.json. Run from the code directory:  Rscript tests/test_genmatch.R
 #
-# Part 1 is the Task 14b brief's test. Thresholds and directions were fixed before the first
+# Part 1 checks the claims (a) to (e). Thresholds and directions were fixed before the first
 # run of 12_genmatch.R and are never changed after a run. Where they come from:
 #   (a) max |standardized difference| after genetic matching < 0.1. The 0.1 line is the
 #       chapter's balance reference (section 4.6, the dashed line of the Love plot). Why the
@@ -12,8 +12,7 @@
 #       deviation, so a search that pushes the smallest p-value up pushes every mean gap well
 #       inside 0.1. Both of its starting points (Mahalanobis, W = I; propensity score alone)
 #       are 1:1 matchings of the kind that already reach max |SMD| 0.037 in 07_balance.R.
-#   (b) loss after genetic matching >= loss of propensity-score-only matching (the brief's
-#       assertion, kept unchanged). What the search guarantees by construction is (b'):
+#   (b) loss after genetic matching >= loss of propensity-score-only matching. What the search guarantees by construction is (b'):
 #   (b') loss after genetic matching >= loss of the search's score-only starting row. The
 #       search maximises this loss (lexically, smallest p-value first), rgenoud keeps the best
 #       individual of every generation, and the row (1000, 0, ..., 0) is put into the first
@@ -25,7 +24,7 @@
 #       guaranteed by construction; (b') is. No tolerance in either.
 #   (c) the estimate and its standard error are single finite numbers (se > 0).
 #   (d) every gm_ key of numbers_added.json equals the value in res_genmatch.rds to 1e-12.
-#   (e) Fix round 1 (controller ruling, fixed before any of these runs): the search is
+#   (e) Seed sensitivity (fixed before any of these runs): the search is
 #       repeated with three further seed triples (151211-3, 151221-3, 151231-3), same data
 #       and settings; in every one of the four runs max |SMD| < 0.1 (as (a)) and the loss
 #       >= loss$start_row (as (b'), the same starting row in every run). No assertion on the
@@ -36,7 +35,7 @@
 #
 # Part 2 adds guards that keep Part 1 from passing vacuously.
 
-## ---- Part 1: the brief ------------------------------------------------------------------
+## ---- Part 1: claims (a) to (e) ----------------------------------------------------------
 g <- readRDS("res_genmatch.rds")
 stopifnot(max(abs(g$smd)) < 0.1)                                                   # (a)
 stopifnot(g$loss$genmatch >= g$loss$ps_only)                                       # (b)
@@ -90,7 +89,7 @@ stopifnot(all(c("pop.size", "max.generations", "wait.generations", "hard.generat
 used <- c(20260711, 101, 202, 150601, 150701, 150901, 150902, 1010, 161101, 161201, 161301)  # seeds of chapters 17 and 18
 stopifnot(!any(c(s$set.seed, s$unif.seed, s$int.seed) %in% used),
           length(unique(c(s$set.seed, s$unif.seed, s$int.seed))) == 3L)
-stopifnot(is.null(g$seconds))                                   # no wall-clock field (fix round 1)
+stopifnot(is.null(g$seconds))                                   # no wall-clock field
 # the main run is the first seed run; the four seed triples are the fixed ones, all distinct
 stopifnot(identical(names(sr), c("set_seed", "unif_seed", "int_seed", "generations", "limit_reached",
                                  "max_abs_smd", "loss", "est", "se", "bias_in_se", "n_matched_controls")),

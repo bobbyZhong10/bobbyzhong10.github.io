@@ -5,7 +5,8 @@
 library(data.table)
 library(bacondecomp)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 dt <- readRDS(file.path(code_dir, "kestrel_panel.rds"))
 
 df <- as.data.frame(dt[, .(city_id, month, lgmv, D)])

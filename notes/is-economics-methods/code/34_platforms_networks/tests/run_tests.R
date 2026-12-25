@@ -1,6 +1,5 @@
 # ------------------------------------------------------------------
-# tests/run_tests.R -- run every chapter-34 test file (added with the duopoly block of 2.3, Task 48 of the
-# Part I expansion; chapter 34 had no test runner before).
+# tests/run_tests.R -- run every chapter-34 test file.
 #
 # Usage (from the chapter code directory):  Rscript tests/run_tests.R
 # The script moves to the chapter code directory itself, so it also works when

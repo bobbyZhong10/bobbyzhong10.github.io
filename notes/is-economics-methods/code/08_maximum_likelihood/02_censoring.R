@@ -2,7 +2,7 @@
 # 02_censoring.R -- block C1: Weibull tenure under independent right censoring.
 #
 # x = (1, fee_usd, referred); the coefficient of interest is beta_fee in the PH hazard
-# h(t | x) = exp(x'beta) kappa t^(kappa - 1) (truth06$C1$beta = 0.02).
+# h(t | x) = exp(x'beta) kappa t^(kappa - 1) (truth$C1$beta = 0.02).
 #   ols_observed    the naive regression: OLS of log t_i on x with every censored spell treated as an
 #                   exit, mapped to the PH scale through the Weibull log-linear form (ols_weibull):
 #                   log t* = -x'beta / kappa + eps / kappa, so beta_fee = -kappa_hat b_fee with
@@ -12,8 +12,8 @@
 #   ols_latent      the same regression on t_i* (infeasible benchmark: consistent on complete data).
 #   mle             Weibull MLE with the censored-data likelihood (Wooldridge 2010 eq. 22.24), maxLik
 #                   "NR" with analytic derivatives; 95% interval from the Hessian (model-based) SE.
-#   survreg         survival::survreg(dist = "weibull") on the same data: an AFT fit. Conversion to PH
-#                   (lit_software 13.5, question 11): kappa = 1 / fit$scale, beta_PH = -coef / fit$scale
+#   survreg         survival::survreg(dist = "weibull") on the same data: an AFT fit. Conversion to PH:
+#                   kappa = 1 / fit$scale, beta_PH = -coef / fit$scale
 #                   (intercept included: baseline log scale = -intercept / scale). Checked here to 1e-5.
 #   se_hess, se_opg the fee coefficient's SE from A_hat^-1 / n and from B_hat^-1 / n, both by info_hat
 #                   (numDeriv): the model is right, so A_0 = B_0 and the two agree.
@@ -33,7 +33,7 @@ local({
 source("ml_fns.R")
 suppressPackageStartupMessages({ library(survival); library(lmtest) })
 
-tr <- readRDS("truth06.rds")
+tr <- readRDS("truth.rds")
 C1 <- readRDS("sorrel_C1.rds")
 X <- cbind(1, C1$fee_usd, C1$referred)
 t <- C1$t_months

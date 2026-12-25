@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
-# numbers_def_added.R -- collect_numbers03_added(dir = "."): every quotable number of block V5 (chapter 3, new
-# section 3.9) as a flat named list of finite numeric scalars. 09_summary_added.R writes it to numbers_added.json
+# numbers_def_added.R -- collect_numbers03_added(dir = "."): every quotable number of block V5 (chapter 3,
+# Section 3.9) as a flat named list of finite numeric scalars. 09_summary_added.R writes it to numbers_added.json
 # with chapter_kit.R's write_numbers_json(..., file = "numbers_added.json"); tests/test_numbers_added_fresh.R
 # checks the file against it. The chapter's numbers.json (collect_numbers03, numbers_def.R) is not touched.
 #

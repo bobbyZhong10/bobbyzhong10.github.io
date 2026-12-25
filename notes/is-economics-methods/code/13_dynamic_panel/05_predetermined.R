@@ -8,7 +8,7 @@
 #     endogenous     lag(y, 2:99) + lag(x, 2:99)   s >= 2: valid, fewer instruments
 #     exogenous      lag(y, 2:99) + lag(x, 0:99)   adds X_it, which the feedback makes invalid
 #   One-step with the robust SE (main); the two-step with the Windmeijer SE alongside.
-# Reads nimbus_D3.rds, truth11.rds; writes res_d3.rds.
+# Reads nimbus_D3.rds, truth.rds; writes res_d3.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -16,7 +16,7 @@ local({
 })
 source("dyn_fns.R")
 suppressPackageStartupMessages(library(plm))
-tr <- readRDS("truth11.rds"); P <- tr$params$D3
+tr <- readRDS("truth.rds"); P <- tr$params$D3
 d <- readRDS("nimbus_D3.rds"); pd <- pdata.frame(d, index = c("id", "t"))
 
 fe <- fe_ar1(d$y, d$id, d$t, X = cbind(x = d$x))

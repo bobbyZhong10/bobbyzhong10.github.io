@@ -1,5 +1,5 @@
 # tests/run_tests_added.R
-# Run the tests of the chapter 27 added blocks, each in its own R process, from the code directory:
+# Run the tests of chapter 27, each in its own R process, from the code directory:
 #   Rscript tests/run_tests_added.R
 # Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("01_dgp.R") || !dir.exists("tests"))

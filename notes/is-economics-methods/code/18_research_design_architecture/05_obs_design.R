@@ -12,9 +12,9 @@
 #      fixed after weighting), cross-checked against cobalt::bal.tab(s.d.denom = "pooled");
 #   5. write the analysis plan, which 06_obs_analysis.R must follow.
 # Writes:
-#   design_plan.rds      list(estimand, estimator, covariates, trimming), the brief's four
-#                        elements. The machine-readable fields that 06 uses for every call are
-#                        nested inside them (fix round 1):
+#   design_plan.rds      list(estimand, estimator, covariates, trimming). The
+#                        machine-readable fields that 06 uses for every call are nested inside
+#                        these four elements:
 #                          estimand$code (WeightIt estimand), $outcome, $treatment
 #                          estimator$ps_method, $ps_model, $outcome_model, $vcov, $level
 #                          covariates (character), trimming c(lo, hi)

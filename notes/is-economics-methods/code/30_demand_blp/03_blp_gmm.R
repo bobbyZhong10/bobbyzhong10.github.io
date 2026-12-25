@@ -7,7 +7,7 @@
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(16)
-D <- readRDS("ch28_dgp.rds"); dt <- D$dt; J <- D$J; Tm <- D$Tm; truth <- D$truth
+D <- readRDS("demand_dgp.rds"); dt <- D$dt; J <- D$J; Tm <- D$Tm; truth <- D$truth
 R <- D$R; nu_x1 <- D$nu_x1; nu_p <- D$nu_p
 setkey(dt, t, j)
 
@@ -67,9 +67,25 @@ gmm_obj <- function(par){
   as.numeric(t(g) %*% solve(crossprod(Zmat)) %*% g)
 }
 
-cat("optimizing BLP GMM over (sigma_x1, sigma_p)...\n")
-fit <- optim(c(0.8,0.4), gmm_obj, method="Nelder-Mead",
-             control=list(reltol=1e-9, maxit=400))
+## Search from five starting points: (0.8, 0.4) and four pairs drawn uniformly from
+## (0.1, 2.5) x (0.01, 0.8) with their own seed. The lowest objective is kept; objectives
+## within obj_tol of the lowest count as the same minimum, and the first of them is kept.
+set.seed(3003)
+starts <- rbind(c(0.8, 0.4), cbind(runif(4, 0.1, 2.5), runif(4, 0.01, 0.8)))
+obj_tol <- 1e-6
+cat("optimizing BLP GMM over (sigma_x1, sigma_p) from", nrow(starts), "starting points...\n")
+fits <- lapply(seq_len(nrow(starts)), function(i)
+  optim(starts[i,], gmm_obj, method="Nelder-Mead", control=list(reltol=1e-9, maxit=400)))
+search <- data.frame(start_sigma_x1 = starts[,1], start_sigma_p = starts[,2],
+                     end_sigma_x1 = sapply(fits, function(f) abs(f$par[1])),
+                     end_sigma_p  = sapply(fits, function(f) abs(f$par[2])),
+                     objective    = sapply(fits, function(f) f$value),
+                     evaluations  = sapply(fits, function(f) f$counts[[1]]),
+                     convergence  = sapply(fits, function(f) f$convergence))   # 0 = converged
+print(search, digits=8)
+best <- which(search$objective <= min(search$objective) + obj_tol)[1]
+cat("kept: starting point", best, "\n")
+fit <- fits[[best]]
 sig1_hat <- abs(fit$par[1]); sigp_hat <- abs(fit$par[2])
 # recover linear params at optimum
 delta_hat <- delta_theta(sig1_hat, sigp_hat, dstart)
@@ -125,5 +141,5 @@ cat("implied mc (BLP): median", round(median(mc_blp),2),
 saveRDS(list(alpha=alpha_hat, beta=th1, sigma_x1=sig1_hat, sigma_p=sigp_hat,
              delta_hat=delta_hat, e_true=e_true, e_blp=e_blp,
              mc_blp=mc_blp, markup_blp=markup_blp,
-             gmm_val=fit$value), "ch28_blp.rds")
-cat("saved ch28_blp.rds\n")
+             gmm_val=fit$value, search=search), "demand_blp.rds")
+cat("saved demand_blp.rds\n")

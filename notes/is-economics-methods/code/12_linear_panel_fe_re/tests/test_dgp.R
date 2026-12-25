@@ -1,25 +1,25 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Nimbus panels and truth10.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Nimbus panels and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("panel_fns.R")
-tr <- readRDS("truth10.rds"); P <- tr$params
+tr <- readRDS("truth.rds"); P <- tr$params
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 md5_lines <- function(lines) { f <- tempfile(); on.exit(unlink(f)); writeLines(lines, f); unname(tools::md5sum(f)) }
 
-## ---- truth10 fields named on the chapter card ------------------------------------------
+## ---- truth fields: finite scalars ---------------------------------------------------
 stopifnot(fin(tr$P1$beta), fin(tr$P2$beta), fin(tr$P3$beta), fin(tr$P4$gamma), fin(tr$P5$avg_slope),
           fin(tr$P5$fe_plim), fin(tr$P6$beta))
-# every block has its own seed, all different; the inherited block keeps set.seed(737)
+# every block has its own seed, all different; block P1 uses set.seed(737)
 sd <- unlist(P$seed)
 stopifnot(length(sd) >= 14, !anyDuplicated(sd), all(sd == round(sd)), P$seed$P1 == 737)
 
-## ---- inherited block P1: legacy code byte-identical and first; data regenerate exactly ------
+## ---- block P1: lines 1 to 37 of 01_dgp.R are fixed; data regenerate exactly -------
 src <- readLines("01_dgp.R")
-stopifnot(md5_lines(src[1:37]) == "d9dbe9e8a8cc925bf817e3e72169d8f4",          # = the legacy 01_dgp.R with its two comment lines in the 37-chapter numbering
+stopifnot(md5_lines(src[1:37]) == "d9dbe9e8a8cc925bf817e3e72169d8f4",          # lines 1 to 37 generate block P1
           md5_lines(readLines("02_static_fe_re.R")) == "e0fb652d40f925c1ba92a8ad80ffcca3",
           grep("set.seed", src)[1] == 18, grep("^gen_static <- function", src) == 21)
-ex <- parse(text = src[21:28])                                                   # the legacy gen_static definition
+ex <- parse(text = src[21:28])                                                   # the definition of gen_static
 e1 <- new.env(); eval(ex, e1)
 set.seed(737); st <- e1$gen_static()
 nb <- readRDS("nimbus.rds")

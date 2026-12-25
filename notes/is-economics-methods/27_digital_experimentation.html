@@ -1219,9 +1219,9 @@ variance <span class="math inline">\sigma_{\mathrm{mix}}^2</span> for
 the effect (the prior <span class="math inline">\mathcal{N}(0,
 \sigma_{\mathrm{mix}}^2)</span> is the mixing distribution of Section
 3.3, and the subscript mix distinguishes it from the outcome variance
-<span class="math inline">\sigma^2</span>; the KDD paper of Johari et
-al. writes it as <span class="math inline">\tau^2</span>, but here <span
-class="math inline">\tau</span> is the ATE). The prior variance is
+<span class="math inline">\sigma^2</span>; Johari, Pekelis, and Walsh
+(2016) write it as <span class="math inline">\tau^2</span>, but here
+<span class="math inline">\tau</span> is the ATE). The prior variance is
 usually set to your expected effect magnitude, and it affects only
 power, not level. At each checkpoint, compute the mixture likelihood
 ratio <span class="math inline">\Lambda_n</span>, and stop and declare
@@ -1259,26 +1259,26 @@ adjacent blocks’ outcomes are usually positively correlated, the
 independence assumption fails, and you need a block-level or
 autocorrelation-robust variance estimate. The switchback design itself
 also has an optimal solution: assuming the treatment’s carryover lasts
-at most <span class="math inline">m</span> periods, the minimax optimal
-design (smallest variance in the worst case) flips a fair coin at each
-randomization point and re-randomizes once every <span
-class="math inline">m</span> periods (the first and last blocks are
-<span class="math inline">2m</span> periods long each), so block length
-should be set by how long the carryover physically lasts rather than by
-the granularity of a single period. Estimation uses the Horvitz-Thompson
-estimator (weighting by the inverse of the known assignment
-probabilities), comparing the time points at which the most recent <span
-class="math inline">m+1</span> periods, the current one included, were
-all treated with those at which they were all control. Inference has two
-routes: an exact randomization <span class="math inline">p</span> value,
-obtained by redrawing assignment paths from the design under the sharp
-null of no effect at any time point, or conservative tests and
-confidence intervals from a finite-population central limit theorem (see
-Bojinov, Simchi-Levi and Zhao 2023, §2.4, §3 and §4). Both designs trade
-sample size (the number of independent units) for robustness to
-interference, and when reporting you should honestly disclose this
-variance cost, rather than applying a user-level formula that
-understates the uncertainty.</p>
+at most <span class="math inline">\kappa</span> periods (the notation of
+Chapter 28), the minimax optimal design (smallest variance in the worst
+case) flips a fair coin at each randomization point and re-randomizes
+once every <span class="math inline">\kappa</span> periods (the first
+and last blocks are <span class="math inline">2\kappa</span> periods
+long each), so block length should be set by how long the carryover
+physically lasts rather than by the granularity of a single period.
+Estimation uses the Horvitz-Thompson estimator (weighting by the inverse
+of the known assignment probabilities), comparing the time points at
+which the most recent <span class="math inline">\kappa+1</span> periods,
+the current one included, were all treated with those at which they were
+all control. Inference has two routes: an exact randomization <span
+class="math inline">p</span> value, obtained by redrawing assignment
+paths from the design under the sharp null of no effect at any time
+point, or conservative tests and confidence intervals from a
+finite-population central limit theorem (see Bojinov, Simchi-Levi and
+Zhao 2023, §2.4, §3 and §4). Both designs trade sample size (the number
+of independent units) for robustness to interference, and when reporting
+you should honestly disclose this variance cost, rather than applying a
+user-level formula that understates the uncertainty.</p>
 <p>The practical points of this section are as follows: a power analysis
 takes three inputs available before the experiment starts (the minimum
 effect you care about, the outcome standard deviation, the test level
@@ -1324,7 +1324,8 @@ consumers, with per-person sales during the treatment period of about
 1.89 but a standard deviation as high as 19 (the unit is the paper’s
 “retail dollars”: for confidentiality, dollar sales are multiplied by an
 undisclosed factor), and ad spend about 1% of the target consumers’
-sales.</p>
+sales. The mean, the standard deviation and the ad share are from the
+2011 working-paper version (CCP Working Paper 11-9, p. 8).</p>
 <p>Results: the randomized experiment finds a positive causal effect,
 with the ads raising purchases by about 5%, and the increase is
 profitable. Most of the increase occurs in brick-and-mortar stores, and
@@ -3264,6 +3265,11 @@ valid inference: Continuous monitoring of A/B tests. <em>Operations
 Research, 70</em>(3), 1806-1821. <a
 href="https://doi.org/10.1287/opre.2021.2135"
 class="uri">https://doi.org/10.1287/opre.2021.2135</a></li>
+<li>Johari, R., Pekelis, L., &amp; Walsh, D. J. (2016). <em>Always valid
+inference: Bringing sequential analysis to A/B testing</em>
+(arXiv:1512.04922v2). arXiv. <a
+href="https://doi.org/10.48550/arXiv.1512.04922"
+class="uri">https://doi.org/10.48550/arXiv.1512.04922</a></li>
 <li>Kohavi, R., Deng, A., Frasca, B., Walker, T., Xu, Y., &amp;
 Pohlmann, N. (2013). Online controlled experiments at large scale. In
 <em>Proceedings of the 19th ACM SIGKDD International Conference on

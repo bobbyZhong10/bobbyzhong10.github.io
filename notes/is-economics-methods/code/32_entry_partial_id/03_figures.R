@@ -3,7 +3,7 @@
 # (2) Ciliberto-Tamer criterion Q(delta) and the estimated set.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
-CT<-readRDS("ch30_ct.rds")
+CT<-readRDS("ct.rds")
 
 ## ---------- Figure 1: multiplicity phase diagram (2-firm game) ----------
 # firm i enters iff base + eps_i - delta * y_{-i} >= 0. Symmetric base, delta.
@@ -35,16 +35,17 @@ dev.off(); cat("wrote fig_32_multiplicity.svg\n")
 ## ---------- Figure 2: CT sample criterion Q_n(delta) and estimated set ----------
 svglite::svglite("../../assets/fig/fig_32_identifiedset.svg", width=8.2, height=4.4)
 par(mar=c(4.4,4.6,2.4,1), family="sans")
-plot(CT$grid, CT$Q*1e3, type="o", pch=16, lwd=2, col="#1a365d",
-     xlab=expression(paste("competitive effect  ", delta)),
-     ylab=expression(paste("sample criterion  ", Q[n](delta), " × 1000")), axes=FALSE)
-axis(1); axis(2)
 inset<-CT$inset
-rect(min(inset)-0.05, -1, max(inset)+0.05, 0.4, col="#c6f6d533", border=NA)  # estimated set band
+plot(CT$grid, CT$Q*1e3, type="o", pch=16, lwd=2, col="#1a365d",
+     # band of the estimated set, from its first to its last grid point, drawn under the curve
+     panel.first=rect(min(inset), 0, max(inset), 2.6, col="#c6f6d5", border="#2f855a"),
+     xlab=expression(paste("competitive effect  ", delta)),
+     ylab=expression(paste("sample criterion  ", Q[n](delta), " × 1,000")), axes=FALSE)
+axis(1); axis(2)
 abline(v=1.1, col="#c53030", lwd=2, lty=2)                                    # truth
 text(1.1, max(CT$Q*1e3)*0.7, " truth δ=1.1", col="#c53030", pos=4, cex=0.9)
-text(mean(inset), 0.9, paste0("estimated set [", min(inset), ", ", max(inset), "]"),
-     col="#2f855a", cex=0.92, font=2)
-title(main=expression(paste("Estimated set: grid points with 1000 ", Q[n](delta), " ≤ 0.15")),
+text(min(inset), 3.8, paste0("estimated set [", min(inset), ", ", max(inset), "]"),
+     col="#2f855a", pos=4, cex=0.92, font=2)
+title(main=expression(paste("Estimated set: grid points with 1,000 ", Q[n](delta), " ≤ 0.15")),
       cex.main=0.98, font.main=1, col.main="#1a365d")
 dev.off(); cat("wrote fig_32_identifiedset.svg\n")

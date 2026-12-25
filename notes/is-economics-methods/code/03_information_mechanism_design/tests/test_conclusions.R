@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
 # tests/test_conclusions.R -- the teaching conclusions of chapter 3.
-# The first block is the chapter card, verbatim (comments translated, Ruling P6). The blocks after it
-# lock the conclusions the text will draw from the same results: revenue equivalence and the reserve
-# gain for every bidder count, and their Monte Carlo ranges (Ruling P23); the GPV band; the shape of
+# The first block checks the main conclusions of blocks V1 to V4. The blocks after it check the
+# other conclusions the chapter draws from the same results: revenue equivalence and the reserve
+# gain for every bidder count, and their Monte Carlo ranges; the GPV band; the shape of
 # the regular and ironed menus; the three extra signals of the LEN contract; and the matching checks
-# behind Dubins-Freedman and Roth (1982), including the brief's targeted receiver truncation.
+# behind Dubins-Freedman and Roth (1982), including the targeted truncation of every firm's list.
 # Run from the chapter code directory after 01 to 05 (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 
-## ---- chapter card (verbatim) --------------------------------------------------------------
+## ---- main conclusions of blocks V1 to V4 --------------------------------------------------
 source("../../tools/R/chapter_kit.R")
 a1 <- readRDS("res_auction.rds"); s2 <- readRDS("res_menu.rds"); k3 <- readRDS("res_len.rds"); m4 <- readRDS("res_match.rds")
 stopifnot(abs(a1$rev_fp - a1$rev_sp) < 3 * a1$se_diff, a1$rev_reserve > a1$rev_sp)   # revenue equivalence; the reserve collects more

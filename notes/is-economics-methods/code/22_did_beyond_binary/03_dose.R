@@ -11,7 +11,7 @@
 #   (5) DIDmultiplegtSTAT        AOSS and WAOSS on tessera_B (stayers = dose 0)
 #
 # Data: tessera_B.rds (500 cities, t = 1, 2; `dose` constant within city, `d` =
-# dose * post the dose received) and tessera_B_had.rds. Truth: truth20.rds$B.
+# dose * post the dose received) and tessera_B_had.rds. Truth: truth.rds$B.
 #
 # ---- Return-object mappings (packages inspected: contdid 0.1.3 with ptetools 1.1.0,
 # ---- DIDHAD 2.0.0, DIDmultiplegtSTAT 1.0.0, TwoWayFEWeights 2.1.0, fixest 0.14.2)
@@ -50,12 +50,12 @@
 #      bootstrap of the replication (see $cont$check), for the curves, the
 #      overall ATT and the overall ACRT. The chapter reports the package interval
 #      of the overall ACRT ($cont$acrt_overall), with the city-bootstrap interval
-#      ($cont$acrt_overall_boot) as a cross-check. In version 0.1.1 the se of the
-#      overall ACRT was too small by the share of treated units,
-#      n_treated / n = 0.74.
+#      ($cont$acrt_overall_boot, B_CITY draws) as a cross-check. In version
+#      0.1.1 the se of the overall ACRT was too small by the share of treated
+#      units, n_treated / n = 0.74.
 # The "ACRT" curve of contdid is the derivative of the ATT(d|d) fit, i.e.
 # d ATT(d|d)/dd = ACRT(d|d) + selection bias; the causal ACRT(d|d) is NOT
-# identified by parallel trends alone (truth20$B$acrt_overall vs acrt_overall_pt_pop).
+# identified by parallel trends alone (truth$B$acrt_overall vs acrt_overall_pt_pop).
 #
 # did_had() returns list(args, results, plot):
 #   $results$resmat  matrix, row Effect_1, columns Estimate, SE, LB.CI, UB.CI,
@@ -87,14 +87,15 @@ suppressPackageStartupMessages({
   library(contdid); library(DIDHAD); library(DIDmultiplegtSTAT); library(TwoWayFEWeights)
 })
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 B  <- readRDS(file.path(code_dir, "tessera_B.rds"))
 H  <- readRDS(file.path(code_dir, "tessera_B_had.rds"))
-tr <- readRDS(file.path(code_dir, "truth20.rds"))
+tr <- readRDS(file.path(code_dir, "truth.rds"))
 PB <- tr$params$B
 
 BITERS_CONT <- 9999L   # multiplier-bootstrap draws inside cont_did
-B_CITY      <- 999L    # city bootstrap of the lm() replication (check on the package's se)
+B_CITY      <- 100000L # city bootstrap of the lm() replication (check on the package's se)
 SEED_CONT   <- 20301L
 SEED_BOOT   <- 20302L
 
@@ -106,7 +107,7 @@ timer <- function(label, expr) { t0 <- Sys.time(); v <- force(expr)
   cat(sprintf("  [%s: %.1f s]\n", label, as.numeric(difftime(Sys.time(), t0, units = "secs")))); v }
 ci_norm <- function(est, se) list(est = est, se = se, lo = est - qnorm(0.975) * se, hi = est + qnorm(0.975) * se)
 
-## true curves at any dose (closed forms of 01_dgp.R; checked below against truth20$B$att_curve)
+## true curves at any dose (closed forms of 01_dgp.R; checked below against truth$B$att_curve)
 Eb <- function(d) 1 + PB$kappa * (d - PB$dbar)
 m  <- function(d) PB$a1 * d - PB$a2 * d^2
 mp <- function(d) PB$a1 - 2 * PB$a2 * d

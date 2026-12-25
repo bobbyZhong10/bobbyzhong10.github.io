@@ -2,14 +2,14 @@
 # Unit tests for the hand-coded helpers in sens_fns.R, on small fixed inputs (no random numbers).
 # Run from the code directory:  Rscript tests/test_sens_fns.R
 #
-# Part 1 is the Task 39 brief's test. Reading recorded in the report: the brief's
-# "manski_bounds 的宽度等于 (ymax - ymin) * P(s = 0)" is checked within each arm (the bound on
-# E[Y(d)] has width (ymax - ymin) * P(s = 0 | D = d)); the bound on the effect is the difference
-# of the two arm bounds, so its width is the sum of the two arm widths, checked as well.
+# Part 1 checks the main properties of the helpers. The width of the Manski bounds is checked
+# within each arm (the bound on E[Y(d)] has width (ymax - ymin) * P(s = 0 | D = d)); the bound on
+# the effect is the difference of the two arm bounds, so its width is the sum of the two arm
+# widths, checked as well.
 # Part 2 checks the helpers against sensemakr 0.1.6, AER::ivreg and hand-computed cases.
 source("sens_fns.R")
 
-## ---- Part 1: the brief ------------------------------------------------------------
+## ---- Part 1: main properties ------------------------------------------------------
 t <- c(0.5, 2, 30.4); df <- c(10, 500, 7997)
 stopifnot(all(abs(partial_r2(t, df) - t^2 / (t^2 + df)) < 1e-15))
 # f = t / sqrt(df) = 1: RV solves RV^2 = f^2 (1 - RV), so RV = (sqrt(5) - 1) / 2

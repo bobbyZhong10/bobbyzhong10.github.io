@@ -25,7 +25,7 @@ local({
 })
 source("m_fns.R")
 
-tr <- readRDS("truth05.rds")
+tr <- readRDS("truth.rds")
 P3 <- tr$params$M3
 M3 <- readRDS("larkspur_M3.rds")
 z <- qnorm(0.975)

@@ -5,7 +5,7 @@ suppressPackageStartupMessages({library(data.table)})
 # The simulation has its own seed. Script 01 draws the data with seed 18, and the same seed here
 # would return the normal draws of the data again as "simulated" shocks.
 set.seed(1018)
-D<-readRDS("ch30_dgp.rds")
+D<-readRDS("dgp.rds")
 dt_m<-D$dt_m; Zm<-D$Z; truth<-D$truth; config<-D$config; Nentry<-D$Nentry
 Fpot<-3L; Mkt<-nrow(dt_m)
 b0<-truth$b0;bS<-truth$bS;a_Z<-truth$a_Z;delta_true<-truth$delta;sd_xi<-truth$sd_xi;sd_eps<-truth$sd_eps
@@ -154,16 +154,5 @@ cat("share of sets that contain the true delta:",round(mc_share["contains"],3),
 
 saveRDS(list(mult=mult, freq=freq, grid=grid, Q=Q, S=S, tol=tol, inset=inset, inset05=inset05,
              gridB=gridB, nllA=nllA, nllB=nllB, S_nll=S_nll, dA=dA, dB=dB,
-             R=R, mc_share=mc_share, mult_share=mean(mult>1)), "ch30_ct.rds")
-cat("saved ch30_ct.rds\n")
-
-## values of this script that Section 6.4 prints
-jsonlite::write_json(list(
-  estimated_set=list(draws_per_market=S),
-  selection_rule=list(draws_per_market=S_nll, grid_step=round(gridB[2]-gridB[1],2),
-                      delta_hat_most_profitable_first=dA, delta_hat_brand_priority=dB,
-                      min_nll_most_profitable_first=min(nllA), min_nll_brand_priority=min(nllB)),
-  set_monte_carlo=list(data_sets=R, draws_per_market=S,
-                       share_contains_truth=unname(mc_share["contains"]), share_empty=unname(mc_share["empty"]))),
-  "numbers.json", auto_unbox=TRUE, digits=NA, pretty=TRUE)
-cat("wrote numbers.json\n")
+             R=R, mc_share=mc_share, mult_share=mean(mult>1)), "ct.rds")
+cat("saved ct.rds\n")

@@ -33,11 +33,11 @@
 # (a grid is extended by doubling its last value if it never reaches a set
 # that contains 0).
 #
-# ---- RM search grid (fix 1) -----------------------------------------
+# ---- RM search grid -------------------------------------------------
 # The C-LF confidence set is the range of accepted points on a theta
 # search grid. HonestDiD's default grid is +/- 20 se(theta-hat) around 0,
-# which cuts off the e = 12 upper bounds at Mbar = 0.75 and 1 (they sat on
-# the grid limit, 0.2827, and are really 0.352 and 0.426). We therefore pass
+# which cuts off the e = 12 upper bounds at Mbar = 0.75 and 1 (they would sit
+# on the grid limit, 0.2827; the bounds are 0.352 and 0.426). We therefore pass
 # an explicit grid: half-width L = 0.6 and step 0.0002 (gridPoints =
 # 2 * ceiling(L / 0.0002) + 1 = 6001, odd so that theta = 0 is a grid
 # point). L is widened by a factor 1.5 until no stored RM row has a bound on
@@ -106,7 +106,8 @@ suppressPackageStartupMessages({
   library(parallel)
 })
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 dt <- readRDS(file.path(code_dir, "kestrel_panel.rds"))
 m_modern <- readRDS(file.path(code_dir, "res_modern.rds"))
 

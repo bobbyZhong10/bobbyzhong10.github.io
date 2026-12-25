@@ -4,7 +4,7 @@
 #   01_theory.R              blocks F0 (by hand), F4 (task model), F5 (knowledge hierarchy)
 #                                                     -> res_f0.rds, res_task.rds, res_hierarchy.rds
 #   02_dgp.R                 Heron data F1, F1c, F2, F3 -> heron_panel.rds, heron_panel_cf.rds, heron_prices.rds,
-#                                                       heron_value.rds, truth36.rds
+#                                                       heron_value.rds, truth.rds
 #   03_production.R          block F1: levels OLS, long differences, control function, Monte Carlo -> res_prod.rds
 #   04_hedonic_accounting.R  block F2: hedonic and matched-model indexes, growth accounting        -> res_hedonic.rds
 #   05_market_value.R        block F3: market-value regression without and with organisation capital -> res_value.rds

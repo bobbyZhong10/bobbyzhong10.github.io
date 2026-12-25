@@ -134,7 +134,8 @@ cat(sprintf("  state dep only (sigma=0)    : %.3f\n", stay_no_hetero))
 cat(sprintf("  neither (fees+noise only)   : %.3f\n", stay_neither))
 
 ## ---- save --------------------------------------------------------
-out_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+out_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 saveRDS(dt, file.path(out_dir, "cadence_panel.rds"))
 fwrite(dt, file.path(out_dir, "cadence_panel.csv"))
 saveRDS(list(beta = beta_true, delta = delta_true, sigma_theta = sigma_theta,
@@ -142,5 +143,5 @@ saveRDS(list(beta = beta_true, delta = delta_true, sigma_theta = sigma_theta,
              stay_rate = stay_rate, share_A = est[, mean(choiceA)],
              stay_full = stay_full, stay_no_sd = stay_no_sd,
              stay_no_hetero = stay_no_hetero, stay_neither = stay_neither),
-        file.path(out_dir, "truth24.rds"))
-cat("Saved cadence_panel.rds / .csv / truth24.rds\n")
+        file.path(out_dir, "truth.rds"))
+cat("Saved cadence_panel.rds / .csv / truth.rds\n")

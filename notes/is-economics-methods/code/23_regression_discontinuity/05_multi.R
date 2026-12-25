@@ -4,14 +4,14 @@
 # effects 0.40, 0.25, 0.10; parallel Y(0) curves across categories.
 #   by_cutoff     rdmc (Cattaneo, Titiunik and Vazquez-Bare 2020): rdrobust at each cutoff on
 #                 its own sample and MSE-optimal h; robust intervals
-#   weights       ruling R3: pooled_cutoff_weights() at one common bandwidth (rdmc's pooled
+#   weights       pooled_cutoff_weights() at one common bandwidth (rdmc's pooled
 #                 h), the sample analog of the Lemma 1 weights f(c | c) P(C = c) of Cattaneo,
 #                 Keele, Titiunik and Vazquez-Bare (2016)
 #   pooled        the weighted estimator sum(weights * by_cutoff$est) (the Lemma 1 identity
 #                 holds exactly); interval from the bias-corrected estimates and robust
 #                 variances of the independent cutoff samples, as rdmc's own "weighted" row
 #   pooled_norm   rdmc's pooled row: rdrobust on the normalized score x - c_i, what applied
-#                 work runs; it targets sum(weights * tau_c) (ruling R3 test)
+#                 work runs; it targets sum(weights * tau_c)
 #   extrap        Cattaneo, Keele, Titiunik and Vazquez-Bare (2021): the vintage effect at the
 #                 interior score 75 from the parallel-Y(0) (constant bias) assumption,
 #                   tau_70(75) = E[Y | 75, vintage, treated] - E[Y | 75, home, control]
@@ -29,12 +29,13 @@ suppressWarnings(suppressMessages({
   library(rdmulti)
 }))
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "rd_fns.R"))
 R4 <- readRDS(file.path(here, "aster_R4.rds"))
 G  <- readRDS(file.path(here, "aster_R4g.rds"))
-tr <- readRDS(file.path(here, "truth21.rds"))
+tr <- readRDS(file.path(here, "truth.rds"))
 
 quiet <- function(expr) { out <- NULL; invisible(utils::capture.output(out <- suppressWarnings(expr))); out }
 z975 <- qnorm(0.975)

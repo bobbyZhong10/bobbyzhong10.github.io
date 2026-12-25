@@ -1,16 +1,17 @@
 # =====================================================================
 # 20_iv_late_mte / 13_summary_added.R
 # Write the number registry and the session record of the added blocks, and print a summary:
-#   numbers_added.json  write_numbers_json(collect_numbers18_added(), ".", file = "numbers_added.json")
+#   numbers_added.json  write_numbers_json(collect_numbers_added(), ".", file = "numbers_added.json")
 #   sessionInfo.txt     write_session_info() after attaching every package the added scripts and tests use
 # Run LAST (after 08 to 12), from this directory:  Rscript 13_summary_added.R
 # =====================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "..", "..", "tools", "R", "chapter_kit.R"))
 source(file.path(here, "numbers_def_added.R"))
 
-nums <- collect_numbers18_added(here)
+nums <- collect_numbers_added(here)
 write_numbers_json(nums, here, file = "numbers_added.json")
 write_session_info(here, c("fixest", "ivreg", "sandwich", "jsonlite"))
 
@@ -29,4 +30,4 @@ cat("diagnostics: balance p", f3(n$diag_bal_p_joint), "| first-stage F IID", spr
     sprintf("%.1f", n$diag_F_hc1), "\n")
 cat("shift-share: exo", f3(n$ss_exo_mean), "| nonrandom", f3(n$ss_nonrandom_mean), "| recentred", f3(n$ss_rc_mean),
     "| truth", n$ss_beta, "\n")
-cat("legacy: adoption", f3(n$legacy_adopt_z0), "->", f3(n$legacy_adopt_z1), "| never", f3(n$legacy_never_sample), "\n")
+cat("main design: adoption", f3(n$legacy_adopt_z0), "->", f3(n$legacy_adopt_z1), "| never", f3(n$legacy_never_sample), "\n")

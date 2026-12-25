@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
 # tests/test_conclusions.R -- the teaching conclusions of chapter 1.
-# The first block is the chapter card, verbatim (comments translated, Ruling P6), with one field
-# renamed by Ruling P7: spread_newgood -> spread_outside (the loss from raising p1 from 2 to 12 USD,
-# far outside the experiment's 2 to 4 USD support; Stone-Geary demand has no finite choke price).
-# The second block locks the Ruling P13 check of the Willig formula and the block W3 calibration.
+# The first block asserts the results on welfare, aggregation, extrapolation and GARP. spread_outside
+# refers to the loss from raising p1 from 2 to 12 USD, far outside the experiment's 2 to 4 USD support
+# (Stone-Geary demand has no finite choke price). The later blocks check the Willig formula, the fitted
+# representative consumer, the block W3 calibration, and garp_check and ccei against revealedPrefs.
 # Run from the chapter code directory after 01 to 04 (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 
-## ---- chapter card (verbatim, Ruling P7 field name) --------------------------------------
+## ---- welfare, aggregation, extrapolation and GARP ---------------------------------------
 source("../../tools/R/chapter_kit.R"); tr <- readRDS("truth01.rds")
 w1 <- readRDS("res_welfare.rds"); rp <- readRDS("res_rp.rds")
 stopifnot(all(tr$W1$ev_i <= tr$W1$dcs_i + 1e-12), all(tr$W1$dcs_i <= tr$W1$cv_i + 1e-12))  # ordering, subscriber by subscriber
@@ -17,12 +17,11 @@ stopifnot(abs(w1$cv_rep - tr$W1$cv_mean) > 3 * abs(w1$cv_rep_g - tr$W1g$cv_mean)
 stopifnot(w1$spread_in_range < 0.03, w1$spread_outside > 0.10)                              # stable within the support, unstable far outside it
 stopifnot(rp$pass_rational == 1, rp$ccei_rational_min > 1 - 1e-8, rp$pass_noisy < 0.9, rp$pass_bronars < 0.5)
 
-## ---- Ruling P13: the Willig formula CV ~ dCS + eta dCS^2 / (2 w) under the loss-positive convention ----
+## ---- the Willig formula CV ~ dCS + eta dCS^2 / (2 w) under the loss-positive convention ----
 wc <- w1$willig_check
 # W0 (Cobb-Douglas, eta = 1): the correction removes most of the CS error, and a coefficient of 1
-# instead of 1/2 does worse. (The 01.1 assert "the opposite sign does worse than dCS" was dropped: with
-# eta > 0 and EV < dCS < CV it held automatically. The opposite sign is tested where it can fail: as the
-# first-order EV, below.)
+# instead of 1/2 does worse. With eta > 0 and dCS < CV the opposite sign is worse than dCS by construction,
+# so the opposite sign is tested where the test can fail: as the first-order EV, below.
 stopifnot(abs(wc$W0$willig - wc$W0$cv) < 0.2 * abs(wc$W0$dcs - wc$W0$cv),
           abs(wc$W0$willig_coef1 - wc$W0$cv) > abs(wc$W0$willig - wc$W0$cv))
 # with the opposite sign the same formula approximates EV (MWG's ordering EV < dCS < CV)

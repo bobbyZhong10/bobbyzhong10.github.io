@@ -1,17 +1,17 @@
 # ------------------------------------------------------------------
 # numbers_def.R -- the number registry of chapter 18.
 #
-# collect_numbers16(dir = ".") -> named list of finite numeric scalars, read from
-#   aurora_results.rds, aurora_design.rds (the inherited block, keys legacy_*), three constants
-#   of the inherited 01_dgp.R read from the lines that use them (aurora_design.rds stores only
-#   the total and direct effects), truth16.rds, res_obs_design.rds, res_obs_analysis.rds,
+# collect_numbers(dir = ".") -> named list of finite numeric scalars, read from
+#   aurora_results.rds, aurora_design.rds (the randomized experiment, keys legacy_*), three
+#   constants of 01_dgp.R read from the lines that use them (aurora_design.rds stores only
+#   the total and direct effects), truth.rds, res_obs_design.rds, res_obs_analysis.rds,
 #   res_lord.rds, res_magnitude.rds, the block seeds read from the set.seed() lines of
-#   04_obs_dgp.R and 07_lord_magnitude.R, and the block parameters stored in truth16.rds
+#   04_obs_dgp.R and 07_lord_magnitude.R, and the block parameters stored in truth.rds
 #   ($obs$par from 04, $lord$par and $magnitude$par from 07).
 # Nothing is estimated here and no random numbers are drawn: the list is a pure function of
 # those files. 09_summary.R writes it to numbers.json; tests/test_numbers_fresh.R recomputes it.
 #
-# Key scheme: <block>_<object>_<field>, block in legacy (inherited Aurora experiment, seed
+# Key scheme: <block>_<object>_<field>, block in legacy (randomized Aurora experiment, seed
 # 1010), obs (block O, observational arm), lord (block L), mag (block M, magnitude check).
 #   *_est, *_se, *_lo, *_hi   estimate, standard error, 95% interval bounds
 #   *_truth_*                 simulation truth;  dgp_* / *_seed / *_n*   design facts
@@ -19,26 +19,26 @@
 # USD amounts are in dollars (not thousands). Integers (sample sizes, seeds) are registered too.
 # ------------------------------------------------------------------
 
-collect_numbers16 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers16: ", f, " is missing (run 01 to 07 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers: ", f, " is missing (run 01 to 07 first)", call. = FALSE)
     readRDS(p)
   }
   code <- function(file, pattern) {
     src <- readLines(file.path(dir, file), warn = FALSE)
     hit <- Filter(length, regmatches(src, regexec(pattern, src)))
-    if (length(hit) != 1L) stop("collect_numbers16: ", file, " has ", length(hit), " lines matching ", pattern, call. = FALSE)
+    if (length(hit) != 1L) stop("collect_numbers: ", file, " has ", length(hit), " lines matching ", pattern, call. = FALSE)
     as.numeric(hit[[1]][-1])
   }
   out <- list()
   put <- function(k, v) {
-    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers16: ", k, " is not one finite number", call. = FALSE)
-    if (!is.null(out[[k]])) stop("collect_numbers16: duplicate key ", k, call. = FALSE)
+    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers: ", k, " is not one finite number", call. = FALSE)
+    if (!is.null(out[[k]])) stop("collect_numbers: duplicate key ", k, call. = FALSE)
     out[[k]] <<- unname(as.numeric(v))
   }
 
-  ## ---- inherited Aurora experiment (01 to 03, seed 1010; files untouched) ----------------
+  ## ---- randomized Aurora experiment (01 to 03, seed 1010) --------------------------------
   R <- rd("aurora_results.rds"); D <- rd("aurora_design.rds"); tab <- R$table
   stopifnot(identical(tab$specification, paste0(c("difference_in_means", "baseline_adjusted", "post_treatment_control"), ".early_access")))
   put("legacy_seed", code("01_dgp.R", "^set\\.seed\\(([0-9]+)\\)$"))
@@ -57,7 +57,7 @@ collect_numbers16 <- function(dir = ".") {
   put("legacy_gap_bad_minus_total", tab$estimate[3] - R$truth[["total"]])
 
   ## ---- block O: observational arm -------------------------------------------------------
-  tr <- rd("truth16.rds"); dz <- rd("res_obs_design.rds"); an <- rd("res_obs_analysis.rds")
+  tr <- rd("truth.rds"); dz <- rd("res_obs_design.rds"); an <- rd("res_obs_analysis.rds")
   plan <- an$spec
   put("obs_seed", code("04_obs_dgp.R", "^set\\.seed\\(([0-9]+)\\) +# block O$"))
   put("obs_n", dz$n); put("obs_n_treated", dz$n_treated); put("obs_share_treated", dz$n_treated / dz$n)

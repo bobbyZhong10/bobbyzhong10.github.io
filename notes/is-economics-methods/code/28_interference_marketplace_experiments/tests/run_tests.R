@@ -1,7 +1,7 @@
 # tests/run_tests.R
 # Run every chapter 28 test, each in its own R process, from the code directory:
 #   Rscript tests/run_tests.R
-# Order: helpers, inherited numbers, conclusions of the new blocks, number registry freshness.
+# Order: helpers, numbers of 01 and 02, conclusions of the blocks of 04 to 06, number registry freshness.
 # Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("01_dgp.R") || !dir.exists("tests"))
   stop("run_tests.R: run it from the chapter 28 code directory (Rscript tests/run_tests.R)", call. = FALSE)

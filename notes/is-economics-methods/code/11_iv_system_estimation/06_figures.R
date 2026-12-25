@@ -12,7 +12,7 @@
 #   fig_11_weak_iv.svg       block S3: Monte Carlo coverage of the nominal 95% Wald and Anderson-Rubin sets and
 #                            the median 2SLS estimate (with its interquartile range) against the mean
 #                            first-stage F
-# Reads truth09.rds, bramble_S1.rds, res_system.rds, res_weak.rds.
+# Reads truth.rds, bramble_S1.rds, res_system.rds, res_weak.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -22,7 +22,7 @@ source("iv_fns.R")
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 S1 <- readRDS("bramble_S1.rds")
 s1 <- readRDS("res_system.rds")
 s3 <- readRDS("res_weak.rds")
@@ -81,8 +81,8 @@ p2 <- ggplot(dens, aes(x = est, colour = series, linetype = series)) +
   scale_x_continuous(breaks = seq(0.25, 1.5, 0.25)) +
   scale_colour_manual(values = setNames(c(col_blue, col_orange), unname(lab2))) +
   scale_linetype_manual(values = setNames(c("solid", "solid"), unname(lab2))) +
-  labs(x = sprintf("Estimate of the sellers' effect on buyers (true value %.1f, dashed); %d Monte Carlo samples each",
-                   b, s1$mc$S1$R), y = "Density", colour = NULL, linetype = NULL) +
+  labs(x = sprintf("Estimate of the sellers' effect on buyers (true value %.1f, dashed); %s Monte Carlo samples each",
+                   b, format(s1$mc$S1$R, big.mark = ",")), y = "Density", colour = NULL, linetype = NULL) +
   base_theme + theme(strip.text = element_text(face = "plain"), plot.margin = margin(5.5, 14, 5.5, 5.5))
 save_fig(p2, "fig_11_contagion.svg")
 

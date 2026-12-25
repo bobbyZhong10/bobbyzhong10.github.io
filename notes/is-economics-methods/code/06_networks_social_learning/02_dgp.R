@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # 02_dgp.R -- the Linnet data for chapter 6: the follow network and two weekly adoption panels.
-# Generator: linnet_generate() in network_fns.R (equations in its header). Every parameter is the executor's choice,
-# illustrative and internally consistent; none is a published estimate.
+# Generator: linnet_generate() in network_fns.R (equations in its header). Every parameter is illustrative and
+# internally consistent with the others; none is a published estimate.
 #
 # Linnet: a review and user-generated-content community with 2,000 users. A new feature is released in week 1; the
 # panels follow it for 26 weeks.
@@ -21,22 +21,21 @@
 #            replications is within about 1% of the truth). A hazard that is not additive and linear in trait and share makes
 #            the coefficient depend on who is still at risk.
 #   Panels   linnet_panel_h.rds: influence 0 (homophily only). linnet_panel.rds: influence 0.05. Both come from the same
-#            graph, traits and weekly uniforms (paired variant, P18 precedent: one draw of U, used twice, so that the
+#            graph, traits and weekly uniforms (a paired design: one draw of U, used twice, so that the
 #            two panels differ only in the influence coefficient; a user never adopts later in the main panel).
 #            Columns: user, week, adopt (adopted in this week), adopted (by the end of this week), at_risk (not
 #            adopted by the end of the previous week), share_prev (share of her followees adopted by the end of the
 #            previous week). No trait column.
 #   Bass     the market of block N2a (04_diffusion.R): m = 1,200 users of Linnet's 2,000, p_inn = 0.03 and q_imi = 0.38
-#            a week (Task 26's N0 values), 26 weeks. Stored in truth37.rds$bass; simulated in 04 with seed 3705.
+#            a week (the values of block N0, 01_theory.R), 26 weeks. Stored in truth.rds$bass; simulated in 04 with seed 3705.
 #
-# Seeds (H9; each simulated block sets its own): 3701 here (graph, then trait, then the weekly uniforms); 3702 in
+# Seeds (each simulated block sets its own): 3701 here (graph, then trait, then the weekly uniforms); 3702 in
 # 03_network_games.R; 3705 to 3708 in the four sub-blocks of 04_diffusion.R; 3709 for the relabelling placebo of N2d
-# (fix round after the Task 28 review; stored as params$n2d$relabel_seed). 3703 is block N3's (Task 26); 3704 is
-# reserved for N4 and unused. Parameters were calibrated on one-off seeds 99101 to 99113 (task-27-evidence/explore/)
-# before these seeds were used; no seed was tuned.
+# (stored as params$n2d$relabel_seed). 3703 is block N3's (05_cascades_reviews.R); 3704 is reserved for N4 and unused,
+# because N4 draws no random numbers. Parameters were calibrated on the one-off seeds 99101 to 99113; no seed was tuned.
 #
 # Outputs (in this directory): linnet_graph.rds (n, nei, p_rewire, edges: 10,000 x 2 integer matrix, smaller index
-# first), linnet_panel_h.rds, linnet_panel.rds (52,000 rows each), truth37.rds (influence_h, influence_main,
+# first), linnet_panel_h.rds, linnet_panel.rds (52,000 rows each), truth.rds (influence_h, influence_main,
 # assortativity, bass, hazard parameters, the trait, seeds and every block's parameters).
 # ------------------------------------------------------------------
 local({
@@ -51,7 +50,7 @@ P <- list(
              h0 = 0.002, b_trait = 0.06, influence_h = 0, influence_main = 0.05),
   # N1: linear-quadratic game a = cost = 1, comp = 0.08 (decay 0.08, decay x rho about 0.8); deletion of 30% of ties
   n1 = list(a = 1, cost = 1, comp = 0.08, del_share = 0.3, del_reps = 500L, top_k = 20L),
-  # N2a: Bass market (also truth37$bass); 1,000 replications; a variant cut at the mean map's peak week
+  # N2a: Bass market (also truth$bass); 1,000 replications; a variant cut at the mean map's peak week
   n2a = list(m = 1200L, p_inn = 0.03, q_imi = 0.38, weeks = 26L, reps = 1000L),
   # N2b: seed = one user and all her neighbours; simple (k >= 1) and complex (k >= 2) contagion
   n2b = list(nei = 5L, p_grid = c(0.01, 0.05, 0.2, 0.5, 1), nei_low = 2L, p_low = 0.05, reps = 200L, max_rounds = 10000L),
@@ -59,7 +58,7 @@ P <- list(
   n2c = list(B = 20L, beta = 0.1, weeks = 8L, reps = 500L),
   # N2d: 500 replications of the adoption draw on Linnet's graph and traits (homophily, main, shuffled traits)
   n2d = list(reps = 500L,
-             # fix round after the Task 28 review: the relabelling placebo on the stored homophily panel, its own seed
+             # the relabelling placebo on the stored homophily panel: its own seed and number of relabellings
              relabel_seed = 3709L, relabel_reps = 300L))
 
 set.seed(seeds$dgp)
@@ -78,6 +77,6 @@ truth <- list(
 saveRDS(graph, "linnet_graph.rds")
 saveRDS(L$panel_h, "linnet_panel_h.rds")
 saveRDS(L$panel_main, "linnet_panel.rds")
-saveRDS(truth, "truth37.rds")
+saveRDS(truth, "truth.rds")
 cat(sprintf("Linnet: %d users, %d ties, assortativity %.3f; adopted by week %d: %.3f (homophily), %.3f (influence %.2f)\n",
             D$n, nrow(L$edges), truth$assortativity, D$weeks, mean(!is.na(L$week_h)), mean(!is.na(L$week_main)), D$influence_main))

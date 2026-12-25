@@ -7,7 +7,7 @@
 #                            means and every second sample point (log scale: an exponential mean is a straight line)
 #   fig_07_coverage.svg      blocks M4 and M3: Monte Carlo coverage of nominal 95% intervals; model-based
 #                            or naive against sandwich or two-step corrected standard errors
-# Reads truth05.rds, larkspur_M2m.rds, res_logs.rds, res_nls.rds, res_twostep.rds, res_mc.rds.
+# Reads truth.rds, larkspur_M2m.rds, res_logs.rds, res_nls.rds, res_twostep.rds, res_mc.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -16,7 +16,7 @@ local({
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth05.rds")
+tr <- readRDS("truth.rds")
 M2m <- readRDS("larkspur_M2m.rds")
 lg <- readRDS("res_logs.rds")
 nl <- readRDS("res_nls.rds")

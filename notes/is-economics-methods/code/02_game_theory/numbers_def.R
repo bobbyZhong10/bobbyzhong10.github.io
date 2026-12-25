@@ -13,7 +13,8 @@
 #   u11, u22             G1's payoff parameters: Osprey's gain from S1 over S2 when Boreal is on S1 (truth 3)
 #                        and from S2 over S1 when Boreal is on S2 (truth 1); chi is the QRE precision
 #   unique, pooled,      the three G1 inversions (02_qre.R header): draw_* plain OLS on the displayed draw,
-#   by_market            mc_* over 1,000 replications (mean, 2.5% to 97.5% range, sd); no standard errors (P23)
+#   by_market            mc_* over 40,000 replications (mean, 2.5% to 97.5% range, sd, and mc_se_*, the
+#                        simulation standard errors of the mean and of the range ends)
 #   low_, fixed_strategy G2 at delta_low = 0.5: low_* the re-optimised cartel, fixed_strategy_* the delta = 0.95
 #                        strategies held fixed (03_green_porter.R header)
 #   s<sigma>             a noise level, decimal point written p (s0p1 = 0.1, s0p05 = 0.05); x<value> a G1 shifter,
@@ -147,7 +148,13 @@ collect_numbers02 <- function(dir = ".") {
 
   ## ---- qre: block G1 (02_qre.R) ----------------------------------------------------------------------
   # draw_*: plain OLS on the displayed draw; mc_*: over the Monte Carlo replications, the mean estimate, the
-  # 2.5% to 97.5% range of the estimates and their sd (Ruling P23: no standard-error formulas)
+  # 2.5% to 97.5% range of the estimates and their sd; mc_se_mean_*: simulation standard error of the mean,
+  # sd / sqrt(R); mc_se_range_u11: the larger simulation standard error of the two range ends, half the distance
+  # between the order statistics one binomial standard deviation, sqrt(R p (1 - p)), on either side of the quantile
+  se_quantile <- function(v, p) {
+    n <- length(v); h <- sqrt(n * p * (1 - p)); s <- sort(v)
+    (s[ceiling(n * p + h)] - s[floor(n * p - h)]) / 2
+  }
   for (k in c("unique", "pooled", "by_market")) {
     z <- qr[[k]]; pre <- paste0("qre_", k, "_")
     put(paste0(pre, "draw_u11"), z$draw[["u11"]]); put(paste0(pre, "draw_u22"), z$draw[["u22"]])
@@ -155,6 +162,8 @@ collect_numbers02 <- function(dir = ".") {
     put(paste0(pre, "n_groups"), z$n_groups)
     put(paste0(pre, "mc_mean_u11"), z$coef[["u11"]]); put(paste0(pre, "mc_mean_u22"), z$coef[["u22"]])
     put(paste0(pre, "mc_sd_u11"), z$sd[["u11"]]); put(paste0(pre, "mc_sd_u22"), z$sd[["u22"]])
+    put(paste0(pre, "mc_se_mean_u11"), z$sd[["u11"]] / sqrt(z$n_rep)); put(paste0(pre, "mc_se_mean_u22"), z$sd[["u22"]] / sqrt(z$n_rep))
+    put(paste0(pre, "mc_se_range_u11"), max(se_quantile(z$est[, "u11"], 0.025), se_quantile(z$est[, "u11"], 0.975)))
     put(paste0(pre, "mc_range_lo_u11"), z$ci[["lo"]]); put(paste0(pre, "mc_range_hi_u11"), z$ci[["hi"]])
     put(paste0(pre, "mc_range_lo_u22"), z$ci_u22[["lo"]]); put(paste0(pre, "mc_range_hi_u22"), z$ci_u22[["hi"]])
     put(paste0(pre, "mc_range_covers_u11"), as.numeric(z$ci[["lo"]] <= qr$payoff && qr$payoff <= z$ci[["hi"]]))
@@ -200,7 +209,7 @@ collect_numbers02 <- function(dir = ".") {
     }
   }
   put("gp_osd_ok", as.numeric(gp$osd_ok))
-  put("gp_fixed_strategies_pass_at_delta_low", as.numeric(gp$osd_low_delta))     # the card's g2$osd_low_delta
+  put("gp_fixed_strategies_pass_at_delta_low", as.numeric(gp$osd_low_delta))     # 0: every held-fixed strategy fails the deviation check
   put("gp_n_collusive_at_delta_low", sum(gp$collusive_low))
   put("gp_cournot_profit", gp$cournot_profit); put("gp_cournot_price", gp$cournot_price); put("gp_cournot_q", gp$cournot_q)
   put("gp_monopoly_profit", gp$monopoly_profit); put("gp_monopoly_price", gp$monopoly_price)

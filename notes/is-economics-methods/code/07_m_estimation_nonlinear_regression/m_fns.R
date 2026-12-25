@@ -1,12 +1,12 @@
 # ------------------------------------------------------------------
 # m_fns.R -- functions for chapter 7 (M-estimation and nonlinear regression).
 #
-# Convention (notation_v3.md 1.2 and 1.4): an M-estimator MINIMISES the sample mean of
+# Convention: an M-estimator MINIMISES the sample mean of
 # q(w_i, theta); the score is s_i = grad_theta q_i' (k x 1), A_0 = E[grad^2_theta q] and
 # B_0 = E[s s']; Avar sqrt(n)(theta_hat - theta_0) = A_0^-1 B_0 A_0^-1 (Wooldridge 2010,
 # Theorem 12.3). For NLS q = (y - m(x, theta))^2 / 2, for Poisson PML q = mu - y log(mu).
 #
-# Chapter card interface:
+# Main functions:
 #   gauss_newton(y, X, mfun, jac, theta0, tol = 1e-10, maxit = 200) -> list(theta, iter, converged)
 #   m_vcov(S, A)                  -> A^-1 B A^-1' / n, B = S'S / n           (Wooldridge 2010 eq. 12.47)
 #   two_step_vcov(S2, A2, F2, R1) -> A2^-1 D A2^-1' / n, D = n^-1 sum g_i g_i',
@@ -25,7 +25,7 @@
 # ------------------------------------------------------------------
 
 ## =================================================================
-## Card functions
+## Main functions: Gauss-Newton, one-step and two-step variances
 ## =================================================================
 
 #' Gauss-Newton for NLS (Wooldridge 2010 section 12.7.3) with step halving.
@@ -191,7 +191,7 @@ twostep_fit <- function(d, theta_start = c(0, 0.5)) {
 }
 
 ## =================================================================
-## Larkspur data generators (parameters and seeds: 01_dgp.R, stored in truth05.rds$params)
+## Larkspur data generators (parameters and seeds: 01_dgp.R, stored in truth.rds$params)
 ## =================================================================
 
 #' M1: merchant cross-section, Spotlight experiment. Category c with probabilities pi; tenure_std ~ N(0, 1);

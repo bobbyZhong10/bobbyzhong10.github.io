@@ -1,68 +1,63 @@
 # =====================================================================
 # 23_regression_discontinuity / 01_dgp.R
 # Aster marketplace: every simulated data block of chapter 23.
-# Replaces 01_dgp_rdd.R. Run from this directory:  Rscript 01_dgp.R  (about a second)
+# Run from this directory:  Rscript 01_dgp.R  (about a second)
 #
-# Block R1 (inherited, FIRST, verbatim from 01_dgp_rdd.R, set.seed(101)): the Preferred
-#   badge at quality score 80; sharp and fuzzy variants; true jump 0.20. Its random stream
-#   is untouched: the code below is the legacy code line for line, only the output file
-#   is renamed (data_rdd.rds -> aster_R1.rds, legacy list(dat, meta) layout). Every
-#   inherited number of the chapter (1.891, 0.200, [0.133, 0.267], ...) comes from it.
-#   Reading note on the legacy comment "smooth truncated-normal" in the score draw below: the
-#   code draws a normal and clamps it to [45, 100] with pmin/pmax, so the two ends carry small
-#   point masses far from the cutoff and the density is smooth at 80. The comment keeps its
-#   legacy wording so that the block stays verbatim; the chapter text explains the comment.
+# Block R1 (drawn first, set.seed(101)): the Preferred badge at quality score 80; sharp and
+#   fuzzy variants; true jump 0.20. Saved as aster_R1.rds with layout list(dat, meta). The
+#   sharp, fuzzy, polynomial and density numbers of the chapter (1.891, 0.200, [0.133, 0.267],
+#   ...) come from it.
 #
-# New blocks, each from its generator in rd_fns.R with its own seed (ruling R4), saved as
-# a plain list of equal-length column vectors plus meta (ruling R2). y is log monthly GMV
+# The other blocks, each from its generator in rd_fns.R with its own seed, are saved as
+# a plain list of equal-length column vectors plus meta. y is log monthly GMV
 # (USD) unless stated; columns ending in _true are simulation truth, not observable.
 #
 #   R1c (seed 2101, N 12,000) same world as R1 (score, Y(0) mean, 0.20 jump at 80) plus two
 #       predetermined covariates: gmv_prev (log monthly GMV in the year before the badge
 #       launched, USD) and tenure (years on Aster). They explain about 37% of the outcome
 #       variance left after the score and do not jump at 80.
-#       Task 7 needs: with covs, CI length / without <= 0.9 and |est change| < 0.05
+#       Checked by the tests: CI length with covs / without <= 0.9 and |est change| < 0.05
 #       (covariates buy precision, not a new estimand).
 #   R1h (seed 2102, N 12,000) the R1 world a year later, score reported with one decimal; sellers
 #       just below 80 push their reported score to exactly 80.0 (about 3.5% of sellers),
 #       their outcome still follows the true score. True jump 0.20.
-#       Task 7 needs: density test p < 0.05 at 80, donut estimate closer to 0.20 than the
+#       Checked by the tests: density test p < 0.05 at 80, donut estimate closer to 0.20 than the
 #       naive estimate (the heapers drag the right-hand limit down).
 #   R2  (seed 2103, N 8,000) discrete running variable: the average of a seller's 10 most
 #       recent review stars (support 3.0, 3.1, ..., 5.0, 21 points, at least 42 sellers
 #       each); the "4.5 stars & up" search filter starts at 4.25. True jump 0.15
-#       (truth21$R2$jump); the filter gain rises just right of the cutoff (first results
+#       (truth$R2$jump); the filter gain rises just right of the cutoff (first results
 #       page), so local-linear extrapolation from the support points is biased while the
 #       two points 4.2 and 4.3 differ by the jump plus about 0.01. meta$M_bound (7.79)
 #       bounds |second derivative| on each side. tenure is a predetermined covariate that
 #       balances only in the window [4.2, 4.3] (rdwinselect's choice).
-#       Task 7 needs: Monte Carlo (>= 500 draws of gen_R2) with honest coverage >= 0.93
+#       Checked by the tests: Monte Carlo (>= 500 draws of gen_R2) with honest coverage >= 0.93
 #       and rdrobust conventional coverage <= 0.88; honest and local-randomization CIs
 #       covering 0.15 in this draw.
 #   R3  (seed 2104, N 60,000) regression kink: the commission rate b(x) is 12% up to USD 1,500 of
 #       last quarter's average monthly GMV x, then falls 0.6 pp per USD 100 to a 6% floor
 #       from USD 2,500 (meta$b_fun, meta$cutoff = 1500). Kink effect -0.05 per percentage
-#       point (truth21$R3$kink_effect), no level jump.
-#       Task 7 needs: kink CI covering -0.05, level jump at 1,500 within 2 se of zero.
+#       point (truth$R3$kink_effect), no level jump.
+#       Checked by the tests: kink CI covering -0.05, level jump at 1,500 within 2 se of zero.
 #   R4  (seed 2105, N 24,000 = 12,800 / 8,000 / 3,200) multi-cutoff: badge cutoffs 70
 #       (vintage), 80 (home), 90 (electronics), effects 0.40, 0.25, 0.10
-#       (truth21$R4$tau_c); parallel Y(0) across categories, so
-#       the vintage effect at the interior score 75 is 0.325 (truth21$R4$tau_extrap).
+#       (truth$R4$tau_c); parallel Y(0) across categories, so
+#       the vintage effect at the interior score 75 is 0.325 (truth$R4$tau_extrap).
 #       Lemma 1 weights about 0.57, 0.31, 0.12, pooled target about 0.32, simple mean 0.25.
-#       Task 7 needs: each cutoff CI and the extrapolation CI covering their truths; the
+#       Checked by the tests: each cutoff CI and the extrapolation CI covering their truths; the
 #       pooled estimate more than 0.02 away from mean(tau_c) (0.25).
 #   R4g (seed 2106, N 40,000) geographic RD: same-day delivery zone = within 25 km of the hub;
 #       coordinates x1, x2 (km east, north); six boundary points with effects 0.30,
-#       0.25, 0.15, 0.10, 0.15, 0.25 (truth21$R4g$tau_b).
-#       Task 7 needs: boundary-point CIs covering at least 80% of their truths.
-#   Power (Task 7): rdpower on R1 for a 0.20 jump (Task 6 prototype: power 0.9995).
+#       0.25, 0.15, 0.10, 0.15, 0.25 (truth$R4g$tau_b).
+#       Checked by the tests: boundary-point CIs covering at least 80% of their truths.
+#   Power: rdpower on R1 for a 0.20 jump (06_covs_donut_power.R; power 0.9995).
 #
 # Outputs (this directory): aster_R1.rds, aster_R1c.rds, aster_R1h.rds, aster_R2.rds,
-# aster_R3.rds, aster_R4.rds, aster_R4g.rds, truth21.rds (true parameters of every block).
+# aster_R3.rds, aster_R4.rds, aster_R4g.rds, truth.rds (true parameters of every block).
 # =====================================================================
 
 # ---------------------------------------------------------------------
-# Block R1: copied verbatim from 01_dgp_rdd.R (lines 19 to 90), then saved as aster_R1.rds
+# Block R1, saved as aster_R1.rds
 # ---------------------------------------------------------------------
 set.seed(101)
 
@@ -70,8 +65,9 @@ N <- 12000
 c_cut <- 80
 
 # ---- running variable: continuous quality score in [45,100] --------
-# Drawn from a smooth truncated-normal so the density is continuous at
-# the cutoff (no manipulation) -> McCrary/rddensity should NOT reject.
+# A normal draw clamped to [45, 100] with pmin/pmax: the two ends carry small
+# point masses far from the cutoff, and the density is continuous at the cutoff
+# (no manipulation) -> McCrary/rddensity should NOT reject.
 raw   <- rnorm(N, mean = 74, sd = 11)
 score <- pmin(pmax(raw, 45), 100)
 
@@ -134,7 +130,8 @@ meta <- list(
   frac_badge_above = mean(dat$D_fuzzy[dat$score >= c_cut])
 )
 
-out_dir <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+out_dir <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(out_dir) == 0 || out_dir == "") out_dir <- "."
 saveRDS(list(dat = dat, meta = meta), file.path(out_dir, "aster_R1.rds"))
 
@@ -146,7 +143,7 @@ cat(sprintf("  fuzzy badge frac: below=%.3f, above=%.3f (jump=%.3f)\n",
             meta$frac_badge_above - meta$frac_badge_below))
 
 # ---------------------------------------------------------------------
-# New blocks (generators in rd_fns.R; each sets its own seed, so they do not depend on
+# The other blocks (generators in rd_fns.R; each sets its own seed, so they do not depend on
 # the R1 stream above or on each other)
 # ---------------------------------------------------------------------
 source(file.path(out_dir, "rd_fns.R"))
@@ -164,7 +161,7 @@ R4g <- gen_R4g(n = 40000, seed = seeds[["R4g"]])
 blocks <- list(R1c = R1c, R1h = R1h, R2 = R2, R3 = R3, R4 = R4, R4g = R4g)
 for (nm in names(blocks)) saveRDS(blocks[[nm]], file.path(out_dir, paste0("aster_", nm, ".rds")))
 
-truth21 <- list(
+truth <- list(
   R1  = list(jump = meta$tau_true, first_stage_jump = meta$first_stage_jump_true, cutoff = meta$c_cut),
   R1c = list(jump = R1c$meta$jump, cutoff = R1c$meta$cutoff),
   R1h = list(jump = R1h$meta$jump, cutoff = R1h$meta$cutoff, share_heaped = R1h$meta$share_heaped),
@@ -177,19 +174,19 @@ truth21 <- list(
   R4g = list(tau_b = R4g$meta$tau_b, boundary = R4g$meta$boundary, radius = R4g$meta$radius),
   seeds = c(R1 = 101, seeds)
 )
-saveRDS(truth21, file.path(out_dir, "truth21.rds"))
+saveRDS(truth, file.path(out_dir, "truth.rds"))
 
 f3 <- function(v) paste(sprintf("%.3f", v), collapse = ", ")
-cat("\nNew blocks (seeds ", paste(names(seeds), seeds, sep = " = ", collapse = ", "), ")\n", sep = "")
-cat(sprintf("  R1c: N=%d, jump %.3f, covariates gmv_prev, tenure\n", R1c$meta$N, truth21$R1c$jump))
+cat("\nBlocks R1c to R4g (seeds ", paste(names(seeds), seeds, sep = " = ", collapse = ", "), ")\n", sep = "")
+cat(sprintf("  R1c: N=%d, jump %.3f, covariates gmv_prev, tenure\n", R1c$meta$N, truth$R1c$jump))
 cat(sprintf("  R1h: N=%d, jump %.3f, heaped at 80.0: %d sellers (%.1f%%), at 79.0: %d\n", R1h$meta$N,
-            truth21$R1h$jump, sum(R1h$x == 80), 100 * R1h$meta$share_heaped, sum(R1h$x == 79)))
+            truth$R1h$jump, sum(R1h$x == 80), 100 * R1h$meta$share_heaped, sum(R1h$x == 79)))
 cat(sprintf("  R2:  N=%d, %d support points, min mass %d, jump %.3f, M_bound %.3f\n", R2$meta$N,
-            length(unique(R2$x)), min(table(R2$x)), truth21$R2$jump, truth21$R2$M_bound))
+            length(unique(R2$x)), min(table(R2$x)), truth$R2$jump, truth$R2$M_bound))
 cat(sprintf("  R3:  N=%d, kink at USD %d, policy slope change %.3f pp/USD, kink effect %.3f\n", R3$meta$N,
-            R3$meta$cutoff, truth21$R3$dslope_b, truth21$R3$kink_effect))
+            R3$meta$cutoff, truth$R3$dslope_b, truth$R3$kink_effect))
 cat(sprintf("  R4:  N=%d, cutoffs %s, tau_c %s, Lemma 1 weights %s, pooled %.3f vs mean %.3f, tau(75) %.3f\n",
-            R4$meta$N, paste(R4$meta$cutoffs, collapse = "/"), f3(truth21$R4$tau_c), f3(truth21$R4$omega),
-            truth21$R4$tau_pooled, mean(truth21$R4$tau_c), truth21$R4$tau_extrap))
+            R4$meta$N, paste(R4$meta$cutoffs, collapse = "/"), f3(truth$R4$tau_c), f3(truth$R4$omega),
+            truth$R4$tau_pooled, mean(truth$R4$tau_c), truth$R4$tau_extrap))
 cat(sprintf("  R4g: N=%d, radius %d km, inside %d, tau_b %s\n", R4g$meta$N, R4g$meta$radius, sum(R4g$d),
-            f3(truth21$R4g$tau_b)))
+            f3(truth$R4g$tau_b)))

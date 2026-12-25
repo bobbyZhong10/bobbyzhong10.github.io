@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
 # ml_fns.R -- functions for chapter 8 (maximum likelihood).
 #
-# Convention (notation_v3.md 1.1, 1.2, 1.4, 1.5): an MLE MINIMISES the sample mean of
+# Convention: an MLE MINIMISES the sample mean of
 # q(w_i, theta) = -ln f(w_i; theta), so the log likelihood is l_i(theta) = -q_i. The score is
 # s_i = grad_theta q_i' (k x 1; it is minus the log-likelihood score grad_theta l_i'), A_0 = E[grad^2 q],
 # B_0 = E[s s']; under correct specification A_0 = B_0 = I(theta_0) (information matrix equality,
 # Wooldridge 2010 eqs. 13.26 and 13.27), otherwise Avar = A_0^-1 B_0 A_0^-1 (QMLE, section 13.11).
 #
-# Durations (registry 1.5): t_i* latent duration, c_i censoring time, t_i = min(t_i*, c_i) (argument t),
+# Durations: t_i* latent duration, c_i censoring time, t_i = min(t_i*, c_i) (argument t),
 # delta_i = 1{t_i* <= c_i} (argument delta, 1 = exit observed). Weibull in proportional-hazard (PH) form:
 #     h(t | x) = exp(x'beta) kappa t^(kappa - 1),   S(t | x) = exp(-exp(x'beta) t^kappa),
 # parameter vector par = theta = (beta', log kappa)' (the shape enters on the log scale so that it is
@@ -21,7 +21,7 @@
 # interval m given survival to its start is 1 - exp(-exp(eta_m + x'beta)): a complementary log-log
 # model with interval dummies.
 #
-# Chapter card interface:
+# Main functions:
 #   nll_weibull_cens(par, t, delta, X)        -> numeric: sum of q_i (by_obs = TRUE: the n-vector q_i)
 #   info_hat(par, nll, ...)                   -> list(A, B): A_hat = n^-1 sum grad^2 q_i (numDeriv::hessian),
 #                                                B_hat = n^-1 sum s_i s_i' (numDeriv::jacobian of q_i)
@@ -33,13 +33,13 @@
 #   pseudo_true_weibull, gauss_legendre, loglogistic_ll_obs, vuong, ci95,
 #   gen_C1, gen_C2, gen_C4 (the Sorrel data generators; parameters and seeds in 01_dgp.R).
 # Packages: stats, numDeriv (info_hat, trinity), maxLik (fit_weibull's default engine; its hessian()
-# is always called as maxLik::hessian because numDeriv::hessian masks it, lit_software 13.5).
+# is always called as maxLik::hessian because numDeriv::hessian masks it).
 # ------------------------------------------------------------------
 
 ci95 <- function(est, se) unname(c(est - qnorm(0.975) * se, est + qnorm(0.975) * se))
 
 ## =================================================================
-## Card functions
+## Main functions
 ## =================================================================
 
 #' Negative log likelihood of the right-censored Weibull PH model (minimisation convention).
@@ -240,7 +240,7 @@ fit_weibull <- function(t, delta, X, start = NULL, log_kappa = NULL, engine = c(
 #' survreg(dist = "weibull") fits the AFT form log t = x'mu + sigma W, W standard minimum extreme value
 #' (fit$scale = sigma). The PH form h(t | x) = exp(x'beta) kappa t^(kappa - 1) has
 #'   kappa = 1 / sigma,  beta = -mu / sigma (the intercept included: baseline log scale = -mu_0 / sigma),
-#' so AFT and PH coefficients have opposite signs (lit_software 13.5, question 11). Returns
+#' so AFT and PH coefficients have opposite signs. Returns
 #' par = (beta', log kappa)' and its variance V by the delta method from vcov(fit), whose order is
 #' (mu', log sigma).
 survreg_to_ph <- function(fit) {
@@ -563,7 +563,7 @@ vuong <- function(ll1, ll2) {
 }
 
 ## =================================================================
-## Sorrel data generators (parameters and seeds: 01_dgp.R, stored in truth06.rds$params)
+## Sorrel data generators (parameters and seeds: 01_dgp.R, stored in truth.rds$params)
 ## =================================================================
 ## Common design: a subscription starts on the first day of the signup month k = 1, ..., months
 ## (probability proportional to growth^k: a growing platform), and the data are pulled at the end of

@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
-# added_fns.R -- functions of the Task 54 additions to chapter 36 (sourced by 05_hand_examples.R,
-# 06_algo_sync.R and the tests). Base R only (stats). The old scripts 01 to 04 do not use this file.
+# added_fns.R -- functions of the two hand examples and the synchronous-update control of chapter 36 (sourced by
+# 05_hand_examples.R, 06_algo_sync.R and the tests). Base R only (stats). Scripts 01 to 04 do not use this file.
 #
 # Real option of technology adoption (section 2.3 card; 05_hand_examples.R)
 #   The present value V of the benefits of an AI system follows a geometric Brownian motion,

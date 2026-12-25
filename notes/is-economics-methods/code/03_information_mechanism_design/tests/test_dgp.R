@@ -7,7 +7,7 @@ tr <- readRDS("truth03.rds"); P <- tr$params
 V1 <- readRDS("vireo_V1.rds")
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 
-## ---- truth03 fields named on the chapter card --------------------------------------------
+## ---- truth03: value distribution, values, type densities, preference lists ----------------
 stopifnot(is.list(tr$V1$F), identical(tr$V1$F$family, "truncnorm"), fin(tr$V1$F$mean), fin(tr$V1$F$sd),
           identical(c(tr$V1$F$lower, tr$V1$F$upper), c(0, 3)),
           is.numeric(tr$V1$v), length(tr$V1$v) == nrow(V1), identical(tr$V1$v, V1$v_true),

@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 26_causal_ml_dml / 09_dml_did.R  --  Task 35 block 3: DML for difference-in-differences (R 4.6.1)
+# 26_causal_ml_dml / 09_dml_did.R  --  DML for difference-in-differences (Section 6.6, R 4.6.1)
 #
 # Setting (Halcyon, a new two-period panel): Halcyon observes each merchant's log GMV in a quarter before
 # (t = 1) and a quarter after (t = 2) an opt-in ads programme opens; D = 1 for the merchants who opt in at the
@@ -19,7 +19,7 @@
 #   Conditional parallel trends: E[y2(0) - y1 | X, D] = trend(X). Target: ATT = E[tau(X) | D = 1] =
 #   E[p tau] / E[p] (population; from 4,000,000 draws of X); the sample ATT is registered beside it.
 #   The two scenarios are drawn from the same seed (same X, U, eta, eps): only the nuisance functions differ,
-#   so the comparison isolates misspecification (G9, paired variants).
+#   so the comparison isolates misspecification (paired design).
 # Estimators (covariates: intercept + X1..X10): unconditional DiD; outcome regression (DRDID::reg_did_panel);
 #   normalised IPW (DRDID::std_ipw_did_panel); doubly robust with parametric nuisances (DRDID::drdid_panel =
 #   drdid(estMethod = "trad"), Sant'Anna and Zhao 2020 as implemented in DRDID 1.4.1); doubly robust with
@@ -28,7 +28,7 @@
 #   Check on the registered panel: dml_did without cross-fitting, logit p and OLS m, equals drdid_panel.
 # Monte Carlo: R = 300 samples, both scenarios each, all five estimators; bias, sd, mean SE, RMSE, coverage.
 #
-# Seeds: 243201 registered panel (brief); 243202 its cross-fitting folds (learner seeds 20 * 243202 + k, + 10);
+# Seeds: 243201 registered panel; 243202 its cross-fitting folds (learner seeds 20 * 243202 + k, + 10);
 #   243302 population ATT; 243600 + r, r = 1..300, Monte Carlo sample r (243601-243900), its folds
 #   100 * (243600 + r) + 1 (24,360,101-24,390,001), learner seeds 20 x fold seed + k (+ 10).
 # Writes: did_panel_added.rds, res_dml_did.rds.

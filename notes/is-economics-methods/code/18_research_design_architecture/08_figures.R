@@ -1,7 +1,7 @@
 # =====================================================================
 # 18_research_design_architecture / 08_figures.R
-# Figures of the new blocks (base R svg(), as 03_figures_summary.R), written to
-# ../../assets/fig/ (Task 12 places the ones the text uses into the workspace):
+# Figures of blocks O and L (base R svg(), as 03_figures_summary.R), written to
+# ../../assets/fig/:
 #   fig_18_love_obs.svg      Love plot of block O: |standardized difference| of each covariate
 #                            before and after the planned ATT weights, with the 0.1 line
 #   fig_18_ps_overlap.svg    estimated propensity scores of block O by group (mirrored histogram)
@@ -48,8 +48,7 @@ text(0.95, -0.9 * ym, "Not chosen", adj = 1, cex = 0.85, col = grey)
 invisible(dev.off())
 
 L <- lo$data
-# caption note for the prose task: "points show every fifth merchant of each tier (120 of 600);
-# lines and means use all merchants"
+# points show every fifth merchant of each tier (120 of 600); lines and means use all merchants
 shown <- ave(seq_len(nrow(L)), L$gold, FUN = seq_along) %% 5 == 1
 col_gold <- "#1a365d99"; col_std <- "#dd6b2099"       # the same colours in the points and the legend
 svg("../../assets/fig/fig_18_lord_paradox.svg", width = 7.6, height = 5.0)

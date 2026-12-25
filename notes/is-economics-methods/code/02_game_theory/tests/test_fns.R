@@ -1,15 +1,15 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of games_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The first block is the chapter card's assertions, verbatim (comments translated, Ruling P6);
-# the rest checks each function against closed forms (2x2 indifference conditions, the logit
+# The first block checks the main functions on the games of the text; the rest checks
+# each function against closed forms (2x2 indifference conditions, the logit
 # fixed point, lm on each replication, Rubinstein's formula, the regret-matching switching rule step by
 # step, the grim-trigger threshold, the sigma = 0 collusive boundary, the folk-theorem polygons, the
 # global-game indifference condition integrated numerically) and against small cases whose answer is known.
 # ------------------------------------------------------------------
 source("games_fns.R")
 
-## ---- chapter card (verbatim) -------------------------------------------------------
+## ---- the main functions on the games of the text ------------------------------------
 A <- matrix(c(10, 2, 14, 6), 2, byrow = TRUE)
 stopifnot(identical(nash_2x2(A, t(A))$pure, list(c(2L, 2L))))                     # (Low, Low)
 B1 <- matrix(c(3, 0, 0, 1), 2, byrow = TRUE); B2 <- matrix(c(1, 0, 0, 3), 2, byrow = TRUE)

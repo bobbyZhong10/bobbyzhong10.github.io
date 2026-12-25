@@ -1,15 +1,15 @@
 # =====================================================================
 # 25_sensitivity_partial_identification / 10_summary.R
 # Write the number registry and the session record of chapter 25, and print a summary:
-#   numbers.json      write_numbers_json(collect_numbers23(), ".") (numbers_def.R): every number the
-#                     chapter may print, inherited block (legacy_*) and new blocks, full precision
+#   numbers.json      write_numbers_json(collect_numbers(), ".") (numbers_def.R): every number the
+#                     chapter may print, scripts 01 to 03 (legacy_*) and 04 to 08, full precision
 #   sessionInfo.txt   write_session_info() after attaching every package the scripts and tests use
 # Seeds: none.  Run LAST (after 01 to 09), from this directory:  Rscript 10_summary.R
 # =====================================================================
 source("../../tools/R/chapter_kit.R")
 source("numbers_def.R")
 
-nums <- collect_numbers23(".")
+nums <- collect_numbers(".")
 write_numbers_json(nums, ".")
 # sensemakr: 04, 05 and the tests; AER: tests (ivreg, the check of tsls()); jsonlite: chapter_kit.R and
 # the tests; stats, graphics, grDevices: lm(), glm(), integrate(), contour(), svg(). Everything else
@@ -19,7 +19,7 @@ write_session_info(".", c("sensemakr", "AER", "jsonlite", "stats", "graphics", "
 n <- nums; f3 <- function(v) sprintf("%.3f", v); f4 <- function(v) sprintf("%.4f", v)
 cat("\n########################  CHAPTER 25 SUMMARY  ########################\n")
 cat(sprintf("numbers.json: %d keys; sessionInfo.txt written\n", length(n)))
-cat("--- inherited Nova: naive", f3(n$legacy_naive_est), "(", f3(n$legacy_naive_se), ") oracle", f3(n$legacy_oracle_est), "negative control",
+cat("--- Nova: naive", f3(n$legacy_naive_est), "(", f3(n$legacy_naive_se), ") oracle", f3(n$legacy_oracle_est), "negative control",
     f3(n$legacy_nc_est), "RV", f3(n$legacy_rv), "| truth", f3(n$legacy_truth), "\n")
 cat("--- sensemakr: RV", f4(n$sm_rv), "(hand", f4(n$sm_rv_hand), ") RV_0.05", f4(n$sm_rv_alpha), "partial R2", f4(n$sm_r2yd_x),
     "| U: R2_D", f4(n$sm_true_r2dz), "R2_Y", f4(n$sm_true_r2yz), "\n")

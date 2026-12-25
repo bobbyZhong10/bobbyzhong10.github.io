@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 05_policy.R -- Policy learning, Module 13.
+# 05_policy.R -- Policy learning.
 # The tool has a per-merchant cost c (in log-GMV-growth units). The
 # platform should deploy it only where tau(X) > c. We learn a shallow,
 # deployable targeting rule (depth-2 policy tree) from doubly robust
@@ -54,7 +54,9 @@ res_policy <- list(
             oracle = share_treated(pi_oracle)),
   gain_tree_over_all  = v_tree - v_all,
   gain_tree_over_none = v_tree - v_none,
-  regret_vs_oracle    = v_oracle - v_tree,
+  # difference of doubly robust value estimates on the scores the tree was
+  # fitted to; can be negative (the true values are in true_gain)
+  dr_value_gap_to_oracle = v_oracle - v_tree,
   agree_oracle = mean(pi_hat == pi_oracle),
   true_gain = c(none = tg_none, all = tg_all, tree = tg_tree,
                 oracle = tg_oracle),
@@ -72,7 +74,7 @@ cat(sprintf("  oracle rule  : %+.4f  (share treated %.2f)\n",
             v_oracle, share_treated(pi_oracle)))
 cat(sprintf("\n  tree gain over treat-all  : %+.4f\n", v_tree - v_all))
 cat(sprintf("  tree gain over treat-none : %+.4f\n", v_tree - v_none))
-cat(sprintf("  regret vs oracle          : %.4f\n", v_oracle - v_tree))
+cat(sprintf("  DR value, oracle minus tree: %+.4f\n", v_oracle - v_tree))
 cat(sprintf("  agreement with oracle rule: %.3f\n", mean(pi_hat == pi_oracle)))
 cat("\nValue GAIN over treat-none, evaluated at the KNOWN tau:\n")
 cat(sprintf("  treat all   : %+.4f\n", tg_all))

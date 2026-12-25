@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # 00_run_all.R -- rebuild everything for chapter 11 (instrumental variables and system estimation),
 # then run the tests.
-#   01_dgp.R          Bramble data (S1, S1m, S2, S3, S4, S4v) and truth09.rds
+#   01_dgp.R          Bramble data (S1, S1m, S2, S3, S4, S4v) and truth.rds
 #   02_system.R       blocks S1, S1m: OLS, 2SLS, 3SLS, contagion, Monte Carlo   -> res_system.rds
 #   02b_contagion_r0.R block S1m at corr(coupon, fee) = 0 and -0.7, n = 1e6    -> res_contagion_r0.rds
 #   03_sur.R          block S2: SUR with the same and with different regressors -> res_sur.rds

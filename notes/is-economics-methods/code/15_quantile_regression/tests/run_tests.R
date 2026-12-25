@@ -6,7 +6,7 @@
 # called with a full path. Every test file runs with the working directory set to
 # the chapter code directory, in its own environment.
 #
-# Phase 3 ruling 3: tools/R/chapter_kit.R is sourced once here, before the test
+# tools/R/chapter_kit.R is sourced once here, before the test
 # files, so a test file may call covers() without its own source() line.
 #
 # Each test file is a sequence of stopifnot() calls: it passes when it runs to
@@ -19,7 +19,7 @@ local({
 })
 source("../../tools/R/chapter_kit.R")
 
-known <- c("test_fns.R", "test_dgp.R", "test_conclusions.R", "test_numbers_fresh.R")
+known <- c("test_fns.R", "test_cic_qte.R", "test_dgp.R", "test_conclusions.R", "test_numbers_fresh.R")
 found <- sort(list.files("tests", pattern = "^test_.*\\.R$"))
 files <- c(intersect(known, found), setdiff(found, known))
 missing <- setdiff(known, found)

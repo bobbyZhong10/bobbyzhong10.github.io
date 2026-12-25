@@ -1,13 +1,13 @@
 # =====================================================================
 # 24_synthetic_control_factor_models / dgp_s3.R
 # gen_S3(seed): the generator of block S3, sourced by 01_dgp.R (which
-# calls gen_S3(seeds22[["S3"]]) and writes aster_S3.rds) and by
+# calls gen_S3(block_seeds[["S3"]]) and writes aster_S3.rds) and by
 # 05b_stag_screen.R, which redraws the block for its seed screen without
 # regenerating S1, S2 or S4. Pure function apart from the RNG: it calls
 # set.seed(seed) (so it resets the session's random stream), writes no
 # file and prints nothing. Returns
 #   list(data  = list(panel, Y, meta, unit_names),   # the aster_S3.rds object
-#        truth = list(att, att_gt))                  # truth22$S3
+#        truth = list(att, att_gt))                  # truth$S3
 #
 # Block S3: staggered rollout with selection on factor exposure
 # ---------------------------------------------------------------------
@@ -34,8 +34,8 @@
 # 20 contract metros, never get it (cohort Inf).
 #
 # What the loadings drive: SELECTION INTO THE PROGRAM (who adopts), not
-# the order of the waves. In the stored draw (seed seeds22[["S3"]] in 01_dgp.R, 21 when this was written) the 15 adopters
-# have mean cycle loading 0.208 against 0.113 for the 65 never-treated
+# the order of the waves. In the stored draw (seed block_seeds[["S3"]] in
+# 01_dgp.R, 21 when this was written) the 15 adopters have mean cycle loading 0.208 against 0.113 for the 65 never-treated
 # metros, so the metros that fell furthest in the downturn, and rebound
 # furthest in the recovery, are the ones that get the program: selection
 # on factor exposure (not Ashenfelter's dip, which chapters 21 and 24 keep
@@ -44,7 +44,7 @@
 # is nearly random: the top-15 cut leaves a narrow band of high loadings
 # (sd 0.032) and the priority noise (sd 0.05) swamps the differences
 # within it, so the wave means are 0.212, 0.210, 0.203 and, within
-# adopters, cor(loading1, cohort) = -0.113. The brief's check
+# adopters, cor(loading1, cohort) = -0.113. The correlation
 # cor(loading1, adopt_rank) = -0.486 is mostly the treated / never-treated
 # contrast (cor(loading1, treated indicator) = 0.487), because the 65
 # never-treated metros tie at the last rank. The DiD-family bias in S3
@@ -55,14 +55,16 @@
 # multisynth average) targets the same number, and a miss is bias, not a
 # different weighting.
 #
-# Seed screen behind the stored seed, 21 (Task 9 feasibility run; the seed numbers in this
-# record, including "seed 21" below, are the values at the time of writing: if seeds22[["S3"]]
-# is retuned, edit them by hand; Ruling S6 moves the
-# reproducible screen to 05b_stag_screen.R, whose rerun reproduced every
-# tally below and the covering seeds exactly; cached in res_stag_screen.rds). Candidates: seeds 1, 2, ..., 24, data
-# = gen_S3(seed) (identical to the exploration generator for every
-# candidate). True ATT 0.06; covered = 95% interval contains 0.06.
-# Recipes, run on the panel with `unit` as the unit index:
+# How the stored seed, 21, was chosen (the seed numbers below are typed by
+# hand: edit them if block_seeds[["S3"]] changes). Candidates: seeds 1, 2, ...,
+# 24, data = gen_S3(seed). True ATT 0.06; covered = 95% interval contains
+# 0.06. 05b_stag_screen.R runs the estimators on the same 24 draws; its
+# result, cached in res_stag_screen.rds, is the one the chapter reports. It
+# differs from the recipes below in two points: IFE is refitted at the r
+# that CV picks, with tol = 1e-7 (it covers in 24/24 as well), and the MC
+# intervals rest on at least 1000 bootstrap replications in place of 100,
+# which gives 4/24 and 13/24 in place of the two MC tallies below.
+# Recipes behind the choice, run on the panel with `unit` as the unit index:
 #   TWFE  fixest::feols(log_gmv ~ treat_it | unit + month, cluster = ~unit),
 #         confint() at 95%.
 #   CS    set.seed(1); did::att_gt("log_gmv", "month", "unit", gname =
@@ -86,11 +88,11 @@
 # default 6/24 (seeds 1, 7, 12, 21, 23, 24); MC refit 14/24 (seeds 1, 3,
 # 6, 7, 9, 10, 12, 13, 16, 18, 19, 21, 23, 24). In 24/24 seeds both MC
 # estimates lay strictly between the truth and the TWFE estimate. Seed 21
-# is one of the six candidates where every Task 10 S3 conclusion held
+# is one of the six candidates where every S3 conclusion of the chapter held
 # under both MC recipes, and the one whose default MC interval covered
 # with the widest margin when 21, 24, 23 and 7 were rerun with fect seeds
 # 11, 22, 33 and nboots = 500. MC coverage is therefore a property of
-# this draw, not of the design (Ruling S6). Choices that help MC: the
+# this draw, not of the design. Choices that help MC: the
 # post-adoption cycle values stay inside the range each treated metro
 # shows before adoption (the month-1 boom); the random contract
 # exclusions leave high-exposure controls; persistent AR(1) noise widens

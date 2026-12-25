@@ -1,30 +1,28 @@
 # ------------------------------------------------------------------
 # tests/test_conclusions.R -- the teaching conclusions of chapter 13.
 # Run from the chapter code directory after 01 to 08 (tests/run_tests.R does this).
-# The first block is the chapter card's assertions, verbatim except the D2 line, which follows the
-# controller's ruling 15 as corrected by ruling 41: the card's "pulled towards FE" is not what plm's system
-# GMM does. With the standard one-step weight H = D D', GLS on the differenced equation equals within-groups
-# exactly, so DIFFERENCE GMM with many instruments is pulled towards FE; SYSTEM GMM (block D2) is pulled
-# towards OLS in levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with fsm = "GI",
-# which is not used, the limit on the D2 sample would put a weight of 0.12 on within-groups), so D2's non-instrumented
-# counterpart ols_transformed is OLS on the level equation. The second block adds the claims the text makes
-# beyond the card (and, in the D2 part, why J_p_full > 0.99 is no evidence: J = N when r >= N).
+# The first block asserts the main conclusions, one line per block of data. On the D2 line: with the
+# standard one-step weight H = D D', GLS on the differenced equation equals within-groups exactly, so
+# DIFFERENCE GMM with many instruments is pulled towards FE; SYSTEM GMM (block D2) is pulled towards OLS in
+# levels (exactly OLS in levels at saturation with plm's default fsm = "full"; with fsm = "GI", which is not used, the limit on the D2 sample would put a weight of 0.12 on within-groups), so D2's non-instrumented
+# counterpart ols_transformed is OLS on the level equation. The later blocks add the other claims the text
+# makes (and, in the D2 part, why J_p_full > 0.99 is no evidence: J = N when r >= N).
 # ------------------------------------------------------------------
 source("../../tools/R/chapter_kit.R")
 source("dyn_fns.R")
 
-## ---- chapter card (verbatim; D2 line per rulings 15 and 41) ------------------------------------------------
-tr <- readRDS("truth11.rds"); e <- readRDS("res_extra.rds")
+## ---- main conclusions --------------------------------------------------------------------------------------
+tr <- readRDS("truth.rds"); e <- readRDS("res_extra.rds")
 stopifnot(covers(e$ah$ci, tr$rho), e$ah$se > e$ab_onestep$se)
 stopifnot(e$D2$J_p_full > 0.99, abs(e$D2$est_full - e$D2$ols_transformed) < abs(e$D2$est_collapsed - e$D2$ols_transformed),
-          e$D2$n_inst_full > 3 * e$D2$n_inst_collapsed)                                     # 工具扩散把 GMM 拉向不用工具的估计量
+          e$D2$n_inst_full > 3 * e$D2$n_inst_collapsed)                                     # many instruments pull GMM towards the estimator without instruments
 stopifnot(all(abs(e$D5$spj - tr$rho) < abs(e$D5$fe - tr$rho)), all(diff(abs(e$D5$fe - tr$rho)) < 0))
-stopifnot(!covers(e$D4$bb$ci, tr$D4$rho), covers(e$D4$ab$ci, tr$D4$rho))                    # 初始条件错时 BB 偏
+stopifnot(!covers(e$D4$bb$ci, tr$D4$rho), covers(e$D4$ab$ci, tr$D4$rho))                    # BB is biased when the initial condition is wrong
 stopifnot(!covers(e$D3$fe$ci, tr$D3$beta), covers(e$D3$ab$ci, tr$D3$beta))
 
-## ---- D1: the inherited sample ------------------------------------------------------------------------
+## ---- D1: the sample of rho = 0.70 ----------------------------------------------------------------------
 d <- readRDS("res_dynamic.rds")
-# the refits in 02 reproduce the legacy two-step estimates; Windmeijer's correction raises the two-step SE
+# the refits in 02 reproduce the two-step estimates of 03_dynamic_nickell.R; Windmeijer's correction raises the two-step SE
 stopifnot(abs(e$ab_twostep$est - d$ab) < 1e-12, abs(e$bb_twostep$est - d$bb) < 1e-12,
           e$ab_twostep$se > e$ab_twostep$se_conv,
           abs(e$D1p$ab$est - d$ab9) < 1e-12, abs(e$D1p$ab$se_conv - d$se_ab9) < 1e-12, abs(e$D1p$bb$se_conv - d$se_bb9) < 1e-12)
@@ -35,11 +33,11 @@ stopifnot(e$D1$pool$est > tr$rho, e$D1$fe$est < tr$rho, abs(e$D1$fe$est - d$fe) 
 stopifnot(e$ah_diff$se > e$ah$se, e$ab_onestep$r == 21, covers(e$ab_onestep$ci, tr$rho), covers(e$ab_twostep$ci, tr$rho))
 # rho near 1 (D1p): difference GMM is far less precise than system GMM (Windmeijer SEs too)
 stopifnot(e$D1p$ab$se > 4 * e$D1p$bb$se, covers(e$D1p$bb$ci, tr$rho_persist))
-# the legacy Nickell Monte Carlo (40 samples of 300 merchants) agrees with the exact limit
+# the Nickell Monte Carlo (40 samples of 300 merchants) agrees with the exact limit
 stopifnot(max(abs(d$nick["fe", ] - tr$D1T$fe_plim)) < 0.02)
 
 # Anderson-Hsiao with the differenced instrument at rho = 0.90 (D1p), Monte Carlo of exactly that estimator and design
-# (R = 1,000 samples, seed D1p_ah_mc; fix round 2, 11.3b I2): the stored summaries are the ones the draws give. The
+# (R = 1,000 samples, seed D1p_ah_mc): the stored summaries are the ones the draws give. The
 # estimator is a just-identified IV estimator, which has no finite moments: its Monte Carlo MEAN is dominated by a few
 # extreme draws (nothing is asserted about the mean or the SD); the median is near the truth, the interquartile range is
 # wide (a weak instrument), and the 95% interval's coverage is a Monte Carlo proportion with standard error
@@ -62,7 +60,7 @@ stopifnot(e$D2$n_inst_full > e$D2$N, e$D2$n_inst_collapsed < e$D2$N,
 # J = N exactly when r >= N. The one-step weight matrix is the (generalised) inverse of sum_i g_i g_i', g_i the
 # r-vector of unit i's moments Z_i' e_i; it has rank at most N, so J = 1_N' P 1_N, with P the projection on the
 # span of the N moment vectors, and P is the identity as soon as the r x N matrix [g_1 ... g_N] has rank N
-# (r >= N). So J = N whatever the data: the card line J_p_full > 0.99 is P(chi2_df > N) with df = r - k = 134 - 16 = 118 > N,
+# (r >= N). So J = N whatever the data: the assertion J_p_full > 0.99 above is P(chi2_df > N) with df = r - k = 134 - 16 = 118 > N,
 # a statement about the instrument count and not about the validity of the moments (chapter 9's many-moment
 # problem). The power evidence is the misspecified twin below.
 stopifnot(abs(e$D2$J_full - e$D2$N) < 1e-6)
@@ -87,7 +85,7 @@ stopifnot(ms$R >= 200, ms$ma_coef != 0, ms$r_full > e$D2$N, ms$r_mid < e$D2$N, m
           ms$rej_full == 0, ms$J_full_maxdev_from_N < 1e-6, ms$rej_collapsed > 0.8,
           is.finite(ms$rej_mid), ms$rej_mid >= 0, ms$rej_mid <= 1, ms$rej_collapsed > ms$rej_mid,
           ms$rej_mid > e$D2$mc$share_J_mid_below_005)                          # the middle set does have some power
-# Phase 4 fix (audit ch11-1): the rejection rates above use the J of the one-step fit (chapter Theorem 6). The
+# The rejection rates above use the J of the one-step fit (chapter Theorem 6). The
 # Hansen J of Theorem 4 (iv) is J2, the J of the two-step fit: the same weight at the two-step estimate, which
 # minimises the quadratic form, so J2 <= J in every sample and J2 <= N for the full set. One-step system GMM does
 # not use the efficient weight, so its J over-rejects; J2 has about the nominal size for the collapsed set (within

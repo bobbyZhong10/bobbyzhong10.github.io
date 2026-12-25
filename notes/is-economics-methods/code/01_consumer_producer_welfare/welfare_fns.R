@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
 # welfare_fns.R -- functions for chapter 1 (consumer and producer theory, welfare, uncertainty).
 #
-# Sign convention (notation_v3.md 5.2): CV, EV and dCS are LOSSES, positive for a price rise
+# Sign convention: CV, EV and dCS are LOSSES, positive for a price rise
 # (the opposite of MWG's sign). For a price change p0 -> p1 of good 1 at income w:
 #   CV  = e(p1, u0) - w        (compensation at the new prices that restores u0)
 #   EV  = w - e(p0, u1)        (income taken away at the old prices that gives u1)
 #   dCS = integral from p0 to p1 of the Marshallian demand x1(p, w) dp
 # Good 2 is the numeraire (p2 = 1) unless a function says otherwise.
 #
-# Chapter card interface:
+# Main functions:
 #   cv_ev_exact(e_fun, p0, p1, w)               -> c(cv = , ev = ) from an expenditure function e_fun(p1, u)
 #   vartia_cv(x1_fun, p0, p1, w, steps = 2000L) -> CV from Marshallian demand x1_fun(p1, m): fixed-step RK4
 #                                                  for dm/dp1 = x1(p1, m), m(p0) = w (Vartia 1983)
@@ -27,21 +27,21 @@
 #   fit_demand_forms(d)                         the analyst's three demand forms for block W1 (OLS)
 #   gen_W1, gen_W2, gen_W2_bronars              the Plover data generators (parameters and seeds in 01_dgp.R)
 #
-# The Willig correction (Ruling P13; derivation recorded here and in the Task 01.1 report). Let
+# Derivation of the Willig correction. Let
 # L(p) = e(p, u0) - w be the compensating loss along the path of p1. By Shephard's lemma and the duality
 # identity h1(p, u0) = x1(p, e(p, u0)), dL/dp = x1(p, w + L): the same ODE vartia_cv integrates. Expanding
 # the right side to first order in L, x1(p, w + L) ~ x1(p, w) (1 + eta L / w) with eta the income elasticity
 # of good 1 (held fixed along the path), and replacing L inside the correction term by its zeroth-order value
 # CS(p) = integral from p0 to p of x1(s, w) ds:
 #   CV = L(p1) ~ dCS + (eta / w) integral CS(p) x1(p, w) dp = dCS + eta dCS^2 / (2 w).
-# So, under the loss-positive convention, the sign is + and the coefficient 1/2, as the card states; the same
+# So, under the loss-positive convention, the sign is + and the coefficient 1/2; the same
 # argument from u1 gives EV ~ dCS - eta dCS^2 / (2 w). Checked numerically in 02_welfare.R against the exact
 # CV of block W0 (eta = 1) and of every W1 subscriber (tests/test_conclusions.R).
 # Packages: base R (stats) only.
 # ------------------------------------------------------------------
 
 ## =================================================================
-## Card functions
+## Main functions
 ## =================================================================
 
 # Utility level u at which e_fun(p, u) = w (e_fun increasing in u). Two passes: an expanding bracket

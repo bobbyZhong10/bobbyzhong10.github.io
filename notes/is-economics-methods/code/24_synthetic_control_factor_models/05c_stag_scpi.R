@@ -1,7 +1,7 @@
 # =====================================================================
 # 24_synthetic_control_factor_models / 05c_stag_scpi.R
-# Block S3 (aster_S3.rds): scpi prediction intervals for the staggered rollout
-# (Phase 2 carry-over, Ruling S12). One run on the panel 05_staggered.R uses:
+# Block S3 (aster_S3.rds): scpi prediction intervals for the staggered rollout.
+# One run on the panel 05_staggered.R uses:
 # the 15 adopters in three waves of 5 (months 29, 33, 37) and, as donors, the
 # 65 never-treated metros (scdataMulti's pool is the never-treated units, the
 # 20 contract metros among them; SDID by wave uses the same pool).
@@ -17,7 +17,7 @@
 #                                 200, Gaussian out-of-sample bounds
 #                                 (CI.all.gaussian), u.alpha = e.alpha = 0.05
 #                                 (coverage at least 90%), cores = 1, seed
-#                                 est_seeds22[["s3_scpi"]]
+#                                 est_seeds[["s3_scpi"]]
 # The effect interval at event month e is the adopters' mean outcome minus the
 # interval for the synthetic (untreated) mean, as in 03_s1_modern.R. scpi gives
 # one interval per event month and none for the 12-month average, so the summary
@@ -31,7 +31,7 @@
 suppressWarnings(suppressMessages(library(scpi)))
 source("est_seeds.R")
 
-S3 <- readRDS("aster_S3.rds"); tr <- readRDS("truth22.rds")
+S3 <- readRDS("aster_S3.rds"); tr <- readRDS("truth.rds")
 p <- S3$panel; m <- S3$meta; truth <- tr$S3$att
 df <- data.frame(metro = as.character(p$metro), month = p$month, log_gmv = p$log_gmv, treat_it = p$treat_it)
 
@@ -45,7 +45,7 @@ stopifnot(setequal(sp$treated.units, adopters), length(adopters) == 15L,
           all(vapply(sp$donors.list, function(d) setequal(d, never), logical(1))))
 n_h <- nrow(sdat$P)                                   # horizons every adopter reaches
 
-set.seed(est_seeds22[["s3_scpi"]])
+set.seed(est_seeds[["s3_scpi"]])
 sres <- scpi(data = sdat, w.constr = list(name = "simplex"), sims = 200, e.method = "gaussian",
              cores = 1, verbose = FALSE)
 secs <- proc.time()[["elapsed"]] - t0
@@ -84,7 +84,7 @@ res <- list(est = mean(by_e$est), by_event = by_e, n_months = n_h, n_cells = len
             w = w, truth = truth,
             settings = list(effect = "time", w_constr = "simplex", V = "separate", constant = FALSE,
                             cointegrated_data = FALSE, e_method = "gaussian", sims = 200L, cores = 1L,
-                            seed = est_seeds22[["s3_scpi"]], u_alpha = sres$inference.results$u.alpha,
+                            seed = est_seeds[["s3_scpi"]], u_alpha = sres$inference.results$u.alpha,
                             e_alpha = sres$inference.results$e.alpha,
                             failed_sims = sum(sres$inference.results$failed.sims)),
             versions = c(scpi = as.character(utils::packageVersion("scpi"))))

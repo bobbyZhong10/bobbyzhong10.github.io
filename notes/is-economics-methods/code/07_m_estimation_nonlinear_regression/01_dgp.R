@@ -4,7 +4,7 @@
 #
 # Larkspur is a (fictional) online marketplace for small independent sellers of
 # home goods, apparel, jewellery and stationery. Money is in US dollars.
-# One world, four blocks (all new in v3; nothing is inherited from the legacy chapter):
+# One world, four blocks:
 #   M1   Spotlight experiment: a storefront-promotion feature is switched on for a
 #        random half of 20,000 merchants; 30-day sales, many merchants sell nothing.
 #        Spotlight changes both whether a merchant sells at all and how much.
@@ -14,9 +14,8 @@
 #   M3   two-step estimation: a traffic index estimated in a first step (OLS of a noisy
 #        week of log storefront visits on listing signals) is the regressor of a
 #        second-step exponential NLS for sales.
-#   M4   overdispersed order counts for Poisson QMLE; the Monte Carlo (05_mc_poisson.R)
-#        replaces the retired legacy Helix Poisson demonstration (ruling 6).
-# Every number in chapter 7 comes from these data and from truth05.rds.
+#   M4   overdispersed order counts for Poisson QMLE; 05_mc_poisson.R runs the Monte Carlo.
+# Every number in chapter 7 comes from these data and from truth.rds.
 #
 # Outputs (in this directory):
 #   larkspur_M1.rds   data.frame: merchant category tenure_std D cents usd y0_cents_true y1_cents_true
@@ -24,14 +23,13 @@
 #   larkspur_M2m.rds  data.frame: x y m_true
 #   larkspur_M3.rds   data.frame: z1 z2 v y t_true
 #   larkspur_M4.rds   data.frame: x y mu_true
-#   truth05.rds       list(M1, M2, M2m, M3, M4, params): truth and parameters
+#   truth.rds         list(M1, M2, M2m, M3, M4, params): truth and parameters
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.4): D_i, y_i(1), y_i(0) in M1; the unit multiplier a
-# (a = 100 turns USD into cents); theta_* is a pseudo-true value; gamma is the
-# first-step parameter of M3. Field names follow the chapter card.
+# Notation: D_i, y_i(1), y_i(0) in M1; the unit multiplier a (a = 100 turns USD into
+# cents); theta_* is a pseudo-true value; gamma is the first-step parameter of M3.
 #
-# Seeds (every block its own set.seed, nothing inherited): M1 5101, M1 population
+# Seeds (every block has its own set.seed): M1 5101, M1 population
 # check 5111, M2 5102, M2m 5103, M2m large-sample check 5113, M3 5104, M4 5105;
 # the Monte Carlo seeds used by 04 and 05 are stored here too (M3 5114 and
 # 52400 + j for grid point j, M4 5115 and 52500 + j).
@@ -77,38 +75,40 @@ truth_M1 <- list(log_ratio = log(P1$k) + P1$delta, ratio = P1$k * exp(P1$delta),
                  share_sell0 = share_sell0, share_sell1 = P1$k * share_sell0, ext_effect = (P1$k - 1) * share_sell0,
                  mean_y0_usd = mean_y0, mean_y1_usd = P1$k * exp(P1$delta) * mean_y0)
 
-## The log(1 + a y) estimands. a is the unit multiplier: y_a = a * y_usd (a = 0.001: thousands
-## of USD, a = 1: USD, a = 100: cents). The population ATE on log(1 + a y) is what the
+## The log(1 + a y) and asinh(a y) estimands. a is the unit multiplier: y_a = a * y_usd
+## (a = 0.001: thousands of USD, a = 1: USD, a = 100: cents). The population ATE on log(1 + a y) is what the
 ## OLS coefficient of log(1 + a y) on D estimates, and it moves with a. Given a sale, log y(d)
 ## in category c is normal with mean log(median0[c]) + delta d and variance
 ## s_log^2 = 1.1^2 + 0.25^2 (eps and tenure integrated out); a merchant without a sale
 ## contributes log(1 + 0) = 0. Hence, with Z ~ N(0, 1),
 ##   E[log(1 + a y(d))] = sum_c pi[c] p0[c] k^d E[log(1 + a median0[c] exp(delta d + s_log Z))],
 ## one integral per category, computed by numerical integration. The integral takes sales before
-## they are rounded to whole cents.
+## they are rounded to whole cents. asinh(0) = 0 as well, so the ATE on asinh(a y) is the same
+## integral with asinh(.) in place of log(1 + .).
 s_log <- sqrt(P1$sigma^2 + P1$beta_tenure^2)
-mean_log1p <- function(a, d) {
+mean_f <- function(f, a, d) {
   e_sellers <- vapply(P1$median0, function(m)
-    integrate(function(z) log1p(a * m * exp(P1$delta * d + s_log * z)) * dnorm(z), -10, 10, rel.tol = 1e-10)$value, numeric(1))
+    integrate(function(z) f(a * m * exp(P1$delta * d + s_log * z)) * dnorm(z), -10, 10, rel.tol = 1e-10)$value, numeric(1))
   sum(P1$pi * P1$p0 * P1$k^d * e_sellers)
 }
-ate_log1p <- function(a) mean_log1p(a, 1) - mean_log1p(a, 0)
+ate_log1p <- function(a) mean_f(log1p, a, 1) - mean_f(log1p, a, 0)
+ate_asinh <- function(a) mean_f(asinh, a, 1) - mean_f(asinh, a, 0)
 a_grid <- 10^seq(-3, 4, by = 0.25)
 ate_a <- vapply(a_grid, ate_log1p, numeric(1))
 
 ## Population check: one million merchants with both potential outcomes. The averages of
-## log(1 + a y) in this sample agree with the integrals; the asinh ATEs are averages of this sample.
+## log(1 + a y) and asinh(a y) in this sample agree with the integrals.
 set.seed(seed$M1_pop)
 pop <- gen_M1(P1, n = 1e6)
 y0p <- pop$y0_cents_true / 100
 y1p <- pop$y1_cents_true / 100
 ate_sim <- vapply(a_grid, function(a) mean(log1p(a * y1p)) - mean(log1p(a * y0p)), numeric(1))
-stopifnot(max(abs(ate_sim - ate_a)) < 0.01)
+ate_sim_asinh <- vapply(c(1, 100), function(a) mean(asinh(a * y1p)) - mean(asinh(a * y0p)), numeric(1))
+stopifnot(max(abs(ate_sim - ate_a)) < 0.01, max(abs(ate_sim_asinh - c(ate_asinh(1), ate_asinh(100)))) < 0.01)
 truth_M1$pop <- list(n = nrow(pop), log_ratio = log(mean(y1p) / mean(y0p)), mean_y0_usd = mean(y0p), mean_y1_usd = mean(y1p),
                      share_sell0 = mean(y0p > 0), share_sell1 = mean(y1p > 0),
                      ate_log1p_kusd = ate_log1p(0.001), ate_log1p_usd = ate_log1p(1), ate_log1p_cents = ate_log1p(100),
-                     ate_asinh_usd = mean(asinh(y1p)) - mean(asinh(y0p)),
-                     ate_asinh_cents = mean(asinh(100 * y1p)) - mean(asinh(100 * y0p)),
+                     ate_asinh_usd = ate_asinh(1), ate_asinh_cents = ate_asinh(100),
                      sweep = data.frame(a = a_grid, ate_log1p = ate_a))
 rm(pop, y0p, y1p)
 
@@ -137,7 +137,7 @@ truth_M2 <- list(theta = P2$theta)
 ## E[(E[y | x] - exp(b0 + b1 x))^2] (White 1981), the pseudo-true value theta_*;
 ## Poisson PML converges to a different pseudo-true value. Both by quadrature
 ## (pseudo_true_exp), checked against NLS on one million noise-free draws.
-## truth05$M2m$pseudo is the slope b1 of the NLS pseudo-true value (the coefficient the
+## truth$M2m$pseudo is the slope b1 of the NLS pseudo-true value (the coefficient the
 ## chapter's interval is about); pseudo_vec is (b0, b1).
 P2m <- list(n = 2000, sd_x = 0.9, a0 = 0.2, a1 = 0.55, a2 = -0.10, sigma_eta = 0.5)
 set.seed(seed$M2m)
@@ -211,7 +211,7 @@ saveRDS(M1, "larkspur_M1.rds"); saveRDS(M2, "larkspur_M2.rds"); saveRDS(M2m, "la
 saveRDS(M3, "larkspur_M3.rds"); saveRDS(M4, "larkspur_M4.rds")
 tr <- list(M1 = truth_M1, M2 = truth_M2, M2m = truth_M2m, M3 = truth_M3, M4 = truth_M4,
            params = list(seed = seed, M1 = P1, M2 = P2, M2m = P2m, M3 = P3, M4 = P4))
-saveRDS(tr, "truth05.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("M1: %d merchants; zero sales %.3f (control) %.3f (Spotlight); mean USD %.2f / %.2f; true log ratio %.4f\n",
             nrow(M1), mean(M1$usd[M1$D == 0] == 0), mean(M1$usd[M1$D == 1] == 0),
@@ -222,4 +222,4 @@ cat(sprintf("M2m: NLS pseudo-true (%.4f, %.4f); PPML pseudo-true (%.4f, %.4f); l
             pv[1], pv[2], pv_pp[1], pv_pp[2], gl$theta[1], gl$theta[2]))
 cat(sprintf("M3: first-stage R^2 (population) %.3f; M4: E[Var(y | x)] / E[y] %.3f\n",
             tr$M3$r2_first_stage, tr$M4$avg_cond_var_to_mean))
-cat("Saved larkspur_M1.rds ... larkspur_M4.rds, truth05.rds\n")
+cat("Saved larkspur_M1.rds ... larkspur_M4.rds, truth.rds\n")

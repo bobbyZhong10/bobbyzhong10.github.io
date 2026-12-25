@@ -9,7 +9,7 @@
 #                          survival of the log-logistic mixture (and the two segments' hazards), the
 #                          Weibull pseudo-true and QMLE curves, and the Kaplan-Meier estimate
 #   fig_08_coverage.svg    blocks C2 and C4: Monte Carlo coverage of nominal 95% intervals by standard error
-# Reads truth06.rds, sorrel_C2.rds, res_cens.rds, res_qmle.rds, res_grouped.rds, res_twostep.rds.
+# Reads truth.rds, sorrel_C2.rds, res_cens.rds, res_qmle.rds, res_grouped.rds, res_twostep.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -19,7 +19,7 @@ source("ml_fns.R")
 suppressPackageStartupMessages({ library(ggplot2); library(patchwork); library(survival) })
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth06.rds")
+tr <- readRDS("truth.rds")
 C2 <- readRDS("sorrel_C2.rds")
 c1 <- readRDS("res_cens.rds")
 c2 <- readRDS("res_qmle.rds")

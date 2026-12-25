@@ -17,7 +17,8 @@
 # n_i/b_i also changes with the platform's scale, so the gap between
 # the platform price and the isolated price has two parts.
 # ------------------------------------------------------------------
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 
 ## ---- parameters --------------------------------------------------
 a1 <- 0.6; b1 <- 0.5; alpha1 <- 3.0; f1 <- 1.0   # merchants
@@ -87,5 +88,5 @@ saveRDS(list(p_star = p_star, n_star = n_star,
              markup_star = markup_star, markup_naive = markup_naive,
              params = list(a1=a1,b1=b1,alpha1=alpha1,f1=f1,
                            a2=a2,b2=b2,alpha2=alpha2,f2=f2)),
-        file.path(code_dir, "res24_twosided.rds"))
-cat("Saved res24_twosided.rds\n")
+        file.path(code_dir, "res_twosided.rds"))
+cat("Saved res_twosided.rds\n")

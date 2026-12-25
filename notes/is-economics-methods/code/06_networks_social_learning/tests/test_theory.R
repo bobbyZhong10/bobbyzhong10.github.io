@@ -1,11 +1,10 @@
 # ------------------------------------------------------------------
-# tests/test_theory.R -- chapter 6, Task 26: the conclusions of blocks N0 (01_theory.R),
+# tests/test_theory.R -- chapter 6: the conclusions of blocks N0 (01_theory.R),
 # N3 (05_cascades_reviews.R) and N4 (06_contribution_contests.R), read from res_n0.rds, res_n3.rds, res_n4.rds,
-# and the number registry collect_numbers37().
+# and the number registry collect_numbers().
 #
-# Every direction and threshold below was fixed before the first registered run, from the model, and is written
-# with its derivation in task-26-evidence/thresholds.md (rule K1.1). Where a stored number is compared with a
-# formula, the formula is evaluated here from the stored parameters, not read from the same file.
+# Directions and thresholds follow from the models. Where a stored number is compared with a formula, the formula is
+# evaluated here from the stored parameters, not read from the same file.
 # ------------------------------------------------------------------
 source("network_fns.R")
 n0 <- readRDS("res_n0.rds"); n3 <- readRDS("res_n3.rds"); n4 <- readRDS("res_n4.rds")
@@ -73,7 +72,7 @@ stopifnot(lo$n_local_max < lo$n_local_min, lo$table$best[lo$n_local_max] > lo$ta
           lo$table$best[lo$n_local_min] < lo$table$best[lo$n_local_min - 1])
 
 ## ---- registry ----------------------------------------------------------------------------------------------------
-source("numbers_def.R"); nums <- collect_numbers37()
-mine <- grepl("^n[034]_", names(nums))                      # Task 27 appends dgp_, n1_, n2_ keys to the same function
+source("numbers_def.R"); nums <- collect_numbers()
+mine <- grepl("^n[034]_", names(nums))                      # the dgp_, n1_, n2_ keys come from the same function
 stopifnot(sum(mine) >= 60, all(vapply(nums, function(z) is.numeric(z) && length(z) == 1 && is.finite(z), TRUE)),
           !anyDuplicated(names(nums)))

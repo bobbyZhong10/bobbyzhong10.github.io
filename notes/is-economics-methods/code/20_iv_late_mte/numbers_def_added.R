@@ -1,10 +1,9 @@
 # ------------------------------------------------------------------
-# numbers_def_added.R -- the number registry of the added blocks of chapter 20.
+# numbers_def_added.R -- the number registry of chapter 20.
 #
-# collect_numbers18_added(dir = ".") -> named list of finite numeric scalars, read from res_cov_iv.rds,
-# truth18_added.rds (08), res_ineq.rds (09), res_diag.rds (10), res_shiftshare.rds (11) and, for the
-# legacy keys, the old meridian_data.rds, res_iv.rds, res_ols.rds, res_mte.rds, res_weak.rds and the line of 01_dgp.R that
-# holds rho_wu. No random numbers are drawn: the list is a pure function of those files.
+# collect_numbers_added(dir = ".") -> named list of finite numeric scalars, read from res_cov_iv.rds,
+# truth_added.rds (08), res_ineq.rds (09), res_diag.rds (10), res_shiftshare.rds (11) and, for the
+# legacy_ keys, meridian_data.rds (01), res_ols.rds (02), res_iv.rds (03), res_mte.rds (04) and res_weak.rds (05). No random numbers are drawn: the list is a pure function of those files.
 # 13_summary_added.R writes it to numbers_added.json; tests/test_numbers_added_fresh.R recomputes it.
 #
 # Key scheme (outcome in engagement points; shift-share treatment in weekly dashboard hours):
@@ -26,47 +25,51 @@
 #            (data seed 183011, bootstrap seed 183501): stat, p, p under bootstrap seeds 183101/183201/183301
 #            (_p_s1.._s3) and the range over all four (_p_lo, _p_hi); Monte Carlo (R = 200): _mc_<k>_rate and
 #            _mc_<k>_mcse for k = valid, viol, half (delta / 2), valid10 (valid DGP at the 10% level).
-#   diag_*   block 10, old Meridian data: balance regression (HC1) coefficients diag_bal_<term>_{est, se, p},
+#   diag_*   block 10, the Meridian data of 01_dgp.R: balance regression (HC1) coefficients diag_bal_<term>_{est, se, p},
 #            joint Wald diag_bal_wald, _df, _p_joint (chi-square), _F, _p_F; SMD of size; quintile rows
 #            diag_q<k>_*; first-stage F (diag_F_iid, diag_F_hc1); visual IV slope = saturated 2SLS.
 #   ss_*     block 11, shift-share Monte Carlo (R = 500): for k in exo, nonrandom, rc (recentred, M = 1,000),
 #            rc_small (M = 100), rc_exact (recentred with the true expected instrument), ols_nonrandom:
 #            ss_<k>_{mean, mcse, sd, truth, bias, bias_mcse}; coverage ss_<k>_cover_{rate, mcse}.
 #            Monte Carlo over fresh samples (R = 500, seeds 18340000 + r): cov_mc_<k>_{mean, mcse, sd, target,
-#            dist, dist_mcse, cover_rate, cover_mcse, avg_se} for k = unsat, dummies, sat, kappa. The prose quotes
+#            dist, dist_mcse, cover_rate, cover_mcse, avg_se} for k = unsat, dummies, sat, kappa. The chapter quotes
 #            these; the single sample (seed 183001) is an illustration.
-#            NOTE for the prose (ineq_): the test is conservative by construction (bootstrap at the least-favourable
+#            NOTE (ineq_): the test is conservative by construction (bootstrap at the least-favourable
 #            null, most inequalities slack in the valid design), so ineq_mc_valid_rate near 0 shows no over-rejection,
 #            not a calibrated 5 % size. Not rejecting does not establish the LATE assumptions.
-#            NOTE (diag_bal_*): the old Meridian data hold ONE pre-treatment covariate (firm size W); the joint test on
+#            NOTE (diag_bal_*): the Meridian data hold ONE pre-treatment covariate (firm size W); the joint test on
 #            W and its quintile indicators is a test on one covariate's shape, not balance on several characteristics.
 #            NOTE (ss_): unit-level HC1 intervals (ss_<k>_cover_rate, about 0.8) are too narrow in shift-share designs
-#            and must not be presented as valid; the exposure-robust standard error of the shock-level regression
+#            and are not valid there; the exposure-robust standard error of the shock-level regression
 #            (Borusyak, Hull and Jaravel 2022, Proposition 5, p. 197; coefficient equivalence Proposition 1, p. 188)
 #            gives ss_<k>_cover_er_rate. ss_<k>_bias_share = bias / beta. Runs: main R = 500 (seeds 183600 + r),
-#            ss_r2000_* R = 2,000 (seeds 18320000 + r), ss_k4_* with K = 400 industries (seeds 18330000 + r, report
-#            only). What remains after recentring (ss_rc_bias_share, about -2 to -4 %) is the ordinary finite-sample
-#            bias of an IV ratio estimator, the same as with the exact expected instrument (ss_rc_exact_*).
-#   legacy_* old Meridian numbers the new text recites (stored in the old .rds files, or recomputed from
-#            meridian_data.rds where no old script stores them: adoption at Z = 0 and Z = 1 and the sample
-#            never-taker share); each asserted to round to the value the chapter prints.
+#            ss_r2000_* R = 2,000 (seeds 18320000 + r), ss_k4_* with K = 400 industries (seeds 18330000 + r, no
+#            test asserts it). What remains after recentring (ss_rc_bias_share, about -2 to -4 %) is the ordinary
+#            finite-sample bias of an IV ratio estimator, the same as with the exact expected instrument (ss_rc_exact_*).
+#   legacy_* the main, continuous-instrument and weak-instrument designs (scripts 01 to 05): values stored in
+#            their .rds files, or recomputed from meridian_data.rds where no script stores them (adoption at
+#            Z = 0 and Z = 1 and the sample never-taker share); each asserted to round to the value the chapter
+#            prints. legacy_mte_{liv,cf}_{t0,t1} are the coefficients of the estimated line t0 - t1 u (local IV,
+#            control function); legacy_weak_* is the weak design: _tsls_* the single sample, _ar_left_hi and
+#            _ar_right_lo the finite ends of the two Anderson-Rubin rays, _mc_* the 1,000 redraws (_mc_average is
+#            the average of the draws: the just-identified 2SLS estimator has no finite mean, so no standard error).
 # Integers (sample sizes, seeds, counts) are registered too.
 # ------------------------------------------------------------------
 
-collect_numbers18_added <- function(dir = ".") {
+collect_numbers_added <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers18_added: ", f, " is missing (run 08 to 11 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers_added: ", f, " is missing (run 08 to 11 first)", call. = FALSE)
     readRDS(p)
   }
-  cv <- rd("res_cov_iv.rds"); tr <- rd("truth18_added.rds"); iq <- rd("res_ineq.rds")
+  cv <- rd("res_cov_iv.rds"); tr <- rd("truth_added.rds"); iq <- rd("res_ineq.rds")
   dg <- rd("res_diag.rds"); ss <- rd("res_shiftshare.rds")
   old <- rd("meridian_data.rds"); oiv <- rd("res_iv.rds"); ools <- rd("res_ols.rds"); omte <- rd("res_mte.rds"); owk <- rd("res_weak.rds")
   n <- list()
   put <- function(key, v) {
     v <- unname(v)
-    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers18_added: ", key, " is not a finite number", call. = FALSE)
-    if (!is.null(n[[key]])) stop("collect_numbers18_added: duplicate key ", key, call. = FALSE)
+    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers_added: ", key, " is not a finite number", call. = FALSE)
+    if (!is.null(n[[key]])) stop("collect_numbers_added: duplicate key ", key, call. = FALSE)
     n[[key]] <<- v
   }
   est_block <- function(k, e) {
@@ -218,10 +221,10 @@ collect_numbers18_added <- function(dir = ".") {
   put("ss_gapM_mean", ss$rc_gap_M$mean); put("ss_gapM_mcse", ss$rc_gap_M$mcse)
   put("ss_cor_mu_eps", ss$cor_mu_eps)
 
-  ## ==== legacy_ : old Meridian numbers (G23 c); each rounds to the printed value ====================
+  ## ==== legacy_ : scripts 01 to 05; each rounds to the printed value ================================
   chk <- function(key, v, printed, digits = 3) {
     v <- unname(v)
-    if (abs(round(v, digits) - printed) > 1e-9) stop("collect_numbers18_added: ", key, " = ", v, " does not round to ", printed, call. = FALSE)
+    if (abs(round(v, digits) - printed) > 1e-9) stop("collect_numbers_added: ", key, " = ", v, " does not round to ", printed, call. = FALSE)
     put(key, v)
   }
   ot <- old$truth; op <- old$params; od <- old$dat
@@ -240,10 +243,26 @@ collect_numbers18_added <- function(dir = ".") {
   chk("legacy_mte_slope_liv", omte$mte_a_slope, -7.098)
   chk("legacy_mte_ate_int", omte$ate_int, 2.043); chk("legacy_mte_att_int", omte$att_int, 2.970)
   chk("legacy_mte_late_int", omte$late_int, 0.792)
+  chk("legacy_late_minus_ate", ot$LATE - ot$ATE, -1.234)
+  chk("legacy_w_complier", oiv$w_complier, -0.299); chk("legacy_w_complier_oracle", oiv$w_complier_oracle, -0.296)
+  chk("legacy_w_all", oiv$w_all, 0.006)
+  chk("legacy_mte_liv_t0", omte$mte_a_int, 5.661); chk("legacy_mte_liv_t1", -omte$mte_a_slope, 7.098)
+  chk("legacy_mte_liv_slope_se", omte$mte_a_slope_se, 1.346)
+  chk("legacy_mte_cf_t0", omte$cf_t0, 6.135); chk("legacy_mte_cf_t1", omte$cf_t1, 8.184)
+  chk("legacy_mte_cf_ate_se", omte$cf_ate_se, 0.079); chk("legacy_mte_att_oracle", omte$att_oracle_cont, 2.922)
+  chk("legacy_weak_fs_est", owk$fs_w_coef, 0.011); chk("legacy_weak_F_iid", owk$F_w_iid, 3.77, 2)
+  chk("legacy_weak_eff_F", owk$F_w_hc, 3.77, 2)
+  chk("legacy_weak_tsls_est", owk$b_w, 2.817); chk("legacy_weak_tsls_se", owk$se_w, 9.480)
+  chk("legacy_weak_tsls_ci_lo", owk$ci_w[[1]], -15.764); chk("legacy_weak_tsls_ci_hi", owk$ci_w[[2]], 21.398)
+  chk("legacy_weak_ar_left_hi", owk$ar_ci[1, 2], 15.870); chk("legacy_weak_ar_right_lo", owk$ar_ci[2, 1], 1317.636)
+  chk("legacy_weak_ols_est", owk$b_ols_w, 15.9, 1); chk("legacy_weak_late_pop", owk$LATE_weak, 2.59, 2)
+  chk("legacy_weak_mc_median", owk$mc_median, 3.382); chk("legacy_weak_mc_average", owk$mc_mean, 29.133)
+  chk("legacy_weak_mc_cov", owk$mc_cov, 0.931)
+  chk("legacy_z975", qnorm(0.975), 1.96, 2)                       # normal critical value of a 5% two-sided test
   chk("legacy_weak_mc_median_mcse", owk$mc_median_se, 0.36, 2); chk("legacy_weak_mc_cov_mcse", owk$mc_cov_se, 0.008)
   chk("legacy_mte_zero", op$t0 / op$t1, 0.75, 2)
   chk("legacy_one_minus_rho2", 1 - op$rho_wu^2, 0.51, 2)
-  # recomputed (no old script stores them; 01_dgp.R lines 152-153 print only their difference)
+  # recomputed (no script stores them; 01_dgp.R prints only the difference of the two adoption rates)
   a0 <- mean(od$D[od$Z == 0]); a1 <- mean(od$D[od$Z == 1])
   chk("legacy_adopt_z0", a0, 0.422); chk("legacy_adopt_z1", a1, 0.888); chk("legacy_never_sample", 1 - a1, 0.112)
   chk("legacy_adopt_z0_pct", 100 * a0, 42.2, 1); chk("legacy_adopt_z1_pct", 100 * a1, 88.8, 1)

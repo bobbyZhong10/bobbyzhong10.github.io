@@ -1,10 +1,9 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of ml_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The card states no assertions for ml_fns.R; these check every card function and helper
-# against packages (survival::survreg, maxLik, sandwich, stats::glm), against numerical
-# derivatives (numDeriv) and against closed forms. Toy data use seeds 1 to 9 (not the
-# chapter's block seeds, which are in 01_dgp.R).
+# The tests check the main functions and the helpers against packages (survival::survreg, maxLik,
+# sandwich, stats::glm), against numerical derivatives (numDeriv) and against closed forms. Toy data
+# use seeds 1 to 9 (not the chapter's block seeds, which are in 01_dgp.R).
 # ------------------------------------------------------------------
 source("ml_fns.R")
 suppressPackageStartupMessages({ library(survival); library(maxLik) })

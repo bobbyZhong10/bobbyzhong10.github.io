@@ -3,7 +3,7 @@
 # game on Linnet's follow network, the key player, and how fragile centrality is when ties are missing.
 #
 # Usage (from the chapter code directory):  Rscript 03_network_games.R      (after 02_dgp.R)
-# Reads linnet_graph.rds and truth37.rds; writes res_n1.rds. Seed 3702 (truth37$seeds$n1), set once: first the
+# Reads linnet_graph.rds and truth.rds; writes res_n1.rds. Seed 3702 (truth$seeds$n1), set once: first the
 # Erdos-Renyi comparison graph, then the 500 deletions.
 #   (1) Small world: average shortest path length L (igraph::mean_distance) and average local clustering C
 #       (igraph::transitivity, type "average"; the global one too) of Linnet's graph, of a G(n, m) random graph with
@@ -24,7 +24,7 @@ local({
 })
 source("network_fns.R")
 suppressPackageStartupMessages(library(igraph))
-gr <- readRDS("linnet_graph.rds"); tr <- readRDS("truth37.rds"); P <- tr$params$n1
+gr <- readRDS("linnet_graph.rds"); tr <- readRDS("truth.rds"); P <- tr$params$n1
 n <- gr$n; m <- nrow(gr$edges)
 set.seed(tr$seeds$n1)
 

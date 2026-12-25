@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 21_did_event_studies / 12_panelmatch_weights.R  --  Task 29: matching on treatment history (PanelMatch);
+# 21_did_event_studies / 12_panelmatch_weights.R  --  matching on treatment history (PanelMatch);
 #   unit-weighted against population-weighted ATT
 #
 # (1) PanelMatch 3.1.6: PanelMatch(lag = 4, refinement.method = "none", qoi = "att", lead = 0:5,
@@ -15,23 +15,23 @@
 #     matched control is treated in the lead window (checked below).
 #     Estimand: delta(f) = mean over treated observations with a non-empty matched set of tau_{i, g_i + f};
 #     pooled = mean of delta(0..5) (PanelEstimate's pooled estimate is the mean of the lead estimates,
-#     checked below). True values from truth19_added.rds on exactly these matched sets.
+#     checked below). True values from truth_added.rds on exactly these matched sets.
 #     Comparison rows on the same data: refinement.method = "mahalanobis" on I(lag(lgmv, 1:4)),
 #     size.match = 5 (same treated observations, same estimand); CS dynamic aggregation (not-yet-treated,
 #     base g - 1) at e = 0..5 and its mean.
 # (2) Weighting. Unit-weighted target: the average of tau_it over treated city-months, every city equal
 #     (truth.rds$true_att_simple). Population-weighted target: sum pop_i tau_it D_it / sum pop_i D_it
-#     (truth19_added.rds). Estimates: CS simple aggregation, not-yet-treated controls, without and with
+#     (truth_added.rds). Estimates: CS simple aggregation, not-yet-treated controls, without and with
 #     weightsname = "pop" (did's sampling weights; time-invariant). SE of their difference from the two
 #     influence functions (same 60 cities; analytic).
 # Seeds: 193011 (PanelMatch bootstrap, set before each PanelEstimate); 193031 (multiplier bootstrap of the
-#   two CS fits); 193101, 193201, 193301 (all bootstraps again, SE ranges, G22).
-# Fix round 1 (seeds 193041, 193800 + r for r = 1..200): see the block before saveRDS.
+#   two CS fits); 193101, 193201, 193301 (all bootstraps again, for the range of the SEs);
+#   193041 (city-cluster bootstrap); 193800 + r for r = 1..200 (Monte Carlo).
 # Writes: res_panelmatch.rds
 # ==================================================================================================
 source("added_fns.R")
 suppressPackageStartupMessages(library(PanelMatch))
-ka <- readRDS("kestrel_added.rds"); t2 <- readRDS("truth19_added.rds"); tr <- readRDS("truth.rds")
+ka <- readRDS("kestrel_added.rds"); t2 <- readRDS("truth_added.rds"); tr <- readRDS("truth.rds")
 SENS <- c(193101L, 193201L, 193301L); LAG <- 4L; LEADS <- 0:5; B <- 1000L
 
 ## ---- (1) PanelMatch ----------------------------------------------------------------------------
@@ -124,7 +124,7 @@ cat(sprintf("unit: %.5f (SE %.5f) [%.5f, %.5f], truth %.5f\npop:  %.5f (SE %.5f)
 cat(sprintf("difference of estimates %.5f (analytic SE %.5f); of truths %.5f; corr(pop, unit effect) %.3f; ESS %.1f\n",
             wt$diff$est, wt$diff$se_an, wt$truth_gap, wt$cor_pop_effect, wt$ess))
 
-## ---- fix round 1 ------------------------------------------------------------------------------------
+## ---- (3) standard errors of PanelMatch and a Monte Carlo ----------------------------------------------
 ## (a) Every SE method PanelEstimate offers (?PanelEstimate, PanelMatch 3.1.6): "bootstrap" (above; the only
 ## method for the pooled estimate), "conditional" and "unconditional" (analytic, per lead; the help says
 ## the conditional method assumes independence across units but not across time, the unconditional one
@@ -132,8 +132,8 @@ cat(sprintf("difference of estimates %.5f (analytic SE %.5f); of truths %.5f; co
 ## keeps each unit's full-sample weighted outcome sum (matched sets and weights fixed), so in a resample
 ## the control weights of a set no longer sum to one and the common month effects between g - 1 and g + f
 ## stop cancelling: a plausible reason why its SE exceeds the estimator's sampling spread here (the Monte
-## Carlo below measures it). Interval used for the assertion (thresholds.md, fix round 1): the city-cluster
-## bootstrap of pm_point (added_fns.R), matched sets re-formed in every resample, seed 193041.
+## Carlo below measures it). The interval that tests/test_added.R checks is the
+## city-cluster bootstrap of pm_point (added_fns.R), matched sets re-formed in every resample, seed 193041.
 pkg_se <- function(method) {
   pe <- PanelEstimate(sets = match_sets("none"), panel.data = pd, se.method = method)
   m <- sm_mat(pe)
@@ -158,7 +158,7 @@ wt$top5_share_pop <- top5(w_pop$inf); wt$top5_share_unit <- top5(w_unit$inf)
 ## population (add_placebo_pop), then the replication's bootstrap draws. Recorded per replication:
 ## PanelMatch pooled and lead-0 estimates with their truths and every SE (package bootstrap, conditional,
 ## unconditional, city-cluster bootstrap, influence function); the placebo intervals (CS not-yet-treated
-## simple, multiplier bootstrap as registered; analytic for comparison); the population gap.
+## simple, multiplier bootstrap as in 10; analytic for comparison); the population gap.
 p <- readRDS("dgp_params.rds")
 mc_rep <- function(r) {
   setDTthreads(1L)

@@ -42,20 +42,20 @@ cat(sprintf("  Nickell leading bias -(1+rho)/(T-1) at rho=.7,T=8 = %.3f\n",
             -(1+0.7)/(8-1)))
 
 # ============================================================================
-# Lines 1 to 42 above are the inherited legacy blocks D1 (dyn_main, gen_dyn(seed = 808)) and D1p
-# (dyn_persist, seed 7372), byte-identical (Phase 3: inherited blocks first and unchanged;
-# tests/test_dgp.R checks the md5 of those lines). The inherited Nickell Monte Carlo D1T
-# (set.seed(303)) is in 03_dynamic_nickell.R, also unchanged. Everything below is new in v3.
+# Lines 1 to 42 above generate blocks D1 (dyn_main, gen_dyn(seed = 808)) and D1p (dyn_persist, seed 7372).
+# The two blocks have their own seeds and standardised units, and tests/test_dgp.R checks the md5 of those
+# lines. The third block in standardised units, the Nickell Monte Carlo D1T (set.seed(303)), is in
+# 03_dynamic_nickell.R, whose md5 is checked as well.
 # ----------------------------------------------------------------------------
-# 01_dgp.R (v3) -- the Nimbus simulation world for chapter 13 (dynamic panels).
+# 01_dgp.R -- the Nimbus simulation world for chapter 13 (dynamic panels).
 #
 # Nimbus is the fictional marketplace of chapter 12 (one world); unit i is a merchant, period t a
-# month. The inherited blocks keep the legacy standardised units (alpha_i ~ N(0, 1), eps ~ N(0, 1));
-# the new blocks measure GMV Y_it in thousands of USD a month and promotion spend X_it in hundreds
+# month. Blocks D1, D1p and D1T have standardised units (alpha_i ~ N(0, 1), eps ~ N(0, 1));
+# blocks D2 to D4 measure GMV Y_it in thousands of USD a month and promotion spend X_it in hundreds
 # of USD a month. Blocks:
-#   D1   inherited: 500 merchants, 8 months, rho = 0.70, stationary start             nimbus.rds
-#   D1p  inherited: the same design with rho = 0.90                                    nimbus.rds
-#   D1T  inherited: Nickell Monte Carlo over T_obs = 4, 8, 16, 32 months (in 03)
+#   D1   500 merchants, 8 months, rho = 0.70, stationary start                        nimbus.rds
+#   D1p  the same design with rho = 0.90                                               nimbus.rds
+#   D1T  Nickell Monte Carlo over T_obs = 4, 8, 16, 32 months (in 03)
 #   D2   instrument proliferation: 70 key accounts over 16 months, rho = 0.70; system GMM
 #        with every available lag (134 instruments, more than merchants) against the
 #        collapsed set (30 instruments)                                                 nimbus_D2.rds
@@ -66,25 +66,25 @@ cat(sprintf("  Nickell leading bias -(1+rho)/(T-1) at rho=.7,T=8 = %.3f\n",
 #        next month's promotion spend; Y_it = rho Y_{i,t-1} + beta X_it + alpha_i + eps_it   nimbus_D3.rds
 #   D4   non-stationary initial condition: an onboarding cohort that starts at 80% of its
 #        long-run GMV (mean stationarity fails), and its stationary twin                nimbus_D4.rds
-#   D5   bias-corrected FE: the D1 design (the legacy gen_dyn) at T_obs = 8, 16, 32 months,
+#   D5   bias-corrected FE: the D1 design (gen_dyn) at T_obs = 8, 16, 32 months,
 #        a 1,000-sample Monte Carlo per length in 07_bias_correction_mc.R (data not saved)
-#   D1p Anderson-Hsiao Monte Carlo (fix round 2): the D1p design (gen_dyn, N = 500, T_obs = 8, rho = 0.90), 1,000
+#   D1p Anderson-Hsiao Monte Carlo: the D1p design (gen_dyn, N = 500, T_obs = 8, rho = 0.90), 1,000
 #        samples, Anderson-Hsiao with the differenced instrument, in 02_d1_more.R (data not saved)
-#   truth11.rds   list(rho, rho_persist, D1, D1p, D1T, D2, D3, D4, D5, params): truth, exact and
+#   truth.rds     list(rho, rho_persist, D1, D1p, D1T, D2, D3, D4, D5, params): truth, exact and
 #                 closed-form probability limits, large-sample checks, parameters and seeds.
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.8, 1.9): Y_it, X_it, alpha_i, eps_it; rho the AR coefficient, beta the
+# Notation: Y_it, X_it, alpha_i, eps_it; rho the AR coefficient, beta the
 # coefficient on X_it; T_obs months observed per merchant and T = T_obs - 1 regression periods
 # (see dyn_fns.R: nickell_bias and hk_correct take T).
 #
-# Seeds (every block its own set.seed; D1 and D1p keep the legacy 808 and 7372 set inside gen_dyn,
-# D1T keeps set.seed(303) in 03): D2 1102, D3 1103, D4 1104; Monte Carlo D2 1112 (04), misspecified
-# MA(1) twin of D2 1132 (04, fix round 1), D5 1151, 1152, 1153 (07, one per T_obs); Anderson-Hsiao Monte
-# Carlo at rho = 0.90 D1p_ah_mc 1161 (02, fix round 2; written down before the Monte Carlo was first run);
+# Seeds (every block its own set.seed; D1 and D1p use 808 and 7372, set inside gen_dyn,
+# D1T uses set.seed(303) in 03): D2 1102, D3 1103, D4 1104; Monte Carlo D2 1112 (04), misspecified
+# MA(1) twin of D2 1132 (04), D5 1151, 1152, 1153 (07, one per T_obs); Anderson-Hsiao Monte
+# Carlo at rho = 0.90 D1p_ah_mc 1161 (02);
 # large-sample checks D2 1122, D3 1113, D4 1114.
 # Seeds were fixed before any result was seen and were not tuned afterwards.
-# Run with the working directory set to this folder (00_run_all.R does this), like the legacy block.
+# Run with the working directory set to this folder (00_run_all.R does this).
 # ============================================================================
 source("dyn_fns.R")
 suppressPackageStartupMessages(library(plm))
@@ -94,12 +94,12 @@ seed <- list(D1 = 808, D1p = 7372, D1T = 303, D2 = 1102, D3 = 1103, D4 = 1104, D
              D2_mis = 1132, D1p_ah_mc = 1161)
 
 ## =================================================================
-## D1, D1p, D1T: truth of the inherited blocks (closed form)
+## D1, D1p, D1T: truth of the blocks in standardised units (closed form)
 ## =================================================================
 ## gen_dyn: alpha_i ~ N(0, 1), long-run level alpha_i / (1 - rho), eps ~ N(0, 1), stationary start and 50
 ## burn-in months; T_obs = 8 months, so T = 7 regression periods. Exact Nickell limit rho + nickell_bias(rho, 7);
-## its first factor -(1 + rho)/(T - 1); the order-1/T bias -(1 + rho)/T, which is what the legacy
-## "nickell_approx" row prints (it divides by T_obs - 1 = T). Pooled OLS of Y_it on (1, Y_{i,t-1}):
+## its first factor -(1 + rho)/(T - 1); the order-1/T bias -(1 + rho)/T, which is what the
+## "nickell_approx" row of 03 prints (it divides by T_obs - 1 = T). Pooled OLS of Y_it on (1, Y_{i,t-1}):
 ## (rho s2w + s2m)/(s2w + s2m), s2w = 1/(1 - rho^2) the within variance, s2m = 1/(1 - rho)^2 that of the level.
 pool_plim <- function(rho, s2m, s2w) (rho * s2w + s2m) / (s2w + s2m)
 d1_truth <- function(rho, Tobs) {
@@ -129,12 +129,12 @@ truth_D1T <- list(rho = 0.70, T_obs = Ts_leg, T = Ts_leg - 1, fe_plim = 0.70 + n
 ## mid_lag: the middle instrument set uses the lags 2:mid_lag (r = 68 < N = 70 with month effects).
 P_D2 <- list(N = 70, T = 16, rho = 0.70, m_mean = 40, m_sd = 5, sigma_e = 2, burn = 50, R_mc = 500,
              lags = c(2, 3, 4, 6, 9, 99), mid_lag = 4)
-## Misspecified twin of D2 (fix round 1): the same design with MA(1) errors eps_it = e_it + 0.6 e_{i,t-1}, so
+## Misspecified twin of D2: the same design with MA(1) errors eps_it = e_it + 0.6 e_{i,t-1}, so
 ## that Y_{i,t-2} is an invalid instrument and a Hansen J test with power must reject (generator gen_D2_ma; the
 ## 200-sample Monte Carlo is in 04, seed D2_mis). ma_coef 0.6 was chosen from an exploratory run with another
-## seed (4242, 60 samples), before the block seed was fixed; the seed was not changed afterwards (ruling 25).
+## seed (4242, 60 samples), before the block seed was fixed; the seed was not changed afterwards.
 P_D2_ma <- modifyList(P_D2, list(ma_coef = 0.6, R_mc = 200))
-## Anderson-Hsiao Monte Carlo at rho = 0.90 (fix round 2, 11.3b I2): exactly the D1p design (the legacy gen_dyn with
+## Anderson-Hsiao Monte Carlo at rho = 0.90: exactly the D1p design (gen_dyn with
 ## its arguments N = 500, T = T_obs = 8, rho = 0.90, sigma_a = sigma_e = 1, 50 burn-in months) and exactly one
 ## estimator, anderson_hsiao(inst = "diff"); R_mc = 1,000 samples, seed D1p_ah_mc (02_d1_more.R).
 P_D1p_ah <- list(N = 500, T_obs = 8, rho = 0.90, sigma_a = 1, sigma_e = 1, burn = 50, R_mc = 1000)
@@ -189,8 +189,8 @@ truth_D3$large <- list(N = 1e5, fe_rho = f_fb[1], fe_beta = f_fb[2], fe_rho_nofe
 ## long-run level: Y_i1 = 0.8 m_i + w_i1, w_i1 ~ N(0, 1/(1 - rho^2)). The deviation Y_i1 - m_i = -0.2 m_i + w_i1 is
 ## correlated with alpha_i (corr_dev_alpha below), so the Blundell-Bond level moments E[Delta Y_{i,t-1}(alpha_i + eps_it)]
 ## fail; the Arellano-Bond moments do not need the initial condition. y_stat_true: the same draws with start_share = 1.
-## Large-sample check (N = 20,000, seed D4_large): two-step AB and BB with month effects, BB on the twin; fix round 2
-## (11.3b C1): the ONE-step AB and BB on the same sample (no new draw), because with invalid level moments the one-step
+## Large-sample check (N = 20,000, seed D4_large): two-step AB and BB with month effects, BB on the twin; also
+## the ONE-step AB and BB on the same sample (no new draw), because with invalid level moments the one-step
 ## and the two-step system GMM estimators have different pseudo-true values (the one-step 0.817, the two-step 0.806).
 P_D4 <- list(N = 2000, T = 8, rho = 0.6, m_mean = 15, m_sd = 3, start_share = 0.8, sigma_e = 1)
 set.seed(seed$D4)
@@ -210,13 +210,12 @@ rm(big)
 ## =================================================================
 ## D5: bias-corrected FE at T_obs = 8, 16, 32 (the D1 design)
 ## =================================================================
-## gen_dyn(N = 500, T = T_obs, rho = 0.70) of the legacy block, R_mc = 1000 samples per length (07). Exact limits:
+## gen_dyn(N = 500, T = T_obs, rho = 0.70), R_mc = 1000 samples per length (07). Exact limits:
 ## FE rho + b(T); HK hk_correct(FE limit, T) (linear in rho_hat_FE); half-panel jackknife with the halves weighted by
-## their shares |S|/T of the regression periods (Dhaene and Jochmans 2015 eqs. 2.2 and 2.4; fix round 2): a cut (k, T - k)
+## their shares |S|/T of the regression periods (Dhaene and Jochmans 2015 eqs. 2.2 and 2.4): a cut (k, T - k)
 ## has the limit (k b(k) + (T - k) b(T - k))/T, b = nickell_bias (each half starts from a stationary month); for even T
 ## k = T/2 gives b(T/2); for odd T the two cuts (floor, ceiling) and (ceiling, floor) have the same limit
-## (floor(T/2) b(floor(T/2)) + ceiling(T/2) b(ceiling(T/2)))/T, so the SPJ limit is rho + 2 b(T) minus that. (Before the fix
-## the four halves had equal weight, rho + 2 b(T) - (b(floor) + b(ceiling))/2: 0.6845, 0.7104, 0.7060 for T = 7, 15, 31.)
+## (floor(T/2) b(floor(T/2)) + ceiling(T/2) b(ceiling(T/2)))/T, so the SPJ limit is rho + 2 b(T) minus that.
 P_D5 <- list(N = 500, T_obs = c(8, 16, 32), rho = 0.70, sigma_a = 1, sigma_e = 1, burn = 50, R_mc = 1000)
 TT5 <- P_D5$T_obs - 1
 b5 <- function(TT) nickell_bias(P_D5$rho, TT)
@@ -232,7 +231,7 @@ saveRDS(dD2, "nimbus_D2.rds"); saveRDS(dD3, "nimbus_D3.rds"); saveRDS(dD4, "nimb
 tr <- list(rho = 0.70, rho_persist = 0.90, D1 = truth_D1, D1p = truth_D1p, D1T = truth_D1T, D2 = truth_D2,
            D3 = truth_D3, D4 = truth_D4, D5 = truth_D5,
            params = list(seed = seed, D2 = P_D2, D2_ma = P_D2_ma, D1p_ah = P_D1p_ah, D3 = P_D3, D4 = P_D4, D5 = P_D5))
-saveRDS(tr, "truth11.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("D1: exact Nickell limit %.4f (first factor %.4f, order 1/T %.4f), pooled limit %.4f\n",
             tr$D1$fe_plim, tr$D1$first_factor_plim, tr$D1$order1_plim, tr$D1$pooled_plim))
@@ -250,4 +249,4 @@ cat(sprintf("D4: large-sample one-step AB %.4f BB %.4f (same N = 20,000 sample)\
 cat(sprintf("D5: T = %s; FE limit %s; HK %s; SPJ %s\n", paste(TT5, collapse = "/"),
             paste(sprintf("%.4f", fe5), collapse = "/"), paste(sprintf("%.4f", tr$D5$hk_plim), collapse = "/"),
             paste(sprintf("%.4f", tr$D5$spj_plim), collapse = "/")))
-cat("Saved nimbus_D2.rds, nimbus_D3.rds, nimbus_D4.rds, truth11.rds\n")
+cat("Saved nimbus_D2.rds, nimbus_D3.rds, nimbus_D4.rds, truth.rds\n")

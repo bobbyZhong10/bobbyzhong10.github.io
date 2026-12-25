@@ -1,21 +1,20 @@
 # tests/test_added.R
-# Conclusions of the Task 32 additions to chapter 23, checked against res_placebo_cutoffs.rds
-# (09_placebo_cutoffs.R), res_pred_outcome.rds (10_pred_outcome.R), the frozen numbers.json and
+# Conclusions of scripts 09 and 10 of chapter 23, checked against res_placebo_cutoffs.rds
+# (09_placebo_cutoffs.R), res_pred_outcome.rds (10_pred_outcome.R), numbers.json and
 # aster_R1.rds. Run from the code directory:  Rscript tests/test_added.R
-# Every threshold below was fixed in task-32-evidence/thresholds.md before the first registered run;
-# none is changed to make a check pass. The constructed violations and the Monte Carlo rates are
-# report-only (registered in numbers_added.json, not asserted), apart from the guards in Part 2.
+# The thresholds below were fixed before the first run. The constructed violations and the Monte
+# Carlo rates are registered in numbers_added.json and not asserted, apart from the guards in Part 2.
 source("added_fns.R")
 nj <- jsonlite::read_json("numbers.json")
 pcr <- readRDS("res_placebo_cutoffs.rds"); pr <- readRDS("res_pred_outcome.rds")
 R1 <- readRDS("aster_R1.rds")
 
-## ---- Part 1: the brief's assertions ------------------------------------------------------------------
+## ---- Part 1: conclusions ------------------------------------------------------------------
 # (1) placebo cutoffs: at most 2 of the robust 95% intervals exclude zero. With m independent tests at
 #     level 0.05, P(Bin(m, 0.05) >= 3) is 0.0084 for m = 9 (0.0115 for m = 10): a false alarm is rare.
 tab <- pcr$main$table
 stopifnot(sum(tab$excl0) <= 2)
-# (2) the true cutoff is still rejected (old keys of numbers.json; robust bias-corrected interval)
+# (2) the true cutoff is still rejected (keys of numbers.json; robust bias-corrected interval)
 stopifnot(nj$r1_sharp_ci_rob_lo > 0, nj$r1_sharp_p_rob < 0.05)
 # (3) the RD on the predicted outcome (aster_R1c.rds, full-sample fit) has a robust 95% interval covering 0
 stopifnot(pr$main$rd$ci_lo <= 0, pr$main$rd$ci_hi >= 0)
@@ -26,7 +25,7 @@ for (nb in c(PLOT_NBINS_SMALL, PLOT_NBINS_LARGE)) {
 }
 
 ## ---- Part 2: guards (keep Part 1 from passing vacuously) ---------------------------------------------
-# the cutoffs are the rule's points on the R1 running variable with h = the old main bandwidth
+# the cutoffs are the rule's points on the R1 running variable with h = the main bandwidth
 stopifnot(identical(pcr$h_select, nj$r1_sharp_h), identical(tab$cutoff, placebo_cutoffs(R1$dat$score, 80, nj$r1_sharp_h)),
           nrow(tab) == PC_M_EXPECTED)
 # each placebo fit used one side of the true cutoff only, and excl0 is the interval's decision
@@ -43,7 +42,7 @@ for (sc in c("valid", "v1", "v2")) {
 stopifnot(pr$mc$R == MC_R, identical(pr$mc$seeds, MC_SEED0 + seq_len(MC_R)), pr$mc$n_failed == 0L)
 # the prediction model uses the two covariates only (no score, no treatment indicator)
 stopifnot(identical(names(pr$main$coef), c("(Intercept)", "gmv_prev", "tenure")))
-# the global-polynomial picture's apparent jump is the old key r1_poly4_est (same data, same model)
+# the global-polynomial picture's apparent jump is the key r1_poly4_est (same data, same model)
 pj <- poly_jump(R1$dat$score, R1$dat$y_sharp, c = 80, p = PLOT_POLY_P)$jump
 stopifnot(abs(pj - nj$r1_poly4_est) < 1e-10)
 

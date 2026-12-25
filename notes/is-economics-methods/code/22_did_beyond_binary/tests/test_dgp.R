@@ -7,16 +7,16 @@ source("fuzzy_did_fns.R")
 
 A <- readRDS("tessera_A.rds"); B <- readRDS("tessera_B.rds"); H <- readRDS("tessera_B_had.rds"); C <- readRDS("tessera_C.rds")
 AR <- readRDS("tessera_A_rising.rds")
-tr <- readRDS("truth20.rds")
+tr <- readRDS("truth.rds")
 
-## ---- brief: design requirements -----------------------------------------------
+## ---- design requirements ------------------------------------------------------
 rate <- function(g, t) mean(A$d[A$g == g & A$t == t])
-stopifnot(rate(1, 0) <= 0.10, rate(1, 1) >= 0.45, abs(rate(0, 1) - rate(0, 0)) < 1e-12, rate(0, 0) > 0.05, rate(0, 0) < 0.95, abs(rate(0, 0) - rate(1, 0)) >= 0.15)  # 2026-10-20: stable control-group treatment rate (dCDH 2018 Assumption 2)
+stopifnot(rate(1, 0) <= 0.10, rate(1, 1) >= 0.45, abs(rate(0, 1) - rate(0, 0)) < 1e-12, rate(0, 0) > 0.05, rate(0, 0) < 0.95, abs(rate(0, 0) - rate(1, 0)) >= 0.15)  # stable control-group treatment rate (dCDH 2018 Assumption 2)
 stopifnot(mean(B$dose[B$post == 1] == 0) >= 0.20, min(H$dose[H$post == 1]) > 0)
 sw <- C[, .(n_switch = sum(diff(dose) != 0)), by = unit]
 stopifnot(mean(sw$n_switch >= 2) >= 0.30, setequal(unique(C$dose), c(0, 1, 2)))
 
-## ---- truth20 fields --------------------------------------------------------------
+## ---- truth.rds: fields ------------------------------------------------------------
 fin1 <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
 stopifnot(fin1(tr$A$late), fin1(tr$A_rising$late), fin1(tr$B$att_overall), fin1(tr$C$avg_effect))
 stopifnot(is.data.frame(tr$B$att_curve), all(c("dose", "att") %in% names(tr$B$att_curve)),

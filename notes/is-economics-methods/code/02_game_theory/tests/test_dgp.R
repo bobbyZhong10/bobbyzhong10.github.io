@@ -7,7 +7,7 @@ tr <- readRDS("truth02.rds"); P <- tr$params
 G1 <- readRDS("osprey_G1.rds"); G2 <- readRDS("osprey_G2.rds"); G3 <- readRDS("osprey_G3.rds"); G4 <- readRDS("osprey_G4.rds")
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 
-## ---- truth02 fields named on the chapter card --------------------------------------------
+## ---- main fields of truth02.rds -----------------------------------------------------------
 stopifnot(identical(tr$G1$payoff, 3), identical(names(tr$G1$lambda), c("unique", "high")),
           identical(unname(tr$G1$lambda), c(0.8, 2)), identical(tr$G2$sigma, c(0, 0.1, 0.2, 0.4)),
           identical(tr$G4$theta_star_limit, 0.5))

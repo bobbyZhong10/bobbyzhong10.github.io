@@ -1,11 +1,11 @@
 # ------------------------------------------------------------------
-# 04_diffusion.R -- block N2 of the Linnet case (chapter 6, 1 and 3.3): diffusion. Four sub-blocks, each with its
-# own seed (truth37$seeds), set once at the start of the sub-block:
+# 04_diffusion.R -- block N2 of the Linnet case (chapter 6, 1, 3.3 and 7): diffusion. Four sub-blocks, each with its
+# own seed (truth$seeds), set once at the start of the sub-block; the placebo in (d) has a seed of its own (3709):
 #   (a) 3705  Bass. The discrete mixed-influence process with known (p_inn, q_imi, m) = (0.03, 0.38, 1,200) a week
 #             (bass_sim_discrete): one registered path, then 1,000 replications. Discrete Bass OLS of new adopters on
 #             (1, cumulative adopters, its square) at the start of the week (bass_ols); m is the positive root of
 #             c m^2 + b m + a = 0, p_inn = a/m, q_imi = -c m. Because the simulated process IS the discrete map,
-#             a = p_inn m, b = q_imi - p_inn, c = -q_imi/m exactly (network_fns.R header). Report-only variant: the same
+#             a = p_inn m, b = q_imi - p_inn, c = -q_imi/m exactly (network_fns.R header). Variant: the same
 #             paths cut at the peak week of the mean map (no new draws). Also the gap between the map and the
 #             continuous-time closed form (bass_F) with the same p and q (the map is its weekly Euler step).
 #   (b) 3706  Simple (one adopted neighbour suffices) and complex (two needed) contagion from a seed neighbourhood (one
@@ -25,8 +25,11 @@
 #             Linnet's graph and traits, each with one fresh matrix of weekly uniforms for three panels: homophily only
 #             (H), influence 0.05 (I) and traits shuffled at random across users with no influence (S). The model's
 #             value of the naive coefficient in H (naive_predict). Conventional standard errors are kept with the
-#             registered estimates and are registered with the _conv marker only.
-# Reads linnet_graph.rds, linnet_panel_h.rds, linnet_panel.rds, truth37.rds; writes res_n2.rds.
+#             registered estimates and are registered with the _conv marker only. On the registered panels and in every
+#             replication of H and I also the within-week coefficient on the share of followees who are adopted
+#             long-range followees (rewired ties; Section 7). Last, the split of the registered naive coefficient by
+#             source, and the placebo that moves whole users to random nodes of the graph.
+# Reads linnet_graph.rds, linnet_panel_h.rds, linnet_panel.rds, truth.rds; writes res_n2.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -34,7 +37,7 @@ local({
 })
 source("network_fns.R")
 suppressPackageStartupMessages(library(igraph))
-gr <- readRDS("linnet_graph.rds"); tr <- readRDS("truth37.rds"); P <- tr$params
+gr <- readRDS("linnet_graph.rds"); tr <- readRDS("truth.rds"); P <- tr$params
 ph <- readRDS("linnet_panel_h.rds"); pm <- readRDS("linnet_panel.rds")
 n <- gr$n; ix <- edge_index(gr$edges, n); deg <- ix$deg
 t0 <- proc.time()[["elapsed"]]
@@ -139,12 +142,17 @@ reg_d <- list(H = fit_rows(rows_of(ph), trait[rows_of(ph)$user], D$influence_h),
 first_had <- function(p) { a <- p[p$adopt == 1, ]; c(share = mean(a$share_prev > 0), n_adopters = nrow(a)) }
 reg_d$H$adopters <- first_had(ph); reg_d$I$adopters <- first_had(pm)
 pred <- naive_predict(ix, trait, D$h0, D$b_trait, Tw)
+# week dummies and the share of followees who are adopted long-range followees (numerator over the rewired ties, denominator
+# all followees): rw = at-risk rows, week = each user's adoption week
+lat <- lattice_rewired(gr$edges, n, gr$nei); ir <- edge_index(gr$edges[!lat, , drop = FALSE], n)
+long_b <- function(rw, week) unname(lpm_within(rw$y, rw$week, cbind(share = part_share(ir, deg, week, Tw)[cbind(rw$user, rw$week)]))$b)
+reg_d$H$long <- list(b = long_b(rows_of(ph), tr$week_h)); reg_d$I$long <- list(b = long_b(rows_of(pm), tr$week_main))
 
 set.seed(tr$seeds$n2d)
 rep_d <- function(r) {
   U <- matrix(runif(n * Tw), n, Tw); xs <- trait[sample.int(n)]
-  rh <- adopt_rows(adopt_sim(ix, trait, D$h0, D$b_trait, D$influence_h, U))
-  ri <- adopt_rows(adopt_sim(ix, trait, D$h0, D$b_trait, D$influence_main, U))
+  sh <- adopt_sim(ix, trait, D$h0, D$b_trait, D$influence_h, U); rh <- adopt_rows(sh)
+  si <- adopt_sim(ix, trait, D$h0, D$b_trait, D$influence_main, U); ri <- adopt_rows(si)
   rs <- adopt_rows(adopt_sim(ix, xs, D$h0, D$b_trait, 0, U))
   xh <- trait[rh$user]; xi <- trait[ri$user]; xsr <- xs[rs$user]
   dh <- naive_decomp(rh, xh, D$h0, D$b_trait, D$influence_h); di <- naive_decomp(ri, xi, D$h0, D$b_trait, D$influence_main)
@@ -159,20 +167,20 @@ rep_d <- function(r) {
     S_naive = ds$b, S_oracle = unname(os$b["share"]), S_pooled = cov(rs$s, rs$y) / var(rs$s),
     S_assort = assortativity_trait(gr$edges, xs),
     H_rate_s0 = qh[["rate_s0"]], H_rate_s50 = qh[["rate_s50"]], S_rate_s0 = qs[["rate_s0"]], S_rate_s50 = qs[["rate_s50"]],
-    H_adopt = sum(rh$y) / n, I_adopt = sum(ri$y) / n, S_adopt = sum(rs$y) / n)
+    H_adopt = sum(rh$y) / n, I_adopt = sum(ri$y) / n, S_adopt = sum(rs$y) / n,
+    H_long = long_b(rh, sh$week), I_long = long_b(ri, si$week))
 }
 mc <- as.data.frame(do.call(rbind, lapply(seq_len(P$n2d$reps), rep_d)))
-## ---- (d, fix round after the Task 28 review) where the naive coefficient comes from ---------------------------------
+## ---- (d) where the naive coefficient comes from --------------------------------------------------------------------
 # On the STORED homophily panel: exact split by source (naive_split), the pooled coefficient's split into within and
 # between weeks (pooled_split), the prediction with at-risk weights and with all users and its split by tie type
 # (naive_predict_split), the within-week slope of the trait on the share on all users' rows, the week-1 and week-26
-# means of the at-risk rows, and a placebo that keeps the stored outcomes and graph but relabels whose adoption history
-# sits at each node (relabel_naive; 300 relabellings, own seed 3709, set here after every other stream of this script).
+# means of the at-risk rows, and a placebo that keeps the graph and moves whole users, each with her own adoption record,
+# to random nodes (relabel_naive; 300 relabellings, own seed 3709, set here after every other stream of this script).
 sp_h <- naive_split(ph, trait, gr$edges, n, gr$nei, D$h0, D$b_trait, D$influence_h)
 pool_h <- pooled_split(ph)
 pred_split <- rbind(at_risk = naive_predict_split(gr$edges, n, gr$nei, trait, D$h0, D$b_trait, Tw, TRUE),
                     all_users = naive_predict_split(gr$edges, n, gr$nei, trait, D$h0, D$b_trait, Tw, FALSE))
-lat <- lattice_rewired(gr$edges, n, gr$nei)
 tie_corr <- c(lattice = assortativity_trait(gr$edges[lat, , drop = FALSE], trait), rewired = assortativity_trait(gr$edges[!lat, , drop = FALSE], trait))
 all_rows <- list(week = ph$week, s = ph$share_prev, x = trait[ph$user])
 gi_a <- match(all_rows$week, sort(unique(all_rows$week))); st_a <- .within(all_rows$s, gi_a, max(gi_a))

@@ -7,16 +7,16 @@
 #
 # Source: de Chaisemartin, C. and D'Haultfoeuille, X. (2018). Fuzzy
 # differences-in-differences. Review of Economic Studies 85(2), 999-1028,
-# doi:10.1093/restud/rdx049. Checked (Task 10, Step 0, 2026-10-20) against
-# the preprint arXiv:1510.01757v4 (16 Feb 2017). The paper does not number
-# these displays; references are to its sections/theorems. Assumption and
-# theorem numbers below are those of the published Review of Economic Studies
-# version (the preprint numbers them differently), as in the book chapter.
+# doi:10.1093/restud/rdx049. The formulas follow the preprint
+# arXiv:1510.01757v4 (16 Feb 2017). The paper does not number these displays;
+# references are to its sections/theorems. Assumption and theorem numbers below
+# are those of the published Review of Economic Studies version (the preprint
+# numbers them differently), as in the chapter.
 #
 # Notation (paper, Section 2.1): G is the group dummy, T the period dummy;
 # R_gt ~ R | G = g, T = t and R_dgt ~ R | D = d, G = g, T = t, so the FIRST
 # index is the group and the SECOND the period. Here `group` plays G (the
-# book's S_i, notation_v3.md 2.2) and `time` plays T.
+# chapter's S_i) and `time` plays T.
 #
 #   Wald-DID (Section 2.2):  W_DID = DID_Y / DID_D,
 #       DID_R = E(R11) - E(R10) - (E(R01) - E(R00)).
@@ -26,9 +26,7 @@
 #       Q_d(y) = F^{-1}_{Y_d01}(F_{Y_d00}(y)),  F^{-1}(q) = inf{y : F(y) >= q}.
 #   Sample versions as in Section 4 (cell means; empirical cdf and quantile).
 #
-# Step 0 result: the brief's interface formulas coincide with the paper's
-# definitions; no change to the estimators or to the toy values (15.0, 13.8).
-# What the brief's interface leaves out is the identification condition:
+# When each ratio identifies Delta, the LATE of the treatment-group switchers:
 #   Theorem 1: W_DID = Delta needs Assumptions 1, 3, 4, 5 (common trends; LATE of
 #     units treated at T = 0 stable over time) and, unless the control-group
 #     treatment rate is stable, Assumption 6 (Delta = Delta').
@@ -44,18 +42,18 @@
 # Assumption 5 fails; variant A' lets the control rate rise to show the
 # Theorem 4 case, where W_TC and W_CIC miss Delta.
 #
-# Edge cases (brief): `group`, `time`, `d` must take values in {0, 1}; when the
+# Edge cases: `group`, `time`, `d` must take values in {0, 1}; when the
 # first-stage DiD |DID_D| < 1e-8 every function returns estimate = NA_real_
 # with warning "first-stage DiD is (near) zero". Wald-TC and Wald-CIC also
 # return NA with a warning when their own denominator E(D11) - E(D10) is
 # (near) zero or when delta_d / Q_d is undefined because a needed control cell
 # (D = d, G = 0, T = 0 or 1) is empty.
 #
-# Cross-check (brief Step 5, end of tests/test_fuzzy_fns.R): Rfuzzydid 1.3.0
+# Cross-check (end of tests/test_fuzzy_fns.R): Rfuzzydid 1.3.0
 # (third-party port of Stata fuzzydid) gives the same Wald-DID and Wald-TC on
 # tessera_A and tessera_A_rising (|difference| < 1e-6). Its Wald-CIC uses a
-# floating-point type-1 quantile for F^{-1}(k/n) and so keeps the off-by-one
-# fixed in .fz_qq below; it matches this file's Wald-CIC computed with that
+# floating-point type-1 quantile for F^{-1}(k/n), which can be one order
+# statistic too high (see .fz_qq below); it matches this file's Wald-CIC computed with that
 # convention, and differs from the exact generalized inverse when a control
 # cell has the same size in both periods (6.4e-4 on tessera_A). These
 # functions are authoritative.
@@ -144,13 +142,13 @@ wald_tc <- function(df, y, d, group, time) {
 
 ## internal: quantile-quantile transform Q_d(y) = F^{-1}_{Y_d01}(F_{Y_d00}(y)),
 ## F the right-continuous empirical cdf, F^{-1}(q) = inf{y : F(y) >= q}.
-## Exact integer arithmetic (fix round 1): with k0 = #{y_d00 <= y} = n0 F(y),
+## Exact integer arithmetic: with k0 = #{y_d00 <= y} = n0 F(y),
 ## the generalized inverse at q = k0 / n0 is the j-th order statistic of
 ## y_d01 with j = ceiling(n1 k0 / n0), the smallest j such that j n0 >= n1 k0.
-## (The first version evaluated stats::quantile(type = 1) at probs = k0/n0;
-## n1 * (k0/n0) can land just above an integer in floating point and returned
-## the (j+1)-th order statistic, e.g. Q(7) = 108 instead of 107 for
-## y_d00 = 1:25, y_d01 = 101:125.) Ties and unequal cell sizes are handled by
+## (stats::quantile(type = 1) at probs = k0/n0 is not exact: n1 * (k0/n0) can
+## land just above an integer in floating point, which returns the (j+1)-th
+## order statistic, e.g. Q(7) = 108 instead of 107 for y_d00 = 1:25,
+## y_d01 = 101:125.) Ties and unequal cell sizes are handled by
 ## the counts; y below min(y_d00) gives k0 = 0 (q = 0) and maps to min(y_d01).
 ## Products are formed in double precision, exact below 2^53, so large cells
 ## cannot overflow R's 32-bit integers; one correction step removes any

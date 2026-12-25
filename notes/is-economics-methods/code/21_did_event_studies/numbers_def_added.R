@@ -1,9 +1,9 @@
 # ==================================================================================================
-# numbers_def_added.R  --  the number registry of the chapter 21 additions (Task 29)
-#   collect_numbers19_added(): a named list of finite scalars read from truth19_added.rds,
+# numbers_def_added.R  --  the number registry of scripts 10 to 14 of chapter 21
+#   collect_numbers_added(): a named list of finite scalars read from truth_added.rds,
 #   res_placebo_cg.rds, res_pretrend_equiv.rds and res_panelmatch.rds. Written to numbers_added.json by
-#   14_summary_added.R; checked by tests/test_numbers_added_fresh.R. Chapter 21's old numbers stay in
-#   numbers.json (G23: no legacy_ keys).
+#   14_summary_added.R; checked by tests/test_numbers_added_fresh.R. The numbers of scripts
+#   01 to 09 are in numbers.json.
 #
 # Key families (every key starts with pl_, cg2_, ls_, eq_, pm_ or wt_):
 #   <stem>_est, _se, _lo, _hi   estimate, SE and 95% interval of the main run. For CS fits the SE is the
@@ -12,12 +12,12 @@
 #                               package's block bootstrap at seed 193011
 #   <stem>_se_an                analytic (influence-function) SE of the same CS estimate (no randomness)
 #   <stem>_se_rng_lo, _rng_hi   smallest and largest bootstrap SE over the sensitivity seeds 193101,
-#                               193201, 193301 (G22; the main seed is not among the three)
+#                               193201, 193301 (the main seed is not among the three)
 #   *_mcse                      Monte Carlo SE of a simulated rate
 #   0/1 keys                    decisions (*_reject*, *_excl0)
 #   em<k>                       event time e = -k
 #
-# Reading notes for the prose (fix round 1; key names unchanged):
+# Reading notes:
 #   * did's bootstrap "SE" (every CS *_se of pl_, cg2_, wt_) is did's robust scale, the interquartile range
 #     of the bootstrap draws divided by 1.349, not their sd. When a few cities dominate the influence
 #     function it exceeds the sd: wt_top5_share_pop is the share of the weighted fit's influence-function
@@ -31,25 +31,25 @@
 #   * ls_g13_* and the figure: cohort 13, NEVER-treated controls (the identity is exact only there).
 #     eq_beta_* / eq_se_*: all cohorts pooled (dynamic aggregation), NOT-YET-treated controls, long
 #     differences (base e = -1). Two different objects: do not read one off the other.
-#   * WARNING: the OLD registry's numbers.json keys modern_cs_es_em*_est are short-difference
-#     (varying-base) coefficients; eq_beta_em* are long-difference ones. Never set them side by side
+#   * WARNING: the keys modern_cs_es_em*_est of numbers.json are short-difference (varying-base)
+#     coefficients; eq_beta_em* are long-difference ones. Never set them side by side
 #     (flag key eq_flag_old_es_keys_short_base = 1).
 #   * pl_viol_target is the estimator's bias under the added trend (its population value), not a causal
 #     effect: the true effect on the placebo outcome is 0.
 #   * In this design the TOST-based IU p-value (eq_p) and the folded-normal one of Dette and Schumann
 #     (2024, eq. 4.4; eq_p_folded) coincide to four digits.
-#   * Keys containing "posthoc" are computed after seeing the data, on sub-windows chosen after the
-#     decision of record (eq_p, at the pre-fixed margin and window); they may be quoted only as post hoc.
+#   * Keys containing "posthoc" are computed on sub-windows chosen after seeing the result of the main
+#     test (eq_p, whose margin and window do not depend on the data); quote them only as post hoc.
 #   * pm_se/pm_lo/pm_hi and pm_f*_se/lo/hi are PanelMatch's own block bootstrap (percentile interval);
 #     pm_cond_*, pm_uncond_* its analytic methods; pm_cl_* the city-cluster bootstrap written here (the
-#     interval asserted); pm_if_* the influence-function SE of the identical CS mean. pm_mc_* gives their
-#     calibration over 200 fresh draws of the DGP.
+#     interval that tests/test_added.R checks); pm_if_* the influence-function SE of the identical CS
+#     mean. pm_mc_* gives their calibration over 200 fresh draws of the DGP.
 # Seeds: none (reads results).
 # ==================================================================================================
 suppressPackageStartupMessages(library(data.table))
 source("added_fns.R")
-collect_numbers19_added <- function() {
-  t2 <- readRDS("truth19_added.rds"); pc <- readRDS("res_placebo_cg.rds")
+collect_numbers_added <- function() {
+  t2 <- readRDS("truth_added.rds"); pc <- readRDS("res_placebo_cg.rds")
   pe <- readRDS("res_pretrend_equiv.rds"); pm <- readRDS("res_panelmatch.rds")
   n <- list()
   put_fit <- function(stem, f, analytic = TRUE) {
@@ -160,7 +160,7 @@ collect_numbers19_added <- function() {
   n$wt_ess <- w$ess; n$wt_pop_median <- w$pop_median; n$wt_pop_min <- w$pop_min; n$wt_pop_max <- w$pop_max
   n$wt_unit_err <- w$unit$est - w$truth_unit; n$wt_pop_err <- w$pop$est - w$truth_pop
 
-  ## ---- fix round 1 -----------------------------------------------------------------------------------
+  ## ---- SE ranges over seeds, PanelMatch SEs, Monte Carlo, details of the equivalence test --------------
   # one not-yet-treated estimate, bootstrap SE over all five registered seeds (193021, 193031, 193101/201/301)
   stopifnot(abs(pc$cg_nyt$est - w$unit$est) < 1e-15)
   se5 <- c(pc$cg_nyt$se, w$unit$se, pc$cg_nyt$se_sens, w$unit$se_sens)
@@ -200,10 +200,10 @@ collect_numbers19_added <- function() {
   n$pl_mc_cover_valid_an <- mm$pl_cover_valid_an; n$pl_mc_cover_valid_an_mcse <- mm$pl_cover_valid_an_mcse
   n$pl_mc_excl_viol <- mm$pl_excl_viol; n$pl_mc_excl_viol_mcse <- mm$pl_excl_viol_mcse
   n$pl_mc_viol_mean_est <- mm$plv_mean_est
-  # population gap over redraws of the full DGP (report only)
+  # population gap over redraws of the full DGP
   n$wt_mc_gap_below_wmin <- mm$gap_below_wmin; n$wt_mc_gap_below_wmin_mcse <- mm$gap_below_wmin_mcse
   n$wt_mc_gap_mean <- mm$gap_mean; n$wt_mc_gap_min <- mm$gap_min; n$wt_mc_gap_max <- mm$gap_max
-  # equivalence: what an honest paragraph needs
+  # equivalence: Wald test, the binding coefficient, post hoc sub-windows, smallest margin
   bt <- eq$beta; Vv <- eq$V; se <- sqrt(diag(Vv)); k_b <- tst$which_p
   wstat <- drop(t(bt) %*% solve(Vv, bt))
   n$eq_wald_stat <- wstat; n$eq_wald_df <- length(bt); n$eq_wald_p <- pchisq(wstat, length(bt), lower.tail = FALSE)

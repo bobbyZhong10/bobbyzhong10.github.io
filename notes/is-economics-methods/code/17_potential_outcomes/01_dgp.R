@@ -143,8 +143,9 @@ cat(sprintf("adopt rate CIA / fail  : %.3f / %.3f\n",
             adopt_rate_cia, adopt_rate_fail))
 
 # ---- save for downstream scripts ------------------------------------------
-outdir <- dirname(sub("^--file=", "",
-                      grep("^--file=", commandArgs(FALSE), value = TRUE)[1]))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+outdir <- dirname(gsub("~+~", " ", sub("^--file=", "",
+                      grep("^--file=", commandArgs(FALSE), value = TRUE)[1]), fixed = TRUE))
 if (is.na(outdir) || length(outdir) == 0 || outdir == "") outdir <- "."
 saveRDS(list(rct = rct, obs = obs, truths = truths,
              params = list(a0=a0,b_size=b_size,b_dig=b_dig,b_eff=b_eff,

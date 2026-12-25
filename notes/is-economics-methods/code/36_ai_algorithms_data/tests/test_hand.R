@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# tests/test_hand.R -- conclusions of the two hand examples (05_hand_examples.R -> res34_hand.rds).
-# Run from the chapter code directory (tests/run_tests.R does this). Directions and values are those written in
-# the task's thresholds.md before the first run.
+# tests/test_hand.R -- conclusions of the two hand examples (05_hand_examples.R -> res_hand.rds).
+# Run from the chapter code directory (tests/run_tests.R does this). The expected directions and the values
+# worked by hand are stated in the comment above each assertion.
 # ------------------------------------------------------------------
-h <- readRDS("res34_hand.rds")
+h <- readRDS("res_hand.rds")
 source("added_fns.R")
 P <- h$params
 
-## ---- the brief's assertions (a) and (b) ----
+## ---- (a) the threshold V* against its numerical value, the cost and the volatility; (b) complementarity ----
 for (k in c("base", "high")) {
   x <- h$ro[[k]]
   stopifnot(abs(x$threshold - x$threshold_num) < 1e-6,          # closed form = numerical maximisation, to 1e-6
@@ -17,7 +17,7 @@ stopifnot(P$ro$sigma_high > P$ro$sigma_base, h$ro$high$threshold > h$ro$base$thr
 stopifnot(all(diff(h$ro$threshold_grid) > 0))
 stopifnot(h$pj$cross > 0)                                        # (b) the cross difference of the example is positive
 
-## ---- added in thresholds.md (fixed before the first run) ----
+## ---- the two decision rules, and the examples worked by hand ----
 # the NPV rule invests now, the option rule waits; waiting is worth more when volatility is higher
 stopifnot(h$ro$base$npv > 0, P$ro$V0 < h$ro$base$threshold, h$ro$base$wait_value > 0,
           h$ro$high$wait_value > h$ro$base$wait_value)

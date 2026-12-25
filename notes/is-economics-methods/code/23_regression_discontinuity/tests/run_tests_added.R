@@ -1,8 +1,8 @@
 # tests/run_tests_added.R
-# Run every Task 32 test of chapter 23, each in its own R process, from the code directory:
+# Run the tests of scripts 09 to 12 of chapter 23, each in its own R process, from the code directory:
 #   Rscript tests/run_tests_added.R
-# Order: helpers, inherited R1 numbers (the frozen test_reproduce.R, which reads only res_core.rds),
-# conclusions of the added blocks, registry freshness. The other old tests are run by 00_run_all.R.
+# Order: helpers, R1 numbers (test_reproduce.R, which reads only res_core.rds), conclusions of
+# 09 and 10, registry freshness. The tests of scripts 01 to 08 are run by 00_run_all.R.
 # Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("added_fns.R") || !dir.exists("tests"))
   stop("run_tests_added.R: run it from the chapter 23 code directory (Rscript tests/run_tests_added.R)", call. = FALSE)

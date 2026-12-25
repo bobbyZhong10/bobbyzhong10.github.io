@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of welfare_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The first block is the chapter card's assertions, verbatim (comments translated, Ruling P6);
+# The first block checks the main functions on small examples;
 # the rest checks the functions against closed forms (Cobb-Douglas, Stone-Geary), against
 # numerical derivatives (numDeriv) and, for GARP and the Afriat efficiency index, against the
 # revealedPrefs package (a cross-check only; the chapter's numbers come from welfare_fns.R).
 # ------------------------------------------------------------------
 source("welfare_fns.R")
 
-## ---- chapter card (verbatim) -------------------------------------------------------
+## ---- main functions on small examples ----------------------------------------------
 e_cd <- function(p1, u) u * (p1 / 0.4)^0.4 * (1 / 0.6)^0.6
 x_cd <- function(p1, m) 0.4 * m / p1
 stopifnot(abs(vartia_cv(x_cd, 2, 4, 100) - cv_ev_exact(e_cd, 2, 4, 100)[["cv"]]) < 1e-6)   # the ODE recovers the exact CV
@@ -56,7 +56,7 @@ stopifnot(abs(cd$cv - cv0) < 1e-12, abs(cd$ev - ev0) < 1e-12, abs(cd$dcs - 40 * 
 stopifnot(abs(willig_cv(40 * log(2), 1, 100) - (40 * log(2) + (40 * log(2))^2 / 200)) < 1e-12,
           willig_cv(10, 0, 100) == 10,
           max(abs(willig_cv(c(1, 2), c(0.5, 1), c(100, 50)) - c(1 + 0.5 / 200, 2 + 4 / 100))) < 1e-12)
-# first-order accuracy (Ruling P13): the Willig error shrinks faster than the CS error as the price rise
+# first-order accuracy: the Willig error shrinks faster than the CS error as the price rise
 # shrinks (Cobb-Douglas, eta = 1, p1 from 2 to 2 + d)
 rel_err <- sapply(c(2, 0.5, 0.1), function(d) {
   cv <- 100 * ((1 + d / 2)^0.4 - 1); dcs <- 40 * log(1 + d / 2)

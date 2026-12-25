@@ -1,8 +1,7 @@
 # =====================================================================
 # 24_synthetic_control_factor_models / 02_core.R
-# The inherited chapter 24 analysis of block S1 (the single-metro fee
-# reform, aster_S1.rds), as the legacy 04_sc_estimate.R ran it with
-# tidysynth 0.2.1 (Ruling S2: this script replaces it):
+# The analysis of block S1 (the single-metro fee reform, aster_S1.rds)
+# with tidysynth 0.2.1:
 #   - the naive 2x2 DiD (treated metro vs the simple donor average);
 #   - donor weights (convex, sum to 1) from a predictor-based SC fit
 #     with tidysynth's own V optimisation (predictors: the pre-period
@@ -12,9 +11,8 @@
 #     MSPE ratio (tidysynth's grab_significance, which counts the
 #     first reform month 25 as pre: time_unit <= i_time);
 #   - in-time placebo (fake reform 8 months early).
-# The tidysynth code is the legacy code line for line: its conventions
-# are what give the inherited numbers (MSPE ratio 32.777, pre-RMSPE
-# 0.0165), which tests/test_reproduce.R locks. The hand-written SC of
+# The conventions of tidysynth give the numbers of this script (MSPE
+# ratio 32.777, pre-RMSPE 0.0165), which tests/test_reproduce.R checks. The hand-written SC of
 # sc_fns.R (V = I on outcomes) is used from 03_s1_modern.R on.
 # Writes res_sc_core.rds. Run from this directory:  Rscript 02_core.R
 # =====================================================================
@@ -24,22 +22,23 @@ suppressWarnings(suppressMessages({
   library(dplyr)
 }))
 
-in_dir <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+in_dir <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(in_dir) == 0 || in_dir == "") in_dir <- "."
 obj   <- readRDS(file.path(in_dir, "aster_S1.rds"))
 panel <- obj$panel
 meta  <- obj$meta
-T0    <- meta$T0          # legacy convention: the FIRST reform month (25)
+T0    <- meta$T0          # the FIRST reform month (25)
 Y     <- obj$Y
 
-# ---- naive 2x2 DiD, the legacy algorithm (as in 01_dgp.R) ------------
+# ---- naive 2x2 DiD (as in 01_dgp.R) ---------------------------------
 post    <- seq_len(meta$Tt) >= T0
 tr_pre  <- mean(Y[1, !post]);            tr_post <- mean(Y[1, post])
 do_pre  <- mean(colMeans(Y[-1, !post])); do_post <- mean(colMeans(Y[-1, post]))
 naive_did <- (tr_post - tr_pre) - (do_post - do_pre)
 stopifnot(abs(naive_did - meta$did_est) < 1e-12)      # two codings of one formula
 
-# ---- build the synthetic control (legacy code) ---------------------
+# ---- build the synthetic control -----------------------------------
 sc <- panel %>%
   synthetic_control(outcome = log_gmv, unit = metro, time = month,
                     i_unit = "Aster-Metro", i_time = T0,
@@ -116,7 +115,7 @@ res <- list(
   p_perm        = perm_p,
   intime_gap    = intime_avg,
   w             = w_all,             # SC weights of all 20 donors, named
-  # the rest of the inherited numbers and the figure inputs
+  # the other registered numbers and the figure inputs
   rank_perm     = rank_perm,
   n_perm        = n_perm,
   n_fig_placebos_kept = n_fig_kept,
@@ -142,7 +141,7 @@ res <- list(
 saveRDS(res, file.path(in_dir, "res_sc_core.rds"))
 
 # ---- report --------------------------------------------------------
-cat("================ Synthetic control (S1, inherited) ================\n")
+cat("================ Synthetic control (S1, tidysynth) ================\n")
 cat(sprintf("true post-period avg effect   : %.3f\n", res$true_post_avg))
 cat(sprintf("naive DiD (fails)             : %.3f  (bias %.3f, %.1f x the truth)\n",
             res$naive_did, res$did_bias, res$did_ratio))

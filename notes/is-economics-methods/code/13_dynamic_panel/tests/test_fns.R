@@ -14,7 +14,7 @@ stopifnot(max(abs(hk_correct(r, TT) - ((TT + 1) / TT * r + 1 / TT))) < 1e-15,
           max(abs(hk_correct(r, TT) - (r + (1 + r) / TT))) < 1e-15)
 
 ## ---- nickell_bias (T = regression periods) ------------------------------------------------------
-# lit_software 13.3: rho = 0.5, T = 10: exact -0.162, first factor -(1 + rho)/(T - 1) = -0.167, -(1 + rho)/T = -0.150
+# rho = 0.5, T = 10: exact -0.162, first factor -(1 + rho)/(T - 1) = -0.167, -(1 + rho)/T = -0.150
 stopifnot(abs(nickell_bias(0.5, 10) - (-0.162)) < 5e-4, abs(nickell_first_factor(0.5, 10) - (-1.5 / 9)) < 1e-15)
 # T times the bias tends to -(1 + rho): the order-1/T term -(1 + rho)/T that hk_correct adds back
 stopifnot(abs(5000 * nickell_bias(0.7, 5000) + 1.7) < 0.005, abs(5000 * nickell_first_factor(0.7, 5000) + 1.7) < 0.001)
@@ -171,7 +171,7 @@ stopifnot(bs8$T == 7, abs(bs8$spj - lim7) < 0.015, abs(lim7 - lim7_eq) > 5e-3, a
 Tobs <- P2$T; dg <- d2[d2$id <= 150, ]; pdg <- pdata.frame(dg, index = c("id", "t"))
 cnt <- function(tf, ef, cl) n_instruments(suppressWarnings(pgmm(y ~ lag(y, 1) | lag(y, 2:99), pdg, effect = ef,
                                                                  model = "onestep", transformation = tf, collapse = cl)))
-stopifnot(cnt("d", "individual", FALSE) == (Tobs - 1) * (Tobs - 2) / 2,                  # legacy 4.4: (T-1)(T-2)/2
+stopifnot(cnt("d", "individual", FALSE) == (Tobs - 1) * (Tobs - 2) / 2,                  # (T-1)(T-2)/2
           cnt("d", "individual", TRUE) == Tobs - 2,
           cnt("ld", "individual", FALSE) == (Tobs - 1) * (Tobs - 2) / 2 + (Tobs - 2),     # + one Delta Y per level equation
           cnt("ld", "twoways", FALSE) == (Tobs - 1) * (Tobs - 2) / 2 + (Tobs - 2) + (Tobs - 1),   # + intercept and month dummies
@@ -211,7 +211,7 @@ for (l in 1:2) {
   stopifnot(length(gs$residuals[[1]]) == 2 * nds + 1, abs(a$statistic - sum(qi) / sqrt(sum(psi^2))) < 1e-8,
             abs(s[[paste0("m", l)]] - a$statistic) < 1e-12, abs(s[[paste0("m", l, "_p")]] - a$p.value) < 1e-12)
 }
-# plm's one-step Sargan statistic is unscaled (z' A1 z): it is not reported (fix round 1)
+# plm's one-step Sargan statistic is unscaled (z' A1 z): it is not reported
 stopifnot(!("sargan_onestep_p" %in% names(s1)), !("sargan_onestep_p" %in% names(s2)))
 
 ## ---- generators: the stated equations hold exactly; the stationary start is stationary --------------

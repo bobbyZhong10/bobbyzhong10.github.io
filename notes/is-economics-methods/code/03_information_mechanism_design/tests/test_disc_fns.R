@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# tests/test_disc_fns.R -- the functions of disc_fns.R (Task 38, block V5: statistical discrimination,
+# tests/test_disc_fns.R -- the functions of disc_fns.R (block V5: statistical discrimination,
 # calibration and error rates). Run from the chapter code directory (tests/run_tests.R does this).
 # Every closed form is checked against an independent computation (numerical integration or a direct
 # enumeration of the joint table of score and outcome), on parameters chosen here, not on the stored results.
@@ -17,7 +17,7 @@ for (par in list(c(4000, 600, 600), c(3700, 600, 600), c(4000, 600, 400), c(4000
   num <- vapply(sc, function(t) posterior_wage_numeric(t, par[1], par[2], par[3]), numeric(1))
   stopifnot(max(abs(posterior_wage(sc, par[1], par[2], par[3]) - num)) < 1e-6 * max(1, par[1]))
 }
-# same prior and same precision: the two groups' wage functions coincide (the brief's first assertion)
+# same prior and same precision: the two groups' wage functions coincide
 sc <- seq(2500, 5500, by = 250)
 PA <- list(mean = 4000, sd_ability = 600, sd_noise = 600); PB <- list(mean = 4000, sd_ability = 600, sd_noise = 600)
 stopifnot(max(abs(group_wage(sc, PA) - group_wage(sc, PB))) == 0,

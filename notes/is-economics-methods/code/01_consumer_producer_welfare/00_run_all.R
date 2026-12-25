@@ -3,10 +3,10 @@
 # then run the tests.
 #   01_dgp.R            Plover data (W1, W1g, W2 and its Bronars choosers), block W0 by hand, truth01.rds
 #   02_welfare.R        blocks W1, W1g: dCS, Willig, Vartia CV, representative consumer,
-#                       out-of-support extrapolation, the Willig check (Ruling P13)    -> res_welfare.rds
+#                       out-of-support extrapolation, the check of the Willig formula  -> res_welfare.rds
 #   03_revealed_pref.R  block W2: GARP, CCEI, Bronars power                            -> res_rp.rds
 #   04_risk.R           block W3: protection choice under CARA, Rabin-type calibration -> res_risk.rds
-#   05_figures.R        figures/fig_01_*.svg (Ruling P2)
+#   05_figures.R        figures/fig_01_*.svg
 #   06_summary.R        numbers.json, sessionInfo.txt
 #   tests/run_tests.R   every tests/test_*.R
 # Block W4 is rebuilt by 00_run_added.R. In a folder without res_w4.rds and numbers_added.json, run

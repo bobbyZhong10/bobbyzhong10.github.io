@@ -46,10 +46,10 @@
 #                    $ht (firm, total, spill by ht_exposure), $pi, $pi_rows_equal, $icc and $de
 #                    (gain and raw, market clusters of 40), $market_total_check, $n,
 #                    $mc (R, draws: one row per redraw)
-#   truth26.rds      $firm, $mkt and $level (firm, mkt, spill, total, gap, share_stolen, ratio,
+#   truth.rds        $firm, $mkt and $level (firm, mkt, spill, total, gap, share_stolen, ratio,
 #                    design values, par); written afresh here, 05 and 06 add $exposure, $switchback
 # Seeds: set.seed(263001) for the population and the registered assignment; set.seed(263002) for
-# the Monte Carlo stream (new; the chapter's inherited seed is 1818).
+# the Monte Carlo stream (scripts 01 and 02 use seed 1818).
 # Run from this directory:  Rscript 04_analysis_level.R   (a few seconds)
 # =====================================================================
 source("int_fns.R")
@@ -167,7 +167,7 @@ saveRDS(list(est = est, ht = ht, pi = pi[1, ], pi_rows_equal = pi_rows_equal, ic
              n = list(markets = P$n_markets, per_market = P$n_per_market, restaurants = N, featured = sum(d),
                       markets_sat = P$n_markets_sat),
              mc = list(R = P$R_mc, draws = draws)), "res_level.rds")
-saveRDS(list(firm = t_firm, mkt = t_mkt, level = truth_level), "truth26.rds")
+saveRDS(list(firm = t_firm, mkt = t_mkt, level = truth_level), "truth.rds")
 
 f0 <- function(v) sprintf("%.1f", v)
 cat(sprintf("block level: %d markets x %d restaurants, %d featured | truths firm %s mkt %s gap %s spill %s\n",

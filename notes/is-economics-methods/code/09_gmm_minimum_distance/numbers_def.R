@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers07(dir = "."): every quotable number of chapter 9 as a flat named
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 9 as a flat named
 # list of finite numeric scalars (06_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth07.rds and res_md.rds, res_gmm_mc.rds, res_weak.rds in `dir`, and sources gmm_fns.R from `dir` (pop_moments).
+# Reads truth.rds and res_md.rds, res_gmm_mc.rds, res_weak.rds in `dir`, and sources gmm_fns.R from `dir` (pop_moments).
 #
 # Name scheme: <prefix>_<block or object>_<field>. Prefixes: dgp (01_dgp.R: parameters, seeds, truth,
 # population moments), md (02, blocks G1 and G1h, and pooled GMM on the G1 data), gmm (03, block G2),
@@ -33,20 +33,20 @@ json_safe <- function(x) {
   stop("json_safe: no round-tripping text for ", format(x, digits = 17))
 }
 
-collect_numbers07 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 04 first")
     readRDS(p)
   }
-  tr <- rd("truth07.rds"); md <- rd("res_md.rds"); g2 <- rd("res_gmm_mc.rds"); g3 <- rd("res_weak.rds")
+  tr <- rd("truth.rds"); md <- rd("res_md.rds"); g2 <- rd("res_gmm_mc.rds"); g3 <- rd("res_weak.rds")
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers07: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers07: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers07: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- json_safe(value)
     invisible(NULL)
   }

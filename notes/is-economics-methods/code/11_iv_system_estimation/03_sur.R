@@ -22,7 +22,7 @@ local({
 source("iv_fns.R")
 suppressPackageStartupMessages(library(systemfit))
 
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 S2 <- readRDS("bramble_S2.rds")
 y <- list(basket = S2$basket_usd, orders = S2$orders_pb)
 X_same <- cbind(const = 1, free_ship_min = S2$free_ship_min, premium_share = S2$premium_share, loyalty = S2$loyalty)

@@ -1201,7 +1201,7 @@ the calibration test of Section 3.5. The forest’s tuning (subsample
 share, minimum leaf size, number of variables drawn at each split) is
 handed to cross-validation via the built-in tune.parameters, with no
 need to tune by hand; the number of trees is not among the tuned
-parameters and has to be set by the user (4000 in Section 6.4). In
+parameters and has to be set by the user (4,000 in Section 6.4). In
 Section 6 the forest-estimated <span
 class="math inline">\hat\tau(x)</span> has a correlation of 0.938 with
 the truth, showing it learned the ranking of the heterogeneity quite
@@ -1364,9 +1364,10 @@ and other fields.</p>
 <p>Results: the honest causal forest’s confidence intervals come close
 to nominal coverage only in low dimensions, and coverage falls as the
 dimension grows (about 0.88 at 20 dimensions, and only 0.73 at 8
-dimensions in another design), which the authors attribute largely to
-bias; the CATE estimates adaptively become fine in regions of strong
-heterogeneity and automatically smooth in weak regions.</p>
+dimensions in another design; arXiv version v4, Tables 1 and 3), which
+the authors attribute largely to bias; the CATE estimates adaptively
+become fine in regions of strong heterogeneity and automatically smooth
+in weak regions.</p>
 <p>Limitations: honesty sacrifices half the data to splitting and half
 to estimation, so precision suffers in small samples; the forest can
 also mistake noise for heterogeneity when the covariate dimension is
@@ -1441,15 +1442,15 @@ of their own. Every number cited in these subsections comes from the
 actual run output of this code; Section 6.6 states its own R version and
 seeds. The causal forest of Section 6.4 is sensitive even to rounding in
 the last digit of the data. On the stored data, the script returns the
-printed values under R 4.6.1 with grf 2.6.1 (the grf version of the
-original run is not on record). Data generated anew under R 4.6.1 differ
-from the stored data by less than <span
-class="math inline">10^{-15}</span>, a difference large enough to change
-some printed digits of Section 6.4, those of the group effects and the
-calibration test among them. Another version of grf can change printed
-digits too. The data are 10000 merchants and 20 covariates, adoption is
-driven by a nonlinear propensity, the true SATE is 0.137, and the effect
-decreases with size and tenure.</p>
+printed values under R 4.6.1 with grf 2.6.1 (the grf version used under
+R 4.5.3 is not on record). Data generated anew under R 4.6.1 differ from
+the stored data by less than <span class="math inline">10^{-15}</span>,
+a difference large enough to change some printed digits of Section 6.4,
+those of the group effects and the calibration test among them. Another
+version of grf can change printed digits too. The data are 10,000
+merchants and 20 covariates, adoption is driven by a nonlinear
+propensity, the true SATE is 0.137, and the effect decreases with size
+and tenure.</p>
 <h3 id="dgp">6.1 DGP</h3>
 <p>The design parameters are as follows: a persistent merchant quality
 is spread over 20 correlated covariates, and the adoption propensity and
@@ -1486,12 +1487,14 @@ values land in <span class="math inline">[0.10, 0.95]</span>, so overlap
 is ample.</p>
 <h3 id="naive-estimates-reproducing-the-four-wrong-numbers">6.2 Naive
 Estimates: Reproducing the Four Wrong Numbers</h3>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dim <span class="ot">&lt;-</span> <span class="fu">mean</span>(Y[D <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Y[D <span class="sc">==</span> <span class="dv">0</span>])                 <span class="co"># 0.517</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ols <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(Y <span class="sc">~</span> D <span class="sc">+</span> X))[<span class="st">&quot;D&quot;</span>]                          <span class="co"># 0.450</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>rf  <span class="ot">&lt;-</span> <span class="fu">ranger</span>(Y <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">data.frame</span>(Y, D, X), <span class="at">num.trees =</span> <span class="dv">1000</span>,</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">mtry =</span> <span class="dv">8</span>, <span class="at">min.node.size =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">1313</span>)  <span class="co"># plug-in</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>plugin <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">1</span>, X))<span class="sc">$</span>pred <span class="sc">-</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>               <span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">0</span>, X))<span class="sc">$</span>pred)   <span class="co"># 0.170</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>({<span class="fu">library</span>(ranger)})</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>dim <span class="ot">&lt;-</span> <span class="fu">mean</span>(Y[D <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> <span class="fu">mean</span>(Y[D <span class="sc">==</span> <span class="dv">0</span>])                 <span class="co"># 0.517</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>ols <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(Y <span class="sc">~</span> D <span class="sc">+</span> X))[<span class="st">&quot;D&quot;</span>]                          <span class="co"># 0.450</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>rf  <span class="ot">&lt;-</span> <span class="fu">ranger</span>(Y <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">data.frame</span>(Y, D, X), <span class="at">num.trees =</span> <span class="dv">1000</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>              <span class="at">mtry =</span> <span class="dv">8</span>, <span class="at">min.node.size =</span> <span class="dv">5</span>, <span class="at">seed =</span> <span class="dv">1313</span>)  <span class="co"># plug-in</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>plugin <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">1</span>, X))<span class="sc">$</span>pred <span class="sc">-</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>               <span class="fu">predict</span>(rf, <span class="fu">data.frame</span>(<span class="at">D =</span> <span class="dv">0</span>, X))<span class="sc">$</span>pred)   <span class="co"># 0.170</span></span></code></pre></div>
 <p>Four numbers reproduce the opening: naive difference 0.517 (SE
 0.015), linear control 0.450 (SE 0.014), forest plug-in 0.170, and the
 naive FWL of first residualizing <span class="math inline">Y</span> and
@@ -1558,7 +1561,7 @@ from the forest nuisances can each produce such a gap, and the estimates
 here do not separate them (Section 4.2).</p>
 <p>A single estimate is only one point. To see whether DML
 systematically debiases, run the whole procedure once each on 300
-independent draws (4000 merchants each time, with a lighter forest to
+independent draws (4,000 merchants each time, with a lighter forest to
 make repetition feasible), and compare the sampling distributions of the
 naive forest plug-in and the cross-fit DML.</p>
 <figure>
@@ -1644,7 +1647,7 @@ does work. Both are measured against the SATE, whereas the
 overlap-weighted effect that the PLR targets lies above the SATE, by
 about 0.007 in the full sample of Section 2 and by a similar amount in
 each draw, so about a fifth of the 0.034 is the estimand gap. But to be
-honest about it, on this moderate sample of only 4000 each time, DML’s
+honest about it, on this moderate sample of only 4,000 each time, DML’s
 bias has not yet gone fully to zero, and its 95% confidence interval
 covers the SATE only 0.16 of the time; even against its own target, its
 coverage falls far short of the nominal 0.95. This is exactly the
@@ -1653,31 +1656,33 @@ the warning box of Section 3.3 flags, made visible: the forest learns
 the interaction-plus-curvature confounding of Section 1 not fast enough,
 and the second-order term has not been pushed below <span
 class="math inline">n^{-1/2}</span>. The single estimate in the first
-half of this section uses the full sample of 10000 and lies close to the
-truth (0.147, against a SATE of 0.137 and a PLR target of 0.144), but
-closeness in one sample is not evidence about the estimator: in any one
-sample, bias and sampling error can offset each other. This chapter does
-not measure how often the forest’s interval covers the truth at 10000
-merchants: the 300 draws above have 4000 merchants each, and the Monte
-Carlo of Section 6.6, with 10000 merchants, uses xgboost as the learner.
-Debiasing is not a guarantee of removing bias, it lowers the order of
-the bias, and the rest depends on how accurately the nuisances are
-learned at the sample size at hand.</p>
+half of this section uses the full sample of 10,000 and lies close to
+the truth (0.147, against a SATE of 0.137 and a PLR target of 0.144),
+but closeness in one sample is not evidence about the estimator: in any
+one sample, bias and sampling error can offset each other. This chapter
+does not measure how often the forest’s interval covers the truth at
+10,000 merchants: the 300 draws above have 4,000 merchants each, and the
+Monte Carlo of Section 6.6, with 10,000 merchants, uses xgboost as the
+learner. Debiasing is not a guarantee of removing bias, it lowers the
+order of the bias, and the rest depends on how accurately the nuisances
+are learned at the sample size at hand.</p>
 <p>The 0.147 above comes from a single random fold assignment. How much
 this number moves under another fold assignment is a question Section
 6.6 answers by repeating the fold assignment 20 times.</p>
 <h3 id="causal-forest-estimating-cate-and-validating-heterogeneity">6.4
 Causal Forest: Estimating CATE and Validating Heterogeneity</h3>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="do">## ---- honest causal forest ----------------------------------------</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cf <span class="ot">&lt;-</span> <span class="fu">causal_forest</span>(X, Y, D, <span class="at">num.trees =</span> <span class="dv">4000</span>, <span class="at">honesty =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">tune.parameters =</span> <span class="st">&quot;all&quot;</span>, <span class="at">seed =</span> <span class="dv">1313</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>tau_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(cf)<span class="sc">$</span>predictions          <span class="co"># out-of-bag CATE</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="do">## ---- doubly robust ATE (AIPW) ------------------------------------</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>ate <span class="ot">&lt;-</span> <span class="fu">average_treatment_effect</span>(cf, <span class="at">target.sample =</span> <span class="st">&quot;all&quot;</span>)</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="do">## ---- calibration test --------------------------------------------</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>cal <span class="ot">&lt;-</span> <span class="fu">test_calibration</span>(cf)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(grf))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="do">## ---- honest causal forest ----------------------------------------</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>cf <span class="ot">&lt;-</span> <span class="fu">causal_forest</span>(X, Y, D, <span class="at">num.trees =</span> <span class="dv">4000</span>, <span class="at">honesty =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">tune.parameters =</span> <span class="st">&quot;all&quot;</span>, <span class="at">seed =</span> <span class="dv">1313</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>tau_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(cf)<span class="sc">$</span>predictions          <span class="co"># out-of-bag CATE</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="do">## ---- doubly robust ATE (AIPW) ------------------------------------</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ate <span class="ot">&lt;-</span> <span class="fu">average_treatment_effect</span>(cf, <span class="at">target.sample =</span> <span class="st">&quot;all&quot;</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="do">## ---- calibration test --------------------------------------------</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>cal <span class="ot">&lt;-</span> <span class="fu">test_calibration</span>(cf)</span></code></pre></div>
 <p>The forest’s AIPW ATE is 0.148 (SE 0.007), covering the truth. The
 estimated <span class="math inline">\hat\tau(x)</span> has a correlation
 of 0.938 with the true CATE, so the forest learned the ranking of the
@@ -1868,9 +1873,11 @@ group.</figcaption>
 </figure>
 <h3 id="policy-learning-turning-heterogeneity-into-targeting">6.5 Policy
 Learning: Turning Heterogeneity into Targeting</h3>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Gamma <span class="ot">&lt;-</span> <span class="fu">double_robust_scores</span>(cf)               <span class="co"># AIPW reward matrix</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>Gamma[, <span class="dv">2</span>] <span class="ot">&lt;-</span> Gamma[, <span class="dv">2</span>] <span class="sc">-</span> <span class="fl">0.10</span>                 <span class="co"># subtract cost c = 0.10</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ptree <span class="ot">&lt;-</span> <span class="fu">policy_tree</span>(X[, <span class="fu">c</span>(<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>)], Gamma, <span class="at">depth =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(policytree))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>Gamma <span class="ot">&lt;-</span> <span class="fu">double_robust_scores</span>(cf)               <span class="co"># AIPW reward matrix</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>Gamma[, <span class="dv">2</span>] <span class="ot">&lt;-</span> Gamma[, <span class="dv">2</span>] <span class="sc">-</span> <span class="fl">0.10</span>                 <span class="co"># subtract cost c = 0.10</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>ptree <span class="ot">&lt;-</span> <span class="fu">policy_tree</span>(X[, <span class="fu">c</span>(<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>)], Gamma, <span class="at">depth =</span> <span class="dv">2</span>)</span></code></pre></div>
 <p>Set the switch-on cost per merchant at <span class="math inline">c =
 0.10</span>. To keep the rule readable, the depth-2 policy tree is given
 only two of the 20 covariates, size and tenure. The rule it learns is as
@@ -2505,13 +2512,12 @@ triple diagnostics confirm the heterogeneity is real; policy learning
 then nearly doubles the net value of switching the tool on and
 approaches the oracle. Machine learning did not replace causal
 inference; it is orthogonalization and data splitting that qualify it to
-serve causal inference. Section 6.6 then uses new blocks run under R
-4.6.1 to add three things: the randomness of the fold assignment,
-stacking, and DML-DiD.</p>
+serve causal inference. Section 6.6 then adds three things, run under R
+4.6.1: the randomness of the fold assignment, stacking, and DML-DiD.</p>
 <h3 id="repeated-splits-stacking-and-dml-did">6.6 Repeated Splits,
 Stacking, and DML-DiD</h3>
-<p>The new blocks of this section run under R 4.6.1; the numbers in the
-earlier subsections are results under R 4.5.3. The three new scripts
+<p>The code of Section 6.6 runs under R 4.6.1; the numbers in the
+earlier subsections are results under R 4.5.3. The three scripts
 <code>07_repeated_splits.R</code>, <code>08_stacking.R</code>, and
 <code>09_dml_did.R</code>, together with the two Monte Carlo studies,
 take a little over twenty minutes in all, so the code blocks below, like
@@ -2521,7 +2527,7 @@ the median aggregation on the spot; the second loads the out-of-sample
 predictions from stacking and computes the estimates and prediction
 errors on the spot; the third computes the five estimates on the stored
 DiD panel on the spot; both Monte Carlo studies are only loaded.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;added_fns.R&quot;</span>)                         <span class="co"># helpers of the new blocks</span></span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;added_fns.R&quot;</span>)                         <span class="co"># helpers of this section</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>rs <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_splits.rds&quot;</span>)               <span class="co"># stored: 20 fold assignments x 2 learners, and the Monte Carlo</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>agg <span class="ot">&lt;-</span> <span class="cf">function</span>(est, se, <span class="at">n =</span> <span class="dv">1</span>) {             <span class="co"># n = 1: the formula of 4.1; n = sample size: DoubleML 1.0.2</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">median</span>(est); <span class="fu">c</span>(<span class="at">est =</span> m, <span class="at">se =</span> <span class="fu">sqrt</span>(<span class="fu">median</span>(se<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (est <span class="sc">-</span> m)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n)))</span>
@@ -2536,7 +2542,7 @@ DiD panel on the spot; both Monte Carlo studies are only loaded.</p>
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> rs<span class="sc">$</span>mc<span class="sc">$</span>summary                           <span class="co"># Monte Carlo (xgboost, 200 samples): loaded, not rerun</span></span>
 <span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">target =</span> rs<span class="sc">$</span>meta<span class="sc">$</span>truth_sample, <span class="at">target_pop =</span> rs<span class="sc">$</span>mc<span class="sc">$</span>target, <span class="fu">unlist</span>(mc[<span class="fu">c</span>(<span class="st">&quot;cover_s1&quot;</span>,</span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;cover_s1_mcse&quot;</span>, <span class="st">&quot;cover_agg&quot;</span>, <span class="st">&quot;cover_agg_mcse&quot;</span>, <span class="st">&quot;cover_diff&quot;</span>, <span class="st">&quot;cover_diff_mcse&quot;</span>)])), <span class="dv">3</span>)</span></code></pre></div>
-<p>On Halcyon’s 10000 merchants, changing only the seed of the fold
+<p>On Halcyon’s 10,000 merchants, changing only the seed of the fold
 assignment, 5-fold cross-fitting is repeated 20 times with two learners:
 the forest with the same specification as in Section 6.3 (ranger) and
 gradient boosting (xgboost). The forest’s 20 estimates lie between 0.146
@@ -2791,7 +2797,7 @@ one by one.</p>
   </clipPath>
 </defs>
 <g clip-path='url(#g4_cpNDAuNDZ8MzM4Ljc1fDUuNDh8MjMuNTE=)'>
-<text x='189.60' y='18.08' text-anchor='middle' style='font-size: 10.00px;fill: #1A1A1A; font-family: "Arial";' textLength='156.22px' lengthAdjust='spacingAndGlyphs'>Random forest (ranger, 1000 trees)</text>
+<text x='189.60' y='18.08' text-anchor='middle' style='font-size: 10.00px;fill: #1A1A1A; font-family: "Arial";' textLength='159.00px' lengthAdjust='spacingAndGlyphs'>Random forest (ranger, 1,000 trees)</text>
 </g>
 <g clip-path='url(#g4_cpMC4wMHw2NDguMDB8MC4wMHwyODguMDA=)'>
 </g>
@@ -2829,7 +2835,7 @@ is the 95% interval aggregated by the formula of Section 4.1, and the
 dashed line is the target of 0.144.</figcaption>
 </figure>
 <p>One sample cannot show the sampling properties of aggregation. So 200
-new samples are drawn from the same DGP, each with 10000 merchants and
+new samples are drawn from the same DGP, each with 10,000 merchants and
 20 fold assignments; to keep the run time down, the learner in this
 Monte Carlo is xgboost, not the forest of Section 6.3, so the coverage
 rates below describe the PLR with xgboost nuisances and do not carry
@@ -2877,7 +2883,7 @@ that is linear in <span class="math inline">X</span>, the same ailment
 as the linear control of Section 1.</p>
 <p>Last comes DML-DiD, on a new two-period panel. Suppose Halcyon opens,
 in some quarter, an advertising program that merchants join voluntarily,
-and records the log GMV of 8000 merchants in the quarters before and
+and records the log GMV of 8,000 merchants in the quarters before and
 after enrollment, along with 10 pre-treatment covariates. Untreated
 growth depends on <span class="math inline">X</span>, and the propensity
 to enroll also depends on <span class="math inline">X</span>, so

@@ -1,14 +1,16 @@
 # =====================================================================
 # 28_interference_marketplace_experiments / 07_figures.R
-# Figures of the new blocks (base R svg(), as 03_figures_summary.R), written to ../../assets/fig/.
-# They stay in the R copy until the prose task places the ones its text uses (G6):
+# Figures of the blocks level, exposure and switchback (base R svg(), as 03_figures_summary.R),
+# written to ../../assets/fig/:
 #   fig_28_level.svg       block level: registered estimate and 95% interval (dot and bar), the
 #                          middle 95% of the 1,000 Monte Carlo estimates (grey band) and the truth
 #                          (diamond) for the firm-level effect, the market-level effect per featured
 #                          restaurant, the spillover on non-featured restaurants and the gap
 #                          firm - market (business stealing counted by the firm-level comparison)
-#   fig_28_exposure.svg    block exposure: left, the design probabilities of a non-featured restaurant
-#                          being exposed (pi(d0g1)) or not (pi(d0g0)) by cell size; right, the 1,000
+#   fig_28_exposure.svg    block exposure: left, by cell size, the joint design probabilities that a
+#                          restaurant is not featured and at least one competitor is (pi(d0g1)), and
+#                          that neither it nor any competitor is featured (pi(d0g0)); the two add up to
+#                          1 - p = 0.75, the probability of not being featured; right, the 1,000
 #                          Monte Carlo estimates of the spillover by the naive comparison, HT on the
 #                          level and HT on the change from the pre-period week, with the truth
 #   fig_28_carryover.svg   block switchback: the 1,000 Monte Carlo estimates of the four estimators
@@ -17,7 +19,7 @@
 # Seeds: none.  Run from this directory after 04 to 06:  Rscript 07_figures.R
 # =====================================================================
 source("int_fns.R")
-tr <- readRDS("truth26.rds"); lv <- readRDS("res_level.rds"); ex <- readRDS("res_exposure.rds"); sw <- readRDS("res_switchback.rds")
+tr <- readRDS("truth.rds"); lv <- readRDS("res_level.rds"); ex <- readRDS("res_exposure.rds"); sw <- readRDS("res_switchback.rds")
 ve <- readRDS("vela_exposure.rds")
 dir.create("../../assets/fig", recursive = TRUE, showWarnings = FALSE)
 navy <- "#1a365d"; red <- "#c53030"; green <- "#4a7c59"; grey <- "#4a5568"; light <- "#cbd5e0"; orange <- "#dd6b20"
@@ -50,12 +52,13 @@ X <- ex$mc$draws; t_sp <- ex$contrast$spill$truth
 svg("../../assets/fig/fig_28_exposure.svg", width = 8.2, height = 4.2)
 par(mfrow = c(1, 2), mar = c(4.2, 4.4, 1.5, 1), family = "sans")
 plot(nn, q0^nn, type = "b", pch = 19, col = navy, ylim = c(0, 1), bty = "l", xlab = "Restaurants in the cell",
-     ylab = "Probability (non-featured restaurant)", main = "Design probabilities", cex.main = 0.9, font.main = 1)
+     ylab = expression("Joint design probability " * pi[i](0, g)), main = "Design probabilities", cex.main = 0.9, font.main = 1)
 lines(nn, q0 * (1 - q0^(nn - 1)), type = "b", pch = 17, col = orange)
 legend("topright", c("No featured competitor", "At least one featured competitor"), pch = c(19, 17), col = c(navy, orange), bty = "n", cex = 0.75)
 lab <- c(sp_nv = "Naive", sp_ht = "HT, level", sp_htc = "HT, change")
 boxplot(X[, names(lab)], names = lab, horizontal = FALSE, col = c("#fed7d7", light, "#c6f6d5"), border = grey, outline = FALSE,
-        ylab = "Spillover estimate (USD)", cex.axis = 0.85)
+        ylab = "Spillover estimate (USD)", cex.axis = 0.85, yaxt = "n")
+axis(2, at = axTicks(2), labels = format(axTicks(2), big.mark = ",", trim = TRUE), cex.axis = 0.85, gap.axis = 0.25)
 title(main = "1,000 redrawn assignments", cex.main = 0.9, font.main = 1)
 abline(h = t_sp, col = red, lwd = 2, lty = 2)
 legend("topright", "Truth", col = red, lwd = 2, lty = 2, bty = "n", cex = 0.8)

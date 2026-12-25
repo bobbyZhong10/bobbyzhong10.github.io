@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 05_panel_mc.R -- block Q4: panel QR with merchant fixed effects (chapter 15)
-# Ruling 17: a finite-sample Monte Carlo illustration, NOT a demonstration of an asymptotic theorem.
+# A finite-sample Monte Carlo illustration, NOT a demonstration of an asymptotic theorem.
 # Kato, Galvao and Montes-Rojas (2012) use the sufficient condition n^2 (log n)^3 / \mathcal{T} -> 0 for
 # asymptotic normality of the dummy-variable QR estimator, and Canay's (2011) rate condition
 # (n / \mathcal{T}^s -> 0) is disputed (Besstremyannaya and Golovan 2019); with \mathcal{T} in {5, 20} neither theorem is being checked.
@@ -11,7 +11,7 @@
 # single: the two saved samples (01_dgp.R); mc: R = 1000 replications, replication r drawn after
 # set.seed(134000 + r) (first the \mathcal{T} = 5 panel, then the \mathcal{T} = 20 panel), run in parallel with
 # parallel::mclapply (results do not depend on the number of cores).
-# x$Q4$canay_T20 and x$Q4$dummies_T5 (the card's test) are Monte Carlo means at tau = 0.9.
+# x$Q4$canay_T20 and x$Q4$dummies_T5 (read by tests/test_conclusions.R) are Monte Carlo means at tau = 0.9.
 # Output: res_extra.rds element Q4 (save_extra).
 # ------------------------------------------------------------------
 local({
@@ -20,7 +20,7 @@ local({
 })
 source("qr_fns.R")
 suppressPackageStartupMessages(library(quantreg))
-tr <- readRDS("truth13.rds"); P <- tr$params; P4 <- P$Q4; taus <- P$taus
+tr <- readRDS("truth.rds"); P <- tr$params; P4 <- P$Q4; taus <- P$taus
 Q4 <- readRDS("marigold_Q4.rds")
 
 est_panel <- function(d) {

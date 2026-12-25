@@ -803,13 +803,13 @@ points to lower the risk of stopping at a local minimum.</p>
 class="math inline">\hat\alpha = 0.0297</span>, <span
 class="math inline">\hat c = 0.412</span>, <span
 class="math inline">\hat\gamma = 2.893</span>, all three close to the
-truth (0.030, 0.40, 2.90); Section 6.3 describes the optimization. The
-search cost converted to money is <span class="math inline">\hat c /
-\hat\alpha = 13.85</span> dollars, that is, each additional inspection
-costs the equivalent of about 13.9 dollars. The naive model treated this
-search cost as zero, the structural model recovers it, and at the same
-time corrects price sensitivity from the attenuated 0.0267 to
-0.0297.</p>
+truth (0.030, 0.40, 2.90); Section 6.3 describes the optimization and
+gives the standard errors. The search cost converted to money is <span
+class="math inline">\hat c / \hat\alpha = 13.85</span> dollars, that is,
+each additional inspection costs the equivalent of about 13.9 dollars.
+The naive model treated this search cost as zero, the structural model
+recovers it, and at the same time corrects price sensitivity from the
+attenuated 0.0267 to 0.0297.</p>
 <h3
 id="estimating-search-costs-from-the-price-distribution-hong-shum">4.4
 Estimating Search Costs from the Price Distribution: Hong-Shum</h3>
@@ -1072,11 +1072,13 @@ c)</span>:</p>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="do">## from each of ten starts: run again from the end point until obj_smm stops falling</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(start, obj_smm, <span class="at">method =</span> <span class="st">&quot;Nelder-Mead&quot;</span>)</span></code></pre></div>
 <p>The structural estimates are <span class="math inline">\hat\alpha =
-0.0297</span>, <span class="math inline">\hat c = 0.412</span> and <span
-class="math inline">\hat\gamma = 2.893</span>, all three close to the
-truth. The optimization starts from ten points, none of which is the
-true parameter vector: two fixed points and eight random draws from the
-box <span class="math inline">\gamma \in [1, 5]</span>, <span
+0.0297</span> (SE 0.0013), <span class="math inline">\hat c =
+0.412</span> (SE 0.009) and <span class="math inline">\hat\gamma =
+2.893</span> (SE 0.13), all three close to the truth, and each of the
+three 95% confidence intervals contains the truth. The optimization
+starts from ten points, none of which is the true parameter vector: two
+fixed points and eight random draws from the box <span
+class="math inline">\gamma \in [1, 5]</span>, <span
 class="math inline">\alpha \in [0.01, 0.06]</span>, <span
 class="math inline">c \in [0.1, 1]</span>. From each starting point,
 Nelder-Mead is run again from the point where it stopped until the
@@ -1095,12 +1097,28 @@ read as a utility level relative to this location. The data moments
 (depth 1.709, purchase rate 0.518, average price 90.92, share inspecting
 just one 0.728) closely match the simulated moments (1.704, 0.518,
 90.93, 0.725). Converted to money, the search cost is <span
-class="math inline">\hat c / \hat\alpha = 13.85</span> dollars: each
-additional inspection costs the equivalent of about 13.9 dollars. The
-full-information model implicitly treats this cost as zero; the
-structural model recovers it.</p>
+class="math inline">\hat c / \hat\alpha = 13.85</span> dollars (SE 0.65,
+by the delta method): each additional inspection costs the equivalent of
+about 13.9 dollars. The full-information model implicitly treats this
+cost as zero; the structural model recovers it.</p>
+<p>The standard errors come from the GMM sandwich formula (Section 3.2
+of Chapter 9). There are four moments and three parameters, so the
+variance depends on the weights of the objective function, which are the
+inverse squares of the data moments. The variance matrix of the four
+moment conditions is estimated from the log and multiplied by 1/8,000 +
+1/6,000: the first term counts the sampling error of the consumers in
+the log, the second the simulation error of the simulated consumers. The
+formula also needs the derivatives of the moments with respect to the
+parameters. The simulated moments are step functions and cannot supply
+these derivatives, so the script differentiates the expected moments,
+which are smooth. Given the reservation value, the expected moments of
+this model have a closed form, because the match values and the outside
+option follow Gumbel distributions; in a model without a closed form,
+the derivatives can be approximated by differences between simulated
+moments, with many more simulated consumers than the 6,000 of the
+estimation.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="Three estimates of price sensitivity \alpha against the truth (dashed line, 0.030). The naive full-information logit attenuates toward zero, the inspected-set logit overshoots the truth, and the structural sequential-search SMM estimate is close to the truth. The error bars of the two logit estimates are 95% confidence intervals; no standard error was computed for the SMM estimate, so no interval is drawn." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 244.80' role="img" aria-label="Three estimates of price sensitivity \alpha against the truth (dashed line, 0.030). The naive full-information logit attenuates toward zero, the inspected-set logit overshoots the truth, and the structural sequential-search SMM estimate is close to the truth. The error bars are 95% confidence intervals." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1150,6 +1168,9 @@ structural model recovers it.</p>
 <polyline points='484.10,114.26 484.10,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <polyline points='484.10,109.39 372.35,109.39 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <polyline points='372.35,114.26 372.35,104.52 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='345.12,179.21 345.12,169.47 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='345.12,174.34 234.47,174.34 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='234.47,179.21 234.47,169.47 ' style='stroke-width: 1.07; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='224.65' cy='44.45' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='428.23' cy='109.39' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <circle cx='289.79' cy='174.34' r='3.13' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
@@ -1173,14 +1194,15 @@ structural model recovers it.</p>
 <span class="math inline">\alpha</span> against the truth (dashed line,
 0.030). The naive full-information logit attenuates toward zero, the
 inspected-set logit overshoots the truth, and the structural
-sequential-search SMM estimate is close to the truth. The error bars of
-the two logit estimates are 95% confidence intervals; no standard error
-was computed for the SMM estimate, so no interval is drawn.</figcaption>
+sequential-search SMM estimate is close to the truth. The error bars are
+95% confidence intervals.</figcaption>
 </figure>
 <p>The figure above draws the three estimates together, with the dashed
 line the truth of 0.030. The naive estimate is on the left (attenuated),
 the inspected-set on the right (overestimated), and the structural
-estimate is close to the dashed line.</p>
+estimate is close to the dashed line. The confidence interval of the
+structural estimate contains the truth; the intervals of the two logits
+do not.</p>
 <h3 id="search-depth-and-limited-consideration">6.4 Search Depth and
 Limited Consideration</h3>
 <p>The structural model works because, at root, consumers search very
@@ -1395,15 +1417,18 @@ position does not enter the consumer’s post-inspection utility, so
 position affects purchase only through whether the product is inspected.
 The purchase rate conditional on inspection is nonetheless not flat:
 0.248 at position 1 and between 0.357 and 0.574 at positions 2 to 8 (the
-0.574 at position 8 rests on only 115 inspections). The reason is that a
-product opened late is reached only after the earlier products and the
-outside option have all fallen short of <span
-class="math inline">z^\ast</span>, so it faces weaker rivals. This is
-selection created by the stopping rule, not a change in evaluation
-caused by position. The channel is the one that Ursu (2018) finds:
-position works through search rather than persuasion. For the platform,
-this gap of 0.248 versus 0.008 is why a ranking slot or ad position can
-command a high price: it sells attention.</p>
+0.574 at position 8 rests on only 115 inspections). There are two
+reasons. A product opened late is reached only after the earlier
+products and the outside option have all fallen short of <span
+class="math inline">z^\ast</span>, so it faces weaker rivals. The
+products still unopened by then are also cheaper on average, because a
+consumer who has already opened a cheap product is more likely to have
+stopped. Both reasons come from selection created by the stopping rule,
+not from a change in evaluation caused by position. The channel is the
+one that Ursu (2018) finds: position works through search rather than
+persuasion. For the platform, this gap of 0.248 versus 0.008 is why a
+ranking slot or ad position can command a high price: it sells
+attention.</p>
 <h3 id="the-grand-reconciliation">6.6 The Grand Reconciliation</h3>
 <p>Line up the estimates and view them against the truth:</p>
 <div class="table-scroll">
@@ -1418,7 +1443,7 @@ command a high price: it sells attention.</p>
 <thead>
 <tr>
 <th>Estimator</th>
-<th><span class="math inline">\hat\alpha</span></th>
+<th><span class="math inline">\hat\alpha</span> (SE)</th>
 <th>Relative to truth 0.030, this log</th>
 <th>Relative to truth, simulated population</th>
 <th>Note</th>
@@ -1427,32 +1452,33 @@ command a high price: it sells attention.</p>
 <tbody>
 <tr>
 <td>Naive full-info logit</td>
-<td>0.0267</td>
+<td>0.0267 (0.0008)</td>
 <td>-11%</td>
 <td>-12%</td>
 <td>Unseen cheap items treated as “seen but not chosen,” attenuated</td>
 </tr>
 <tr>
 <td>Inspected-set logit</td>
-<td>0.0362</td>
+<td>0.0362 (0.0013)</td>
 <td>+21%</td>
 <td>+24%</td>
 <td>Endogenous stopping, consideration-set selection biases high</td>
 </tr>
 <tr>
 <td>Structural search SMM</td>
-<td>0.0297</td>
+<td>0.0297 (0.0013)</td>
 <td>-1%</td>
-<td>not computed</td>
-<td>Models the search process, consistent</td>
+<td>none: consistent when the model is correct (Section 4.3)</td>
+<td>Models the search process</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The structural estimate also gives the search cost <span
-class="math inline">\hat c = 0.412</span> (truth 0.40) and <span
-class="math inline">\hat\gamma = 2.893</span> (truth 2.90), with a
-monetized search cost of 13.85 dollars per inspection.</p>
+class="math inline">\hat c = 0.412</span> (SE 0.009, truth 0.40) and
+<span class="math inline">\hat\gamma = 2.893</span> (SE 0.13, truth
+2.90), with a monetized search cost of 13.85 dollars per inspection (SE
+0.65).</p>
 <p>This section’s reconciliation can be summarized as follows: from the
 same search log, where consumers inspect on average only 1.709 products,
 the full-information logit attenuates price sensitivity by 11% (12% in
@@ -1564,7 +1590,7 @@ focus on why position works through search rather than persuasion.</li>
 and the reservation-value rule; focus on how the selection, stopping,
 and choice rules reduce a dynamic problem to a static index.</li>
 <li>Diamond (1971, Journal of Economic Theory). The origin of the search
-paradox, a one-page argument that shows the weight of a positive search
+paradox; a short argument shows the weight of a positive search
 cost.</li>
 <li>De los Santos, Hortaçsu and Wildenbeest (2012, American Economic
 Review). The test of sequential versus fixed-sample search; read how it

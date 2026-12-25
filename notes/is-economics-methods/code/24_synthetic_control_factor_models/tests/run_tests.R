@@ -1,8 +1,8 @@
 # tests/run_tests.R
 # Run every chapter 24 test, each in its own R process, from the code directory:
 #   Rscript tests/run_tests.R
-# Order: helpers and generators (Task 9), inherited numbers, Task 10 conclusions, number
-# registry freshness. Exits with status 1 when any test fails (all of them are run).
+# Order: helpers and generators, the tidysynth numbers of S1, the chapter's conclusions,
+# number registry freshness. Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("sc_fns.R") || !dir.exists("tests"))
   stop("run_tests.R: run it from the chapter 24 code directory (Rscript tests/run_tests.R)", call. = FALSE)
 

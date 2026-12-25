@@ -2,7 +2,7 @@
 # behavioral_fns.R -- functions of block W4 (chapter 1, section 4.5: behavioural foundations).
 # Sourced by 07_behavioral.R and tests/test_behavioral_fns.R, tests/test_w4.R. Base R only.
 #
-# Code names and the registered notation (notation_additions.md 5.12; table E17 of 5.15):
+# Code names and the chapter's notation:
 #   act_period(cost, beta, delta, type)   cost[t] = c_t, beta = beta, delta = delta; returns t^exp / t^naive / t^soph
 #   ri_logit(v, p0, info_cost)            v = v_j, p0 = P^0_j (unconditional choice probabilities), info_cost = lambda_info
 #   ri_solve(V, prior, info_cost)         the P^0_j that solve Matejka and McKay's problem (14)-(16), and the P_j(v)
@@ -16,7 +16,7 @@
 #               for all tau > t; sophisticates (Definition 4, p.109) iff U^t(t) >= U^t(tau*), tau* the first later
 #               period in which their own strategy says Y; s_T = Y; indifference means doing it (p.109). Example 1
 #               (p.109): T = 4, beta = 1/2, c = (3, 5, 8, 13) gives t^tc = 1, t^n = 4, t^s = 2 (sophisticates'
-#               strategy (N, Y, N, Y)) -- the brief's three test values are exactly this example. delta < 1 follows
+#               strategy (N, Y, N, Y)); tests/test_behavioral_fns.R checks these three values. delta < 1 follows
 #               footnote 11 (p.107): with the reward in T + 1, self t weighs a cost at tau > t by beta*delta^(tau - t).
 #               The exponential agent (O'Donoghue and Rabin's "TC", Definition 2) is the naif with beta = 1.
 #   ri_logit    Matejka and McKay (2015), Theorem 1, equation (13), p.282: P_i(v) = P^0_i e^(v_i/lambda) /
@@ -31,9 +31,8 @@
 #               deterministic, from uniform P^0.
 #   ref_value   piecewise-linear gain-loss value with constant loss aversion: gains at weight 1, losses at weight
 #               lambda_loss. Tversky and Kahneman (1992) eq. (5), p.309, v(x) = x^alpha for x >= 0 and
-#               -lambda(-x)^beta for x < 0, here with both exponents 1; their median lambda = 2.25 is on p.311
-#               (checked on the page image). Tversky and Kahneman (1991, section "Constant Loss Aversion",
-#               pp.1050-1051) call lambda_i "the coefficients of loss aversion".
+#               -lambda(-x)^beta for x < 0, here with both exponents 1; their median lambda = 2.25 is on p.311.
+#               Tversky and Kahneman (1991, section "Constant Loss Aversion", pp.1050-1051) call lambda_i "the coefficients of loss aversion".
 # ------------------------------------------------------------------
 
 #' The period (1..length(cost)) in which a person does a task that must be done exactly once within

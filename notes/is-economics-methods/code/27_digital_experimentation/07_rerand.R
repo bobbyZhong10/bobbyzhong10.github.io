@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 07_rerand.R -- rerandomization in a new Lumen experiment (chapter 27 added block).
+# 07_rerand.R -- rerandomization in a Lumen experiment with 4,000 users (chapter 27, Section 6.6).
 #
 # ESTIMAND: finite population. The 4,000 users of lumen_design.rds and their potential outcomes are fixed; the only
 # randomness is the assignment. tau = mean(y1 - y0) = 0.30, an additive effect (6 % of mean revenue 5). Variances are
@@ -14,7 +14,7 @@
 # ignores the acceptance rule and is conservative; a randomization test whose reference assignments satisfy the same
 # rule M <= a is exact, and inverting it for an additive effect gives an interval that accounts for the design.
 #
-# Stages (G24: the design stage opens lumen_design.rds only; tests/test_added.R runs it alone in a folder without the
+# Stages (the design stage opens lumen_design.rds only; tests/test_added.R runs it alone in a folder without the
 # outcome file and checks that it reproduces the registered assignments):
 #   POPULATION  seed 253001: gen_lumen_users(4000) -> lumen_design.rds (id, covariates, segment) and
 #               lumen_outcomes_added.rds (id, y0, y1); then every object is removed.
@@ -27,7 +27,7 @@
 #   FAILURE CASE constructed sample (seed 253006; accepted draws 253007; reference 253008): n = 100, one very large
 #               account (x1 = 80, about 24 times the median), so the covariate mean is not normal. Equal arms and the
 #               additive effect still hold; only the normal-means condition of Theorem 3.1 fails.
-# Monte Carlo standard errors: task-26-evidence/thresholds.md (variance with known centre 0: mean(e^2), sd(e^2)/sqrt(R)).
+# Monte Carlo standard errors: a variance with known centre 0 is estimated by mean(e^2), with standard error sd(e^2)/sqrt(R).
 # Writes lumen_design.rds, lumen_outcomes_added.rds, res_rerand.rds. Run from this directory: Rscript 07_rerand.R
 # ------------------------------------------------------------------
 if (!file.exists("added_fns.R")) stop("07_rerand.R: run it from the chapter 27 code directory", call. = FALSE)

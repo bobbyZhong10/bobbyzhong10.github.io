@@ -9,7 +9,7 @@
 #                      and the conditional QR coefficient, with 95% intervals and their true values
 #   fig_15_cic.svg     block Q5: CIC and quantile DiD estimates of the QTT with 95% intervals against the
 #                      true QTT
-# Reads truth13.rds, res_qte.rds, res_extra.rds.
+# Reads truth.rds, res_qte.rds, res_extra.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -18,7 +18,7 @@ local({
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth13.rds"); q <- readRDS("res_qte.rds"); x <- readRDS("res_extra.rds")
+tr <- readRDS("truth.rds"); q <- readRDS("res_qte.rds"); x <- readRDS("res_extra.rds")
 P <- tr$params
 
 col_true <- "grey25"; col_blue <- "#0072B2"; col_orange <- "#D55E00"; col_green <- "#009E73"; col_purple <- "#CC79A7"

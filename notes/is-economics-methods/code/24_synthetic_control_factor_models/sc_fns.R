@@ -5,19 +5,21 @@
 #   penalized_sc(X1, X0, pen, V = diag(length(X1)), tol = 1e-6)
 #                                                -> list(w, n_nonzero)
 #   conformal_p(y1, y0hat, T0, scheme = c("moving_block", "iid"), q = 1, n_perm = 999)
-#                                                -> numeric p-value
+#                                                -> numeric p-value (n_perm = Inf: exact)
+#   asc_conformal_p(fit)                         -> exact conformal p-value of an augsynth fit
 #   mspe_ratio_perm(Y, treated, T0, fit_fun, placebo_donors = c("all_others", "exclude_treated"))
 #                                                -> list(ratio, p, rank, all_ratios, n_units)
 #   sc_fit(y1, Y0, T0, V = NULL)                 -> SC counterfactual path (a ready-made fit_fun)
 #   in_hull_lp(x1, X0, tol = 1e-9)               -> TRUE / FALSE (attribute "l1_gap")
+#   placebo_se_exact(estimate)                   -> list(se, tau) for a synthdid estimate
 #
 # Conventions (shared by every function):
 #   * Donors are COLUMNS: X0 is k x J (k predictors, J donors), X1 has length k;
 #     in time-series use X0 = t(Y_donors[, 1:T0]) is T0 x J. Y in mspe_ratio_perm
 #     is N x T with units in rows (the layout of `Y` in aster_S*.rds).
-#   * T0 is the chapter's T_0 (notation_v3.md 2.9(a)): the LAST untreated period,
-#     i.e. the number of pre-treatment periods; the post periods are T0+1, ..., T.
-#     The legacy S1 objects store meta$T0 = 25, the FIRST reform month, so on
+#   * T0 is the chapter's T_0: the LAST untreated period, i.e. the number
+#     of pre-treatment periods; the post periods are T0+1, ..., T.
+#     The S1 objects store meta$T0 = 25, the FIRST reform month, so on
 #     aster_S1.rds call these functions with T0 = meta$T0 - 1 = 24.
 #   * V is the chapter's positive semi-definite predictor weighting matrix Omega
 #     (ADH and Synth's custom.v call it V); it may be given as a k x k matrix or
@@ -32,7 +34,7 @@
 #     mspe_ratio_perm's default)
 #   Abadie, A. and L'Hour, J. (2021). A penalized synthetic control estimator for
 #     disaggregated data. JASA 116(536), 1817-1834. Objective, for pen = the
-#     paper's lambda (the chapter's zeta_pen, notation_v3.md 2.9(f)):
+#     paper's lambda (the chapter's zeta_pen):
 #       min_w ||X1 - X0 w||_V^2 + pen * sum_j w_j ||X1 - X0[, j]||_V^2,
 #       w_j >= 0, sum_j w_j = 1.
 #     pen = 0 is plain SC; pen -> infinity puts all weight on the nearest donor.
@@ -50,9 +52,13 @@
 #     p in {1/T, ..., 1}); exact under exchangeable errors (CWZ Theorem D.1) and
 #     only approximately valid under stationary, weakly dependent errors (CWZ
 #     Theorem 1; chapter 24, Theorem 8 (ii)).
-#     "iid": Pi = all T! permutations (exact under exchangeable errors),
-#     approximated here by the identity plus n_perm uniform random permutations,
-#     which keeps the test exact (draws use the session RNG).
+#     "iid": Pi = all T! permutations (exact under exchangeable errors). With
+#     n_perm = Inf the p-value is computed over all of them: S(u_pi) depends only on
+#     which T - T0 of the T residuals land in the post periods, so p is the share of
+#     the choose(T, T - T0) subsets whose sum of |u_t|^q reaches the observed one,
+#     counted without listing the subsets (.scf_share_subsets). With a finite
+#     n_perm, Pi is approximated by the identity plus n_perm uniform random
+#     permutations, which keeps the test exact (draws use the session RNG).
 #     conformal_p takes y0hat as given: fitting it under H0 is the caller's job,
 #     e.g. for SC on S1 (T = 36, T0 = 24):
 #       w0 <- sc_weights(y1, t(Y[-1, ]), diag(36)); y0hat <- drop(t(Y[-1, ]) %*% w0)
@@ -71,7 +77,7 @@
 # start, ratio tests, zero-curvature steps on singular faces, KKT check at the
 # end), and the answer with the lower objective is returned (the active-set one
 # on a tie). Checked against CVXR/Clarabel on S1, S2 and random singular and
-# non-singular problems (Task 9 report). When the optimum is not unique (pen = 0
+# non-singular problems. When the optimum is not unique (pen = 0
 # with more donors than predictors and X1 inside the hull) any optimal w may be
 # returned; for pen > 0 the optimum is unique in general position. Returned
 # weights are clipped at 0 and renormalised (the clip only removes rounding).
@@ -200,7 +206,7 @@
 }
 
 #' Synthetic-control weights: argmin over the simplex of (X1 - X0 w)' V (X1 - X0 w).
-#' V is the chapter's predictor weighting matrix Omega (notation 2.9(c)); V = diag(k)
+#' V is the chapter's predictor weighting matrix Omega; V = diag(k)
 #' on k pre-period outcomes is SC on outcomes alone. Returns a numeric vector of
 #' length ncol(X0), named by colnames(X0) when present.
 sc_weights <- function(X1, X0, V) {
@@ -228,6 +234,26 @@ penalized_sc <- function(X1, X0, pen, V = diag(length(X1)), tol = 1e-6) {
   list(w = w, n_nonzero = sum(w > tol))
 }
 
+# Share of the subsets of size m of a >= 0 whose sum is at least thr, exact. The entries are
+# split into two halves; every subset is one subset of each half, so for each split of m
+# the pairs are counted by a binary search in the sorted sums of the second half
+# (2^18 sums per half for the 36 months of S1 and S2).
+.scf_share_subsets <- function(a, m, thr) {
+  n <- length(a); h <- n %/% 2
+  sums <- function(x) {                                  # subset sums of x, by subset size 0, 1, ...
+    s <- 0; k <- 0L
+    for (v in x) { s <- c(s, s + v); k <- c(k, k + 1L) }
+    split(s, factor(k, levels = 0:length(x)))
+  }
+  A <- sums(a[seq_len(h)]); B <- lapply(sums(a[-seq_len(h)]), sort)
+  count <- 0
+  for (k in max(0, m - (n - h)):min(m, h)) {
+    b <- B[[m - k + 1]]
+    count <- count + sum(length(b) - findInterval(thr - A[[k + 1]], b, left.open = TRUE))
+  }
+  count / choose(n, m)
+}
+
 #' Conformal p-value of Chernozhukov, Wuthrich and Zhu (2021) for H0: no effect in
 #' periods T0+1, ..., T, given residuals y1 - y0hat from a fit under H0 (see header).
 conformal_p <- function(y1, y0hat, T0, scheme = c("moving_block", "iid"), q = 1, n_perm = 999) {
@@ -246,9 +272,21 @@ conformal_p <- function(y1, y0hat, T0, scheme = c("moving_block", "iid"), q = 1,
   } else {
     # the statistic only depends on which residuals land in the post positions
     n_post <- length(post)
+    if (is.infinite(n_perm)) return(.scf_share_subsets(a, n_post, S0 - 1e-12 * max(1, abs(S0))))
     S <- c(S0, vapply(seq_len(n_perm), function(b) sum(a[sample.int(Tn, n_post)]), numeric(1)))
   }
   mean(S >= S0 - 1e-12 * max(1, abs(S0)))
+}
+
+#' Conformal p-value of an augsynth fit with one treated unit for H0: no effect in any post
+#' period. augsynth's summary() refits the estimator on all periods under H0 and compares the
+#' observed statistic (q = 1) with 1000 random permutations of the residuals; here the
+#' residuals come from the same refit and the p-value is computed over all permutations.
+asc_conformal_p <- function(fit) {
+  d <- fit$data; T0 <- ncol(d$X); n_post <- ncol(d$y)
+  d$X <- cbind(d$X, d$y); d$y <- matrix(1, nrow(d$X), 1)
+  u <- as.numeric(augsynth:::compute_permute_test_stats(d, fit, 0, n_post, "iid", 1, 1, NULL)$resids)
+  conformal_p(u, numeric(length(u)), T0 = T0, scheme = "iid", q = 1, n_perm = Inf)
 }
 
 #' SC counterfactual from pre-period outcomes: y1 is the length-T outcome path of the
@@ -264,7 +302,7 @@ sc_fit <- function(y1, Y0, T0, V = NULL) {
 }
 
 #' Placebo (in-space) permutation inference with the post/pre MSPE ratio
-#' (Abadie, Diamond and Hainmueller 2010; the chapter's R_i and p_perm, notation 2.9(c)).
+#' (Abadie, Diamond and Hainmueller 2010; the chapter's R_i and p_perm).
 #' Y: N x T outcomes, units in rows; treated: row index (or rowname) of the treated unit;
 #' T0: number of pre-periods; fit_fun(y1, Y0, T0) -> length-T counterfactual for y1
 #' from donor matrix Y0 (T x J, donors in columns), e.g. sc_fit.
@@ -310,6 +348,28 @@ mspe_ratio_perm <- function(Y, treated, T0, fit_fun,
   r1 <- ratios[[treated]]
   list(ratio = r1, p = mean(ratios >= r1), rank = 1L + sum(ratios > r1),
        all_ratios = ratios, n_units = N)
+}
+
+#' Placebo standard error of a synthdid estimate (SDID, SC or DiD) with one treated unit,
+#' computed exactly. synthdid's vcov(method = "placebo", replications = B) draws a donor at
+#' random B times, lets it play the treated unit with the other donors as controls, and takes
+#' the standard deviation of the B placebo estimates (divisor B). With one treated unit there
+#' are only N0 different assignments, one per donor, so here each donor plays the treated unit
+#' once and se is the standard deviation of the N0 estimates (divisor N0), the limit of
+#' synthdid's value as B grows. As in synthdid, the unit weights of the original fit, rescaled
+#' to the remaining donors, are passed on, and the options of the original fit are reused.
+placebo_se_exact <- function(estimate) {
+  setup <- attr(estimate, "setup"); opts <- attr(estimate, "opts"); w <- attr(estimate, "weights")
+  N0 <- setup$N0
+  if (nrow(setup$Y) != N0 + 1L) stop("placebo_se_exact: exactly one treated unit is needed", call. = FALSE)
+  tau <- vapply(seq_len(N0), function(i) {
+    ctrl <- setdiff(seq_len(N0), i); ind <- c(ctrl, i)
+    wi <- w; om <- w$omega[ctrl]
+    wi$omega <- if (sum(om) != 0) om / sum(om) else rep(1 / length(om), length(om))
+    as.numeric(do.call(synthdid::synthdid_estimate,
+                       c(list(Y = setup$Y[ind, ], N0 = N0 - 1L, T0 = setup$T0, X = setup$X[ind, , ], weights = wi), opts)))
+  }, numeric(1))
+  list(se = sqrt(mean((tau - mean(tau))^2)), tau = tau)
 }
 
 #' Is x1 in the convex hull of the columns of X0? LP feasibility (lpSolve):

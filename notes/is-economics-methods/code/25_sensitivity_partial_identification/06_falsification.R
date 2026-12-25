@@ -1,6 +1,6 @@
 # =====================================================================
 # 25_sensitivity_partial_identification / 06_falsification.R
-# Falsification block F (new data, nova_falsification.rds): a lagged outcome used as a placebo
+# Falsification block F (its own data, nova_falsification.rds): a lagged outcome used as a placebo
 # outcome, and two control groups whose biases point in opposite directions.
 # DGP (FAL_PAR, draw_fal() below), 8,000 Nova merchants:
 #   x ~ N(0,1) baseline performance (observed); u ~ N(0,1) management capability and v ~ N(0,1) local
@@ -40,9 +40,9 @@
 #                            group, and the unobserved u_management, v_demand), $par, $seed, $tau
 #   res_falsification.rds    $a, $b: estimates (est, se, lo, hi) and group sizes; $a$plac_I_covers0;
 #                            $b$bracket; $mc: R, seed, $a and $b summaries, $draws (R x 35 matrix)
-#   truth23.rds              adds $fal (tau, par)
+#   truth.rds                adds $fal (tau, par)
 # Seeds: set.seed(233001) for block F (both variants; reason above) and set.seed(233201) for its
-#   Monte Carlo (new; the chapter's inherited seed is 1515).
+#   Monte Carlo (the Nova data of 01_dgp.R use seed 1515).
 # Run from this directory:  Rscript 06_falsification.R   (about 30 seconds)
 # =====================================================================
 source("sens_fns.R")
@@ -138,7 +138,7 @@ mc <- list(R = R, seed = 233201, a = summ("a_"), b = summ("b_"))
 p <- pr(draws[, "b_bracket"]); mc$b$bracket <- p$p; mc$b$bracket_mcse <- p$mcse
 
 saveRDS(list(a = ra, b = rb, mc = mc, draws = draws, seconds = secs), "res_falsification.rds")
-tr <- readRDS("truth23.rds"); tr$fal <- list(tau = tau, par = FAL_PAR); saveRDS(tr, "truth23.rds")
+tr <- readRDS("truth.rds"); tr$fal <- list(tau = tau, par = FAL_PAR); saveRDS(tr, "truth.rds")
 
 f3 <- function(e) sprintf("%.3f [%.3f, %.3f]", e$est, e$lo, e$hi)
 cat(sprintf("06_falsification: groups A %s | B %s\n", paste(ra$n, collapse = "/"), paste(rb$n, collapse = "/")))

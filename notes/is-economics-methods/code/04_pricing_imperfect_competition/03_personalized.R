@@ -9,10 +9,10 @@
 #   BBM (Bergemann, Brooks and Morris 2015): the consumer-optimal segmentation of the evaluation half's discrete
 #   WTP distribution, by construction (bbm_segment), and the surplus triangle it spans.
 #   Output test (Schmalensee 1981; Varian 1985): linear segment demands p = 12 - q and p = 8 - q with marginal cost
-#   2 (C0's legacy 6.2 segments; both served at one price), and p = 12 - q with p = 4 - q (the weak segment is
+#   2 (the two segments of block C0; both served at one price), and p = 12 - q with p = 4 - q (the weak segment is
 #   not served at one price).
 #   Monte Carlo: 200 fresh populations and splits (seed 4104 at the start of the block), regimes uniform, coarse,
-#   fine; mean and 2.5% to 97.5% range across replications (Ruling P23).
+#   fine; mean and 2.5% to 97.5% range across replications.
 # Reads cirrus_C2.rds, truth04.rds. Writes res_pd.rds.
 # ------------------------------------------------------------------
 local({

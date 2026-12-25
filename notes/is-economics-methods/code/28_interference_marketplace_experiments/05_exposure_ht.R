@@ -33,7 +33,7 @@
 # exposure_pairs (same-cell pairs; different cells are independent under the Bernoulli design).
 # Exact design SD of each HT estimator and the exact expectation of its conservative variance are
 # computed from the potential outcomes (ht_design_var).
-# Monte Carlo: 1,000 redraws, redraw r with set.seed(263100 + r) (the brief's seeds).
+# Monte Carlo: 1,000 redraws, redraw r with set.seed(263100 + r).
 #
 # Writes:
 #   vela_exposure.rds  $units (restaurant_id, market, cuisine, cell, cell_size, x_usd, y_d1g1, y_d1g0,
@@ -44,7 +44,7 @@
 #                      4 n_pairs (pair, condition-combination) terms have zero joint probability and
 #                      enter the variance through the Young's-inequality bound), $prob (n_zero, share_zero, min_pi_used, max_z, ranges),
 #                      $n, $mc (R, seed_base, draws)
-#   truth26.rds        adds $exposure (spill, direct, n_units, n_used_spill, share_zero, par)
+#   truth.rds          adds $exposure (spill, direct, n_units, n_used_spill, share_zero, par)
 # Seeds: set.seed(263011) for the population and the registered assignment; set.seed(263100 + r) for
 # redraw r = 1..1,000.
 # Run from this directory after 04:  Rscript 05_exposure_ht.R   (a few seconds)
@@ -169,10 +169,10 @@ saveRDS(list(contrast = contrast, prob = prob,
              n = list(restaurants = N, cells = length(unique(V$cell)), markets = P$n_markets, featured = sum(d),
                       cells_single = sum(table(V$cell) == 1)),
              mc = list(R = P$R_mc, seed_base = P$redraw_seed_base, draws = draws)), "res_exposure.rds")
-tr <- readRDS("truth26.rds")
+tr <- readRDS("truth.rds")
 tr$exposure <- list(spill = CON$spill$truth, direct = CON$direct$truth, n_units = N, n_used_spill = sum(used),
                     share_zero = prob$share_zero, mean_y_d0g0 = mean(V$y_d0g0), mean_y_d0g0_used = mean(V$y_d0g0[used]), par = P)
-saveRDS(tr, "truth26.rds")
+saveRDS(tr, "truth.rds")
 
 f0 <- function(v) sprintf("%.1f", v)
 cat(sprintf("block exposure: %d restaurants in %d cells, %d featured | alone in cell %d (share %.3f) | truth spill %s direct %s\n",

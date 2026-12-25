@@ -6,7 +6,7 @@
 #   05_figures_added.R       ../../assets/fig/fig_19_two_measures.svg
 #   06_summary_added.R       numbers_added.json, sessionInfo.txt
 #   tests/run_tests_added.R  test_added_fns, test_reproduce, test_added, test_numbers_added_fresh
-# The old scripts 01 to 03 are not run here (lyra_labels.rds and lyra_results.rds are stored).
+# Scripts 01 to 03 are not run here (lyra_labels.rds and lyra_results.rds are stored).
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # =====================================================================
 if (!file.exists("added_fns.R") || !file.exists("04_two_measures.R"))

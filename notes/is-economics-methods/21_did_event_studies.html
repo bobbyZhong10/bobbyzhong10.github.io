@@ -1268,7 +1268,7 @@ Gaussian AR(1) with mean zero and autoregressive coefficient <span
 class="math inline">0 \leq \rho &lt; 1</span>.</p>
 </div>
 <div class="theorem">
-<p><strong>Theorem 6 (entry rules and parallel trends)</strong> Suppose
+<p><strong>Theorem 4 (entry rules and parallel trends)</strong> Suppose
 A2, A3, and A7 hold.</p>
 <ol type="i">
 <li><p>If <span class="math inline">d</span> does not depend on <span
@@ -1364,7 +1364,7 @@ shock. In the staggered setting every <span
 class="math inline">ATT(g,t)</span> is a 2x2, and if each cohort’s
 membership is determined only by <span
 class="math inline">\alpha_i</span> and <span
-class="math inline">\nu_i</span>, Theorem 6 (i) applies cell by cell. If
+class="math inline">\nu_i</span>, Theorem 4 (i) applies cell by cell. If
 instead the platform schedules cities by a slump that has just appeared,
 a later cohort may be heading into its own trough during the periods in
 which it is borrowed as a not-yet-treated control, and the advantage
@@ -1387,7 +1387,7 @@ shadow and a parallel substance lies an inferential gap that data cannot
 fill.</p>
 <p>Section 3.9 adds the layer of entry rules: selection on fixed levels
 is compatible with A1, whereas selection on transitory shocks that
-revert to the mean generally biases DiD (Theorem 6).</p>
+revert to the mean generally biases DiD (Theorem 4).</p>
 <h2 id="estimation-from-2x2-to-staggered">4 Estimation: From 2x2 to
 Staggered</h2>
 <p>This section proceeds in order of failure: the method of each
@@ -1507,7 +1507,7 @@ comparison is the so-called <strong>forbidden comparison</strong>:
 already-treated units mixed into the control group.</p>
 <p>Goodman-Bacon (2021) turned this intuition into exact algebra.</p>
 <div class="theorem">
-<p><strong>Theorem 4 (Goodman-Bacon 2021 Theorem 1, the decomposition
+<p><strong>Theorem 5 (Goodman-Bacon 2021 Theorem 1, the decomposition
 theorem)</strong> Let timing group <span class="math inline">k</span> be
 treated first and <span class="math inline">j</span> later (<span
 class="math inline">j &gt; k</span>), and let <span
@@ -1565,8 +1565,8 @@ and the variance of treatment status. The closer <span
 class="math inline">\bar D_k</span> is to 1/2 (the closer the treatment
 date is to the middle of the panel), the larger the weight: OLS
 allocates weight by “convenience for identification,” not by “policy
-relevance.” Second, the decomposition weights are all nonnegative, so
-the problem lies not in the weights but in what the forbidden
+relevance.” Second, the decomposition weights are all nonnegative, so a
+flipped sign comes not from the weights but from what the forbidden
 comparisons estimate. Substituting potential outcomes into each 2x2
 component and taking probability limits, one can rearrange the result
 into</p>
@@ -1582,12 +1582,15 @@ through the forbidden comparisons. When the effect grows with event
 time, <span class="math inline">\Delta ATT &gt; 0</span> and the static
 estimate is pulled down systematically, possibly even flipping its sign:
 all true effects can be positive while <span
-class="math inline">\hat\beta_{TWFE} &lt; 0</span>. In Kestrel it pulled
-0.088 down to 0.023, and Section 6.3 redoes this accounting with
-numbers. The Goodman-Bacon decomposition is a diagnostic tool: it tells
-you what TWFE is actually estimating and where each piece of weight
-sits, but it does not provide a replacement estimator. That is the topic
-of Section 4.5.</p>
+class="math inline">\hat\beta_{TWFE} &lt; 0</span>. In Kestrel the
+shortfall of <span class="math inline">VWATT</span> from the simple ATT
+and the <span class="math inline">\Delta ATT</span> term together
+account for most of the drop from 0.088 to 0.023, and the rest is
+sampling noise; Section 6.3 redoes this accounting with numbers. The
+Goodman-Bacon decomposition is a diagnostic tool: it tells you what TWFE
+is actually estimating and where each piece of weight sits, but it does
+not provide a replacement estimator. That is the topic of Section
+4.5.</p>
 <div class="warning">
 <p>Do not take “TWFE only mildly understates under staggered adoption”
 as a general rule. The direction and size of the bias are jointly
@@ -1642,7 +1645,7 @@ effect</p>
 <p><span class="math display">CATT_{g,e} = \mathbb{E}\big[Y_{i,g+e}(g) -
 Y_{i,g+e}(0) \mid G_i = g\big]</span></p>
 <div class="theorem">
-<p><strong>Theorem 5 (Sun and Abraham 2021 Propositions 1 to 3, the
+<p><strong>Theorem 6 (Sun and Abraham 2021 Propositions 1 to 3, the
 contamination result)</strong> Consider the dynamic TWFE regression of
 Section 4.2 (with some relative periods excluded). Under parallel trends
 holding in all periods (stronger than A5) and no anticipation (A2’ with
@@ -2414,7 +2417,7 @@ to finish. The code below uses R 4.6.1 with set.seed(11) fixed for
 reproducibility, and every number quoted in the text comes from the
 actual output of this code.</p>
 <h3 id="the-dgp">6.1 The DGP</h3>
-<p>The design parameters: 60 cities over 36 months, 2160 city-month
+<p>The design parameters: 60 cities over 36 months, 2,160 city-month
 observations in total; three cohorts cut commissions in months 13, 19,
 and 25, with 17, 17, and 18 cities, and 8 cities are never treated.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">11</span>)</span>
@@ -2570,8 +2573,10 @@ window after the later cohort is treated it has climbed a great deal.
 This growth is subtracted from the later cohort’s change as “the control
 group’s trend,” producing a string of negative values. All true effects
 are strictly positive, yet the components carrying three tenths of the
-weight are estimated as negative, and that is how 0.088 is diluted to
-0.023.</p>
+weight are estimated as negative, and that is a large part of the drop
+from 0.088 to 0.023; the short windows of the earlier-versus-later
+comparisons, the variance weights, and sampling noise make up the
+rest.</p>
 <p>What the Goodman-Bacon decomposition offers is an explanation: the
 decomposition shows which comparisons the bias of TWFE comes from and
 how much weight each carries, and it is not a robustness check in
@@ -2584,7 +2589,7 @@ Event-Study Plot</h3>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> dt, <span class="at">cluster =</span> <span class="sc">~</span>city_id)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>sa_att <span class="ot">&lt;-</span> <span class="fu">summary</span>(m_sa, <span class="at">agg =</span> <span class="st">&quot;att&quot;</span>)</span></code></pre></div>
 <p>sunab requires the never-treated cohort value to fall outside the
-sample period, so we first recode 0 as 10000. The aggregated ATT is
+sample period, so we first recode 0 as 10,000. The aggregated ATT is
 0.081 (SE 0.008). fixest’s built-in iplot(m_sa) produces a diagnostic
 plot in one line; the comparison plot below is drawn with ggplot2 so
 that the true-effect curve can be overlaid:</p>
@@ -3063,7 +3068,8 @@ to 0.058 for <span class="math inline">e = 6</span> to 11, and turns
 negative from <span class="math inline">e = 12</span> on. TWFE puts the
 largest weights on the first six months, when the effect is smallest,
 and negative weights on the late periods, when the effect is largest.
-That is where the 0.023 comes from.</p>
+The cell weights combine all the causes in Section 6.3 other than noise,
+and they are the main reason for the drop from 0.088 to 0.023.</p>
 <p><span class="math inline">DID_1</span> through <span
 class="math inline">DID_{12}</span> match the CS event-study
 coefficients of Section 6.5 digit for digit (for example, <span
@@ -3400,8 +3406,8 @@ identification assumption holding exactly, static TWFE delivers a
 quarter of the truth and the modern estimators deliver around ninety
 percent; the CS and Sun-Abraham intervals cover the truth, while the BJS
 family comes in about two standard errors low. The shortfall of static
-TWFE comes mainly from the aggregation weights, while the gaps between
-the modern estimates and the truth are sampling noise; the Goodman-Bacon
+TWFE comes mainly from the cell weights, while the gaps between the
+modern estimates and the truth are sampling noise; the Goodman-Bacon
 decomposition and the dCDH weights explain, from the comparison side and
 the cell side, where the missing three quarters went. <span
 class="math inline">DID_\ell</span> and CS, did2s and BJS, and ETWFE and
@@ -3554,7 +3560,7 @@ default SE is about twice the actual sampling variability (0.0128
 against 0.00673), because when the package resamples cities it keeps the
 matched sets and weights of the full sample; this section relies on the
 city-resampling interval.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>t2 <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;truth19_added.rds&quot;</span>)</span>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>t2 <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;truth_added.rds&quot;</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>fit_unit <span class="ot">&lt;-</span> <span class="fu">cs_fit</span>(ka, <span class="st">&quot;lgmv&quot;</span>, <span class="st">&quot;notyettreated&quot;</span>, <span class="at">bstrap =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>wp <span class="ot">&lt;-</span> <span class="fu">cs_fit</span>(ka, <span class="st">&quot;lgmv&quot;</span>, <span class="st">&quot;notyettreated&quot;</span>, <span class="at">weightsname =</span> <span class="st">&quot;pop&quot;</span>, <span class="at">bstrap =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">per_city     =</span> <span class="fu">c</span>(<span class="at">est =</span> fit_unit<span class="sc">$</span>est, <span class="at">se =</span> fit_unit<span class="sc">$</span>se_an, <span class="at">truth =</span> t2<span class="sc">$</span>att_unit),</span>

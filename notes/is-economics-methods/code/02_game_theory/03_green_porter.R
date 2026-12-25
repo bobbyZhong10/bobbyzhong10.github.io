@@ -11,8 +11,8 @@
 #   fixed_strategy_pass_low  do the delta = 0.95 strategies, held fixed, still pass the one-shot deviation
 #                            check? (No at every sigma: at sigma > 0 their collusive quantity solves the
 #                            delta = 0.95 first-order condition; at sigma = 0 the monopoly split needs more
-#                            patience than delta = 0.5.) The card's field osd_low_delta = any() of these, so the
-#                            card's !osd_low_delta reads "none of the delta = 0.95 strategies survives".
+#                            patience than delta = 0.5.) The field osd_low_delta = any() of these, so
+#                            !osd_low_delta reads "none of the delta = 0.95 strategies survives".
 #   value_low_per_period     the best collusion impatient firms can sustain: the trigger re-optimised at
 #                            delta_low (gp_optimal_trigger), its value as a per-month annuity and whether it
 #                            colludes at all (collusive_low); Cournot forever when no trigger works.
@@ -42,7 +42,7 @@ res <- list(
   q_c = num(function(l) eqs[[l]]$q_c),
   price_collusive = num(function(l) P2$a - 2 * eqs[[l]]$q_c),
   beta = num(function(l) vals[[l]]$beta),
-  # the L345 comparative statics (section 4.2): the loss from a price war Vc - Vp, and the marginal effect of
+  # the comparative statics after Theorem 18 (Section 4.2): the loss from a price war Vc - Vp, and the marginal effect of
   # one's own quantity on the war probability dzeta = phi(z) / sigma (undefined at sigma = 0, where the war probability is a step)
   gap_Vc_Vw = num(function(l) vals[[l]]$Vc - vals[[l]]$Vp),
   dzeta = num(function(l) if (P2$sigma[l] > 0) stats::dnorm((eqs[[l]]$trigger - (eqs[[l]]$a - 2 * eqs[[l]]$q_c)) / P2$sigma[l]) / P2$sigma[l] else NA_real_),
@@ -72,7 +72,7 @@ res <- list(
   eq_low = eq_low,
   delta = P2$delta, delta_low = P2$delta_low, n_pun = P2$n_pun, K = P2$K, T = P2$T)
 res$osd_ok <- all(res$osd_each)
-res$osd_low_delta <- any(res$fixed_strategy_pass_low)     # card field: see the header, (a)
+res$osd_low_delta <- any(res$fixed_strategy_pass_low)     # see fixed_strategy_pass_low in the header
 # standard error of the simulated war share, from the market-level shares (markets are independent)
 res$war_freq_se <- num(function(l) { s <- tapply(lvl(l)$war, lvl(l)$market, mean); stats::sd(s) / sqrt(length(s)) })
 # one market's path at sigma = 0.2 for the text (first 120 months of market 1)

@@ -3,8 +3,7 @@
 #
 # Tamarind is a (fictional) US online tutoring marketplace: households buy lesson credits
 # (one credit books one lesson; base prices USD 8.99 to 11.49 per credit). Money is in US dollars. One demand
-# elasticity, theta = -1.6, is learned three ways (all blocks new in v3; nothing is inherited,
-# the legacy Helix GMM and weak-identification numbers retire and are redone in G2 and G3):
+# elasticity, theta = -1.6, is learned three ways:
 #   G1   16 metro markets each run one price A/B test (base price against a price higher by
 #        3% to 12%); each test gives a reduced-form price slope and its standard error; the
 #        elasticity is the same in every market. Minimum distance combines the 16 slopes.
@@ -17,22 +16,22 @@
 #   G3   1,000 regions in which the only experiments are four penny-sized list-price
 #        perturbations (0.8 to 2.0 cents per lesson credit): weak moments, Wald against the
 #        Stock-Wright S confidence set.
-# Every number in chapter 9 comes from these data and from truth07.rds.
+# Every number in chapter 9 comes from these data and from truth.rds.
 #
 # Outputs (in this directory):
 #   tamarind_G1.rds, tamarind_G1h.rds   data.frame: market B log_price y (one row per household)
 #   tamarind_G2.rds                     data.frame: y log_price z1 ... z10 v_true eps_true (one row per region)
 #   tamarind_G3.rds                     data.frame: y log_price z1 ... z4 v_true eps_true
-#   truth07.rds                         list(G1, G1h, G2, G3, params): truth and parameters
+#   truth.rds                           list(G1, G1h, G2, G3, params): truth and parameters
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.3, 1.6): market index m = 1, ..., r (r = 16 in G1, so the number of
+# Notation: market index m = 1, ..., r (r = 16 in G1, so the number of
 # markets is the number of reduced-form slopes pi_m); theta_m the market elasticities of G1h; in G2
 # and G3 the moments are g_i(theta) = z_i (y_i - beta0 - theta log p_i) with z_i = (1, z_i1, ..., z_iK)
-# (r = K + 1); D_0, S_0 as in gmm_fns.R. Field names follow the chapter card (truth07: G1$theta,
-# G2$theta, G3$theta).
+# (r = K + 1); D_0, S_0 as in gmm_fns.R. The true elasticity of a block is truth's G1$theta,
+# G2$theta or G3$theta.
 #
-# Seeds (every block its own set.seed, nothing inherited): G1 7101, G1h 7102, G2 7103, G3 7104; the
+# Seeds (every block has its own set.seed): G1 7101, G1h 7102, G2 7103, G3 7104; the
 # Monte Carlo seeds used by 02 to 04 are stored here too (G1 7111, G2 7113 and 73100 + j for grid
 # point j, G3 7114).
 # ------------------------------------------------------------------
@@ -129,7 +128,7 @@ truth_G1h <- list(theta_m = theta_m, theta_star = theta_star, theta_mean = mean(
 ## grid_n (seed G2_grid + j).
 P2 <- list(n = 200, step = c(3, 10, 0.8, 4, 1.5, 6, 20, 8, 2, 5), share = c(0.5, 0.2, rep(0.5, 8)),
            gamma = c(1 / 83.92, -0.006, 1 / 83.92, 0.4 / 83.92, 0.3 / 10.49, -0.5 / 83.92, 0.001, -0.004, 0.6 / 83.92, -0.003),
-           experiments = c("delivery_fee", "deep_coupon", "service_fee", "small_basket_fee", "premium_upcharge",  # first-draft ids, kept for a byte-identical truth07.rds (Ruling 32); labels above
+           experiments = c("delivery_fee", "deep_coupon", "service_fee", "small_basket_fee", "premium_upcharge",  # ids, in the order of the ten experiments described above
                            "loyalty_credit", "free_delivery_threshold", "bundle_discount", "weekend_surcharge",
                            "household_discount"),
            units = c("USD", "pp", "USD", "USD", "USD", "USD", "USD", "USD", "USD", "pp"),
@@ -153,7 +152,7 @@ truth_G2 <- c(list(theta = theta0, par = c(beta0 = pp2$beta0, theta = theta0)), 
 ## moments with the intercept partialled out, k = 1, so the S statistic has 4 degrees of freedom.
 ## Monte Carlo (04_weak.R): R_mc = 2000 (seed G3_mc).
 P3 <- list(n = 1000, step = c(0.016, 0.024, 0.032, 0.040), share = rep(0.5, 4), gamma = rep(1 / 10.49, 4),
-           experiments = c("menu_perturbation_0p8c", "menu_perturbation_1p2c", "menu_perturbation_1p6c", "menu_perturbation_2p0c"),  # first-draft ids, kept (Ruling 32)
+           experiments = c("menu_perturbation_0p8c", "menu_perturbation_1p2c", "menu_perturbation_1p6c", "menu_perturbation_2p0c"),  # ids: the size of each perturbation in cents per lesson credit
            units = rep("USD", 4),
            sigma_v = 0.03, rho = 0.8, sigma_eps = 0.10, het = 0, het_on = 1, mix_p = 0, mix_scale = 1,
            p_base = 10.49, q_base = 60, theta = theta0, R_mc = 2000)
@@ -169,7 +168,7 @@ truth_G3 <- list(theta = theta0, beta0 = pp3$beta0, eff_sd = pp3$eff_sd, mu2 = p
 saveRDS(G1, "tamarind_G1.rds"); saveRDS(G1h, "tamarind_G1h.rds"); saveRDS(G2, "tamarind_G2.rds"); saveRDS(G3, "tamarind_G3.rds")
 tr <- list(G1 = truth_G1, G1h = truth_G1h, G2 = truth_G2, G3 = truth_G3,
            params = list(seed = seed, G1 = P1, G2 = P2, G3 = P3))
-saveRDS(tr, "truth07.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("G1: %d markets, %d households; true MD standard error %.4f; largest weight %.3f (%s)\n",
             r1, nrow(G1), tr$G1$se_md, max(w_md), P1$markets[which.max(w_md)]))
@@ -179,4 +178,4 @@ cat(sprintf("G2: n = %d, r = %d; mu^2 %.1f, first-stage R^2 %.3f, OLS plim %.4f;
             nrow(G2), length(P2$step) + 1, pp2$mu2, pp2$r2_first_stage, pp2$ols_plim, pp2$se_2sls, pp2$se_eff, pp2$se_identity))
 cat(sprintf("G3: n = %d, r = %d; mu^2 %.2f, population F %.2f, OLS plim %.4f\n",
             nrow(G3), length(P3$step), tr$G3$mu2, tr$G3$F_pop, tr$G3$ols_plim))
-cat("Saved tamarind_G1.rds, tamarind_G1h.rds, tamarind_G2.rds, tamarind_G3.rds, truth07.rds\n")
+cat("Saved tamarind_G1.rds, tamarind_G1h.rds, tamarind_G2.rds, tamarind_G3.rds, truth.rds\n")

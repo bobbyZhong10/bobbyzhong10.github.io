@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers08(dir = "."): every quotable number of chapter 10 as a
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 10 as a
 # flat named list of finite numeric scalars (07_summary.R writes it to numbers.json with
 # chapter_kit.R's write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
@@ -18,6 +18,7 @@
 #   *_ci_*_lb, *_ci_*_ub   95% interval bounds (delta: est -/+ 1.96 se; perc: bootstrap 2.5% and
 #                          97.5% quantiles; pt: percentile-t, studentized with each resample's Delta SE)
 #   *_tail_ub, *_tail_lb   distance from the bootstrap median up to the 97.5% and down to the 2.5% quantile
+#   *_n_boot               number of bootstrap resamples (4,000,000 in each sample)
 #   delta_weak_se_boot     not printed: the ratio has no finite variance, so a few draws decide its value
 #   delta_weak_ci_perc_ub_mcse_4000  simulation standard error of the 97.5% quantile when only 4000
 #                          resamples are drawn: its spread over the 1000 batches of 4000 in the 4,000,000 draws
@@ -30,14 +31,10 @@
 #                          no seed) and 76 of 1024 count (0.0742). Two patterns (all +1 and all -1) give
 #                          exactly |t_obs|; they count as ">=" up to a relative tolerance of 1e-8, so the
 #                          last bits of floating point cannot flip them (the nearest non-tie is 0.0078
-#                          away in |t|). The earlier version drew B = 1999 random patterns, where such
-#                          ties fell either way: 145 of 1999 (0.0725) in the frozen v2 run and 148 of
-#                          1999 (0.0740) in R 4.6.1. Every other stored v2 value agrees to a relative 1e-10,
-#                          apart from the two WTP bootstraps (4,000,000 resamples each)
-#                          and cluster_G40_p_iid (t in place of normal).
+#                          away in |t|)
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
-collect_numbers08 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 05 first")
@@ -48,10 +45,10 @@ collect_numbers08 <- function(dir = ".") {
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers08: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers08: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers08: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }

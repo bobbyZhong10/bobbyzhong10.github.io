@@ -8,7 +8,7 @@ C1 <- readRDS("cirrus_C1.rds"); C2 <- readRDS("cirrus_C2.rds"); C3 <- readRDS("c
 P <- tr$params
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 
-## ---- truth04 fields named on the chapter card ---------------------------------------------------
+## ---- truth04: names, types and parameters --------------------------------------------------------
 stopifnot(fin(tr$C1$alpha), tr$C1$alpha > 0, fin(tr$C1$delta, 2L), identical(names(tr$C1$delta), c("Cirrus", "Garnet")),
           fin(tr$C2$wtp, P$C2$N), identical(tr$C2$wtp, C2$wtp), identical(tr$C3$J, c(1, 2, 5, 20, 100)))
 stopifnot(identical(tr$C1$alpha, P$C1$alpha), identical(tr$C1$delta, P$C1$delta))

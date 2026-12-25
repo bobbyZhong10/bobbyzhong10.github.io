@@ -13,10 +13,12 @@
 #                    weights are unique
 #   SDID             synthdid::synthdid_estimate (AAHIW 2021); interval
 #                    est -/+ 1.96 x placebo se (synthdid's jackknife and
-#                    bootstrap return NA with one treated unit)
+#                    bootstrap return NA with one treated unit). Every
+#                    placebo se is exact: placebo_se_exact() (sc_fns.R)
+#                    lets each of the 20 donors play the treated unit once
 #   DiD, two ways    synthdid::did_estimate (SDID with uniform unit and
-#                    time weights) vs the legacy 2x2 DiD, plus TWFE: one
-#                    number three ways (the ledger 19->22 identity)
+#                    time weights) vs the 2x2 DiD of the four cell means, plus
+#                    TWFE: one number three ways
 #   SC (synthdid)    synthdid::sc_estimate (no unit intercept, no time
 #                    weights), with placebo se
 #   ASC              augsynth ridge (Ben-Michael, Feller, Rothstein 2021)
@@ -24,7 +26,7 @@
 #                    arXiv 1712.09089v10): test of H0: no effect in months
 #                    25-36; SC fitted on all 36 months under H0 (sc_fns.R
 #                    header), statistic S_1. Reported scheme: iid
-#                    permutations (Ruling S8). Rationale, from the paper and
+#                    permutations. Rationale, from the paper and
 #                    the DGP rather than the test: CWZ Section 2 says the
 #                    choice of permutation set does not matter for exact
 #                    validity when the residuals are exchangeable, and that
@@ -39,9 +41,11 @@
 #                    u_t = e_1t - sum_j w_true_j e_jt with e iid N(0, 0.02^2),
 #                    an iid sequence. CWZ report both schemes in their
 #                    application and sample 10,000 iid permutations; here
-#                    9999 random ones plus the identity. augsynth's own
-#                    conformal inference (the ASC p below) also defaults to
-#                    type = "iid". The moving-block p-value is computed and
+#                    the p-value is computed over all permutations (n_perm =
+#                    Inf). augsynth's own conformal inference (the ASC p
+#                    below) also defaults to type = "iid"; asc_conformal_p()
+#                    (sc_fns.R) computes it over all permutations as well.
+#                    The moving-block p-value is computed and
 #                    stored next to it, and the two differ: with T = 36 the
 #                    moving-block grid is 1/36, and the fit under H0 (which
 #                    must also absorb the post-period effect) leaves serially
@@ -69,7 +73,7 @@ suppressWarnings(suppressMessages({
 source("sc_fns.R")
 source("est_seeds.R")
 
-S1 <- readRDS("aster_S1.rds"); tr <- readRDS("truth22.rds")
+S1 <- readRDS("aster_S1.rds"); tr <- readRDS("truth.rds")
 Y  <- S1$Y
 n_pre <- S1$meta$T0 - 1                    # 24, the chapter's T_0
 Tt <- ncol(Y); post <- (n_pre + 1):Tt
@@ -100,7 +104,7 @@ sc_hand_intime <- list(gap = mean(gap_fake[win_m]), gap_rms = sqrt(mean(gap_fake
                        pre_rmspe = sqrt(mean(gap_fake[fit_m]^2)), gap_path = gap_fake[1:n_pre],
                        w = w_fake, n_nonzero = sum(used), T_fake = T_fake)
 
-# ---- legacy naive 2x2 DiD, TWFE and synthdid's DiD -------------------
+# ---- naive 2x2 DiD, TWFE and synthdid's DiD --------------------------
 pre1 <- 1:n_pre
 naive_did <- (mean(y1[post]) - mean(y1[pre1])) - (mean(colMeans(Y[-1, post])) - mean(colMeans(Y[-1, pre1])))
 stopifnot(abs(naive_did - S1$meta$did_est) < 1e-12)      # two codings of one formula
@@ -114,18 +118,15 @@ did_uniform <- as.numeric(did_sd)
 # ---- SDID and synthdid's SC, placebo variance ------------------------
 sdid_fit <- synthdid_estimate(Ysd, N0, n_pre)
 sc_sd    <- sc_estimate(Ysd, N0, n_pre)
-set.seed(est_seeds22[["s1_sdid_placebo"]])
-se_sdid  <- sqrt(as.numeric(vcov(sdid_fit, method = "placebo", replications = 500)))
-set.seed(est_seeds22[["s1_sc_placebo"]])
-se_scsd  <- sqrt(as.numeric(vcov(sc_sd, method = "placebo", replications = 500)))
-set.seed(est_seeds22[["s1_did_placebo"]])
-se_did   <- sqrt(as.numeric(vcov(did_sd, method = "placebo", replications = 500)))
+se_sdid  <- placebo_se_exact(sdid_fit)$se
+se_scsd  <- placebo_se_exact(sc_sd)$se
+se_did   <- placebo_se_exact(did_sd)$se
 w_sdid   <- attr(sdid_fit, "weights")
 sdid <- list(est = as.numeric(sdid_fit), se = se_sdid,
              ci = as.numeric(sdid_fit) + c(-1, 1) * z * se_sdid,
              omega = setNames(w_sdid$omega, rownames(Y)[-1]), lambda = w_sdid$lambda,
              n_omega_nonzero = sum(w_sdid$omega > 1e-6), n_lambda_nonzero = sum(w_sdid$lambda > 1e-6),
-             placebo_reps = 500L)
+             n_placebo = N0)
 sc_synthdid <- list(est = as.numeric(sc_sd), se = se_scsd, ci = as.numeric(sc_sd) + c(-1, 1) * z * se_scsd)
 did_placebo <- list(est = did_uniform, se = se_did, ci = did_uniform + c(-1, 1) * z * se_did)
 
@@ -133,20 +134,18 @@ did_placebo <- list(est = did_uniform, se = se_did, ci = did_uniform + c(-1, 1) 
 # augsynth's internal `unit` clashes with the panel's integer column `unit`: drop it
 pan <- subset(S1$panel, select = -unit)
 asc_fit <- suppressMessages(augsynth(log_gmv ~ treat_it, metro, month, pan, progfunc = "ridge", scm = TRUE))
-set.seed(est_seeds22[["s1_asc_summary"]])
-asc_sum <- suppressMessages(summary(asc_fit))
+asc_sum <- suppressMessages(summary(asc_fit, inf_type = "none"))
 asc_w <- setNames(drop(asc_fit$weights), rownames(asc_fit$weights))
-asc <- list(est = asc_sum$average_att$Estimate, p_conformal = asc_sum$average_att$p_val,
+asc <- list(est = asc_sum$average_att$Estimate, p_conformal = asc_conformal_p(asc_fit),
             w = asc_w, ridge_lambda = asc_fit$lambda, n_neg = sum(asc_w < 0), min_w = min(asc_w))
 
 # ---- conformal inference (CWZ 2021) ----------------------------------
 w_h0 <- sc_weights(y1, Y0, diag(Tt))             # fitted on all 36 months under H0
 y0hat_h0 <- drop(Y0 %*% w_h0)
-set.seed(est_seeds22[["s1_conformal_iid"]])
-p_iid  <- conformal_p(y1, y0hat_h0, T0 = n_pre, scheme = "iid", q = 1, n_perm = 9999)
+p_iid  <- conformal_p(y1, y0hat_h0, T0 = n_pre, scheme = "iid", q = 1, n_perm = Inf)
 p_mb   <- conformal_p(y1, y0hat_h0, T0 = n_pre, scheme = "moving_block", q = 1)
 p_mb2  <- conformal_p(y1, y0hat_h0, T0 = n_pre, scheme = "moving_block", q = 2)
-conformal <- list(p = p_iid, scheme = "iid", n_perm = 9999L, q = 1,
+conformal <- list(p = p_iid, scheme = "iid", n_subsets = choose(Tt, Tt - n_pre), q = 1,
                   p_moving_block = p_mb, p_moving_block_q2 = p_mb2, n_shifts = Tt)
 
 # ---- scpi prediction intervals ---------------------------------------
@@ -154,7 +153,7 @@ df <- S1$panel; df$metro <- as.character(df$metro)
 sdat <- scdata(df = df, id.var = "metro", time.var = "month", outcome.var = "log_gmv",
                period.pre = 1:n_pre, period.post = post, unit.tr = "Aster-Metro",
                unit.co = S1$unit_names[-1], constant = FALSE, cointegrated.data = FALSE)
-set.seed(est_seeds22[["s1_scpi"]])
+set.seed(est_seeds[["s1_scpi"]])
 sres <- scpi(data = sdat, w.constr = list(name = "simplex"), sims = 200, e.method = "gaussian",
              cores = 1, verbose = FALSE)
 ci_y0 <- sres$inference.results$CI.all.gaussian    # interval for the synthetic (untreated) outcome
@@ -184,7 +183,7 @@ saveRDS(res, "res_s1_ext.rds")
 
 f3 <- function(v) sprintf("%.3f", v); f4 <- function(v) sprintf("%.4f", v)
 cat("================ S1: modern estimators (truth", f3(tr$S1$att_post), ") ================\n")
-cat("DiD three ways: legacy 2x2", sprintf("%.10f", naive_did), "| synthdid did_estimate", sprintf("%.10f", did_uniform),
+cat("DiD three ways: 2x2", sprintf("%.10f", naive_did), "| synthdid did_estimate", sprintf("%.10f", did_uniform),
     "| TWFE", sprintf("%.10f", twfe), "\n")
 cat("  gaps: did_estimate - 2x2 =", format(res$did_identity_gap, digits = 3), "; TWFE - 2x2 =",
     format(res$twfe_identity_gap, digits = 3), "\n")
@@ -194,7 +193,7 @@ cat("  in-time placebo (fake reform in month", paste0(T_fake, "):"), "average ga
 cat("SC (synthdid):", f4(sc_synthdid$est), " placebo se", f4(se_scsd), "\n")
 cat("SDID:", f4(sdid$est), " placebo se", f4(se_sdid), " 95% CI [", f4(sdid$ci[1]), ",", f4(sdid$ci[2]), "]\n")
 cat("ASC (ridge):", f4(asc$est), " conformal p", f3(asc$p_conformal), " negative weights", asc$n_neg, "\n")
-cat("conformal p (S_1, SC under H0 on 36 months): iid", f4(p_iid), "(9999 perms) | moving block", f4(p_mb),
+cat("conformal p (S_1, SC under H0 on 36 months): iid", f4(p_iid), "(all permutations) | moving block", f4(p_mb),
     "| moving block q = 2", f4(p_mb2), "\n")
 cat("scpi (Gaussian) intervals cover the true effect in", sum(scpi_res$covered), "of 12 post months\n")
 cat("hand placebo (sc_fit, ADH pools): ratio", f3(mr$ratio), " rank", mr$rank, "of", mr$n_units, " p", f3(mr$p), "\n")

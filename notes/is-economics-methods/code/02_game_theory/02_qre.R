@@ -13,8 +13,8 @@
 #   by_market   high-precision block, groups by x and history (10 groups): markets in a group play the
 #               same QRE, i.e. the selection rule is known; the inversion uses the group frequencies of both
 #               platforms
-# Ruling P23: Part I uses no standard-error formulas. The displayed draw (osprey_G1.rds) gives plain OLS point
-# estimates (`draw`); the statements about the estimator come from simulation: 1,000 fresh draws of block G1
+# The displayed draw (osprey_G1.rds) gives plain OLS point estimates (`draw`). The statements about the
+# estimator come from simulation, with no standard-error formula: 40,000 fresh draws of block G1
 # (seed G1_mc = 2102: same markets and equilibria, new histories and decisions), the three inversions on each,
 # and for each grouping the mean estimate (`coef`) and the 2.5% to 97.5% range of the estimates (`ci`,
 # `ci_u22`), with their standard deviation (`sd`).
@@ -39,8 +39,8 @@ groups_of <- function(d, k) {
 ## ---- the displayed draw: plain OLS point estimates --------------------------------------------------------
 shown <- lapply(setNames(names(designs), names(designs)), function(k) groups_of(G1, k))
 
-## ---- Monte Carlo: 1,000 fresh draws, the same three inversions on each ----------------------------------------
-R <- 1000L
+## ---- Monte Carlo: 40,000 fresh draws, the same three inversions on each ---------------------------------------
+R <- 40000L
 sims <- setNames(vector("list", length(designs)), names(designs))
 for (k in names(designs)) sims[[k]] <- vector("list", R)
 set.seed(tr$params$seed$G1_mc)

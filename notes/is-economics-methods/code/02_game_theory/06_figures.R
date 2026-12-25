@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 06_figures.R -- chapter 2 figures (SVG), same style as 01_consumer_producer_welfare/05_figures.R.
-# Ruling P2: written to figures/ in this directory only (the text tasks copy them into assets/fig/).
+# Written to figures/ in this directory; the page shows copies of these files in assets/fig/.
 #   fig_02_qre_branches.svg    block G1: logit QRE of the compatibility game (x = 0) against the precision chi,
 #                              Osprey's and Boreal's probability of S1; the Nash limits; the two precisions
 #                              of block G1 and the point where the principal branch splits
@@ -11,10 +11,10 @@
 #                              periods, mean and largest over 100 regret-matching runs per game
 #   fig_02_global_game.svg     block G4: share of merchants adopting against the fundamental theta for the
 #                              three noise levels, simulated populations and the equilibrium curves
-#   fig_02_gametree.svg        block G0 (Ruling P24, replaces the legacy hand-drawn figure): the sequential
+#   fig_02_gametree.svg        block G0: the sequential
 #                              compatibility game, Osprey first, Boreal after observing; payoffs at the leaves;
 #                              the backward-induction choices bold, the equilibrium path coloured
-#   fig_02_folk.svg            block G0 (Ruling P24, replaces the legacy hand-drawn figure): the pricing game's
+#   fig_02_folk.svg            block G0: the pricing game's
 #                              feasible payoff set (convex hull of the four outcomes), both minmax lines, and the
 #                              individually rational part shaded
 # Reads truth02.rds, res_qre.rds, res_gp.rds, res_learn.rds, res_gg.rds.

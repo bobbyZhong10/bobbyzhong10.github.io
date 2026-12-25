@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 21_did_event_studies / 11_pretrend_equiv.R  --  Task 29: long vs short pre-period differences; an
+# 21_did_event_studies / 11_pretrend_equiv.R  --  long vs short pre-period differences; an
 #   equivalence test for pre-trends; its behaviour over repeated samples
 #
 # (1) Long and short differences. CS ATT(g, t) on lgmv with never-treated controls (the same control set
@@ -9,12 +9,12 @@
 #     Identity: ATT_l(g, t) = -sum_{s = t+1}^{g-1} ATT_s(g, s) (long_from_short), every cohort and
 #     pre-period. The two sets carry the same information in different bases; their pointwise intervals
 #     answer different questions (one month's change against the change since t up to g - 1).
-#     Registered for cohort 13: both sets side by side with SEs.
+#     Printed for cohort 13: both sets side by side with SEs.
 # (2) Equivalence test of H0: max_{e in -12..-2} |beta_e| >= delta against H1: max |beta_e| < delta, with
 #     beta_e the CS event-study (dynamic aggregation) coefficients, not-yet-treated controls (the chapter's
 #     main specification), base e = -1 (long differences), influence-function covariance. delta =
-#     eq_margin(dgp_params) = half the smallest expected cohort ATT (added_fns.R; fixed in thresholds.md
-#     before this script first ran; eq_margin reads no file, G24). Test: equiv_tost (intersection-union of
+#     eq_margin(dgp_params) = half the smallest expected cohort ATT (added_fns.R; it depends on the DGP
+#     constants only, not on the data). Test: equiv_tost (intersection-union of
 #     per-coefficient TOST, alpha = 0.05); for comparison the folded-normal IU test (Dette and Schumann
 #     2024, eq. 4.4) and the stricter margin eq_margin_alt.
 # (3) Monte Carlo, R = 300: replication r draws the whole chapter DGP afresh (gen_kestrel, seed 193500 + r)

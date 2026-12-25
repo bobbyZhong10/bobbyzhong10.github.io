@@ -4,59 +4,50 @@
 # panel factor models). One script, four data blocks, one truth file:
 #
 #   S1  aster_S1.rds  single-metro seller fee reform, treated metro INSIDE
-#                     the donor hull (the legacy block from the old
-#                     03_dgp_sc.R; seed seeds22[["S1"]])
+#                     the donor hull (seed block_seeds[["S1"]])
 #   S2  aster_S2.rds  the same reform launched in Aster's highest-level metro
 #                     (Aster-Capital), which lies OUTSIDE the donor hull
-#                     (seed seeds22[["S2"]])
+#                     (seed block_seeds[["S2"]])
 #   S3  aster_S3.rds  staggered rollout of a seller relief program in
 #                     three waves; the program goes to the metros hit
 #                     hardest by a demand downturn (largest cycle
 #                     loading), with wave order nearly random among them,
 #                     so parallel trends between adopters and never-
-#                     treated metros fail (gen_S3() in dgp_s3.R; seed seeds22[["S3"]],
+#                     treated metros fail (gen_S3() in dgp_s3.R; seed block_seeds[["S3"]],
 #                     chosen by a seed screen documented there)
 #   S4  aster_S4.rds  pilot design: pick 5 of 40 metros in advance for a
 #                     6-month commission pilot, with replicate pilot-period
-#                     futures for RMSE comparisons (seed seeds22[["S4"]])
-#   truth22.rds       list(S1 = list(att_post, tau_path), S2 = list(att_post,
+#                     futures for RMSE comparisons (seed block_seeds[["S4"]])
+#   truth.rds       list(S1 = list(att_post, tau_path), S2 = list(att_post,
 #                     tau_path), S3 = list(att, att_gt), S4 = list(tau), seeds)
 #
-# Every block is a factor model for untreated log GMV (notation_v3.md 2.9(b)):
+# Every block is a factor model for untreated log GMV:
 #   Y_it(0) = alpha_i + lambda_t + mu_i' f_t + u_it,
 # alpha_i the metro level, lambda_t a common time effect, f_t the common
-# factors, mu_i the metro's loadings, u_it idiosyncratic noise. The legacy
-# S1 code calls the level delta and the loadings lam1, lam2; S2 keeps those
-# names so the two single-unit blocks read alike.
+# factors, mu_i the metro's loadings, u_it idiosyncratic noise. The code of
+# S1 and S2 calls the level delta and the loadings lam1, lam2.
 #
-# Random-number discipline: the S1 block is the legacy code with two
-# changes, its set.seed() argument read from seeds22 (value 12021, the
-# legacy literal) and its output file renamed; nothing draws random
-# numbers before it, so its stream is the legacy stream draw for draw.
-# Each new block starts with its own set.seed() (S2 and S4 inside local(),
-# S3 inside gen_S3()), so S2 to S4 never move S1 and do not move one
-# another. The four seeds are defined once, in seeds22 below, and reused
-# by the set.seed() calls, by gen_S3() and in truth22$seeds.
+# Random-number discipline: S1 is generated first, and nothing draws random
+# numbers before its set.seed(). Each later block starts with its own
+# set.seed() (S2 and S4 inside local(), S3 inside gen_S3()), so S2 to S4
+# never move S1 and do not move one another. The four seeds are defined
+# once, in block_seeds below, and reused by the set.seed() calls, by gen_S3()
+# and in truth$seeds.
 #
-# Time convention: S1 and S2 keep the legacy meta$T0 = 25, the FIRST reform
-# month (the legacy comment "reform starts at month T0"). The chapter's T_0
-# (notation 2.9(a)) is the LAST untreated month, 24; S2 stores it as
-# meta$n_pre, and the functions in sc_fns.R take T0 = 24.
+# Time convention: S1 and S2 store meta$T0 = 25, the FIRST reform month. The
+# chapter's T_0 is the LAST untreated month, 24; S2 stores it as meta$n_pre,
+# and the functions in sc_fns.R take T0 = 24.
 #
 # Run from this directory:  Rscript 01_dgp.R   (a few seconds)
 # =====================================================================
 
-# The block seeds, in one place. S1 = 12021 is the inherited legacy seed:
-# changing it changes every inherited chapter 24 number.
-seeds22 <- c(S1 = 12021, S2 = 22002, S3 = 21, S4 = 22004)
+# The block seeds, in one place. Changing a seed changes every number of its block.
+block_seeds <- c(S1 = 12021, S2 = 22002, S3 = 21, S4 = 22004)
 
 # =====================================================================
-# Block S1 (legacy 03_dgp_sc.R, verbatim except two lines: the seed is
-# written set.seed(seeds22[["S1"]]), still 12021, and the output file is
-# aster_S1.rds instead of data_sc.rds). Its original header:
-#
-# Aster marketplace -- synthetic control design line (single-metro fee
-# reform). One treated metro adopts a seller fee reform at month T0;
+# Block S1: the synthetic control design line (single-metro fee reform)
+# ---------------------------------------------------------------------
+# One treated metro adopts a seller fee reform at month T0;
 # ~20 donor metros do not. We want the reform's effect on metro-level
 # log GMV.
 #
@@ -71,7 +62,7 @@ seeds22 <- c(S1 = 12021, S2 = 22002, S3 = 21, S4 = 22004)
 # control fits the pre-period tightly and recovers the effect.
 # =====================================================================
 
-set.seed(seeds22[["S1"]])
+set.seed(block_seeds[["S1"]])
 
 n_donors <- 20
 n_units  <- n_donors + 1        # unit 1 = treated ("Aster-Metro")
@@ -157,7 +148,8 @@ meta_sc <- list(
   sigma_e = sigma_e
 )
 
-out_dir <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+out_dir <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(out_dir) == 0 || out_dir == "") out_dir <- "."
 saveRDS(list(panel = panel, Y = Y, meta = meta_sc,
              unit_names = unit_names),
@@ -175,11 +167,11 @@ cat(sprintf("  pre-trend slope treated/donors  = %.4f / %.4f  (parallel? no)\n",
             meta_sc$tr_pre_slope, meta_sc$do_pre_slope))
 cat(sprintf("  true generating weights (donors %s) = %s\n",
             paste(anchors, collapse=","), paste(w_true, collapse=",")))
-rm(F)   # the legacy F <- cbind(f1, f2) masks FALSE; no random numbers involved
+rm(F)   # F <- cbind(f1, f2) above masks FALSE; no random numbers involved
 
 # =====================================================================
 # After S1: its truth, and the hull LP from sc_fns.R (sourcing it draws
-# no random numbers). Ruling S1: tau_path holds the 12 post-period true
+# no random numbers). tau_path holds the 12 post-period true
 # effects (months 25..36) and att_post is their mean.
 # =====================================================================
 truth_S1 <- list(att_post = true_post_avg, tau_path = tau_path[post])
@@ -209,25 +201,22 @@ source(file.path(out_dir, "sc_fns.R"))
 # vacuous.) tests/test_dgp.R cross-checks the flag with
 # pensynth::in_convex_hull.
 #
-# Built for the Task 10 conclusions on S2. Task 9 feasibility run at the
-# shipped level 6.20 (seeds 1 to 100, otherwise this design; SC on the 24
-# pre-period outcomes with V = I, augsynth ridge ASC, synthdid): SC
-# pre-period RMSPE above 3 x 0.0165 in 100/100 seeds (mean 0.165, minimum
+# What the design gives over seeds 1 to 100 (SC on the 24 pre-period
+# outcomes with V = I, augsynth ridge ASC, synthdid): SC pre-period RMSPE above 3 x 0.0165 in 100/100 seeds (mean 0.165, minimum
 # 0.086); synthetic DiD closer to the truth than SC in 100/100 and ridge
 # ASC in 99/100 (mean absolute errors 0.020 and 0.018 vs 0.219 for SC);
 # a negative ridge-ASC weight in 100/100. Penalized SC used no more donors
 # than SC in 98%, 90%, 87% and 97% of seeds at pen = 0.001, 0.01, 0.1, 1.
-# (A first run at level 6.25 gave the same picture; 6.20 was kept as the
-# smaller gap above the donor range.) The Task 9 report gives the numbers
-# for the stored S2 seed, including its penalty path.
+# A level of 6.25 gives the same picture; 6.20 is the smaller gap above
+# the donor range.
 # =====================================================================
 truth_S2 <- local({
-  set.seed(seeds22[["S2"]])
+  set.seed(block_seeds[["S2"]])
 
   n_donors <- 20
   n_units  <- n_donors + 1        # unit 1 = treated ("Aster-Capital")
   Tt       <- 36                  # months
-  T0       <- 25                  # FIRST reform month (legacy S1 convention)
+  T0       <- 25                  # FIRST reform month (as in S1)
   n_pre    <- T0 - 1              # the chapter's T_0: last untreated month
 
   t_idx <- 1:Tt
@@ -313,11 +302,11 @@ truth_S2 <- local({
 # The generator gen_S3(seed) lives in dgp_s3.R, with the full design
 # notes (the cycle loading drives which metros get the program; wave
 # order is nearly random among them) and the seed screen behind seed 21,
-# so that Task 10 can redraw the block without regenerating S1, S2, S4.
+# so that 05b_stag_screen.R can redraw the block without regenerating S1, S2, S4.
 # =====================================================================
 source(file.path(out_dir, "dgp_s3.R"))
 truth_S3 <- local({
-  s3 <- gen_S3(seeds22[["S3"]])
+  s3 <- gen_S3(block_seeds[["S3"]])
   saveRDS(s3$data, file.path(out_dir, "aster_S3.rds"))
 
   m  <- s3$data$meta
@@ -357,7 +346,7 @@ truth_S3 <- local({
 # independent draws of the pilot window given the same history: new g_t
 # innovations starting from g_24, new e_it. Replicate 1 is the pilot
 # window stored in Y0 and panel. RMSEs over replicates compare designs.
-# Feasibility (Task 9, seeds 1 to 5, a crude design: the best of 3000
+# What to expect (seeds 1 to 5, a crude design: the best of 3000
 # random 5-metro sets, with simplex weights on the chosen metros and on the
 # rest each fitting the 40-metro average history): RMSE of the synthetic
 # design 0.005 to 0.009, against 0.06 to 0.085 for random assignment of 5
@@ -365,7 +354,7 @@ truth_S3 <- local({
 # pilot-period difference in means).
 # =====================================================================
 truth_S4 <- local({
-  set.seed(seeds22[["S4"]])
+  set.seed(block_seeds[["S4"]])
 
   N <- 40; T_pre <- 24; T_pilot <- 6; Tt <- T_pre + T_pilot; t_idx <- 1:Tt
   m_pilot <- 5
@@ -434,8 +423,8 @@ truth_S4 <- local({
 # =====================================================================
 # Truth file
 # =====================================================================
-truth22 <- list(S1 = truth_S1, S2 = truth_S2, S3 = truth_S3, S4 = truth_S4,
-                seeds = seeds22)
-saveRDS(truth22, file.path(out_dir, "truth22.rds"))
-cat(sprintf("\ntruth22.rds: S1 att_post %.4f | S2 att_post %.4f | S3 att %.4f (%d ATT(g,t) cells) | S4 tau %.3f\n",
-            truth22$S1$att_post, truth22$S2$att_post, truth22$S3$att, nrow(truth22$S3$att_gt), truth22$S4$tau))
+truth <- list(S1 = truth_S1, S2 = truth_S2, S3 = truth_S3, S4 = truth_S4,
+                seeds = block_seeds)
+saveRDS(truth, file.path(out_dir, "truth.rds"))
+cat(sprintf("\ntruth.rds: S1 att_post %.4f | S2 att_post %.4f | S3 att %.4f (%d ATT(g,t) cells) | S4 tau %.3f\n",
+            truth$S1$att_post, truth$S2$att_post, truth$S3$att, nrow(truth$S3$att_gt), truth$S4$tau))

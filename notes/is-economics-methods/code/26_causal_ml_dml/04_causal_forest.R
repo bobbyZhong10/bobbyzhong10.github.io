@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 04_causal_forest.R -- CATE with a causal forest (Wager-Athey), Mod 13.
+# 04_causal_forest.R -- CATE with a causal forest (Wager-Athey).
 #   - grf causal_forest: honest, out-of-bag CATE
 #   - AIPW ATE (doubly robust)
 #   - calibration test (test_calibration)

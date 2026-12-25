@@ -1,7 +1,7 @@
 # =====================================================================
 # 17_potential_outcomes / 00_run_added.R
-# Run the Task 14 additions to chapter 17, each script in its own R process, then every
-# test. Does NOT re-run 01 to 06: their .rds files and figures are frozen inputs.
+# Run scripts 07 to 12 of chapter 17, each in its own R process, then every test.
+# Does NOT re-run 01 to 06: it reads the .rds files that they stored.
 # Run from this directory:  Rscript 00_run_added.R   (about 20 seconds, plus about 12 minutes for
 #   12_genmatch.R: four genetic searches, the main run and three seed-sensitivity runs)
 #   07_balance.R         balance (SMD, variance ratio) raw, matched, IPW, entropy balancing;
@@ -10,7 +10,7 @@
 #                                                                  -> res_subclass_cem.rds
 #   09_placebo.R         pre-treatment outcome and placebo test    -> northwind_pre.rds,
 #                                                                     res_placebo.rds
-#   12_genmatch.R        genetic matching (Task 14b) and its seed sensitivity -> res_genmatch.rds
+#   12_genmatch.R        genetic matching and its seed sensitivity -> res_genmatch.rds
 #   10_figures_added.R   Love plot                                 -> ../../assets/fig/fig_17_love.svg
 #   11_summary_added.R   numbers_added.json, sessionInfo.txt
 #   tests/run_tests.R    test_balance_fns, test_reproduce, test_added, test_genmatch,

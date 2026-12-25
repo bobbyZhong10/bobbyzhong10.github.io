@@ -11,13 +11,13 @@
 #   loss-positive welfare   cv, ev, dcs are losses (positive for a price rise), in USD per subscriber per month
 #   *_mean                  average over the W1 (or W1g) subscribers; truth fields are dgp_W1_*, analyst
 #                           fields welfare_*
-#   cv12, *_out             the loss from raising p1 from 2 to 12 USD (Ruling P7; out of the 2 to 4 support)
+#   cv12, *_out             the loss from raising p1 from 2 to 12 USD (out of the 2 to 4 USD support)
 #   eta                     income elasticity of premium demand at p1 = 2 USD (E_1w in the text)
 #   rep                     representative consumer: dgp_W1_cv_rep_pop is the population LES with b = mean beta,
 #                           welfare_cv_rep the analyst's (income-term form at mean income)
 #   forms                   linear, loglinear, income (fit_demand_forms in welfare_fns.R); the headline
 #                           welfare_dcs, welfare_willig, welfare_vartia, welfare_cv_rep are the income-term form
-#   check                   Ruling P13: the Willig formula against exact CVs (welfare_check_*)
+#   check                   the Willig formula against exact CVs (welfare_check_*)
 #   p2p5, rho0p5            decimal point written p (p1 = 2.5 USD, rho = 0.5)
 #   flags                   0/1 numbers (w0_garp_pass, risk_rabin_bet_rejected_at_A_lo, ...)
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
@@ -138,7 +138,7 @@ collect_numbers01 <- function(dir = ".") {
       put(paste0(ap, "x1_mean"), r$arms$x1_mean[i]); put(paste0(ap, "n"), r$arms$n[i]); put(paste0(ap, "w_mean"), r$arms$w_mean[i])
     }
   }
-  # Ruling P13: the Willig formula against exact CVs
+  # the Willig formula against exact CVs
   c0 <- wf$willig_check$W0
   for (k in c("willig", "willig_minus", "willig_coef1", "share_removed", "share_removed_ev")) put(paste0("welfare_check_W0_", k), c0[[k]])
   for (v in c("W1", "W1g")) {

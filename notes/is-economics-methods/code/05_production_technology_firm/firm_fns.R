@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# firm_fns.R -- theory functions of chapter 5 ("production, technology and the
-# organisation of the firm"; staged under the number 36 until the joint integration).
+# firm_fns.R -- functions of chapter 5 (production, technology and the firm): the theory functions, then the
+# data generators and estimators of blocks F1 to F3.
 #
-# Every function is deterministic (no random numbers). Code names follow the Task 11 brief; the text
-# uses the registered symbols of notation_additions.md 5.10 (row E17 of 5.15 maps the two):
+# The theory functions are deterministic (no random numbers). Their names and arguments, and the symbols the text
+# uses for them:
 #   ces_share(k, l, a, sigma)        K, L, a_K, sigma
 #   task_eq(I, N, K, L, ...)         Y -> y, w -> w, R -> r_K, labor_share -> s_L; I, N, gamma(i) as in the text
 #   multitask_rates(b, C, Sigma, r)  b -> grad B, C -> bold C, Sigma -> Sigma, r -> A (CARA); returns beta*
@@ -13,8 +13,7 @@
 #   delegation_*                     omega, b, b_del (the state and bias of chapter 3 Theorem 10)
 #   training_fc                      q (training), y(q), v(q), Delta(q), c(q)
 #
-# Sources (paper, equation or proposition, page) and simplifications; all read in the local PDFs
-# (partI_papers/, file names in partI_lit_verification.tsv, column local_pdf):
+# Sources (paper, equation or proposition, page) and simplifications:
 #
 #  ces_share     Weighted CES (a k^rho + (1 - a) l^rho)^(1/rho), rho = (sigma - 1)/sigma; the cost share of k
 #                under cost minimisation is a k^rho / (a k^rho + (1 - a) l^rho) (one line from the first-order
@@ -22,7 +21,7 @@
 #                (1961, p.230, eq. (13)) write the same family with the opposite sign of rho. Generic algebra,
 #                checked in tests against a numerical derivative of ln f.
 #  solow_residual  dy - sum(share * dx) (Solow 1957, p.312, eq. (1a) family; Hall 1988 for the markup case;
-#                both from the verified entries, the identity itself is algebra).
+#                the identity itself is algebra).
 #  task_eq       Acemoglu and Restrepo (2018), static model, Section I: tasks on [N - 1, N] (eq. (1), p.1494);
 #                tasks i <= I can be produced by capital, perfect substitutes with labour (eq. (3), p.1495);
 #                gamma(i) strictly increasing (Assumption 1, p.1495); unit costs (5) and the threshold
@@ -36,7 +35,7 @@
 #                1502: an increase in I raises the wage iff K > K~). Functional form gamma(i) = exp(g i).
 #                With sigma = 1 the labour share is N - I* for ANY gamma (equal expenditure shares across
 #                tasks): this is Corollary 1 (p.1500, sigma = zeta = 1, gamma = 1) extended to increasing
-#                gamma, and it is why the brief's test value 0.6 does not depend on the productivity form.
+#                gamma, and it is why the labour share 0.6 at I = 0.4, N = 1 does not depend on the form of gamma.
 #                Closed forms used: R = (I* - N + 1) Y / K, w = (N - I*) Y / L, and
 #                d ln Y / dI = ln(A_K K / (I - N + 1)) - ln(gamma(I) L / (N - I)) = ln(w / gamma(I)) - ln(R / A_K)
 #                (the cost saving of Proposition 3, p.1502); d ln w / dI = d ln Y / dI - 1 / (N - I).
@@ -66,7 +65,7 @@
 #                his own asset, both assets; investment cost e^2/2. Then e_j = (1 + mu)/2 x_j, first best e_j =
 #                x_j. Simplification: linear values (HM's v is concave; linear is the boundary case) and
 #                outside options that depend only on the agent's own investment. Note: in GH86 (p.708) the
-#                owner may OVERinvest; the brief's "every structure underinvests" is HM90's Proposition 1,
+#                owner may OVERinvest; the result "every structure underinvests" is HM90's Proposition 1,
 #                which needs HM's Assumption 6 (here mu < 1).
 #  delegation_*  Dessein (2002), uniform state, quadratic losses: Proposition 2 (p.821, delegation beats
 #                communication whenever informative communication is feasible) and Corollary 1 (p.821: the
@@ -80,7 +79,7 @@
 #                not the symbol); output per capita, eq. (8) p.887, truncated to `layers` layers of problem
 #                solvers; span s = b_i / b_(i+1) = 1/(h (1 - F(z_w))) (time constraint (7), p.887). The
 #                infinite-layer optimum is eqs. (11)-(13) p.888 (kh_garicano_closed); tests check that the
-#                many-layer numerical optimum converges to it. The brief's two-layer hierarchy is layers = 1
+#                many-layer numerical optimum converges to it. The chapter's two-layer hierarchy is layers = 1
 #                (workers + one layer of solvers). Comparative statics: Propositions 5 and 6 (p.889 to 890).
 #  training_fc   Acemoglu and Pischke (1999, JPE), full-competition regime, Proposition 5 (p.553):
 #                c'(q) = (1 - p_sep) y'(q) + p_sep v'(q), W = (1 - p_sep)(1 - beta)(y(q) - v(q)) - c(q)
@@ -90,8 +89,8 @@
 #                worker paying everything (their Proposition 2, p.546; Becker 1962). Functional forms: y(q) =
 #                y1 q, v(q) = phi y1 q (phi < 1 is compression, phi = 1 competition), c(q) = c2 q^2 / 2.
 #  gpt_invest, make_or_buy, spillover  Model cards (Bresnahan and Trajtenberg 1995; Williamson 1979 and
-#                Malone, Yates and Benjamin 1987; Tambe and Hitt 2014): stylised forms of a well-known idea,
-#                cited from the verified entries only; parameters are illustrative, not estimates.
+#                Malone, Yates and Benjamin 1987; Tambe and Hitt 2014): stylised forms of a well-known idea;
+#                parameters are illustrative, not estimates.
 # ------------------------------------------------------------------
 
 ## ---- 3.1 factor shares ------------------------------------------------------------------
@@ -137,9 +136,9 @@ task_eq <- function(I, N, K, L, A_K = 40, g = 5, B = 1) {
 }
 
 ## ---- 4.3 multitask (Holmstrom and Milgrom 1991, eq. (5)) ----------------------------------
-# Interiority note (fix round 1). Under the cost (1/2) e'Ce used here, effort is e = C^(-1) beta, so with
+# Interiority. Under the cost (1/2) e'Ce used here, effort is e = C^(-1) beta, so with
 # cost-substitute tasks (C12 > 0) a weakly rewarded second task gets NEGATIVE effort: this happens in the
-# unmeasurable-task case (Sigma22 -> infinity, beta_2 = 0; HM eq. (7)) and in the brief's own test case
+# unmeasurable-task case (Sigma22 -> infinity, beta_2 = 0; HM eq. (7)) and in the test case of tests/test_fns.R
 # (C12 = 0.8, Sigma22 = 5: e = (0.462, -0.286)). Holmstrom and Milgrom (1991, footnote 9, p.32) avoid this by
 # letting the agent supply some effort even without incentives, i.e. a cost (1/2)(e - e_bar)'C(e - e_bar);
 # that shifts effort to e_bar + C^(-1) beta and leaves the formula for beta* (their eq. (5)) unchanged. The F0
@@ -292,12 +291,12 @@ spillover_gain <- function(y0, e_ext, ext0, ext1) {
 }
 
 # ==================================================================================================
-# Task 12 (appended; nothing above this line changed): generators for blocks F1, F1c, F2, F3 and the
+# Generators for blocks F1, F1c, F2, F3 and the
 # estimators the chapter's worked examples run on them. Random numbers are drawn only inside the
 # sim_heron_* generators; the caller sets the seed (02_dgp.R for the registered data, 03 to 05 for the
-# Monte Carlo replications). Every estimator is in Part I's method set (H10): OLS with conventional
-# standard errors, simulation, and a one-parameter numerical minimisation with optimize().
-# Code names and the text's symbols (notation_additions.md 5.10 (a) to (c)):
+# Monte Carlo replications). The estimators are OLS with conventional standard
+# errors and a one-parameter numerical minimisation with optimize().
+# Code names and the text's symbols:
 #   elas_it, elas_it_longrun, elas_org   E_yIT, E_yIT^tot, the elasticity of organisation capital
 #   y, k, l, kit, m (panel columns, logs) ln y_it, ln K_it, ln L_it, ln K_IT,it, ln M_it
 #   long_diff_ols(dat, len)$b_it         beta-hat_IT(l) with l = len; levels_ols()$b_it is beta-hat_IT^lev
@@ -307,7 +306,7 @@ spillover_gain <- function(y0, e_ext, ext0, ext1) {
 # ==================================================================================================
 
 ## ---- F1 and F1c: the Heron production panel ---------------------------------------------------
-# One draw of shocks gives two panels (a paired variant, design 5.1, H9): F1 with organisation capital and
+# One draw of shocks gives two panels (a paired variant): F1 with organisation capital and
 # F1c with organisation capital switched off (its output elasticity set to 0); every other column is identical.
 # Timing and equations (firm i, year t; logs; years 1 - burn to 0 are burn-in and are dropped):
 #   productivity      omega_t = omega_{t-1} + xi_t              (first-order Markov: a random walk; the firm sees
@@ -327,7 +326,7 @@ spillover_gain <- function(y0, e_ext, ext0, ext1) {
 #                     of the proxy approach are imposed on the proxy's demand directly; it is not derived from a
 #                     gross-output technology)
 # Long-run total elasticity: after a permanent change in kit, korg moves one for one once adjusted, so
-# d y / d kit = elas_it + elas_org (truth36$elas_it_longrun). Cost columns (thousand USD): labour and ordinary
+# d y / d kit = elas_it + elas_org (truth$elas_it_longrun). Cost columns (thousand USD): labour and ordinary
 # capital are paid their output elasticity times expected value added (Theorem 2 with a markup ratio of 1);
 # IT capital costs its user cost user_cost_it per USD of stock at the year's quality-adjusted IT price
 # exp(dlambda (t - 1)) (the price path of block F2). Organisation capital is paid nothing and is not recorded.
@@ -446,7 +445,7 @@ long_diff_ols <- function(dat, len) {
 # and those coefficients would join step 2). Simplifications relative to the published estimators: one state
 # input (IT capital) and one moment instead of a moment per input; the proxy's demand is assumed, not derived;
 # no selection (exit) correction; no year effects (the DGP has no aggregate shocks); no analytic standard
-# error -- inference is the simulation range over replications (H10).
+# error -- inference is the simulation range over replications.
 cf_poly <- function(x1, x2, degree) {
   x1 <- (x1 - mean(x1)) / sd(x1); x2 <- (x2 - mean(x2)) / sd(x2)
   out <- list()
@@ -475,8 +474,8 @@ cf_estimate <- function(dat, degree = 3L, interval = c(-0.5, 0.5)) {
 }
 
 ## ---- F2: computer prices, hedonic index, matched-model index, growth accounting ------------------------
-# (Fix rounds 1 and 2, controller rulings: the gap between the indexes arises from entry, not from selection on pricing
-# noise; cohorts improve; the chapter's hedonic index is estimated on entrants.) Computer models j enter n_new a year
+# The gap between the indexes arises from entry, not from selection on pricing noise; cohorts improve; the chapter's
+# hedonic index is estimated on entrants. Computer models j enter n_new a year
 # from year 1 - burn_m on (burn_m >= max_age, so the age mix of the models on sale is stationary from year 1). Entry
 # cohort t draws its log characteristics x_j = (log speed, log memory, log storage) from N(x0 + g_x (t - 1), sd_x^2):
 # with g_x > 0 each cohort is better than the last. Each year a live model's log price is
@@ -485,15 +484,15 @@ cf_estimate <- function(dat, degree = 3L, interval = c(-0.5, 0.5)) {
 # (+ noise). Incumbent price paths: a model's quality-adjusted price falls by dlambda + age_premium a year, i.e.
 # age_premium log points a year more slowly than the frontier. Exit: after each year with probability p_exit,
 # independent of prices and characteristics, and at age max_age.
-# True quality-adjusted decline (truth36$price_decline): exp(dlambda) - 1, the fall of the frontier (entry) price per
+# True quality-adjusted decline (truth$price_decline): exp(dlambda) - 1, the fall of the frontier (entry) price per
 # unit of quality. What each index records, by construction:
-#   hedonic on entrants   the brief's regression (hedonic_index) on the models in their year of entry: all on the frontier,
+#   hedonic on entrants   the regression (hedonic_index) on the models in their year of entry: all on the frontier,
 #                         age 0, so the omitted age term vanishes: unbiased for exp(dlambda) - 1
 #   hedonic on all models the same regression on every model-year: within a year age is negatively correlated with x
 #                         (older cohorts are worse), so the characteristic coefficients absorb part of the age premium
 #                         and the year effects are pulled towards the matched-model index; adding age
-#                         (hedonic_index(prices, with_age = TRUE), report only) removes the bias
-#   matched model         continuing models only: exp(dlambda + age_premium) - 1 (truth36$matched_expected); it misses
+#                         (hedonic_index(prices, with_age = TRUE)) removes the bias
+#   matched model         continuing models only: exp(dlambda + age_premium) - 1 (truth$matched_expected); it misses
 #                         the price cuts that arrive with new models
 #   unit value            the mean log price of all models on sale, no adjustment: dlambda + gamma' g_x a year, because
 #                         the models on sale improve; it understates the fall most
@@ -521,9 +520,9 @@ sim_heron_prices <- function(p) {
   out
 }
 # Hedonic index: OLS of log price on log speed, log memory, log storage and year dummies (year 1 the base).
-# The rows used are the caller's choice: the chapter's hedonic index passes the entry-year rows (fix round 2), the
-# all-model version passes every row. with_age = TRUE adds the model's age (year - entry) as a regressor (report only;
-# the default keeps the brief's functional form and call hedonic_index(prices)).
+# The rows used are the caller's choice: the chapter's hedonic index passes the entry-year rows, the
+# all-model version passes every row. with_age = TRUE adds the model's age (year - entry) as a regressor
+# (the default leaves it out).
 # index[t] = exp(lambda-hat_t - lambda-hat_1); adj_decline = exp((lambda-hat_T - lambda-hat_1)/(T - 1)) - 1, the
 # average annual quality-adjusted price change; ci = the same transform of lambda-hat_T -/+ 1.96 conventional
 # standard errors (a 95% interval).
@@ -558,7 +557,7 @@ matched_model_index <- function(prices) {
   mlp <- tapply(log(prices$price), prices$year, mean)
   list(index = exp(c(0, cumsum(step))), matched_decline = exp(mean(step)) - 1, annual = exp(step) - 1,
        n_matched = n_matched, unit_value_change = exp((mlp[[nT]] - mlp[[1]]) / (nT - 1)) - 1,
-       unit_index = exp(unname(mlp) - mlp[[1]]))          # fix round 2: the unit-value index series (year 1 = 1)
+       unit_index = exp(unname(mlp) - mlp[[1]]))          # the unit-value index series (year 1 = 1)
 }
 # growth accounting: contributions share_j * dx_j and the residual dy - sum of contributions (Theorem 3)
 growth_accounting <- function(dy, dx, share) {
@@ -612,10 +611,10 @@ value_ols <- function(v, org_usd = NULL) {
 }
 
 # ==================================================================================================
-# Fix round 1 (appended): decompositions, the measurement-error variant, the implied market-value coefficient.
+# Decompositions, the measurement-error variant, the implied market-value coefficient.
 # ==================================================================================================
 # Exact Frisch-Waugh split of the IT coefficient (levels when len = 0, len-year differences otherwise) on a panel
-# whose hidden productivity and organisation capital are known (truth36$hidden, same firm-year order). With r the
+# whose hidden productivity and organisation capital are known (truth$hidden, same firm-year order). With r the
 # residual of (the difference of) kit on the other regressors, b_IT = sum(r y) / sum(r^2); substituting the DGP's
 # y = y0 + omega + beta_k k + beta_l l + elas_it kit + elas_org korg + eps gives
 #   b_IT = elas_it + elas_org sum(r korg)/sum(r^2) + sum(r omega)/sum(r^2) + sum(r eps)/sum(r^2)

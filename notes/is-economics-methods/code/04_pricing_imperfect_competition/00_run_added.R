@@ -3,8 +3,8 @@
 # section 6.1), then run every test.
 #   08_c0_extension.R   monopsony, partial cartel, naked exclusion, innovation incentives  -> res_c0x.rds
 #   09_summary_added.R  numbers_added.json, added/sessionInfo.txt
-#   tests/run_tests.R   the chapter's test runner: the five old test files and the new test_c0x_fns, test_c0x,
-#                       test_numbers_added_fresh (the runner picks up every tests/test_*.R)
+#   tests/run_tests.R   every tests/test_*.R (eight files; test_c0x_fns, test_c0x and test_numbers_added_fresh check
+#                       the extension)
 # Does not rerun 01 to 07 (00_run_all.R does) and writes none of their outputs.
 # Usage: Rscript 00_run_added.R (from any directory). A few seconds.
 # Stops at the first script that fails; exits with status 1 when a test fails.

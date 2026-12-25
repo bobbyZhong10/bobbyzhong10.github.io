@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 00_run_all.R -- rebuild everything for chapter 9 (GMM and minimum distance), then run the tests.
-#   01_dgp.R          Tamarind data (G1, G1h, G2, G3) and truth07.rds
+#   01_dgp.R          Tamarind data (G1, G1h, G2, G3) and truth.rds
 #   02_md.R           blocks G1, G1h: minimum distance, J, Monte Carlo; pooled GMM   -> res_md.rds
 #   03_gmm_mc.R       block G2: two-step, iterated, CUE, Windmeijer; Monte Carlo     -> res_gmm_mc.rds
 #   04_weak.R         block G3: weak moments, Wald against the S set; Monte Carlo     -> res_weak.rds

@@ -18,7 +18,8 @@ library(data.table)
 library(fixest)
 library(jsonlite)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 truth  <- readRDS(file.path(code_dir, "truth.rds"))
 r_twfe <- readRDS(file.path(code_dir, "res_twfe.rds"))
 r_bac  <- readRDS(file.path(code_dir, "res_bacon.rds"))

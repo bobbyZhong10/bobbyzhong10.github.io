@@ -14,7 +14,7 @@
 #   fig_23_geo.svg       R4g: the delivery zone with the six boundary points, and the
 #                        boundary-point estimates against their truths
 # Every label is in English (the figure files are shared with the English edition). Truths,
-# cutoffs and design values in labels come from truth21.rds, the block meta or res_*.rds.
+# cutoffs and design values in labels come from truth.rds, the block meta or res_*.rds.
 # Set PREVIEW_DIR to also write PNG previews there. Run from this directory:
 #   Rscript 07_figures.R   (a few seconds)
 # =====================================================================
@@ -26,7 +26,8 @@ suppressWarnings(suppressMessages({
   library(patchwork)
 }))
 
-in_dir <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+in_dir <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(in_dir) == 0 || in_dir == "") in_dir <- "."
 fig_dir <- normalizePath(file.path(in_dir, "..", "..", "assets", "fig"),
                          mustWork = FALSE)
@@ -52,7 +53,7 @@ rdd  <- readRDS(file.path(in_dir, "aster_R1.rds"))
 d    <- rdd$dat
 c_cut <- rdd$meta$c_cut
 res_core <- readRDS(file.path(in_dir, "res_core.rds"))
-tr <- readRDS(file.path(in_dir, "truth21.rds"))
+tr <- readRDS(file.path(in_dir, "truth.rds"))
 bw <- res_core$sharp$h
 
 # binned means (bin width 2 points; 80 is a bin edge, so no bin crosses the cutoff)
@@ -100,7 +101,7 @@ p_rdd <- ggplot() +
 save_fig(p_rdd, "fig_23_rdd.svg")
 
 # =====================================================================
-# shared pieces for the new figures
+# shared pieces for figures 2 to 6
 # =====================================================================
 col_below <- "#2c7fb8"; col_above <- "#d95f0e"; col_third <- "#1b9e77"
 col_cover <- "grey25"; col_miss <- "#7570b3"     # interval plots: covers / misses the truth
@@ -183,8 +184,8 @@ p2b <- forest(rows2, tau2, sprintf("95%% interval for the jump at %.2f", c2), no
 filter_star <- floor(2 * c2 + 0.5) / 2          # the half-star display level that the cutoff rounds up to
 p_disc <- p2a + p2b + plot_layout(widths = c(1, 1.25)) +
   plot_annotation(title = sprintf("Discrete running variable: rating averages at the %.1f-star filter", filter_star),
-                  subtitle = sprintf("One sample of %s sellers; coverage from %d simulated samples",
-                                     format(length(R2$x), big.mark = ","), cov2$reps),
+                  subtitle = sprintf("One sample of %s sellers; coverage from %s simulated samples",
+                                     format(length(R2$x), big.mark = ","), format(cov2$reps, big.mark = ",")),
                   caption = sprintf(paste0("* M re-estimated in each sample.  ** Neyman interval in the fixed window ",
                                            "[%.1f, %.1f]; the plotted interval inverts the randomization test."),
                                     cov2$lr_window[1], cov2$lr_window[2]),

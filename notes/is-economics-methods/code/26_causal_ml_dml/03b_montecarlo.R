@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 03b_montecarlo.R -- sampling distribution of naive-ML vs DML, Mod 13.
+# 03b_montecarlo.R -- sampling distribution of naive-ML vs DML.
 # Repeats the Halcyon DGP R times and, on each draw, computes:
 #   (A) naive plug-in : one forest of Y on (D,X), difference predictions
 #                       (the "just use machine learning" estimator)

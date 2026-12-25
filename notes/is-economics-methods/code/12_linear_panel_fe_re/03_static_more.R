@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# 03_static_more.R -- block P1 (the inherited static Nimbus panel) beyond the legacy 02:
+# 03_static_more.R -- block P1 (the static Nimbus panel) beyond 02_static_fe_re.R:
 #   between and FD estimates, the RE variance components and varphi, RE as a matrix-weighted
 #   average of between and within, dummy-variable regression = FE, the Mundlak regression
 #   (one-way and with time effects) and the robust Hausman test, the classical Hausman statistic
-#   from hausman_classic (= the legacy phtest), the lead test of strict exogeneity, the AR(1)
+#   from hausman_classic (= phtest in 02_static_fe_re.R), the lead test of strict exogeneity, the AR(1)
 #   coefficient of the FD residuals, and Chamberlain's minimum distance estimator.
 # Reads nimbus.rds and res_static.rds (02_static_fe_re.R); writes res_p1.rds.
 # Standard errors: "se" is the cluster-robust (by merchant, CR0) standard error unless named
@@ -16,7 +16,7 @@ local({
 source("panel_fns.R")
 suppressPackageStartupMessages(library(plm))
 
-d <- readRDS("nimbus.rds")$static; st <- readRDS("res_static.rds"); tr <- readRDS("truth10.rds")
+d <- readRDS("nimbus.rds")$static; st <- readRDS("res_static.rds"); tr <- readRDS("truth.rds")
 pd <- pdata.frame(d, index = c("id", "t"))
 cl <- function(m) vcovHC(m, method = "arellano", type = "HC0", cluster = "group")
 est_row <- function(m, nm = "x") {
@@ -64,7 +64,7 @@ out$mundlak_se_x <- sqrt(mk$V["x", "x"]); out$mundlak_se_xbar <- sqrt(mk$V["xbar
 out$haus_classic <- hausman_classic(coef(fe), vcov(fe), coef(re)["x"], vcov(re)["x", "x"])
 out$haus_robust <- hausman_robust(mk)
 out$haus_robust_tw <- hausman_robust(mk_tw)
-aux <- phtest(y ~ x, data = pd, method = "aux", vcov = function(m) cl(m))      # RE + Xbar, robust Wald (plm)
+aux <- phtest(y ~ x, data = pd, method = "aux", vcov = function(m) cl(m))      # quasi-demeaned y on quasi-demeaned and demeaned x, robust Wald (plm); same test as RE + Xbar
 out$haus_aux <- list(stat = unname(aux$statistic), df = unname(aux$parameter), p = aux$p.value)
 
 ## ---- strict exogeneity: lead test (Wooldridge 2010 §10.7.1, p. 325) --------------------------

@@ -5,14 +5,17 @@
 #   fig_34_inertia.svg   : persistence decomposition (counterfactual
 #                          stay rates: neither / hetero / state-dep / both)
 #   fig_34_estimates.svg : delta estimates (naive / RE / CRE) vs truth
+# Also writes res34_tipping.rds: the parameters of the tipping demand
+# curve, the price, and the two crossings (critical mass, high adoption).
 # ------------------------------------------------------------------
 library(data.table)
 library(ggplot2)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
-truth <- readRDS(file.path(code_dir, "truth24.rds"))
-res   <- readRDS(file.path(code_dir, "res24_estimate.rds"))
+truth <- readRDS(file.path(code_dir, "truth.rds"))
+res   <- readRDS(file.path(code_dir, "res_estimate.rds"))
 
 okabe <- c(orange = "#D55E00", blue = "#0072B2", green = "#009E73", grey = "grey40")
 
@@ -31,6 +34,8 @@ roots <- polyroot(c(v0 - p_star, v1 - v0, -v1))  # -v1 n^2 + (v1-v0) n + (v0 - p
 roots <- sort(Re(roots[abs(Im(roots)) < 1e-8]))
 eq <- data.table(n = roots, p = p_star,
                  kind = c("unstable (critical mass)", "stable"))
+saveRDS(list(v0 = v0, v1 = v1, price = p_star, roots = roots),
+        file.path(code_dir, "res34_tipping.rds"))
 
 p1 <- ggplot(demand, aes(n, p)) +
   geom_line(colour = okabe["blue"], linewidth = 0.8) +

@@ -8,10 +8,10 @@
 #                             "marginal effect of the interaction term" beta_jj' phi(index) (positive)
 #   fig_14_fe_bias.svg        block B5: Monte Carlo distributions (1,000 panels per T) of the FE logit MLE
 #                             with firm dummies, its analytical bias correction (alpaca::biasCorr: Fernandez-Val
-#                             and Weidner 2016, L = 0; with firm effects only it coincides with Hahn and Newey
-#                             2004) and the conditional MLE, T = 4 (a 4-month DGP, pooled-logit limit dgp_B5_T4_*)
-#                             and T = 8
-# Reads helix_data.rds, res_helix.rds, truth12.rds, res_extra.rds, res_panel.rds.
+#                             and Weidner 2016, L = 0; with firm effects only it follows the same idea as
+#                             the analytical correction of Hahn and Newey 2004) and the conditional MLE,
+#                             T = 4 (a 4-month DGP, pooled-logit limit dgp_B5_T4_*) and T = 8
+# Reads helix_data.rds, res_helix.rds, truth.rds, res_extra.rds, res_panel.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -20,7 +20,7 @@ local({
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-dat <- readRDS("helix_data.rds"); h <- readRDS("res_helix.rds"); tr <- readRDS("truth12.rds")
+dat <- readRDS("helix_data.rds"); h <- readRDS("res_helix.rds"); tr <- readRDS("truth.rds")
 x <- readRDS("res_extra.rds"); pn <- readRDS("res_panel.rds")
 
 col_true <- "grey25"; col_blue <- "#0072B2"; col_orange <- "#D55E00"; col_green <- "#009E73"

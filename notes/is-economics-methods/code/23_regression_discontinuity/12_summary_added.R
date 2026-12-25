@@ -1,12 +1,12 @@
 # ==================================================================================================
-# 23_regression_discontinuity / 12_summary_added.R  --  write numbers_added.json (collect_numbers21_added()
-#   from numbers_def_added.R) and sessionInfo_added.txt for the chapter 23 additions (Task 32). The old
-#   numbers.json, numbers_cited.json and sessionInfo.txt are frozen and not touched.
+# 23_regression_discontinuity / 12_summary_added.R  --  write numbers_added.json (collect_numbers_added()
+#   from numbers_def_added.R) and sessionInfo_added.txt for scripts 09 to 12 of chapter 23.
+#   numbers.json, numbers_cited.json and sessionInfo.txt belong to 08_summary.R and are not touched.
 # Run LAST (after 09 to 11), from this directory:  Rscript 12_summary_added.R.  Seeds: none.
 # ==================================================================================================
 source("../../tools/R/chapter_kit.R")
 source("numbers_def_added.R")
-nums <- collect_numbers21_added()
+nums <- collect_numbers_added()
 write_numbers_json(nums, ".", file = "numbers_added.json")
 # write_session_info() writes a file named sessionInfo.txt: write it in a temporary folder and copy it here
 # as sessionInfo_added.txt. Every package the added scripts (09 to 12) and their tests attach or call.

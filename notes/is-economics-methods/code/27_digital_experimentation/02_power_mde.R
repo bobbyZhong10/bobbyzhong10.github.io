@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 02_power_mde.R -- power, MDE, and the underpowered opening run, Mod 14.
+# 02_power_mde.R -- power, MDE, and the underpowered opening run, chapter 27.
 #   - one seeded A/B run at n = 15000/arm: a non-significant p-value
 #   - analytic power for the true 2% effect at that n
 #   - empirical power (simulation) to confirm the formula

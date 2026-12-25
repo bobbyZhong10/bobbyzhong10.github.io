@@ -6,8 +6,8 @@
 # called with a full path. Every test file runs with the working directory set to
 # the chapter code directory, in its own environment.
 #
-# Phase 3 ruling 3: tools/R/chapter_kit.R is sourced once here, before the test
-# files, so a test file may call covers() without its own source() line.
+# tools/R/chapter_kit.R is sourced once here, before the test files, so a test file
+# may call covers() without its own source() line.
 #
 # Each test file is a sequence of stopifnot() calls: it passes when it runs to
 # the end. The runner reports PASS or FAIL per file (with the first failing

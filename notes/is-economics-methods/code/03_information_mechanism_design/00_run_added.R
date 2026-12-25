@@ -1,11 +1,10 @@
 # ------------------------------------------------------------------
-# 00_run_added.R -- rebuild block V5 of chapter 3 (new section 3.9, statistical discrimination; calibration and
+# 00_run_added.R -- rebuild block V5 of chapter 3 (Section 3.9: statistical discrimination, calibration and
 # error rates), then run every test.
 #   08_discrimination.R  block V5: signal extraction (mean and precision channels), calibration and error rates
 #                        -> res_v5.rds
 #   09_summary_added.R   numbers_added.json, added/sessionInfo.txt
-#   tests/run_tests.R    the chapter's test runner: the five old test files and the new test_disc_fns,
-#                        test_v5, test_numbers_added_fresh (the runner picks up every tests/test_*.R)
+#   tests/run_tests.R    every tests/test_*.R
 # Does not rerun 01 to 07 (00_run_all.R does) and writes none of their outputs.
 # Usage: Rscript 00_run_added.R (from any directory). About ten seconds.
 # Stops at the first script that fails; exits with status 1 when a test fails. The test runner goes last and

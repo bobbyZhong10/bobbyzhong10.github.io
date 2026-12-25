@@ -23,7 +23,7 @@ local({
 source("iv_fns.R")
 suppressPackageStartupMessages(library(ivmodel))
 
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 P3 <- tr$params$S3
 S3 <- readRDS("bramble_S3.rds")
 b <- tr$S3$beta[["n_sellers"]]

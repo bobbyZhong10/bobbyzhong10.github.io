@@ -24,7 +24,7 @@ Tessera's courier incentive program pays enrolled couriers a bonus on every orde
 Because this is a simulation, we know the answer. For the couriers in the launch cities who enroll because the program opens (the switchers), the average treatment effect at $t = 1$ is 15.857 orders per week.
 :::
 
-The researcher does the textbook thing: use "launch city times post-launch" as an instrument for enrollment and run 2SLS with city and month fixed effects. With two groups and two periods, this is the DiD of the outcome divided by the DiD of the enrollment rate, that is, the Wald-DID. The result is 12.002 orders per week. Its 95% city bootstrap interval, [11.290, 12.774], excludes the truth; the estimate falls 3.855 orders short of it, about 9.9 standard errors.
+The researcher does the textbook thing: use "launch city times post-launch" as an instrument for enrollment and run 2SLS with city and month fixed effects. With two groups and two periods, this is the DiD of the outcome divided by the DiD of the enrollment rate, that is, the Wald-DID. The result is 12.002 orders per week. Its 95% city bootstrap interval, [11.26, 12.73], excludes the truth; the estimate falls 3.855 orders short of it, about 10 standard errors.
 
 The troubling thing about this number is that everything looks clean. In the DGP, parallel trends for the untreated outcome holds exactly, the control group's enrollment rate is exactly constant, there are no spillovers, and the sample is not small. Nothing is wrong with how the regression is written. The problem lies in what Wald-DID quietly requires beyond parallel trends: the effect for incumbent enrollees must not change over time, and when the control group's enrollment rate moves, the switchers in the two groups must also have the same effect. Tessera raises its bonus at $t = 1$, so the effect for incumbent enrollees rises, and the control group happens to have far more incumbent enrollees than the launch group. Section 3.2 works through the accounting. On the same data, the two alternative estimators of Sections 3.3 and 3.4, Wald-TC and Wald-CIC, give 15.857 and 15.947, both close to the truth.
 
@@ -514,14 +514,14 @@ In block C, 50 cities never pay a bonus, and the rest switch on for the first ti
 
 ### 6.2 Block A: The Three Wald Ratios
 
-All three estimators are hand-written functions that follow the formulas of dCDH (2018); their input is courier-level data with group, period, and treatment columns, and inference uses a city bootstrap stratified by group, with 999 replications.
+All three estimators are hand-written functions that follow the formulas of dCDH (2018); their input is courier-level data with group, period, and treatment columns, and inference uses a city bootstrap stratified by group, with 100,000 replications. The script runs the loop below on six cores with the same draws. Another seed can change the second decimal of an interval bound or of a bootstrap standard error.
 
 ```r
 est3 <- function(X) c(did = wald_did(X, "y", "d", "g", "t")$estimate,
                       tc  = wald_tc (X, "y", "d", "g", "t")$estimate,
                       cic = wald_cic(X, "y", "d", "g", "t")$estimate)
 set.seed(20201)
-for (b in seq_len(999)) {
+for (b in seq_len(100000)) {
   drawn <- unlist(lapply(cities_by_g, function(cc) sample(cc, length(cc), replace = TRUE)), use.names = FALSE)
   rows  <- unlist(rows_by_city[drawn], use.names = FALSE)
   outA[b, ]  <- est3(A[rows])
@@ -534,15 +534,15 @@ The core of wald_tc is the formula of Section 3.3: first compute $\delta_0$ and 
 | Estimator | Block A (constant control enrollment rate) | 95% interval | Variant A′ (rising control enrollment rate) | 95% interval |
 |---|---|---|---|---|
 | True $\mathrm{LATE}_{sw}$ | 15.857 | | 15.857 | |
-| Wald-DID | 12.002 | [11.290, 12.774] | 12.124 | [11.225, 13.149] |
-| Wald-TC | 15.857 | [15.168, 16.578] | 21.349 | [20.537, 22.242] |
-| Wald-CIC | 15.947 | [15.250, 16.661] | 22.283 | [21.357, 23.391] |
+| Wald-DID | 12.002 | [11.26, 12.73] | 12.124 | [11.18, 13.06] |
+| Wald-TC | 15.857 | [15.16, 16.55] | 21.349 | [20.56, 22.16] |
+| Wald-CIC | 15.947 | [15.24, 16.65] | 22.283 | [21.33, 23.31] |
 
 ![The three Wald estimators and their 95% city bootstrap intervals in block A and variant A′; the dashed line is the true LATE of the treated-group switchers.](assets/fig/fig_22_fuzzy.svg)
 
 In block A the intervals of Wald-TC and Wald-CIC both cover the truth, while the Wald-DID interval lies far below it, exactly as Theorems 1 through 3 and Corollary 1 predict. In variant A′ all three estimators fail: Wald-DID is still biased downward because A4 fails, and Wald-TC and Wald-CIC are biased sharply upward because A6 fails. Note that in A′ Wald-DID ends up closer to the truth, which does not make it more reliable: its two biases go in opposite directions and partly cancel, one from the failure of A4 and one from the difference between the two groups' switcher effects when $\alpha > 1$ (Theorem 1 (i)).
 
-The bootstrap standard errors of the three are similar (0.389, 0.364, and 0.364 in block A), so Wald-TC pays no precision cost for relaxing A4. The third-party R port Rfuzzydid gives the same Wald-DID and Wald-TC as the hand-written functions; its Wald-CIC differs slightly from the paper's generalized inverse in its rounding convention for quantiles, with differences in the fourth decimal place, and the text relies on the hand-written implementation.
+The bootstrap standard errors of the three are similar (0.37, 0.35, and 0.36 in block A), so Wald-TC pays no precision cost for relaxing A4. The third-party R port Rfuzzydid gives the same Wald-DID and Wald-TC as the hand-written functions; its Wald-CIC differs slightly from the paper's generalized inverse in its rounding convention for quantiles, with differences in the fourth decimal place, and the text relies on the hand-written implementation.
 
 ### 6.3 Block B: The Dose Curve, AS, WAS, and HAD
 
@@ -568,12 +568,12 @@ hd <- did_had(dfH, outcome = "y", group = "unit", time = "t", treatment = "d",
 ```
 
 ::: {.warning}
-This section uses contdid 0.1.3. The argument dvals only sets the doses at which the curves are reported. The default grid runs from the 10th to the 99th percentile of the treated doses; the grid above runs from the smallest to the largest treated dose, so that the whole curve is reported. On both grids the curves equal those computed directly from the cubic regression of Section 4.2. The package's standard errors are close to those of the city bootstrap: 0.265 versus 0.257 for the overall ATT, and 0.304 versus 0.295 for the overall "ACRT." Below, the overall ATT and the overall "ACRT" both come with the package interval. The package's standard errors come from a multiplier bootstrap with 9,999 draws, so another seed can change the package intervals in the second decimal, and with them the shares of dose points at which they contain the truth.
+This section uses contdid 0.1.3. The argument dvals only sets the doses at which the curves are reported. The default grid runs from the 10th to the 99th percentile of the treated doses; the grid above runs from the smallest to the largest treated dose, so that the whole curve is reported. On both grids the curves equal those computed directly from the cubic regression of Section 4.2. The package's standard errors are close to those of a city bootstrap with 100,000 draws: with both, about 0.26 for the overall ATT and about 0.30 for the overall "ACRT." Below, the overall ATT and the overall "ACRT" both come with the package interval. The package's standard errors come from a multiplier bootstrap with 9,999 draws, so another seed can change the package intervals in the second decimal, and with them the shares of dose points at which they contain the truth.
 
 Readers with a version of contdid before 0.1.3 should update. The earlier versions compute a wrong curve when the grid does not run exactly from the smallest to the largest treated dose, and their standard error for the overall "ACRT" is the correct one multiplied by the share of treated units, so it is too small (package news for version 0.1.3).
 :::
 
-The overall ATT is 4.690, with package interval [4.17, 5.21], covering the true value of 4.858; the binary DiD gives the same point estimate. The pointwise intervals of the curve contain the truth at 0.95 of the 57 dose points; at $d = 1.5$ the estimate is 4.508 with interval [3.97, 5.05], against a true value of 4.51. The slope is another matter: the overall "ACRT" is 3.526 with package interval [2.93, 4.12], which covers the slope identifiable under parallel trends, 3.186, but is far from the true $\mathrm{ACRT}^{loc}$ of 1.854. As a cross-check, the city bootstrap interval is [2.931, 4.070], which also covers 3.186 and excludes 1.854. The pointwise intervals of the slope curve contain the true $\mathrm{ACRT}(d \mid d)$ at only 0.11 of the dose points.
+The overall ATT is 4.690, with package interval [4.17, 5.21], covering the true value of 4.858; the binary DiD gives the same point estimate. The pointwise intervals of the curve contain the truth at 0.95 of the 57 dose points; at $d = 1.5$ the estimate is 4.508 with interval [3.97, 5.05], against a true value of 4.51. The slope is another matter: the overall "ACRT" is 3.526 with package interval [2.93, 4.12], which covers the slope identifiable under parallel trends, 3.186, but is far from the true $\mathrm{ACRT}^{loc}$ of 1.854. As a cross-check, the city bootstrap interval is [2.92, 4.11], which also covers 3.186 and excludes 1.854; another seed can change its second decimal too. The pointwise intervals of the slope curve contain the true $\mathrm{ACRT}(d \mid d)$ at only 0.11 of the dose points.
 
 ![Left: the ATT(d | d) curve estimated by contdid with 95% pointwise intervals, against the truth. Right: the slope of the fitted curve, against the slope identifiable under parallel trends (solid line) and the true causal response ACRT(d | d) (dashed line).](assets/fig/fig_22_dose.svg)
 
@@ -629,10 +629,10 @@ The average total effect is 5.113 (SE 0.262) with interval [4.599, 5.626], cover
 
 | Block | Estimator | Estimate | 95% interval | Target and true value | Covered |
 |---|---|---|---|---|---|
-| A | Wald-DID | 12.002 | [11.290, 12.774] | LATE 15.857 | No |
-| A | Wald-TC | 15.857 | [15.168, 16.578] | LATE 15.857 | Yes |
-| A | Wald-CIC | 15.947 | [15.250, 16.661] | LATE 15.857 | Yes |
-| A′ | Wald-TC | 21.349 | [20.537, 22.242] | LATE 15.857 | No |
+| A | Wald-DID | 12.002 | [11.26, 12.73] | LATE 15.857 | No |
+| A | Wald-TC | 15.857 | [15.16, 16.55] | LATE 15.857 | Yes |
+| A | Wald-CIC | 15.947 | [15.24, 16.65] | LATE 15.857 | Yes |
+| A′ | Wald-TC | 21.349 | [20.56, 22.16] | LATE 15.857 | No |
 | B | contdid overall ATT | 4.690 | [4.17, 5.21] | ATT 4.858 | Yes |
 | B | contdid overall "ACRT" | 3.526 | [2.93, 4.12] | ACRT 1.854 | No |
 | B | WAOSS | 2.932 | [2.659, 3.206] | WAS 3.038 | Yes |
@@ -642,7 +642,7 @@ The average total effect is 5.113 (SE 0.262) with interval [4.599, 5.626], cover
 | C | $DID_1$ | 3.628 | [3.120, 4.137] | 3.547 | Yes |
 | C | Average total effect | 5.113 | [4.599, 5.626] | 5.038 | Yes |
 
-Interval types depend on the estimator: the three Wald ratios use city bootstrap percentile intervals, HAD uses the bias-corrected robust interval, and the rest are the intervals reported by the respective packages or fixest.
+Interval types depend on the estimator: the three Wald ratios use city bootstrap percentile intervals (100,000 draws), HAD uses the bias-corrected robust interval, and the rest are the intervals reported by the respective packages or fixest.
 
 To sum up the reconciliation: in block A, with a stable control-group enrollment rate, Wald-TC and Wald-CIC hit the truth while Wald-DID is too low, and once the control group's enrollment rate moves, all three fail. In block B, ordinary parallel trends reliably identifies the height of the ATT, but the slope follows the selection bias, and in this nearly linear world TWFE is close to WAS and far from the ACRT. In block C, TWFE is off by 13.4 standard errors because of mismatched weights and residual effects during pauses, while $DID_\ell$ and the normalized effects cover the truth throughout.
 

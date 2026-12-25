@@ -2,16 +2,16 @@
 # 18_research_design_architecture / 00_run_all.R
 # Run the whole chapter 18 pipeline end to end, each script in its own R process, then every
 # test. Run from this directory:  Rscript 00_run_all.R   (about 5 seconds)
-#   01_dgp.R                     inherited Aurora experiment (seed 1010): aurora_design.rds
-#   02_estimands_bad_controls.R  inherited: aurora_results.rds
-#   03_figures_summary.R         inherited: fig_18_estimand_contrast.svg, fig_18_assignment_dag.svg
+#   01_dgp.R                     randomized Aurora experiment (seed 1010): aurora_design.rds
+#   02_estimands_bad_controls.R  its three regressions: aurora_results.rds
+#   03_figures_summary.R         ../../assets/fig/fig_18_estimand_contrast.svg, fig_18_assignment_dag.svg
 #   04_obs_dgp.R                 block O (seed 161101): aurora_obs_design.rds,
-#                                aurora_obs_outcomes.rds, truth16.rds ($obs)
+#                                aurora_obs_outcomes.rds, truth.rds ($obs)
 #   05_obs_design.R              design stage (never reads the outcomes): design_plan.rds,
 #                                res_obs_design.rds
 #   06_obs_analysis.R            analysis stage, plan first: res_obs_analysis.rds
 #   07_lord_magnitude.R          blocks L (seed 161201) and M (seed 161301): res_lord.rds,
-#                                res_magnitude.rds; adds $lord and $magnitude to truth16.rds
+#                                res_magnitude.rds; adds $lord and $magnitude to truth.rds
 #   08_figures.R                 ../../assets/fig/fig_18_love_obs.svg, fig_18_ps_overlap.svg,
 #                                fig_18_lord_paradox.svg
 #   09_summary.R                 numbers.json, sessionInfo.txt
@@ -20,8 +20,8 @@
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # Paths: the scripts source design_fns.R from this directory, and 09_summary.R and the tests
 # source ../../tools/R/chapter_kit.R, so this directory must stay at code/<chapter>/ inside
-# the book workspace. The inherited scripts rewrite their .rds files and figures; on R 4.6.1
-# they reproduce byte for byte (causal_phase0_baseline.md, Step 4).
+# the book workspace. On R 4.6.1 the .rds files, numbers.json and the figures reproduce byte
+# for byte. The registry keys of the experiment of 01 to 03 start with legacy_.
 # =====================================================================
 if (!file.exists("design_fns.R") || !file.exists("01_dgp.R"))
   stop("00_run_all.R: run it from the chapter 18 code directory (Rscript 00_run_all.R)", call. = FALSE)

@@ -9,7 +9,7 @@
 #                              the average total effect, and the normalised effects
 #
 # Data: tessera_C.rds (200 cities x 30 weeks; unit = city, `dose` = tier 0/1/2).
-# Truth: truth20.rds$C (delta, delta_norm, avg_total_effect, avg_effect).
+# Truth: truth.rds$C (delta, delta_norm, avg_total_effect, avg_effect).
 #
 # ---- Return-object mapping (TwoWayFEWeights 2.1.0, DIDmultiplegtDYN 2.4.0) ------
 # twowayfeweights() ($dat_result data.frame(T, G, weight); $nr_plus, $nr_minus,
@@ -42,7 +42,7 @@
 # Horizon convention: DID_l compares the outcome l-1 weeks after a city's first switch
 # (week g) with the last week before it (g - 1), against not-yet-switched cities with the
 # same status quo (0); Placebo_l compares g - 1 - l with g - 1. The chapter's l is
-# `ell`; the stored truth truth20$C$delta[l] is the true effect DID_l estimates.
+# `ell`; the stored truth truth$C$delta[l] is the true effect DID_l estimates.
 # did_multiplegt_dyn needs polars attached first.
 # ------------------------------------------------------------------
 suppressPackageStartupMessages({
@@ -50,9 +50,10 @@ suppressPackageStartupMessages({
   library(polars); library(DIDmultiplegtDYN)
 })
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 C  <- readRDS(file.path(code_dir, "tessera_C.rds"))
-tr <- readRDS(file.path(code_dir, "truth20.rds"))
+tr <- readRDS(file.path(code_dir, "truth.rds"))
 df <- as.data.frame(C[, .(unit, t, y, dose)])
 
 warn_log <- character()
@@ -104,7 +105,7 @@ weights <- list(n_cells = tw$tot_cells, n_positive = tw$nr_plus, n_negative = tw
                 contrib_positive = wt[weight > 0, sum(weight * tau_true / dose)],
                 contrib_negative = wt[weight < 0, sum(weight * tau_true / dose)],
                 mean_effect_per_dose = wt[, mean(tau_true / dose)],                     # unweighted, over treated cells
-                dose_weighted_effect_per_dose = wt[, sum(tau_true) / sum(dose)],       # = truth20$C$avg_effect
+                dose_weighted_effect_per_dose = wt[, sum(tau_true) / sum(dose)],       # = truth$C$avg_effect
                 by_event = as.data.frame(by_event), by_dose = as.data.frame(by_dose))
 stopifnot(abs(weights$dose_weighted_effect_per_dose - tr$C$avg_effect) < 1e-10,
           abs(weights$mean_effect_per_dose - tr$C$avg_effect_unweighted) < 1e-10)

@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 02_naive.R -- The estimators that fail, for Module 13.
+# 02_naive.R -- The estimators that fail.
 #   (a) naive difference in means           (confounding)
 #   (b) OLS with linear controls            (misspecified nuisance)
 #   (c) single-ML plug-in (no orthogonality, no cross-fitting)
@@ -36,7 +36,7 @@ plugin_est <- mean(predict(rf_full, d1)$predictions -
 
 ## ---- a second plug-in flavor: residualize with ML but no crossfit
 # g-hat from RF of Y on X (ignoring D), then OLS of (Y - ghat) on D.
-# This is the "naive FWL with ML" the DML slides warn against.
+# This is the "naive FWL with ML": D is not residualized, no cross-fitting.
 rf_g <- ranger(Y ~ ., data = data.frame(Y, X), num.trees = 1000,
                mtry = 8, min.node.size = 5, seed = 1313)
 ghat <- predict(rf_g, data.frame(X))$predictions

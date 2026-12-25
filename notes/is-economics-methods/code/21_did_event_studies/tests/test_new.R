@@ -1,5 +1,5 @@
 # tests/test_new.R
-# New chapter-21 results: dCDH, HonestDiD, did2s / etwfe, numbers.json.
+# Results of 07 to 09: dCDH, HonestDiD, did2s / etwfe; numbers.json.
 # Run from the code directory:  Rscript tests/test_new.R   (about 1 minute: it
 # recomputes the robust sets at the stored HonestDiD breakdown values)
 suppressPackageStartupMessages({ library(HonestDiD); library(parallel) })
@@ -32,14 +32,14 @@ for (nm in c("e6", "e12")) {
   stopifnot(is.data.frame(x), all(c("method", "M", "lb", "ub", "point", "truncated") %in% names(x)),
             all(x$method %in% c("SD", "RM")), all(c("SD", "RM") %in% x$method),
             all(x$lb <= x$point & x$point <= x$ub))
-  # fix 1: no stored bound sits on the RM search-grid limit
+  # no stored bound sits on the RM search-grid limit
   stopifnot(!any(x$truncated), all(abs(x$lb[x$method == "RM"]) < x$grid_limit[x$method == "RM"] - 1e-6),
             all(abs(x$ub[x$method == "RM"]) < x$grid_limit[x$method == "RM"] - 1e-6))
   # M = 0 (Mbar = 0): the robust set excludes 0
   for (me in c("SD", "RM")) stopifnot(!has0(x$lb[x$method == me & x$M == 0], x$ub[x$method == me & x$M == 0]))
 }
-# external anchors (independent rerun of e = 12 with grid.lb = -0.6, grid.ub = 0.6):
-# true upper bounds 0.3515 (Mbar 0.75) and 0.4259 (Mbar 1), not the old 0.2827 cap
+# external anchors (independent run of e = 12 with grid.lb = -0.6, grid.ub = 0.6): upper bounds
+# 0.3515 (Mbar 0.75) and 0.4259 (Mbar 1), above 0.2827, the limit of HonestDiD's default grid
 e12rm <- h$e12[h$e12$method == "RM", ]
 stopifnot(abs(e12rm$ub[e12rm$M == 0.75] - 0.3515) < 0.002, abs(e12rm$ub[e12rm$M == 1] - 0.4259) < 0.002)
 

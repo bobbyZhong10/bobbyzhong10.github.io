@@ -4,10 +4,11 @@
 #                       rerandomizations (M <= a), with the true effect, the half-width of the usual Neyman interval
 #                       (1.96 x its mean standard error) and the half-width of the randomization interval that uses
 #                       the acceptance rule (95th percentile of |tau_hat - tau| over the reference set)
-# Written to ../../assets/fig/; it stays in the scratch copy until the prose task places it (G6).
+# Written to ../../assets/fig/.
 # Run from this directory:  Rscript 11_figures_added.R
 # ============================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 r <- readRDS(file.path(here, "res_rerand.rds"))
 fig <- file.path(here, "..", "..", "assets", "fig")

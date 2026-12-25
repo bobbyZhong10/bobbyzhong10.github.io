@@ -9,7 +9,7 @@ W2 <- readRDS("plover_W2.rds"); W2b <- readRDS("plover_W2_bronars.rds")
 P <- tr$params
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 
-## ---- truth01 fields named on the chapter card ------------------------------------------
+## ---- truth01 fields: per-subscriber welfare, its means, user types ---------------------
 N <- P$W1$N
 stopifnot(fin(tr$W1$cv_i, N), fin(tr$W1$ev_i, N), fin(tr$W1$dcs_i, N), fin(tr$W1$cv_mean), fin(tr$W1g$cv_mean),
           is.character(tr$W2$type), length(tr$W2$type) == P$W2$n_users, setequal(unique(tr$W2$type), c("rational", "noisy")))

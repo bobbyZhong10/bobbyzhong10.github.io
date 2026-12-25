@@ -12,15 +12,15 @@
 #                       theta in USD per thousand calls, q in thousand calls a month, t, U, profit in USD a month
 #                       per customer; LEN amounts in thousand USD a month per moderator, *_usd in USD
 #   fp, sp, *_res       first price, second price; *_res with the optimal reserve r* (auc_rev_reserve is the
-#                       second price with r*, the card's name)
+#                       second price with r*)
 #   n2 ... n6           bidder count; tau0p5 = quantile level 0.5
-#   mc_*                Monte Carlo over 1,000 replications (Ruling P23): *_mean, *_sd, and *_lo, *_hi for the
+#   mc_*                Monte Carlo over 1,000 replications: *_mean, *_sd, and *_lo, *_hi for the
 #                       2.5% and 97.5% quantiles of the replications
 #   reg, irr            the regular and the bimodal (ironing) type density of block V2; two = the two-type menu
 #   without, report,    the LEN contract on output alone, and with the user-report rate, a peer team's output,
 #   peer, noise         a pure-noise metric
 #   P, R (match_)       workers propose (P) or firms propose (R); ranks are positions on the agent's own true list
-#   receiver_gain_*     match_receiver_gain_any (the card's field) counts profitable firm REPORTS, random plus
+#   receiver_gain_*     match_receiver_gain_any counts profitable firm REPORTS, random plus
 #                       targeted truncations, so a firm can count twice; match_receiver_gain_n_firms counts the
 #                       distinct firms that gain, match_receiver_gain_random_n_firms those among the random ones
 #   p                   decimal point written p (b = 0.05 -> b0p05)

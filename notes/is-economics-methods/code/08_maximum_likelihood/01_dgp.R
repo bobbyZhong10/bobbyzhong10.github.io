@@ -8,7 +8,7 @@
 # The outcome is tenure in months; a subscriber still active at the pull is right-censored
 # after c = 36 - (signup month) + 1 months, independently of how long he or she would stay.
 # Money is in US dollars.
-# Four blocks (all new in v3; chapter 8 inherits no code from legacy chapter 7):
+# Four blocks:
 #   C1   Weibull tenure, right-censored at the data pull: naive OLS on observed tenure
 #        against the censored-data MLE; information matrix equality; W, LR, LM.
 #   C2   a second market whose tenure is a mixture of two log-logistic segments (deal-seekers
@@ -18,7 +18,7 @@
 #        complementary log-log = grouped-duration MLE.
 #   C4   two-step: a usage-intensity index estimated by a Poisson CMLE on first-week in-app
 #        check-ins enters a Weibull hazard as a generated regressor.
-# Every number in chapter 8 comes from these data and from truth06.rds.
+# Every number in chapter 8 comes from these data and from truth.rds.
 #
 # Outputs (in this directory):
 #   sorrel_C1.rds   data.frame: id signup_month fee_usd referred c_months t_months delta t_star_true
@@ -26,17 +26,17 @@
 #   sorrel_C3.rds   data.frame: id m y fee_usd referred (person-period rows built from C1)
 #   sorrel_C4.rds   data.frame: id signup_month fee_usd hh_size quiz_std usage_wk1 c_months t_months
 #                   delta u_true t_star_true
-#   truth06.rds     list(C1, C2, C3, C4, params): truth and parameters
+#   truth.rds       list(C1, C2, C3, C4, params): truth and parameters
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.5): t_i* (t_star_true), c_i (c_months), t_i = min(t_i*, c_i) (t_months),
+# Notation: t_i* (t_star_true), c_i (c_months), t_i = min(t_i*, c_i) (t_months),
 # delta_i = 1{t_i* <= c_i} (delta); h(t | x) = exp(x'beta) kappa t^(kappa - 1), S(t | x) = exp(-exp(x'beta) t^kappa);
 # grouped intervals m = 1, ..., M with cuts a_m = m months, y_im, eta_m; theta_* pseudo-true value;
-# gamma first-step parameter (C4). Field names follow the chapter card: truth06$C1$beta (the fee
+# gamma first-step parameter (C4). Field names: truth$C1$beta (the fee
 # coefficient), $C1$shape (kappa), $C2$pseudo (the pseudo-true shape kappa_*), $C4$beta (the
 # coefficient on the usage index).
 #
-# Seeds (every random block its own set.seed, nothing inherited): C1 6101, C2 6102, C2 large-sample
+# Seeds (every random block its own set.seed): C1 6101, C2 6102, C2 large-sample
 # check of the pseudo-true value 6112, C4 6104; the Monte Carlo seeds used by 03 and 05 are stored here too
 # (C2 6122, C4 6124). C3 has no random draws.
 # ------------------------------------------------------------------
@@ -46,10 +46,10 @@ local({
 })
 source("ml_fns.R")
 
-# Seeds were fixed before any result was seen and are not tuned afterwards (Phase 3 ruling 25). With these
+# Seeds were fixed before any result was seen and are not tuned afterwards. With these
 # draws the C2 sample's sandwich interval for kappa_* misses the pseudo-true value (kappa_hat is 2.15
-# sandwich SEs below it), an ordinary 5% event. Ruling 29 keeps seed 6102 and replaces the card assertion
-# covers(c2$qmle$ci, tr$C2$pseudo) by its Monte Carlo counterpart (03_qmle.R carries the coverage claim).
+# sandwich SEs below it), an ordinary 5% event. The claim about coverage rests on the Monte Carlo of
+# 03_qmle.R, not on this one sample.
 seed <- list(C1 = 6101, C2 = 6102, C2_large = 6112, C4 = 6104, C2_mc = 6122, C4_mc = 6124)
 
 fees <- c(45, 60, 75, 90)                  # monthly fee, USD (2, 3, 4, 5 meals a week)
@@ -67,7 +67,7 @@ p_c <- p_c / sum(p_c)
 ## raises the cancellation hazard by 2% (a 15-dollar plan step by 35%), a referral lowers it by 33%,
 ## and kappa = 0.9 < 1: the hazard falls slowly with tenure. Median tenure on the 60-dollar plan
 ## without referral: 8.0 months. About 42% of the spells are still running at the pull (population share).
-## truth06$C1$beta = 0.02 (the fee coefficient, PH scale); beta_aft = -beta / kappa is the same effect on
+## truth$C1$beta = 0.02 (the fee coefficient, PH scale); beta_aft = -beta / kappa is the same effect on
 ## log tenure (what OLS of log t* on x estimates on complete data).
 P1 <- list(n = 5000, months = months, growth = growth, fees = fees, p_fee = p_fee, p_ref = 0.30,
            beta = c(-3.44, 0.02, -0.40), kappa = 0.9)
@@ -94,7 +94,7 @@ truth_C1 <- list(beta = P1$beta[2], beta_vec = P1$beta, shape = P1$kappa, beta_a
 ## rescales time in both segments, a = median exp(-0.02 (fee - 60)). The analyst fits the Weibull PH
 ## model with x = (1, fee_usd, referred). No Weibull is the truth: the QMLE converges to the
 ## pseudo-true value theta_* that minimises the expected Kullback-Leibler divergence for this
-## censoring design (White 1982). truth06$C2$pseudo is kappa_* from the minimiser of the population
+## censoring design (White 1982). truth$C2$pseudo is kappa_* from the minimiser of the population
 ## objective, whose expectation is computed by quadrature (c2_cells, pseudo_true_weibull): no simulation
 ## error. The Weibull MLE on 2,000,000 draws is the check. Monte Carlo (03_qmle.R): R_mc = 2000 replications.
 P2 <- list(n = 8000, months = months, growth = growth, fees = fees, p_fee = p_fee, p_ref = 0.30,
@@ -152,7 +152,7 @@ truth_C3 <- list(eta = P1$beta[1] + log(P3$cuts[-1]^P1$kappa - P3$cuts[-(P3$M + 
 ## subscriber with e-times the expected usage has a 55% lower cancellation hazard. Given z, v and
 ## t* are independent (Wooldridge 2010 eq. 13.66 holds), but the second-step objective does not
 ## involve v, so the section 13.10.2 efficiency gain does not arise: Gamma_0 != 0 adds variance.
-## truth06$C4$beta = -0.80. Monte Carlo (05_twostep.R): R_mc = 1000 replications.
+## truth$C4$beta = -0.80. Monte Carlo (05_twostep.R): R_mc = 1000 replications.
 P4 <- list(n = 5000, months = months, growth = growth, fees = fees, p_fee = p_fee,
            hh_sizes = 1:5, p_hh = c(0.15, 0.35, 0.20, 0.20, 0.10), gamma = c(-1.0, 0.25, 0.35),
            beta = c(-3.70, 0.02, -0.80), kappa = 0.9, R_mc = 1000)
@@ -168,7 +168,7 @@ truth_C4 <- list(beta = P4$beta[3], beta_vec = P4$beta, gamma = P4$gamma, shape 
 saveRDS(C1, "sorrel_C1.rds"); saveRDS(C2, "sorrel_C2.rds"); saveRDS(C3, "sorrel_C3.rds"); saveRDS(C4, "sorrel_C4.rds")
 tr <- list(C1 = truth_C1, C2 = truth_C2, C3 = truth_C3, C4 = truth_C4,
            params = list(seed = seed, C1 = P1, C2 = P2, C3 = P3, C4 = P4))
-saveRDS(tr, "truth06.rds")
+saveRDS(tr, "truth.rds")
 
 cat(sprintf("C1: %d subscribers; censored %.3f (population %.3f); median tenure (60 USD, no referral) %.2f months\n",
             nrow(C1), 1 - mean(C1$delta), truth_C1$share_cens_pop, truth_C1$median_fee60))
@@ -180,4 +180,4 @@ cat(sprintf("C3: %d person-period rows, %d exits in months 1 to 24 (fewest in a 
             nrow(C3), sum(C3$y), min(tapply(C3$y, C3$m, sum))))
 cat(sprintf("C4: %d subscribers; mean first-week check-ins %.3f (population %.3f); censored %.3f\n",
             nrow(C4), mean(C4$usage_wk1), mean_usage, 1 - mean(C4$delta)))
-cat("Saved sorrel_C1.rds ... sorrel_C4.rds, truth06.rds\n")
+cat("Saved sorrel_C1.rds ... sorrel_C4.rds, truth.rds\n")

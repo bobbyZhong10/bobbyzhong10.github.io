@@ -232,11 +232,11 @@ tsls <- function(y, d, z, X, level = 0.95) {
   fs <- ols(d, Zm)
   structure(list(est = b[1], se = se, lo = b[1] - zc * se, hi = b[1] + zc * se,
                  fs_est = fs$coef[[1]], fs_se = fs$se[[1]], fs_F = (fs$coef[[1]] / fs$se[[1]])^2,
-                 y = y, d = d, z = z, X = X, level = level), class = "tsls23")
+                 y = y, d = d, z = z, X = X, level = level), class = "tsls_fit")
 }
 
 conley_uci <- function(fit, gamma_range, n_grid = 201) {
-  if (!inherits(fit, "tsls23")) stop("conley_uci: fit must come from tsls()", call. = FALSE)
+  if (!inherits(fit, "tsls_fit")) stop("conley_uci: fit must come from tsls()", call. = FALSE)
   if (length(gamma_range) != 2L || gamma_range[1] > gamma_range[2]) stop("conley_uci: gamma_range must be c(lo, hi)", call. = FALSE)
   g <- seq(gamma_range[1], gamma_range[2], length.out = n_grid)
   if (gamma_range[1] <= 0 && gamma_range[2] >= 0) g <- c(g, 0)

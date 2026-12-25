@@ -95,12 +95,16 @@ xb <- ave(Xp, id)
 gp <- glm(Yp ~ Xp + xb, family = binomial("probit"), control = glm.control(epsilon = 1e-12, maxit = 100))
 stopifnot(max(abs(unname(cre$beta) - unname(coef(gp)))) < 1e-8,
           abs(cre$ape - mean(dnorm(predict(gp, type = "link"))) * coef(gp)[2]) < 1e-8,
-          rel(cre$vcov, unname(sandwich::vcovCL(gp, cluster = id, type = "HC0", cadjust = FALSE))) < 1e-6,
           names(cre$ape) == "x1", length(cre$ape_ci$x1) == 2)
+# its cluster-robust variance: glm scores summed by unit, bread = the inverse of the numerical Hessian of -log L
+nll_probit <- function(y, X) function(b) -sum(pnorm((2 * y - 1) * drop(X %*% b), log.p = TRUE))
+Hcre <- solve(numDeriv::hessian(nll_probit(Yp, cbind(1, Xp, xb)), unname(coef(gp))))
+stopifnot(rel(cre$vcov, Hcre %*% crossprod(rowsum(unname(sandwich::estfun(gp)), id)) %*% Hcre) < 1e-6,
+          rel(Hcre, unname(vcov(gp))) > 1e-4)                                    # not the expected information of vcov(glm)
 # its APE standard error: the joint influence function of the APE (sampling of the effects + coefficients), summed by unit
-# before squaring; scores and inverse information from glm, gradient by hand
+# before squaring; scores and gradient by hand, the numerical Hessian as bread
 Rg <- cbind(1, Xp, xb); bg <- unname(coef(gp)); ug <- drop(Rg %*% bg); pg <- pnorm(ug); dg <- dnorm(ug)
-IFg <- (Rg * ((Yp - pg) * dg / (pg * (1 - pg)))) %*% unname(vcov(gp))
+IFg <- (Rg * ((Yp - pg) * dg / (pg * (1 - pg)))) %*% Hcre
 Gg <- colMeans(-ug * dg * Rg) * bg[2] + c(0, mean(dg), 0)
 psi_g <- (dg * bg[2] - mean(dg * bg[2])) / length(Yp) + drop(IFg %*% Gg)
 stopifnot(rel(unname(cre$ape_se), sqrt(sum(rowsum(psi_g, id)^2))) < 1e-6, isTRUE(all.equal(cre$ape_ci$x1, ci95(cre$ape[[1]], cre$ape_se[[1]]))))
@@ -174,9 +178,21 @@ stopifnot(abs(mean(oprobit_top_i(cf6["x1"], idx6, cf6["4|5"], sg6)) - ms6$estima
 f6h <- clm(rating ~ x1 + bill_kusd + G, data = d6, link = "probit")
 p6h <- MASS::polr(rating ~ x1 + bill_kusd + G, data = d6, method = "probit", Hess = TRUE)
 stopifnot(max(abs(coef(f6h)[5:7] - coef(p6h))) < 1e-4, max(abs(coef(f6h)[1:4] - p6h$zeta)) < 1e-4)
+# the stored interval of the homoskedastic fit of block B6 (misspecified: the data are heteroskedastic): se^2 is the sum over
+# the firms of the squared joint influence function; scores from the category probabilities, gradient by hand
+d6s <- readRDS("helix_B6.rds"); f6s <- clm(rating ~ x1 + bill_kusd + G, data = d6s, link = "probit")
+t6 <- unname(coef(f6s)); X6s <- cbind(d6s$x1, d6s$bill_kusd, d6s$G); r6 <- as.integer(d6s$rating); n6s <- nrow(d6s)
+u6 <- drop(X6s %*% t6[5:7]); c6 <- c(-Inf, t6[1:4], Inf); hi6 <- c6[r6 + 1] - u6; lo6 <- c6[r6] - u6; p6s <- pnorm(hi6) - pnorm(lo6)
+S6 <- cbind(sapply(1:4, function(m) ((r6 == m) * dnorm(hi6) - (r6 == m + 1) * dnorm(lo6)) / p6s), -X6s * (dnorm(hi6) - dnorm(lo6)) / p6s)
+IF6 <- S6 %*% unname(vcov(f6s)); w6 <- t6[4] - u6; g6 <- t6[5] * dnorm(w6); dg6 <- -w6 * g6
+G6 <- c(0, 0, 0, mean(dg6), -colMeans(dg6 * X6s) + c(mean(dnorm(w6)), 0, 0))
+e6 <- g6 - mean(g6); v6s <- drop(t(G6) %*% crossprod(IF6) %*% G6) + var(g6) / n6s + 2 * sum(e6 * drop(IF6 %*% G6)) / n6s
+h6 <- readRDS("res_mult.rds")$B6$homo
+stopifnot(rel(unname(sandwich::sandwich(f6s)), crossprod(IF6)) < 1e-8, abs(h6$ape_top - mean(g6)) < 1e-9,
+          max(abs(h6$ape_top_ci - ci95(h6$ape_top, sqrt(v6s)))) < 1e-8)
 
 ## =====================================================================================================
-## Fix round 1 (review of task 12.1): FE logit APE scaling, population-APE variance, stacked-score HM test
+## FE logit APE scaling, population-APE variance, stacked-score HM test
 ## =====================================================================================================
 
 ## ---- alpaca::getAPEs()$delta averages over ALL firm-months (nobs.full), never/always adopters included ----
@@ -189,7 +205,7 @@ bc5 <- alpaca::biasCorr(fe5)
 a_fe <- alpaca::getAPEs(fe5)
 nfull <- fe5$nobs[["nobs.full"]]
 stopifnot(nfull == nrow(dpn), fe5$nobs[["nobs"]] < nfull)                        # some firms never or always adopt and are dropped
-# the brief's identity: getAPEs()$delta = sum(beta-hat F'(eta-hat)) / nobs.full, to 1e-10
+# identity: getAPEs()$delta = sum(beta-hat F'(eta-hat)) / nobs.full, to 1e-10
 stopifnot(abs(unname(a_fe$delta) - sum(unname(coef(fe5)) * dlogis(fe5$eta)) / nfull) < 1e-10)
 # ... hence it is NOT the mean over the kept rows: the movers-only APE is delta / share_kept
 kept <- !(ave(dpn$Y, dpn$id) %in% c(0, 1))
@@ -202,7 +218,7 @@ a_bc <- alpaca::getAPEs(bc5)
 stopifnot(abs(fa$ape_fe - unname(a_fe$delta)) < 1e-12, abs(fa$ape_bc - unname(a_bc$delta)) < 1e-12,
           abs(fa$share_kept - fe5$nobs[["nobs"]] / nfull) < 1e-15,
           abs(fa$ape_fe_movers - fa$ape_fe / fa$share_kept) < 1e-12,
-          is.null(fa$ape_bc_movers),                                         # no movers-only bias-corrected APE (fix round 2)
+          is.null(fa$ape_bc_movers),                                         # no movers-only bias-corrected APE
           abs(fa$ape_fe_movers - mean(unname(coef(fe5)) * dlogis(fe5$eta))) < 1e-10,
           # the individual effects: zero for the dropped firms, beta-hat F'(alpha-hat_i + beta-hat X_it) for the others
           all(fa$g[!kept] == 0), abs(sum(fa$g) / nfull - fa$ape_fe) < 1e-10,
@@ -225,6 +241,9 @@ plg <- glm(Y ~ X, data = dpn, family = binomial("logit"), control = glm.control(
 Vg <- unname(sandwich::vcovCL(plg, cluster = dpn$id, type = "HC0", cadjust = FALSE))
 infl <- unname(sandwich::estfun(plg) %*% vcov(plg))
 stopifnot(rel(unname(crossprod(rowsum(infl, dpn$id))), Vg) < 1e-8)                   # firm sums of infl have the cross-product V
+# a logit has a sample Hessian that does not contain Y: vcov(glm) is the inverse of the numerical Hessian of -log L
+Hlg <- numDeriv::hessian(function(b) -sum(plogis((2 * dpn$Y - 1) * drop(cbind(1, dpn$X) %*% b), log.p = TRUE)), unname(coef(plg)))
+stopifnot(rel(solve(Hlg), unname(vcov(plg))) < 1e-6)
 gfun <- function(t) dlogis(drop(cbind(1, dpn$X) %*% t)) * t[2]
 a0i <- avg_effect_inference(gfun, unname(coef(plg)), Vg, cluster = dpn$id)
 a1i <- avg_effect_inference(gfun, unname(coef(plg)), Vg, cluster = dpn$id, infl = infl)
@@ -235,15 +254,26 @@ psi <- (dp * b2[2] - mean(dp * b2[2])) / nrow(dpn) + drop(infl %*% Gh)
 stopifnot(abs(a1i$se - sqrt(sum(rowsum(psi, dpn$id)^2))) < 1e-9, abs(a1i$est - a0i$est) < 1e-15,
           abs(a1i$se_delta - a0i$se_delta) < 1e-15, abs(a1i$se_sample - a0i$se_sample) < 1e-15, abs(a1i$se - a0i$se) > 1e-6,
           isTRUE(all.equal(a1i$ci, ci95(a1i$est, a1i$se))))
-# a cross-section with the model-based variance (the naive probit of block B3): se^2 = delta part + sampling part + twice
-# the covariance of the two parts over the firms, gradient by hand
+# two misspecified cross-section fits, the naive probit of block B3 and the probit of block B1 on logit data: with the
+# sandwich variance and infl, se^2 is the sum over the firms of the squared joint influence function, gradient by hand;
+# probit_infl against the scores of binary_mle times the inverse of the numerical Hessian of -log L
 d3n <- readRDS("helix_B3.rds"); Xn3 <- cbind(1, d3n$X, d3n$D); mn3 <- binary_mle(d3n$Y, Xn3, "probit"); n3 <- nrow(d3n)
-gn3 <- function(t) dnorm(drop(Xn3 %*% t)) * t[3]; in3 <- mn3$scores %*% mn3$vcov_model
-a3 <- avg_effect_inference(gn3, mn3$coef, mn3$vcov_model, infl = in3)
+gn3 <- function(t) dnorm(drop(Xn3 %*% t)) * t[3]; in3 <- mn3$scores %*% solve(numDeriv::hessian(nll_probit(d3n$Y, Xn3), mn3$coef))
+if3 <- probit_infl(d3n$Y, Xn3, mn3$coef)
+a3 <- avg_effect_inference(gn3, mn3$coef, crossprod(if3), infl = if3)
 u3 <- drop(Xn3 %*% mn3$coef); e3 <- gn3(mn3$coef); G3 <- colMeans(-u3 * dnorm(u3) * Xn3) * mn3$coef[3] + c(0, 0, mean(dnorm(u3)))
-v3 <- drop(t(G3) %*% mn3$vcov_model %*% G3) + var(e3) / n3 + 2 * sum((e3 - mean(e3)) * drop(in3 %*% G3)) / n3
+V3 <- crossprod(in3)                                                                    # = crossprod(if3)
+v3 <- drop(t(G3) %*% V3 %*% G3) + var(e3) / n3 + 2 * sum((e3 - mean(e3)) * drop(in3 %*% G3)) / n3
 r3 <- readRDS("res_cs.rds")$B3$naive
-stopifnot(abs(a3$se - sqrt(v3)) < 1e-9, abs(r3$ape_se - sqrt(v3)) < 1e-9, abs(a3$se - sqrt(a3$se_delta^2 + a3$se_sample^2)) > 1e-6)
+stopifnot(rel(if3, in3) < 1e-6, rel(crossprod(if3), V3) < 1e-6, rel(sqrt(v3), sqrt(sum(((e3 - mean(e3)) / n3 + drop(in3 %*% G3))^2))) < 1e-4,
+          abs(a3$se - sqrt(v3)) < 1e-9, abs(r3$ape_se - sqrt(v3)) < 1e-9, abs(a3$se - sqrt(a3$se_delta^2 + a3$se_sample^2)) > 1e-6)
+d1n <- readRDS("helix_data.rds"); X1n <- cbind(1, d1n$x); m1n <- binary_mle(d1n$D, X1n, "probit"); n1 <- nrow(d1n)
+in1 <- m1n$scores %*% solve(numDeriv::hessian(nll_probit(d1n$D, X1n), m1n$coef)); u1 <- drop(X1n %*% m1n$coef); e1 <- dnorm(u1) * m1n$coef[2]
+G1 <- colMeans(-u1 * dnorm(u1) * X1n) * m1n$coef[2] + c(0, mean(dnorm(u1)))
+v1 <- drop(t(G1) %*% crossprod(in1) %*% G1) + var(e1) / n1 + 2 * sum((e1 - mean(e1)) * drop(in1 %*% G1)) / n1
+r1 <- readRDS("res_helix.rds")$probit
+stopifnot(abs(r1$ape_se - sqrt(v1)) < 1e-9, abs(r1$se1 - sqrt(crossprod(in1)[2, 2])) < 1e-9,
+          max(abs(r1$ape_ci - ci95(r1$ape, r1$ape_se))) < 1e-12)
 
 ## ---- hm_test_stacked: stacked-score (suest-type) Hausman statistic; PSD by construction -------------------
 suppressPackageStartupMessages(library(sandwich))
@@ -276,7 +306,7 @@ hsF <- hm_test_stacked(hF)
 stopifnot(hsF$stat >= 0, hsF$min_eigen > 0, identical(hsF$df, hF$df))
 
 ## =====================================================================================================
-## Fix round 2: exact B5 truths by two-dimensional Gauss-Hermite quadrature (controller ruling 44)
+## Exact B5 truths by two-dimensional Gauss-Hermite quadrature
 ## =====================================================================================================
 ## (X_it, alpha_i) of gen_B5 is bivariate normal with a law that does not depend on t:
 ##   Var X = sigma_c^2 + 1, Cov(X, alpha) = xi (sigma_c^2 + 1/T), Var alpha = xi^2 (sigma_c^2 + 1/T) + sigma_a^2.

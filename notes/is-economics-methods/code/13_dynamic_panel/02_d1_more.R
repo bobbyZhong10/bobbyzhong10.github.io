@@ -1,17 +1,17 @@
 # ------------------------------------------------------------------
-# 02_d1_more.R -- blocks D1 (dyn_main, rho = 0.70) and D1p (dyn_persist, rho = 0.90), the inherited
-# samples: the estimators the legacy 03_dynamic_nickell.R does not run.
+# 02_d1_more.R -- blocks D1 (dyn_main, rho = 0.70) and D1p (dyn_persist, rho = 0.90), one
+# sample each: the estimators that 03_dynamic_nickell.R does not run.
 #   pooled OLS and FE with CR0 SEs; the Hahn-Kuersteiner correction and the half-panel jackknife of FE (Dhaene and
 #   Jochmans 2015 eqs. 2.2 and 2.4: the halves weighted by |S|/T, so for T = 7 by 3/7 and 4/7);
 #   Anderson-Hsiao with the level and the differenced instrument; one-step Arellano-Bond (robust SE);
-#   two-step Arellano-Bond and Blundell-Bond with the conventional and the Windmeijer SE (the legacy
-#   fits, refitted: the estimates equal res_dynamic.rds); instrument counts, Hansen J, m1, m2.
-# All GMM fits as the legacy code: plm::pgmm, effect = "individual", every available lag lag(y, 2:99).
-# Fix round 2 (11.3b I2): a Monte Carlo of the Anderson-Hsiao estimator with the differenced instrument in the D1p
-# design (rho = 0.90): the legacy gen_dyn at N = 500, T_obs = 8, rho = 0.90, R_mc = 1,000 samples, seed D1p_ah_mc
-# (truth11.rds params); it stores the coverage of the 95% interval, the median and the mean estimate
+#   two-step Arellano-Bond and Blundell-Bond with the conventional and the Windmeijer SE (the
+#   fits of 03, refitted: the estimates equal res_dynamic.rds); instrument counts, Hansen J, m1, m2.
+# All GMM fits as in 03: plm::pgmm, effect = "individual", every available lag lag(y, 2:99).
+# Also a Monte Carlo of the Anderson-Hsiao estimator with the differenced instrument in the D1p
+# design (rho = 0.90): gen_dyn at N = 500, T_obs = 8, rho = 0.90, R_mc = 1,000 samples, seed D1p_ah_mc
+# (truth.rds params); it stores the coverage of the 95% interval, the median and the mean estimate
 # (res_d1.rds, D1p$ah_diff_mc). The single D1p sample's interval for this estimator misses 0.90 (0.3116 [-0.2007, 0.8238]).
-# Reads nimbus.rds, truth11.rds; writes res_d1.rds.
+# Reads nimbus.rds, truth.rds; writes res_d1.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -43,10 +43,10 @@ D1 <- one_block(nb$dyn_main)
 D1p <- one_block(nb$dyn_persist)
 
 ## ---- Monte Carlo: Anderson-Hsiao, differenced instrument, D1p design (rho = 0.90) ------------------------------
-## Exactly the D1p design (the legacy gen_dyn stored in nimbus.rds, arguments from params$D1p_ah) and exactly one
+## Exactly the D1p design (the gen_dyn stored in nimbus.rds, arguments from params$D1p_ah) and exactly one
 ## estimator, anderson_hsiao(inst = "diff") (the instrument Delta Y_{i,t-2}); set.seed once, then R_mc draws.
 ## cover = share of samples whose 95% interval est -/+ qnorm(0.975) SE (CR0 by merchant) contains rho = 0.90.
-tr <- readRDS("truth11.rds"); Pa <- tr$params$D1p_ah
+tr <- readRDS("truth.rds"); Pa <- tr$params$D1p_ah
 set.seed(tr$params$seed$D1p_ah_mc)
 ah_draws <- t(vapply(seq_len(Pa$R_mc), function(r) {
   dd <- nb$gen_dyn(N = Pa$N, T = Pa$T_obs, rho = Pa$rho, burn = Pa$burn, sigma_a = Pa$sigma_a, sigma_e = Pa$sigma_e)
@@ -54,8 +54,8 @@ ah_draws <- t(vapply(seq_len(Pa$R_mc), function(r) {
   c(est = a$est, se = a$se)
 }, numeric(2)))
 ## A just-identified IV estimator has no finite moments (the ratio of two sample moments), so the Monte Carlo mean and
-## SD of the estimates are dominated by a few extreme draws and are not estimates of anything: they are stored because
-## the text may be asked for them, next to the median, the interquartile range and the central 95% range of the
+## SD of the estimates are dominated by a few extreme draws and are not estimates of anything: they are stored
+## next to the median, the interquartile range and the central 95% range of the
 ## estimates, which are what a weak instrument leaves well defined.
 ah_ci <- cbind(lo = ah_draws[, "est"] - qnorm(0.975) * ah_draws[, "se"], hi = ah_draws[, "est"] + qnorm(0.975) * ah_draws[, "se"])
 ah_cover <- mean(ah_ci[, "lo"] <= Pa$rho & Pa$rho <= ah_ci[, "hi"])

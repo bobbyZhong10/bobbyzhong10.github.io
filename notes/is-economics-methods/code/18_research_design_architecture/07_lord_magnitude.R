@@ -4,7 +4,7 @@
 # merchants, monthly sales in month 1 and month 2 (USD); the platform changes its fee
 # schedule for everyone in month 2. Two analyses of the same data:
 #   gain score   lm(sales_m2 - sales_m1 ~ gold): did the Gold-Standard gap change?
-#                target in the DGP: truth16.rds $lord$change (0)
+#                target in the DGP: truth.rds $lord$change (0)
 #   covariance   lm(sales_m2 ~ gold + sales_m1): among merchants with equal month-1 sales, how
 #                much higher are Gold merchants' month-2 sales?  target $lord$ancova
 # Block M, the magnitude check (DGP: MAG_PAR, sim_magnitude() below): a randomized offer of the
@@ -16,21 +16,24 @@
 #   is one-sided (merchants not offered cannot use it), so ITT = share x (effect on users). The
 #   DGP below satisfies both by construction (sales_post adds used * tau and nothing else
 #   depends on the offer; used = offered * would_use).
-#   Uncertainty: delta method for the ratio, treating the ITT estimate and the share as
-#   uncorrelated: se^2 = itt_se^2 / share^2 + itt^2 share_se^2 / share^4; 95% Wald bounds.
-# The data-generating processes and parameters of blocks L and M live in this script only (fix
-# round 1); design_fns.R holds just smd() and implied_effect().
+#   Uncertainty: delta method for the ratio, with the covariance of the ITT estimate and the
+#   share, which come from the same offered merchants:
+#     se^2 = itt_se^2 / share^2 + itt^2 share_se^2 / share^4 - 2 itt cov(itt, share) / share^3;
+#   95% Wald bounds. The covariance is the sum over merchants of the product of their influences
+#   on the two estimates.
+# The data-generating processes and parameters of blocks L and M live in this script only;
+# design_fns.R holds just smd() and implied_effect().
 # Writes:
 #   res_lord.rds        $gain, $ancova: list(est, se) (classical OLS se); $slope (coefficient on
 #                       sales_m1); $means (by tier and month); $n_per_tier; $data (for 08)
-#   res_magnitude.rds   $itt, $share, $implied (the brief's fields), $itt_se, $itt_unadj,
-#                       $itt_unadj_se, $share_se, $implied_se, $implied_lo, $implied_hi,
+#   res_magnitude.rds   $itt, $share, $implied, $itt_se, $itt_unadj, $itt_unadj_se,
+#                       $share_se, $itt_share_cov, $implied_se, $implied_lo, $implied_hi,
 #                       $mean_sales_pre_users, $implied_rel (implied / that mean), $n, $n_offered,
 #                       $tau_users_sample (sample mean of the true effect among users: a truth)
-#   truth16.rds         adds $lord (change, ancova, reliability, par) and $magnitude
+#   truth.rds           adds $lord (change, ancova, reliability, par) and $magnitude
 #                       (effect_users, par) to the file 04_obs_dgp.R wrote ($obs is kept)
-# Seeds: set.seed(161201) for block L and set.seed(161301) for block M (new; the chapter's
-# inherited seed is 1010, block O uses 161101).
+# Seeds: set.seed(161201) for block L and set.seed(161301) for block M (the
+# randomized experiment of 01_dgp.R uses 1010, block O uses 161101).
 # Run from this directory:  Rscript 07_lord_magnitude.R
 # =====================================================================
 source("design_fns.R")
@@ -44,9 +47,8 @@ suppressPackageStartupMessages({ library(randomizr); library(sandwich) })
 #   gain-score analysis   E[post - pre | Gold] - E[post - pre | Std]           target 0
 #   covariance analysis   E[post | Gold, pre = s] - E[post | Std, pre = s]     target (1 - r)(mu_gold - mu_std)
 # the second is the same for every s because within each tier E[post | pre] = mu + r (pre - mu).
-# Parameters changed in fix round 1 by controller ruling (was mu_std 18000, mu_gold 27000, sd_a 5000,
-# sd_e 3500, which let month-1 sales fall below zero): the reliability r = 0.67114 and both
-# targets (0 and 2,959.73 USD) are unchanged; the seed is unchanged.
+# The reliability is r = 0.67114 and the targets are 0 and 2,959.73 USD; on the fixed seed
+# every merchant's sales are positive in both months.
 LORD_PAR <- list(n_per_tier = 600L, mu_std = 20000, mu_gold = 29000, sd_a = 4000, sd_e = 2800)
 
 sim_lord <- function(n_per_tier = LORD_PAR$n_per_tier, par = LORD_PAR) {
@@ -82,12 +84,12 @@ sim_magnitude <- function(N = MAG_PAR$N, par = MAG_PAR) {
   data.frame(merchant_id = sprintf("A%05d", seq_len(N)), offered, used, sales_pre_usd, sales_post_usd, tau)
 }
 
-## ---- truths of blocks L and M, added to truth16.rds (written by 04_obs_dgp.R) ---------------
-tr <- readRDS("truth16.rds"); stopifnot(!is.null(tr$obs))
+## ---- truths of blocks L and M, added to truth.rds (written by 04_obs_dgp.R) ---------------
+tr <- readRDS("truth.rds"); stopifnot(!is.null(tr$obs))
 lt <- lord_truth()
 tr$lord <- list(change = lt$change, ancova = lt$ancova, reliability = lt$reliability, par = LORD_PAR)
 tr$magnitude <- list(effect_users = MAG_PAR$tau_mean, par = MAG_PAR)
-saveRDS(tr[c("obs", "lord", "magnitude")], "truth16.rds")
+saveRDS(tr[c("obs", "lord", "magnitude")], "truth.rds")
 
 ## ---- block L ------------------------------------------------------------------------
 set.seed(161201)   # block L
@@ -117,7 +119,15 @@ mag <- list(itt = itt, itt_se = hc2(f_itt), itt_unadj = coef(f_unadj)[["offered"
             mean_sales_pre_users = mean(M$sales_pre_usd[users]), n = nrow(M), n_offered = sum(M$offered == 1),
             tau_users_sample = mean(M$tau[users]))
 mag$implied_rel <- mag$implied / mag$mean_sales_pre_users
-mag$implied_se <- sqrt(mag$itt_se^2 / share^2 + itt^2 * mag$share_se^2 / share^4)          # delta method
+# influence of each merchant on the coefficient on the offer; the share is that coefficient in a
+# regression of use on the offer, because no merchant without the offer uses the assistant
+infl <- function(m) (estfun(m) %*% bread(m) / nobs(m))[, "offered"]
+mag$itt_share_cov <- sum(infl(f_itt) * infl(lm(used ~ offered, data = M)))
+mag$implied_se <- sqrt(mag$itt_se^2 / share^2 + itt^2 * mag$share_se^2 / share^4 -
+                       2 * itt * mag$itt_share_cov / share^3)                              # delta method
+# cross-check: the HC2 se of the offer in a regression of sales - implied * used, over the share
+M$net <- M$sales_post_usd - mag$implied * M$used
+stopifnot(abs(hc2(lm(net ~ offered + sales_pre_usd, data = M)) / share / mag$implied_se - 1) < 1e-3)
 mag$implied_lo <- mag$implied - qnorm(0.975) * mag$implied_se
 mag$implied_hi <- mag$implied + qnorm(0.975) * mag$implied_se
 saveRDS(mag, "res_magnitude.rds")

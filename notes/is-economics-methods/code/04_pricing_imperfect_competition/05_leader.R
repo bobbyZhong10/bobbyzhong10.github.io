@@ -2,8 +2,8 @@
 # 05_leader.R -- block C4 (deterministic): price leadership in the Cirrus-Garnet logit duopoly at the C1
 # baseline. Simultaneous pricing (Bertrand-Nash) against sequential pricing, with Cirrus leading (price_leader)
 # and with Garnet leading (price_leader on the reversed duopoly); joint maximisation for reference. Only the
-# comparison "with a price leader both prices exceed the simultaneous prices" is the chapter's claim (the card's
-# Brown and MacKay 2023 item); nothing here models pricing frequencies or algorithms.
+# comparison "with a price leader both prices exceed the simultaneous prices" is the chapter's claim (Section 4.9,
+# after Brown and MacKay 2023); nothing here models pricing frequencies or algorithms.
 # Reads truth04.rds. Writes res_leader.rds.
 # ------------------------------------------------------------------
 local({

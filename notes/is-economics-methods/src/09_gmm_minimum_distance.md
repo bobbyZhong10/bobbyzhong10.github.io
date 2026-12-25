@@ -383,7 +383,7 @@ The paper makes the same point as Tamarind: random price variation is the cleane
 
 ## 6 A Full Walkthrough on Tamarind Data
 
-The code below runs under R 4.6.1; several statements are merged onto one line, and statements used only for checks are omitted. Every number in the text comes from the output of an actual run, and the result lines in the code that start with `#` copy what the run printed. The code follows the notation of the text: `V_pi` is the variance of $\hat\pi$ itself, that is, $\hat\Sigma_\pi/n$; `W1` is $W^{(1)}$; and `D` is $\hat D$.
+The code below is a condensed form of this chapter's scripts; the full version is in `code/09_gmm_minimum_distance/`. The code runs as printed under R 4.6.1, and the result lines that start with `#` copy what the run printed. Several statements are merged onto one line, and some helper functions and arguments are renamed or written out in place. The condensed form omits the following: statements used only for checks; options that this chapter does not use (`centered`, `maxit`, the `gmm_fit` argument `tol`, a default for `W1`, and heavy-tailed demand shocks); convergence flags, except the one for CUE in `gmm_fit`; the step halving of `md_fit` and the lower limit on the step in `gmm_min`; the symmetrization at the end of `windmeijer_vcov`; some returned values; and the code for the figures and for the numbers that no result line shows. None of the omissions changes a result shown. Every Tamarind number in the text comes from an actual run of the scripts. The code follows the notation of the text: `V_pi` is the variance of $\hat\pi$ itself, that is, $\hat\Sigma_\pi/n$; `W1` is $W^{(1)}$; and `D` is $\hat D$.
 
 ### 6.1 The DGP
 

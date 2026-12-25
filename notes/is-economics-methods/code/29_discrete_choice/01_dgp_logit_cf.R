@@ -131,5 +131,5 @@ saveRDS(list(occ=occ, usr=usr, grid=grid, long=long, nest=nest, J=J, Tocc=Tocc, 
                       alpha_cf=alpha_cf, wtp_cf=wtp_cf),
              truth=list(delta=delta_true,beta_r=beta_r,alpha_bar=alpha_bar,
                         sigma_a=sigma_a,sigma_l=sigma_l,sigma_xi=sigma_xi)),
-        "ch27_data.rds")
-cat("\nsaved ch27_data.rds  (Nocc =", Nocc, ")\n")
+        "choice_data.rds")
+cat("\nsaved choice_data.rds  (Nocc =", Nocc, ")\n")

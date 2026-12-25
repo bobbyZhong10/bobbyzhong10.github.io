@@ -191,8 +191,8 @@ class="math inline">\hat{x}</span> and reads off the coefficient. We use
 simulated data to tell this story, and the advantage is that the
 data-generating process is fully known, so every estimator’s performance
 can be reconciled against the truth, a teaching condition that real data
-can never give you. The setup is as follows: 4000 products, and the true
-model is <span class="math inline">y = 1 + 2\,x^\ast +
+can never give you. The setup is as follows: 4,000 products, and the
+true model is <span class="math inline">y = 1 + 2\,x^\ast +
 \varepsilon</span>, so the true effect of sentiment on sales is <span
 class="math inline">\beta = 2.0</span>. The LLM’s score is noisy, <span
 class="math inline">\hat{x} = x^\ast + u</span>, where <span
@@ -1231,10 +1231,10 @@ then divide the full-sample naive coefficient by it:</p>
 <p>In this case the gold sample gives <span
 class="math inline">\hat\lambda = 0.482</span> (truth 0.500), and the
 corrected coefficient is about 2.068 (computed from the unrounded
-value), almost exactly the truth of 2.0. The standard error requires a
-bootstrap that also captures the uncertainty of the generating step; it
-comes to 0.108, honestly wider than the naive 0.023. But it is also
-wider than the gold-only 0.080: <span
+value), within one standard error of the truth of 2.0. The standard
+error requires a bootstrap that also captures the uncertainty of the
+generating step; it comes to 0.108, honestly wider than the naive 0.023.
+But it is also wider than the gold-only 0.080: <span
 class="math inline">\hat\lambda</span> is estimated from only 400
 labels, its error passes through the division into the coefficient, and
 the ratio estimator does not use the pairing of <span
@@ -1648,7 +1648,7 @@ set.seed(2201) for its bootstrap; the sessions of Section 6.2 use seeds
 text comes from the actual run output of this code.</p>
 <h3 id="generated-regressor-from-0.998-to-2.07">6.1 Generated regressor:
 from 0.998 to 2.07</h3>
-<p>The design parameters are as follows: 4000 products, the true model
+<p>The design parameters are as follows: 4,000 products, the true model
 <span class="math inline">y = 1 + 2\,x^\ast + \varepsilon</span>, the
 LLM measure <span class="math inline">\hat{x} = x^\ast + u</span>, with
 measurement error that makes the reliability 0.5; 400 of the products
@@ -1675,13 +1675,13 @@ inverting:</p>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>b_eiv <span class="ot">&lt;-</span> <span class="fu">coef</span>(m_naive)[<span class="st">&quot;x_hat&quot;</span>] <span class="sc">/</span> reliab_hat                 <span class="co"># 2.068</span></span></code></pre></div>
 <p>The gold sample gives <span class="math inline">\hat\lambda =
 0.482</span> (truth 0.500), and the corrected coefficient is 2.068,
-almost exactly on the truth. The standard error comes from a bootstrap
-with 200,000 draws, each of which resamples the products together with
-their label status and recomputes both the naive slope and <span
-class="math inline">\hat\lambda</span>; the bootstrap folds in the
+within one standard error of the truth. The standard error comes from a
+bootstrap with 200,000 draws, each of which resamples the products
+together with their label status and recomputes both the naive slope and
+<span class="math inline">\hat\lambda</span>; the bootstrap folds in the
 uncertainty of the generating step and gives 0.108.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 237.60' role="img" aria-label="The three estimates of the sentiment effect \beta against the truth (dashed line, 2.0). Naive OLS takes the LLM measure as the truth, so the coefficient attenuates to about half, with an extremely narrow standard error; the gold-sample-only estimate is unbiased, with a wider interval than the naive one; the reliability correction is almost exactly on the truth and has the widest interval, because it also accounts for the estimation error in \hat\lambda." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 237.60' role="img" aria-label="The three estimates of the sentiment effect \beta against the truth (dashed line, 2.0). Naive OLS takes the LLM measure as the truth, so the coefficient attenuates to about half, with an extremely narrow standard error; the gold-sample-only estimate is unbiased, with a wider interval than the naive one; the reliability correction lies within one standard error of the truth and has the widest interval, because it also accounts for the estimation error in \hat\lambda." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1758,9 +1758,9 @@ effect <span class="math inline">\beta</span> against the truth (dashed
 line, 2.0). Naive OLS takes the LLM measure as the truth, so the
 coefficient attenuates to about half, with an extremely narrow standard
 error; the gold-sample-only estimate is unbiased, with a wider interval
-than the naive one; the reliability correction is almost exactly on the
-truth and has the widest interval, because it also accounts for the
-estimation error in <span
+than the naive one; the reliability correction lies within one standard
+error of the truth and has the widest interval, because it also accounts
+for the estimation error in <span
 class="math inline">\hat\lambda</span>.</figcaption>
 </figure>
 <p>The figure above plots the three estimates together with their
@@ -1863,7 +1863,7 @@ supra-competitive.</p>
 <text x='163.06' y='282.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>250</text>
 <text x='277.11' y='282.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>500</text>
 <text x='391.15' y='282.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>750</text>
-<text x='505.20' y='282.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='19.56px' lengthAdjust='spacingAndGlyphs'>1000</text>
+<text x='505.20' y='282.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>1,000</text>
 <text x='281.44' y='294.60' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='143.19px' lengthAdjust='spacingAndGlyphs'>Learning periods (thousands)</text>
 <text transform='translate(13.36,138.19) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='173.55px' lengthAdjust='spacingAndGlyphs'>Average price of the two Q-learners</text>
 </g>
@@ -1923,7 +1923,7 @@ pairs of sessions under one parameterization, which do not show that
 synchronous updating eliminates collusion and cannot be extended to
 other demand, grids, discount factors, or learning periods. The code
 below reads these numbers from the stored results:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res34_sync.rds&quot;</span>)</span>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_sync.rds&quot;</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(s<span class="sc">$</span>sync<span class="sc">$</span>delta, <span class="dv">3</span>)                     <span class="co"># 0.259 0.140 0.259 0.140 0.140 0.167</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">sync =</span> <span class="fu">mean</span>(s<span class="sc">$</span>sync<span class="sc">$</span>delta), <span class="at">async =</span> <span class="fu">mean</span>(s<span class="sc">$</span>async_rerun<span class="sc">$</span>delta)), <span class="dv">3</span>)   <span class="co"># 0.184 0.642</span></span></code></pre></div>
 <h3 id="the-complementarity-of-ai-access-and-workflow-training">6.3 The

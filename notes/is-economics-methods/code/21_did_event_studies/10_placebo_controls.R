@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 21_did_event_studies / 10_placebo_controls.R  --  Task 29: added data, placebo outcome, second control group
+# 21_did_event_studies / 10_placebo_controls.R  --  added data, placebo outcome, second control group
 #
 # (1) kestrel_added.rds  = kestrel_panel.rds (unchanged) plus three columns, seed 193001:
 #     y_pl       log monthly GMV of the platform's own first-party sales in the city. The commission cut
@@ -15,7 +15,7 @@
 #                log pop_i = log(1500) + 2 (city_fe_i - mean city_fe) + 0.8 (m_i - 1) / 0.1 + v_i,
 #                v_i ~ N(0, 0.3^2), m_i = tau_mult (the effect multiplier of 01_dgp.R).
 #     Draw order after set.seed(193001): u (60), v (60), then the AR(1) noise city by city.
-#     truth19_added.rds: cell-level effects with pop, the unit- and population-weighted true ATTs, the
+#     truth_added.rds: cell-level effects with pop, the unit- and population-weighted true ATTs, the
 #     placebo truths, the margin and s* (from the DGP constants only).
 # (2) Placebo outcome: CS simple ATT on y_pl and on y_pl_viol (not-yet-treated controls, the call of
 #     04_modern.R); the population value of the estimator on the violation trend (noise-free CS).
@@ -25,8 +25,8 @@
 # Estimand of (2) and (3): CS simple aggregation = the average of tau_it over all treated city-months
 # (truth.rds$true_att_simple for lgmv; 0 for y_pl).
 # Seeds: 193001 (data); 193021 (multiplier bootstrap, set before each att_gt); 193101, 193201, 193301
-#   (the same fits again, SE ranges, G22).
-# Writes: kestrel_added.rds, truth19_added.rds, res_placebo_cg.rds
+#   (the same fits again, for the range of the SEs).
+# Writes: kestrel_added.rds, truth_added.rds, res_placebo_cg.rds
 # ==================================================================================================
 source("added_fns.R")
 p  <- readRDS("dgp_params.rds"); kp <- readRDS("kestrel_panel.rds"); tr <- readRDS("truth.rds")
@@ -72,7 +72,7 @@ truth2 <- list(cell = cell, att_unit = att_unit, att_pop = att_pop, taubar = tau
                                 ar_rho = 0.35, ar_sd = 0.03),
                seed = 193001L)
 stopifnot(abs(att_unit - tr$true_att_simple) < 1e-15)
-saveRDS(truth2, "truth19_added.rds")
+saveRDS(truth2, "truth_added.rds")
 cat(sprintf("kestrel_added.rds: %d rows; margin %.6f, s* %.7f; true ATT unit %.5f, pop %.5f\n",
             nrow(ka), margin, s_star, att_unit, att_pop))
 
@@ -116,4 +116,4 @@ show(sprintf("lgmv, not-yet-treated (truth %.5f)", tr$true_att_simple), cg_nyt)
 show("lgmv, never-treated", cg_nev)
 cat(sprintf("never minus not-yet: %.5f (analytic SE %.5f)\n", cg_diff$est, cg_diff$se_an))
 print(grp)
-cat("Saved kestrel_added.rds, truth19_added.rds, res_placebo_cg.rds\n")
+cat("Saved kestrel_added.rds, truth_added.rds, res_placebo_cg.rds\n")

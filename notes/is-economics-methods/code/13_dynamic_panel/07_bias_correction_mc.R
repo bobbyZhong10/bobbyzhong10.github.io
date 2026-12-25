@@ -1,22 +1,22 @@
 # ------------------------------------------------------------------
 # 07_bias_correction_mc.R -- block D5: bias-corrected FE at T_obs = 8, 16, 32 months (T = 7, 15, 31
-# regression periods), the D1 design: the legacy gen_dyn(N = 500, T = T_obs, rho = 0.70) from nimbus.rds.
+# regression periods), the D1 design: gen_dyn(N = 500, T = T_obs, rho = 0.70) from nimbus.rds.
 # R_mc = 1,000 samples per length (seeds D5_T8, D5_T16, D5_T32), in each:
 #   FE                  rho_hat_FE (fe_ar1), CR0 SE
 #   Hahn-Kuersteiner    hk_correct(rho_hat_FE, T), SE ((T + 1)/T) SE_FE (the correction is linear)
 #   half-panel jackknife spj_fe (Dhaene and Jochmans 2015, eqs. 2.2 and 2.4: the halves weighted by their shares
-#                       |S|/T of the regression periods; fix round 2), with the FE SE (their Theorem 2.1: the same
+#                       |S|/T of the regression periods), with the FE SE (their Theorem 2.1: the same
 #                       asymptotic variance as FE as N, T grow)
 # Reports per length the mean, SD, RMSE and the coverage of the nominal 95% interval.
-# Reads nimbus.rds, truth11.rds; writes res_d5.rds.
+# Reads nimbus.rds, truth.rds; writes res_d5.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
 })
 source("dyn_fns.R")
-gen_dyn <- readRDS("nimbus.rds")$gen_dyn                       # the legacy generator of blocks D1 and D1p
-tr <- readRDS("truth11.rds"); P <- tr$params$D5
+gen_dyn <- readRDS("nimbus.rds")$gen_dyn                       # the generator of blocks D1 and D1p
+tr <- readRDS("truth.rds"); P <- tr$params$D5
 z <- qnorm(0.975)
 
 rows <- lapply(seq_along(P$T_obs), function(j) {

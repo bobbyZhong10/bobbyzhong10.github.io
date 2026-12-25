@@ -2,11 +2,11 @@
 # Unit tests for the hand-coded helpers in balance_fns.R: smd(), var_ratio(), subclass_att().
 # Run from the code directory:  Rscript tests/test_balance_fns.R
 #
-# Part 1 is the Task 14 brief's test, verbatim (the smd line is the same line as chapter 18's
-# test of its own copy of smd, ruling C10). Part 2 adds hand-computed cases.
+# Part 1 has one two-unit case per helper (the smd line is the same line as chapter 18's test of
+# its own copy of smd). Part 2 adds hand-computed cases.
 source("balance_fns.R")
 
-## ---- Part 1: the brief ------------------------------------------------------------
+## ---- Part 1: two units per group --------------------------------------------------
 stopifnot(abs(smd(c(1, 2, 3, 4), c(1, 1, 0, 0)) - (-2 / sqrt(0.5))) < 1e-12)
 stopifnot(abs(var_ratio(c(0, 2, 0, 4), c(1, 1, 0, 0)) - 0.25) < 1e-12)
 

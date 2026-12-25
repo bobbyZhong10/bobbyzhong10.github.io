@@ -1,7 +1,7 @@
 # ==================================================================================================
-# 26_causal_ml_dml / 00_run_added.R  --  run the Task 35 additions to chapter 26 (R 4.6.1), each script in its
-# own R process, then their tests. Does NOT source or run 01 to 06 or 03b (G27): their .rds, logs and figures
-# are frozen inputs, read only.
+# 26_causal_ml_dml / 00_run_added.R  --  run the scripts behind Section 6.6 (07 to 11, R 4.6.1), each in its
+# own R process, then their tests. Does NOT source or run 01 to 06 or 03b: their .rds, logs and figures
+# are read here and never rewritten.
 # Run from this directory:  Rscript 00_run_added.R      (about 35 minutes on 18 cores)
 #   07_repeated_splits.R   20 fold assignments x {ranger, xgboost} on halcyon.rds; Monte Carlo of 200 samples
 #                          x 20 splits                                                   -> res_splits.rds

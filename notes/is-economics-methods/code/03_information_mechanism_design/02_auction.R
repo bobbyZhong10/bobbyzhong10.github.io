@@ -8,7 +8,7 @@
 # 2. GPV in quantile form on the first-price bids, separately for each n: v_hat(tau) = b(tau) + tau b'(tau) / (n-1),
 #    b(tau) the empirical tau-quantile of the bids, b' a central difference of half-width h = 0.02, at
 #    tau = 0.05, 0.06, ..., 0.95; compared with the true value quantile F^{-1}(tau).
-# 3. Monte Carlo (seed 3102, Ruling P23): 1,000 replications of the whole 10,000-auction design (first-price
+# 3. Monte Carlo (seed 3102): 1,000 replications of the whole 10,000-auction design (first-price
 #    bids from fpa_bid_fun, the exact bid interpolated on a grid of 2,001 values); the mean and the 2.5% to
 #    97.5% range of each revenue, of the differences, and of the GPV estimate at each (n, tau).
 # Output: res_auction.rds. About 30 s.

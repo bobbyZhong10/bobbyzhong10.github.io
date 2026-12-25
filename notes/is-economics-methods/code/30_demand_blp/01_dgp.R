@@ -110,5 +110,5 @@ saveRDS(list(dt=dt, J=J, Tm=Tm, firm=firm, R=R, nu_x1=nu_x1, nu_p=nu_p,
              truth=list(beta0=beta0,beta_x1=beta_x1,beta_x2=beta_x2,alpha=alpha,
                         sigma_x1=sigma_x1,sigma_p=sigma_p,
                         gamma0=gamma0,gamma_w=gamma_w,gamma_x1=gamma_x1)),
-        "ch28_dgp.rds")
-cat("saved ch28_dgp.rds\n")
+        "demand_dgp.rds")
+cat("saved demand_dgp.rds\n")

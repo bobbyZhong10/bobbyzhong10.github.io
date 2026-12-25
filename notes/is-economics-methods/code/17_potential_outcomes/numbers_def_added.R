@@ -1,18 +1,22 @@
 # ============================================================================
-# numbers_def_added.R  —  the number registry of the chapter 17 additions (Task 14)
-#   collect_numbers15_added(): a named list of finite scalars, read from the .rds files of
-#   07_balance.R, 08_subclass_cem.R, 09_placebo.R and 12_genmatch.R; old numbers that the new text refers
-#   back to are read from the frozen .rds files of 01 to 04 under keys starting legacy_.
+# numbers_def_added.R  —  the number registry of chapter 17
+#   collect_numbers_added(): a named list of finite scalars, read from the .rds files of
+#   07_balance.R, 08_subclass_cem.R, 09_placebo.R and 12_genmatch.R; the numbers of scripts 01 to 04
+#   and 06 are read from the stored .rds files of 01 to 04 under keys starting legacy_.
 #   Written to numbers_added.json by 11_summary_added.R; checked by tests/test_numbers_fresh.R.
 #   Keys: smd_<method>_<cov>, vr_<method>_<cov> (method raw, matched, ipw, ebal; cov size,
 #   dig, eff, indA to indD), max_abs_smd_<method>, ebal_*, sub5_*, sub10_*, cem_*,
-#   placebo_<arm>_*, legacy_*, gm_* (Task 14b). A *_bias key is estimate minus the true ATT of the CIA arm,
+#   placebo_<arm>_*, legacy_*, gm_*. A *_bias key is estimate minus the true ATT of the CIA arm,
+#   a legacy_*_fail_bias key is estimate minus the true ATT of the CIA-fails arm,
 #   cem_estimand_shift is the true ATT of the retained adopters minus that of all adopters.
+#   legacy_rct_* is the randomized pilot of 02, legacy_ps_min and _max the range of the estimated
+#   propensity score, legacy_phi, _delta and _tau_base the parameters of 01_dgp.R, legacy_ss_* the
+#   sample-size example of section 4.1.
 # Seeds: none.
 # ============================================================================
-collect_numbers15_added <- function() {
+collect_numbers_added <- function() {
   d  <- readRDS("northwind.rds"); rn <- readRDS("res_naive_reg.rds")
-  rm4 <- readRDS("res_matching_ipw_aipw.rds")
+  rm4 <- readRDS("res_matching_ipw_aipw.rds"); re <- readRDS("res_experiment.rds")
   b  <- readRDS("res_balance.rds"); s <- readRDS("res_subclass_cem.rds"); p <- readRDS("res_placebo.rds")
   att <- d$truths$true_ATT_cia
   n <- list()
@@ -48,9 +52,36 @@ collect_numbers15_added <- function() {
   n$legacy_ipw_ht        <- unname(rm4$ipw_ht)
   n$legacy_ipw_hajek     <- unname(rm4$ipw_hajek)
   n$legacy_aipw          <- unname(rm4$aipw)
-  # legacy_aipw_fail_bias: AIPW in the CIA-fails arm minus that arm's true ATT (the 0.302 of
-  # section 6.7). Source: 06_summary.R lines 46-55, copied without change of logic; the inherited
-  # script prints this number but does not store it in any .rds.
+  # the randomized pilot (02_experiment.R). No permuted statistic reached the observed one
+  # (p_perm = 0), so the Monte Carlo p-value is at most 1 / (B + 1); B is read from the script,
+  # and legacy_rct_perm_p_level is the round level that section 6.2 compares the bound with.
+  n$legacy_rct_est <- re$dim_est; n$legacy_rct_se <- re$se
+  n$legacy_rct_ci_lo <- re$ci[1]; n$legacy_rct_ci_hi <- re$ci[2]
+  n$legacy_rct_n_treated <- re$n1; n$legacy_rct_n_control <- re$n0
+  ln <- grep("^B <- [0-9]+L$", readLines("02_experiment.R", warn = FALSE), value = TRUE)
+  B <- as.numeric(sub("^B <- ([0-9]+)L$", "\\1", ln))
+  if (length(B) != 1L || !identical(as.numeric(re$p_perm), 0))
+    stop("numbers_def_added.R: the bound on the permutation p-value needs one B and p_perm = 0", call. = FALSE)
+  n$legacy_rct_perm_draws <- B; n$legacy_rct_perm_p_bound <- 1 / (B + 1); n$legacy_rct_perm_p_level <- 0.001
+  # truths, adoption rates and parameters of 01_dgp.R
+  n$legacy_true_ate_rct <- d$truths$true_ATE_rct
+  n$legacy_adopt_rate_cia <- d$truths$adopt_rate_cia; n$legacy_adopt_rate_fail <- d$truths$adopt_rate_fail
+  n$legacy_phi <- d$params$phi; n$legacy_delta <- d$params$delta; n$legacy_tau_base <- d$params$tau_base
+  # Study B, CIA arm (03 and 04): the naive bias, additive OLS, and the standard errors
+  n$legacy_naive_se <- rn$se_naive; n$legacy_naive_bias <- rn$naive - att
+  n$legacy_ols_add <- rn$ols_add; n$legacy_ols_add_se <- rn$se_ols_add; n$legacy_ols_att_se <- rn$se_ols_att
+  n$legacy_match_ai_se_homo <- rm4$match_ai_se_homo
+  n$legacy_ipw_ht_se <- rm4$se_ht; n$legacy_ipw_hajek_se <- rm4$se_hajek; n$legacy_aipw_se <- rm4$se_aipw
+  n$legacy_ps_min <- rm4$e_range[1]; n$legacy_ps_max <- rm4$e_range[2]
+  # sample size per arm for a two-sided test of two proportions (the formula of section 4.1):
+  # baseline rate 2%, relative lifts of 10% and 50%, level 0.05, power 0.80, rounded up
+  n$legacy_ss_alpha <- 0.05; n$legacy_ss_power <- 0.80
+  ss <- function(p0, p1) (qnorm(1 - n$legacy_ss_alpha / 2) + qnorm(n$legacy_ss_power))^2 *
+    (p1 * (1 - p1) + p0 * (1 - p0)) / (p1 - p0)^2
+  n$legacy_ss_n_lift10 <- ceiling(ss(0.02, 0.022)); n$legacy_ss_n_lift50 <- ceiling(ss(0.02, 0.03))
+  # CIA-fails arm: naive difference, interacted OLS and AIPW, each with its gap to that arm's true
+  # ATT (section 6.7). 06_summary.R prints these numbers and stores none of them; the computation
+  # below is the one of that script.
   obs <- d$obs
   D <- obs$D_fail; Y <- obs$Y_fail
   ATT_f <- d$truths$true_ATT_fail
@@ -60,10 +91,20 @@ collect_numbers15_added <- function() {
   m0 <- predict(lm(Y ~ size+dig+eff+ind, data = dff[D==0,]), dff)
   pp <- mean(D)
   aipw_f <- mean((D*(Y-m0) - (1-D)*w*(Y-m0))/pp)
+  n$legacy_aipw_fail <- aipw_f
   n$legacy_aipw_fail_bias <- aipw_f - ATT_f
+  naive_f <- mean(Y[D==1]) - mean(Y[D==0])
+  n$legacy_naive_fail <- naive_f; n$legacy_naive_fail_bias <- naive_f - ATT_f
+  Xv <- c("size","dig","eff"); tm <- colMeans(dff[D==1, Xv]); oc <- dff
+  for (v in Xv) oc[[paste0(v,"_c")]] <- oc[[v]] - tm[v]
+  idm <- model.matrix(~ind, dff)[,-1,drop=FALSE]; itm <- colMeans(idm[D==1,,drop=FALSE])
+  idc <- sweep(idm,2,itm,"-"); colnames(idc) <- paste0(colnames(idc),"_c"); oc <- cbind(oc, idc)
+  fo <- as.formula(paste0("Y~D*(size_c+dig_c+eff_c+",paste(colnames(idc),collapse="+"),")"))
+  ols_f <- coef(lm(fo, oc))[["D"]]
+  n$legacy_ols_att_fail <- ols_f; n$legacy_ols_att_fail_bias <- ols_f - ATT_f
   if (round(n$legacy_aipw_fail_bias, 3) != 0.302)
     stop("numbers_def_added.R: legacy_aipw_fail_bias does not round to 0.302 (chapter 17, 6.7)", call. = FALSE)
-  # Task 14b: genetic matching (12_genmatch.R -> res_genmatch.rds). gm_smd_<cov> (all seven
+  # genetic matching (12_genmatch.R -> res_genmatch.rds). gm_smd_<cov> (all seven
   # covariates), gm_max_abs_smd, gm_vr_<cov> (continuous covariates), gm_att_est, gm_att_se
   # (Abadie-Imbens), gm_bias (estimate minus true ATT), gm_bias_in_se (that over the SE),
   # gm_loss_ps_only and gm_loss_genmatch (smallest balance p-value), gm_n_treated,
@@ -77,7 +118,7 @@ collect_numbers15_added <- function() {
   n$gm_loss_ps_only <- g$loss$ps_only; n$gm_loss_genmatch <- g$loss$genmatch
   n$gm_n_treated <- g$n_treated; n$gm_n_matched_controls <- g$n_matched_controls
   for (v in names(g$W)) n[[paste0("gm_w_", v)]] <- g$W[[v]]
-  # fix round 1: loss of the search's score-only start row; the score-only match as one pair of
+  # loss of the search's score-only start row; the score-only match as one pair of
   # balance and estimate (gm_ps_*); seed sensitivity over the four searches (gm_seeds_*).
   # gm_w_size and gm_w_eff equal the package's ridge 1.49e-8, a numerical floor, not estimates.
   n$gm_loss_start_row <- g$loss$start_row

@@ -1,6 +1,6 @@
 # =====================================================================
 # 27_digital_experimentation / 00_run_added.R
-# Run the added blocks end to end, each script in its own R process, then their tests.
+# Run scripts 07 to 12 end to end, each script in its own R process, then their tests.
 # Run from this directory:  Rscript 00_run_added.R   (about three minutes)
 #   07_rerand.R          lumen_design.rds, lumen_outcomes_added.rds, res_rerand.rds
 #                        (seeds 253001 sample, 253002 run, 253003-253005 streams, 253101-253103 reference sets,
@@ -12,7 +12,7 @@
 #   11_figures_added.R   ../../assets/fig/fig_27_rerand.svg
 #   12_summary_added.R   numbers_added.json, sessionInfo.txt
 #   tests/run_tests_added.R  test_added_fns, test_reproduce, test_added, test_numbers_added_fresh
-# The old scripts 01 to 06 are not run here (their .rds files are stored and read only).
+# Scripts 01 to 06 are not run here (their .rds files are stored and read only).
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # =====================================================================
 if (!file.exists("added_fns.R") || !file.exists("07_rerand.R"))

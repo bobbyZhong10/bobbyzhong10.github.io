@@ -1,15 +1,15 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Heron data and truth36.rds written by 02_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Heron data and truth.rds written by 02_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The first block is the Task 12 brief's, with the truth fields named elas_it and elas_it_longrun
-# (Ruling C11: the brief's theta_it and theta_it_longrun); added checks follow the marked line.
+# The first block checks the size of the panel, the hidden variables and the signs of the true values; the second
+# checks the generators, the truth fields and the accounting.
 # ------------------------------------------------------------------
-d <- readRDS(list.files(pattern = "_panel\\.rds$")[1]); tr <- readRDS("truth36.rds")
+d <- readRDS(list.files(pattern = "_panel\\.rds$")[1]); tr <- readRDS("truth.rds")
 stopifnot(length(unique(d$firm)) == 1500, length(unique(d$year)) == 10, nrow(d) == 15000)
 stopifnot(!any(grepl("omega|org", names(d), ignore.case = TRUE)))                     # the two things the researcher cannot see are not in the analysis data
 stopifnot(tr$elas_it > 0, tr$elas_it_longrun > tr$elas_it, tr$share_it > 0, tr$share_it < 0.2)
 
-## ---- added checks --------------------------------------------------------------------------
+## ---- generators, truth fields and accounting --------------------------------------------------------------------------
 source("firm_fns.R")
 P <- tr$params
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
@@ -31,10 +31,10 @@ stopifnot(abs(tr$elas_it - P$F1$elas_it) < 1e-15,
           abs(tr$elas_it_longrun - (P$F1$elas_it + P$F1$elas_org)) < 1e-15,
           abs(tr$cf_target - P$F1$elas_it) < 1e-15,                                  # F1c switches organisation capital off; its IT elasticity is the direct one
           abs(tr$price_decline - (exp(P$F2$dlambda) - 1)) < 1e-15, tr$price_decline < 0)
-# fix round 1: the matched-model index's expected change follows the incumbents' path; characteristics are
-# improve across entry cohorts (fix round 2) and exit does not depend on the pricing noise (parameters only)
+# the matched-model index's expected change follows the incumbents' path; characteristics
+# improve across entry cohorts and exit does not depend on the pricing noise (parameters only)
 stopifnot(abs(tr$matched_expected - (exp(P$F2$dlambda + P$F2$age_premium) - 1)) < 1e-15, P$F2$age_premium > 0,
-          all(P$F2$g_x > 0), P$F2$p_exit > 0, is.null(P$F2$b_exit))      # fix round 2: cohorts improve
+          all(P$F2$g_x > 0), P$F2$p_exit > 0, is.null(P$F2$b_exit))      # cohorts improve
 # seeds of the measurement-error variant and the unconditional F3 Monte Carlo are their own
 stopifnot(all(c("F1me", "F1me_mc", "F3_mc_uncond") %in% names(P$seed)))
 # share of IT from the DGP's prices and quantities: sum of IT user costs over sum of value added, all firm-years

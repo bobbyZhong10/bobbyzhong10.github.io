@@ -11,10 +11,11 @@
 library(data.table)
 library(ggplot2)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
-gr  <- readRDS(file.path(code_dir, "res26_genreg.rds"))
-co  <- readRDS(file.path(code_dir, "res26_collusion.rds"))
+gr  <- readRDS(file.path(code_dir, "res_genreg.rds"))
+co  <- readRDS(file.path(code_dir, "res_collusion.rds"))
 
 okabe <- c(orange = "#D55E00", blue = "#0072B2", green = "#009E73", grey = "grey40")
 
@@ -65,6 +66,7 @@ p2 <- ggplot(dt, aes(t / 1000, p)) +
            label = "monopoly price", colour = okabe["orange"], size = 3.2, hjust = 0) +
   annotate("text", x = max(dt$t) / 1000 * 0.62, y = co$pNash - 0.012,
            label = "Bertrand-Nash price", colour = okabe["green"], size = 3.2, hjust = 0) +
+  scale_x_continuous(labels = function(b) format(b, big.mark = ",", trim = TRUE)) +
   labs(x = "Learning periods (thousands)",
        y = "Average price of the two Q-learners") +
   theme_minimal(base_size = 11) +

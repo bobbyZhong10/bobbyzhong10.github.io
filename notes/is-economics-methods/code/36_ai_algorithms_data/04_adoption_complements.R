@@ -15,7 +15,7 @@ effects <- c(
   AI_with_training=coef(fit)["ai_access"]+coef(fit)["ai_access:workflow_training"],
   complementarity=coef(fit)["ai_access:workflow_training"]
 )
-saveRDS(list(data=dat,fit=fit,effects=effects),"res26_complements.rds")
+saveRDS(list(data=dat,fit=fit,effects=effects),"res_complements.rds")
 
 dir.create("../../assets/fig",recursive=TRUE,showWarnings=FALSE)
 means <- with(dat,tapply(log_productivity,list(workflow_training,ai_access),mean))

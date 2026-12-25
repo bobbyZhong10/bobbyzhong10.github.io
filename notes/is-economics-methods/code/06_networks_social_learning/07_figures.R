@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
-# 07_figures.R -- chapter 6 figures (SVG via svglite, English labels), written to figures/ in this directory only
-# (the text tasks copy them into assets/fig/); same style as chapter 5's 06_figures.R.
+# 07_figures.R -- chapter 6 figures (SVG via svglite, English labels), written to figures/ in this directory; the
+# chapter page shows copies kept in assets/fig/. Same style as chapter 5's 06_figures.R.
 #   fig_06_homophily_influence.svg  block N2d: naive and oracle coefficients on last week's share of adopted followees,
 #                                   homophily-only and influence panels, plus the naive coefficient with traits shuffled;
 #                                   points = the registered Linnet panels, bars = 2.5% to 97.5% of 500 replications,
@@ -8,10 +8,10 @@
 #   fig_06_bass_fit.svg             block N2a: new adopters a week in the registered draw, the discrete Bass curve
 #                                   implied by its OLS estimates, and the expected path from the true parameters; the
 #                                   subtitle gives the replication means and ranges and this launch's percentile of p
-#                                   (Task 28 review, I1: the launch shown is atypical)
+#                                   (the launch shown is atypical)
 #   fig_06_seeding.svg              block N2c: share of users adopted by week under the three seeding strategies (mean
 #                                   over 500 replications, band 2.5% to 97.5%)
-# Reads truth37.rds and res_n2.rds.
+# Reads truth.rds and res_n2.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -20,7 +20,7 @@ local({
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- "figures"
 dir.create(fig_dir, showWarnings = FALSE)
-tr <- readRDS("truth37.rds"); n2 <- readRDS("res_n2.rds")
+tr <- readRDS("truth.rds"); n2 <- readRDS("res_n2.rds")
 q2 <- function(v) unname(quantile(v, c(0.025, 0.975), type = 7))
 
 col_true <- "grey25"; col_blue <- "#0072B2"; col_orange <- "#D55E00"; col_green <- "#009E73"
@@ -62,8 +62,8 @@ save_fig(p1, "fig_06_homophily_influence.svg")
 ## ---- Figure (b): discrete Bass, data and fit -------------------------------------------------------------------
 B <- n2$bass; wk <- seq_len(B$weeks); bv <- B$est[B$valid, , drop = FALSE]
 lines_b <- rbind(
-  data.frame(week = wk, y = B$reg_fit_path, series = sprintf("Bass map at the OLS estimates: m = %.0f, p = %.3f, q = %.3f", B$reg$m, B$reg$p_inn, B$reg$q_imi)),
-  data.frame(week = wk, y = B$mean_path, series = sprintf("Expected path: m = %d, p = %.2f, q = %.2f", B$true$m, B$true$p_inn, B$true$q_imi)))
+  data.frame(week = wk, y = B$reg_fit_path, series = sprintf("Bass map at the OLS estimates: m = %s, p = %.3f, q = %.3f", format(round(B$reg$m), big.mark = ","), B$reg$p_inn, B$reg$q_imi)),
+  data.frame(week = wk, y = B$mean_path, series = sprintf("Expected path: m = %s, p = %.2f, q = %.2f", format(B$true$m, big.mark = ","), B$true$p_inn, B$true$q_imi)))
 lines_b$series <- factor(lines_b$series, levels = unique(lines_b$series))
 p2 <- ggplot() +
   geom_col(data = data.frame(week = wk, y = B$reg_new), aes(x = week, y = y), fill = "grey80", width = 0.75) +
@@ -72,11 +72,11 @@ p2 <- ggplot() +
   scale_x_continuous(breaks = seq(2, B$weeks, 2)) + guides(colour = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2)) +
   labs(x = "Week", y = "New adopters in the week",
        title = "Discrete Bass regression on one simulated launch",
-       subtitle = sprintf(paste0("Bars: new adopters in the registered draw (%d of the market of %d by week %d).\n",
+       subtitle = sprintf(paste0("Bars: new adopters in the registered draw (%s of the market of %s by week %d).\n",
                                  "OLS of new adopters on 1, N and N^2 (N = adopters at the start of the week).\n",
                                  "Over %s replications: p %.3f (%.3f to %.3f), q %.3f (%.3f to %.3f), m %s (%s to %s);\n",
                                  "this launch's p estimate is at the %.1fth percentile"),
-                          sum(B$reg_new), B$true$m, B$weeks, format(nrow(bv), big.mark = ","),
+                          format(sum(B$reg_new), big.mark = ","), format(B$true$m, big.mark = ","), B$weeks, format(nrow(bv), big.mark = ","),
                           mean(bv[, "p_inn"]), q2(bv[, "p_inn"])[1], q2(bv[, "p_inn"])[2],
                           mean(bv[, "q_imi"]), q2(bv[, "q_imi"])[1], q2(bv[, "q_imi"])[2],
                           format(round(mean(bv[, "m"])), big.mark = ","), format(round(q2(bv[, "m"])[1]), big.mark = ","),

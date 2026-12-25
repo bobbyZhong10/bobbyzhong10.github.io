@@ -1,24 +1,24 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers36(dir = "."): every quotable number of chapter 5 as a
-# flat named list of finite numeric scalars (the chapter's summary script, written in Task 12, passes it to
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 5 as a
+# flat named list of finite numeric scalars (07_summary.R writes it to numbers.json with
 # chapter_kit.R's write_numbers_json).
 #
-# Reads res_f0.rds, res_task.rds and res_hierarchy.rds in `dir` (written by 01_theory.R). Task 12 adds
-# further prefixes for blocks F1 to F3 below the marked line.
+# Reads res_f0.rds, res_task.rds and res_hierarchy.rds in `dir` (written by 01_theory.R), and truth.rds,
+# res_prod.rds, res_hedonic.rds and res_value.rds (blocks F1 to F3, whose prefixes are listed further below).
 #
 # Name scheme: <prefix>_<block or object>_<field>. Prefixes: f0 (hand block F0), f4 (block F4, task model),
 # f5 (block F5, knowledge hierarchy). Conventions:
 #   amounts      thousand USD unless the key ends in _musd (million USD). Exception: the f0_delegation_* amounts
 #                (b_small, b_large, b_del, b_informative) are in million USD and the f0_delegation_loss_* values
-#                in million USD squared, although those keys lack the _musd suffix (names kept, fix round 1)
-#   thr          range thresholds found by root-finding in 01_theory.R (fix round 1; f0_thr_*, f4_thr_*)
+#                in million USD squared, although those keys lack the _musd suffix
+#   thr          range thresholds found by root-finding in 01_theory.R (f0_thr_*, f4_thr_*)
 #   p            decimal point in a parameter value inside a key (I0p40 is I = 0.40)
 #   flags        0/1 numbers (f0_delegation_delegate_small_bias, ...)
 #   ownership    holdup keys use none, B, S, fb for the structures written non, B, S, fb in the text
-#   symbols      the text's symbols for the code names are in notation_additions.md 5.15, row E17
+#   symbols      the header of firm_fns.R maps the code names to the text's symbols
 # A non-finite value or a duplicate key is an error (put() stops).
 # ------------------------------------------------------------------
-collect_numbers36 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01_theory.R first")
@@ -28,10 +28,10 @@ collect_numbers36 <- function(dir = ".") {
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers36: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers36: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers36: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -132,7 +132,7 @@ collect_numbers36 <- function(dir = ".") {
   for (cs in c("base", "half_c", "half_h")) for (k in c("z_worker", "span", "z_solver", "net_output", "F_worker"))
     put(paste0("f5_", cs, "_", k), kh[[cs]][[k]])
 
-  ## ---- range thresholds (fix round 1; appended, no existing key changed) -------------------------
+  ## ---- range thresholds -------------------------
   th <- f0$thresholds
   put("f0_thr_relational_dP_min_gap05", th$relational_dP_min_gap05)   # smallest Delta P (thousand USD/month) with cutoff gap >= 0.05
   put("f0_thr_relational_dP_gt_dQ", th$relational_dP_gt_dQ)           # flag: Delta P > Delta Q (integration lowers the cutoff at b = dQ)
@@ -147,29 +147,29 @@ collect_numbers36 <- function(dir = ".") {
   put("f4_thr_I_wage_peak", tt$I_wage_peak)                 # continuous peak of the wage at base A_K = 40
   put("f4_thr_wage_at_peak", tt$w_at_peak)                  # wage at that peak, thousand USD per worker-year
 
-  ## ---- Task 12 adds f1_, f2_, f3_ below this line ---------------------------------------------
-  ## Task 12 (appended): blocks F1, F1c, F2, F3. Prefixes dgp (DGP parameters and truth, 02_dgp.R), f1 (03), f2 (04),
+  ## ---- blocks F1, F1c, F2, F3 -----------------------------------------------------------------
+  ## Prefixes dgp (DGP parameters and truth, 02_dgp.R), f1 (03), f2 (04),
   ## f3 (05). Conventions for these keys:
   ##   fractions   price changes, shares and elasticities are fractions (-0.2 = a 20% fall); keys ending _pct are
   ##               100 x the fraction (percent), keys ending _pp are percentage points (100 x a log-growth or share
   ##               difference)
-  ##   _conv       (fix round 1) marks every key built on a conventional OLS standard error: _se..._conv is the
+  ##   _conv       marks every key built on a conventional OLS standard error: _se..._conv is the
   ##               standard error, _ci_conv_lo/_hi = estimate -/+ 1.96 se, _ci_conv_cover_share the share of replications
   ##               whose conventional interval covers the target. Conventional; understates the spread where a firm's
   ##               years are dependent (F1) or the noise is heteroskedastic (F3). The text quotes _sd and _range_* as
-  ##               precision (controller ruling), never a _conv key; no clustered standard error is registered (H10)
+  ##               precision, never a _conv key; no clustered standard error is registered
   ##   _range_lo/_hi  simulation range: 2.5% and 97.5% quantiles over the block's Monte Carlo replications (_reps)
   ##   _mean, _sd, _mcse   replication mean, standard deviation, Monte Carlo standard error sd / sqrt(reps)
   ##   _pctile     share of replications at or below the registered estimate (where the one data set falls)
   ##   lenN        N-year difference
   ##   derived quantities (ratios, gaps) carry a simulation range computed from the same replications, named in
   ##   the comment; a ratio's _se, where given, is the coefficient's se over the (computed, not estimated) divisor
-  tr <- rd("truth36.rds"); pr <- rd("res_prod.rds"); hd <- rd("res_hedonic.rds"); mv <- rd("res_value.rds")
+  tr <- rd("truth.rds"); pr <- rd("res_prod.rds"); hd <- rd("res_hedonic.rds"); mv <- rd("res_value.rds")
   qr2 <- function(x) unname(quantile(x, c(0.025, 0.975), type = 7))
   putr <- function(stem, r) { put(paste0(stem, "_range_lo"), r[1]); put(paste0(stem, "_range_hi"), r[2]) }
   z975 <- qnorm(0.975)
   TP <- tr$params; F1 <- TP$F1
-  # every f1/f2/f3 key built on a conventional standard error gets the _conv marker (fix round 1): put() below is
+  # every f1/f2/f3 key built on a conventional standard error gets the _conv marker: put() below is
   # wrapped so that the names written in this block are mapped once, here
   conv_name <- function(k) {
     if (!grepl("^(f1|f2|f3)_", k)) return(k)
@@ -267,9 +267,9 @@ collect_numbers36 <- function(dir = ".") {
 
   ## ---- f2: price indexes and growth accounting (04_hedonic_accounting.R) -------------------------
   H <- hd$hedonic; MM <- hd$matched; MC2 <- hd$mc; G <- hd$ga
-  # fix round 2 (Ruling (F2, second)): the f2_adj_*, f2_gamma_*, f2_lambda_T*, f2_index_hedonic_* keys are now the brief's
-  # regression on the models IN THEIR ENTRY YEAR (the chapter's hedonic index; meaning changed from fix round 1, where
-  # it used all models); the all-model regression is f2_all_*; f2_resid_* come from the all-model regression
+  # the f2_adj_*, f2_gamma_*, f2_lambda_T*, f2_index_hedonic_* keys come from the hedonic regression on the models IN
+  # THEIR ENTRY YEAR (the chapter's hedonic index); the all-model regression is f2_all_*; f2_resid_* come from
+  # the all-model regression
   put("f2_adj_decline", hd$adj_decline); put("f2_adj_decline_pct", 100 * hd$adj_decline)
   put("f2_adj_ci_lo", hd$adj_ci[1]); put("f2_adj_ci_hi", hd$adj_ci[2])
   put("f2_adj_ci_lo_pct", 100 * hd$adj_ci[1]); put("f2_adj_ci_hi_pct", 100 * hd$adj_ci[2])
@@ -298,9 +298,9 @@ collect_numbers36 <- function(dir = ".") {
     put(paste0("f2_ga_dx_", j), G$dx[[j]]); put(paste0("f2_ga_dx_", j, "_pct"), 100 * G$dx[[j]])
     put(paste0("f2_ga_contrib_", j), G$contrib[[j]]); put(paste0("f2_ga_contrib_", j, "_pp"), 100 * G$contrib[[j]])
   }
-  # every f2_ga_*_unadjusted* key (brief's name, kept): IT capital DEFLATED BY THE MATCHED-MODEL INDEX, not free of quality
+  # every f2_ga_*_unadjusted* key: IT capital DEFLATED BY THE MATCHED-MODEL INDEX, not free of quality
   # adjustment; the series with no quality adjustment at all is f2_unit_value_change, and growth accounting with it is
-  # f2_ga_*_unitvalue (fix round 2)
+  # f2_ga_*_unitvalue
   put("f2_ga_dx_IT_unadjusted", G$dx_unadjusted[["IT"]]); put("f2_ga_dx_IT_unadjusted_pct", 100 * G$dx_unadjusted[["IT"]])
   put("f2_ga_contrib_IT_unadjusted", G$it_contrib_unadjusted); put("f2_ga_contrib_IT_unadjusted_pp", 100 * G$it_contrib_unadjusted)
   put("f2_ga_residual", G$residual); put("f2_ga_residual_pp", 100 * G$residual)
@@ -330,11 +330,11 @@ collect_numbers36 <- function(dir = ".") {
     put(paste0("f3_mc_", k), mv$mc[[k]])
   putr("f3", mv$mc$range); putr("f3_oracle", mv$mc$oracle_range)
   # coefficient over the oracle coefficient; range from the replications
-  put("f3_b_over_oracle", mv$b_it / mv$oracle_b_it)   # no range: the oracle's replications cross zero (fix round 1)
+  put("f3_b_over_oracle", mv$b_it / mv$oracle_b_it)   # no range: the oracle's replications cross zero
   # value per IT dollar above one USD (b - 1); its se is f3_se_it; range from the replications
   put("f3_b_minus_one", mv$b_it - 1); putr("f3_b_minus_one", mv$mc$range - 1)
 
-  ## ---- fix round 1 additions ----------------------------------------------------------------------
+  ## ---- decompositions, variants and implied values ----------------------------------------------------------------------
   # F1 decompositions: exact Frisch-Waugh split of the IT coefficient, b = elas_it + org + prod + noise (fw_decompose):
   # org = omitted organisation capital, prod = productivity followed by IT capital (transmission), noise = output noise
   DC <- pr$decomp
@@ -358,7 +358,7 @@ collect_numbers36 <- function(dir = ".") {
   CM <- pr$cf_main
   for (k in c("elas_it", "objective", "reps", "mean", "sd", "mcse", "pctile")) put(paste0("f1_cf_main_", k), CM[[k]])
   putr("f1_cf_main", CM$range)
-  # measurement-error variant F1me (report only; elas_org = 0, kappa = 0, true elasticity 0.05): difference coefficients
+  # measurement-error variant F1me (elas_org = 0, kappa = 0, true elasticity 0.05): difference coefficients
   # with error sd 0.10 (sd010) and 0.20 (sd020); _pred = 0.05 l sd_u^2 / (l sd_u^2 + 2 sd_me^2)
   ME <- pr$me
   put("f1_me_reps", ME$reps); put("f1_me_sd_me_small", ME$sd_me[1]); put("f1_me_sd_me_large", ME$sd_me[2])
@@ -367,8 +367,8 @@ collect_numbers36 <- function(dir = ".") {
     put(paste0(s0, "_b"), ME$b[[sz]][[l]]); put(paste0(s0, "_mean"), ME$mean[[sz]][[l]]); put(paste0(s0, "_sd"), ME$sd[[sz]][[l]])
     put(paste0(s0, "_mcse"), ME$mcse[[sz]][[l]]); putr(s0, ME$range[[sz]][[l]]); put(paste0(s0, "_pred"), ME$pred[[sz]][[l]])
   }
-  # F2 (redesigned process): residuals of entrants and continuing models in the ALL-model hedonic regression (fix round
-  # 2; the vintage premium); entrants minus continuing, with the replication mean, sd and range
+  # F2: residuals of entrants and continuing models in the ALL-model hedonic regression (the vintage premium);
+  # entrants minus continuing, with the replication mean, sd and range
   put("f2_resid_entrants", hd$resid_entrants); put("f2_resid_continuing", hd$resid_continuing)
   put("f2_resid_gap", hd$resid_entrants - hd$resid_continuing)
   for (k in c("res_ent", "res_cont", "res_gap")) {
@@ -380,7 +380,7 @@ collect_numbers36 <- function(dir = ".") {
   # beside the accounting residual (hedonic deflator)
   put("f2_ga_org_contrib_dgp", G$org_contrib_dgp); put("f2_ga_org_contrib_dgp_pp", 100 * G$org_contrib_dgp)
   put("f2_ga_org_share_of_residual", G$org_contrib_dgp / G$residual)
-  # fix round 2: the all-model hedonic regression (no vintage control) and, report only, with age added
+  # the all-model hedonic regression (no vintage control), and the same regression with age added
   put("f2_all_decline", hd$all$adj_decline); put("f2_all_decline_pct", 100 * hd$all$adj_decline)
   put("f2_age_decline", hd$age$adj_decline); put("f2_age_decline_pct", 100 * hd$age$adj_decline)
   put("f2_all_pctile", MC2$all_pctile); put("f2_unit_pctile", MC2$unit_pctile)
@@ -391,7 +391,7 @@ collect_numbers36 <- function(dir = ".") {
     put(paste0("f2_index_all_y", t), hd$all$index[[t]]); put(paste0("f2_index_unitvalue_y", t), MM$unit_index[t])
   }
   put("f2_n_obs_entrant_regression", H$n)                                   # rows of the chapter's hedonic regression
-  # growth accounting with IT capital deflated by the unit-value index (no quality adjustment; report only)
+  # growth accounting with IT capital deflated by the unit-value index (no quality adjustment)
   put("f2_ga_dx_IT_unitvalue", G$dx_unitvalue[["IT"]]); put("f2_ga_dx_IT_unitvalue_pct", 100 * G$dx_unitvalue[["IT"]])
   put("f2_ga_contrib_IT_unitvalue", G$it_contrib_unitvalue); put("f2_ga_contrib_IT_unitvalue_pp", 100 * G$it_contrib_unitvalue)
   putr("f2_ga_contrib_IT_unitvalue_pp", 100 * MC2$it_u$range)

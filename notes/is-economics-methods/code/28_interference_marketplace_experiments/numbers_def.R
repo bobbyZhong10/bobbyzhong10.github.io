@@ -1,17 +1,17 @@
 # ------------------------------------------------------------------
 # numbers_def.R -- the number registry of chapter 28.
 #
-# collect_numbers26(dir = ".") -> named list of finite numeric scalars, read from
-#   meridian_results.rds and meridian_marketplace.rds (the inherited Vela block, keys legacy_*),
-#   the constants of the inherited 01_dgp.R read from the lines that use them (the stored truth
+# collect_numbers(dir = ".") -> named list of finite numeric scalars, read from
+#   meridian_results.rds and meridian_marketplace.rds (the order-subsidy experiment, keys legacy_*),
+#   the constants of 01_dgp.R read from the lines that use them (the stored truth
 #   holds the direct, overall and spillover effects but not the congestion effect or the two noise
-#   SDs; G23 (c)), truth26.rds, res_level.rds, res_exposure.rds, res_switchback.rds, and the seeds
+#   SDs), truth.rds, res_level.rds, res_exposure.rds, res_switchback.rds, and the seeds
 #   read from the set.seed() lines of 04 to 06.
 # Nothing is estimated here and no random numbers are drawn: the list is a pure function of those
 # files (Monte Carlo summaries are means, SDs and rates of the stored draws). 08_summary.R writes
 # it to numbers.json; tests/test_numbers_fresh.R recomputes it.
 #
-# Key scheme: <block>_<object>_<field>, block in legacy (inherited Vela experiment, seed 1818),
+# Key scheme: <block>_<object>_<field>, block in legacy (order-subsidy experiment, seed 1818),
 # lvl (analysis level, seed 263001), exp (exposure mapping, seed 263011), sw (switchback, 263021).
 #   *_est, *_se, *_lo, *_hi     estimate, standard error, 95% interval bounds (registered assignment)
 #   *_covers, *_error_in_se     1 if the registered interval contains the truth; (est - truth) / se
@@ -21,28 +21,28 @@
 #                               mean, bias (mean - truth), sd, mean_se (mean of the estimated SEs),
 #                               cover (share of 95% intervals containing the truth), bias_z (bias / its MC SE),
 #                               se_to_sd (mean estimated SE / MC SD);
-#                               each with *_mcse (G22): sd/sqrt(R) for means and biases,
+#                               each with *_mcse: sd/sqrt(R) for means and biases,
 #                               sqrt(c(1-c)/R) for a rate, delta method for an SD or a ratio of SDs
 # USD amounts in dollars, delivery times in minutes.
 # ------------------------------------------------------------------
 
-collect_numbers26 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers26: ", f, " is missing (run 01 to 06 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers: ", f, " is missing (run 01 to 06 first)", call. = FALSE)
     readRDS(p)
   }
   code <- function(file, pattern) {
     src <- readLines(file.path(dir, file), warn = FALSE)
     hit <- Filter(length, regmatches(src, regexec(pattern, src)))
-    if (length(hit) != 1L) stop("collect_numbers26: ", file, " has ", length(hit), " lines matching ", pattern, call. = FALSE)
+    if (length(hit) != 1L) stop("collect_numbers: ", file, " has ", length(hit), " lines matching ", pattern, call. = FALSE)
     as.numeric(hit[[1]][-1])
   }
   out <- list()
   put <- function(k, v) {
     if (is.logical(v)) v <- as.numeric(v)
-    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers26: ", k, " is not one finite number", call. = FALSE)
-    if (!is.null(out[[k]])) stop("collect_numbers26: duplicate key ", k, call. = FALSE)
+    if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) stop("collect_numbers: ", k, " is not one finite number", call. = FALSE)
+    if (!is.null(out[[k]])) stop("collect_numbers: duplicate key ", k, call. = FALSE)
     out[[k]] <<- unname(as.numeric(v))
   }
   put_ci <- function(pre, ci, truth = NULL) {
@@ -71,7 +71,7 @@ collect_numbers26 <- function(dir = ".") {
     put(key, r); put(paste0(key, "_mcse"), r * sd(ea / va - eb / vb) / (2 * sqrt(R)))
   }
 
-  ## ---- inherited Vela block (01 to 03, seed 1818; files untouched) --------------------------
+  ## ---- order-subsidy experiment (01 and 02, seed 1818) -------------------------------------
   R0 <- rd("meridian_results.rds"); D0 <- rd("meridian_marketplace.rds"); tab <- R0$table
   stopifnot(identical(tab$design, c("individual", "market-period cluster", "switchback")))
   put("legacy_seed", code("01_dgp.R", "^set\\.seed\\(([0-9]+)\\)$"))
@@ -84,7 +84,7 @@ collect_numbers26 <- function(dir = ".") {
   put("legacy_dgp_sd_market", fe[1]); put("legacy_dgp_sd_time", fe[2])
   put("legacy_dgp_sd_shock", code("01_dgp.R", "^market_time_shock <- matrix\\(rnorm\\(M\\*Tm, sd=([0-9.]+)\\), M, Tm\\)$"))
   put("legacy_dgp_sd_noise", code("01_dgp.R", "^ +rnorm\\(nrow\\(dat\\), sd=([0-9.]+)\\)$"))
-  # G23 (c): the recomputed constants round to the printed values (-0.060, 0.12, 0.45)
+  # the constants read from 01_dgp.R round to the printed values (-0.060, 0.12, 0.45)
   stopifnot(round(out$legacy_dgp_congestion, 3) == -0.060, round(out$legacy_dgp_sd_shock, 2) == 0.12, round(out$legacy_dgp_sd_noise, 2) == 0.45)
   lab <- c("individual", "cluster", "switchback")
   for (i in 1:3) put_ci(paste0("legacy_", lab[i]), list(est = tab$estimate[i], se = tab$se[i], lo = tab$estimate[i] - z * tab$se[i],
@@ -104,7 +104,7 @@ collect_numbers26 <- function(dir = ".") {
   put("legacy_individual_minus_direct_in_se", (tab$estimate[1] - R0$truth[["direct"]]) / tab$se[1])
 
   ## ---- block level (04, seed 263001) ----------------------------------------------------------
-  tr <- rd("truth26.rds"); lv <- rd("res_level.rds"); TL <- tr$level; PL <- TL$par
+  tr <- rd("truth.rds"); lv <- rd("res_level.rds"); TL <- tr$level; PL <- TL$par
   put("lvl_seed", code("04_analysis_level.R", "^set\\.seed\\(([0-9]+)\\) +# block level: population"))
   put("lvl_mc_seed", code("04_analysis_level.R", "^set\\.seed\\(([0-9]+)\\) +# block level: Monte Carlo"))
   put("lvl_n_markets", lv$n$markets); put("lvl_n_per_market", lv$n$per_market); put("lvl_n_restaurants", lv$n$restaurants)

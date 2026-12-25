@@ -2,23 +2,23 @@
 # tests/test_conclusions.R -- the teaching conclusions of chapter 11.
 # Run from the chapter code directory after 01 to 05 (tests/run_tests.R does this;
 # it has sourced chapter_kit.R, so covers() is available).
-# The first block is the chapter card, verbatim (n_sellers is the name of the
+# The first block checks the main conclusions (n_sellers is the name of the
 # coefficient on the number of sellers in the buyer equation). The second block
-# checks the controller's ruling 14 and the Monte Carlo behind the single-sample
-# statements.
+# checks how 3SLS and 2SLS differ when the seller equation is over-identified, and
+# the Monte Carlo behind the single-sample statements.
 # ------------------------------------------------------------------
 
-## ---- chapter card (verbatim) ------------------------------------------------------
-tr <- readRDS("truth09.rds"); s1 <- readRDS("res_system.rds"); s2 <- readRDS("res_sur.rds")
+## ---- main conclusions -------------------------------------------------------------
+tr <- readRDS("truth.rds"); s1 <- readRDS("res_system.rds"); s2 <- readRDS("res_sur.rds")
 s3 <- readRDS("res_weak.rds"); s4 <- readRDS("res_overid.rds"); b <- tr$S1$buyer[["n_sellers"]]
 stopifnot(max(abs(s1$tsls_hand$b - s1$tsls_pkg$b)) < 1e-10, max(abs(s1$three_sls_hand$b - s1$three_sls_pkg$b)) < 1e-6)
 stopifnot(!covers(s1$ols$buyer_ci, b), covers(s1$tsls$buyer_ci, b), s1$se$three_sls <= s1$se$tsls)
-stopifnot(abs(s1$misspec$three_sls_bias) > abs(s1$misspec$tsls_bias), covers(s1$misspec$tsls_ci, b))   # 一条方程错，3SLS 传染
-stopifnot(max(abs(s2$same_X$sur - s2$same_X$ols)) < 1e-10, all(s2$diff_X$se_sur <= s2$diff_X$se_ols))  # Theorem 7.6 与效率增益
-stopifnot(s3$cover$wald <= 0.85, s3$cover$ar >= 0.93)                                                  # MC 不少于 1000 次
+stopifnot(abs(s1$misspec$three_sls_bias) > abs(s1$misspec$tsls_bias), covers(s1$misspec$tsls_ci, b))   # one wrong equation: 3SLS carries the error over
+stopifnot(max(abs(s2$same_X$sur - s2$same_X$ols)) < 1e-10, all(s2$diff_X$se_sur <= s2$diff_X$se_ols))  # Theorem 7.6 and the efficiency gain
+stopifnot(s3$cover$wald <= 0.85, s3$cover$ar >= 0.93)                                                  # Monte Carlo coverage, at least 1000 replications
 stopifnot(abs(s4$valid$mc_reject_J - 0.05) < 0.02, s4$invalid$J_p < 0.01)
 
-## ---- ruling 14 and the Monte Carlo behind the card's single-sample statements -------
+## ---- 3SLS against 2SLS, and the Monte Carlo behind the single-sample statements -----
 # S1 is over-identified in the seller equation (two excluded buyer-side shifters), so 3SLS and
 # 2SLS differ on the just-identified buyer equation; on the over-identified seller equation they
 # coincide exactly (Wooldridge 2010 section 9.3.2). The gain on n_sellers is not a rounding artefact.

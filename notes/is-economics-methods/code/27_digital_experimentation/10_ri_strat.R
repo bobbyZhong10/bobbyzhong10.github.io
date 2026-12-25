@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 10_ri_strat.R -- randomization inference with permutations within strata, against permutations across strata, in a
-# Lumen experiment whose treated share differs by segment (chapter 27 added block).
+# Lumen experiment whose treated share differs by segment (chapter 27, Section 6.6).
 #
 # ESTIMAND / NULL: finite population (Fisher). The 4,000 users of lumen_design.rds and their potential outcomes are
 # fixed; the test is of the sharp null of no effect for any user, and its reference distribution is the distribution

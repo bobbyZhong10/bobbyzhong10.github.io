@@ -191,8 +191,8 @@ class="math inline">\hat\tau = 0.318</span> is a reasonable estimate of
 the true value 0.25. What is wrong is that 0.0231 standard error, which
 rests on an assumption that simply does not hold here: 40 cities <span
 class="math inline">\times</span> 200 sessions <span
-class="math inline">=</span> 8000 sessions, each one a separate piece of
-information.</p>
+class="math inline">=</span> 8,000 sessions, each one a separate piece
+of information.</p>
 <p>They are not separate. The 200 sessions inside a single city share
 everything about that city in that period: local demand highs and lows,
 the weather, what competitors are doing. Once you count those common
@@ -200,11 +200,11 @@ shocks, sessions within a city are positively correlated. Positive
 correlation means redundant information: the 200th session in a city
 does not bring a fresh piece of information the way the 1st one did, it
 mostly just repeats the city’s common state. So the effective
-information contained in 8000 sessions is far less than 8000 independent
-observations, and much closer to 40 cities. The iid standard error
-treats each session as an independent vote, which amounts to conjuring
-thousands of extra votes out of thin air, and naturally computes the
-uncertainty as far too small.</p>
+information contained in 8,000 sessions is far less than 8,000
+independent observations, and much closer to 40 cities. The iid standard
+error treats each session as an independent vote, which amounts to
+conjuring thousands of extra votes out of thin air, and naturally
+computes the uncertainty as far too small.</p>
 <p>Getting the correlation into the standard error correctly is the job
 of the cluster-robust variance, which Section 3 derives. On Halcyon it
 gives a standard error of 0.0908, nearly four times the iid 0.0231, and
@@ -872,9 +872,9 @@ distribution rather than the normal to set the critical value. In one
 same <span class="math inline">t = 2.21</span>, the normal gives a <span
 class="math inline">p</span> of 0.027 (looks significant), <span
 class="math inline">t(9)</span> gives 0.054, and the wild cluster
-bootstrap gives 0.074 (actually not significant), and the gap among the
-three is exactly the divide, under few clusters, between “trusting the
-normal” and “trusting the bootstrap.”</p>
+bootstrap gives 0.074 (not significant at the 5% level), and the gap
+among the three is exactly the divide, under few clusters, between
+“trusting the normal” and “trusting the bootstrap.”</p>
 <h3
 id="randomization-inference-a-route-that-does-not-rely-on-asymptotics">4.3
 Randomization Inference: A Route That Does Not Rely on Asymptotics</h3>
@@ -987,10 +987,11 @@ group, so the two together make ordinary OLS standard errors severely
 understated. To quantify the understatement as a function of the
 within-group correlation <span class="math inline">\rho</span> and the
 group size <span class="math inline">\bar n</span>, he uses a formula
-derived from a special case studied by Kloek (his equation (3), p. 335):
-the usual OLS variance must be multiplied by <span class="math inline">1
-+ (\bar n - 1)\rho</span>, so the inflation factor of the standard error
-is <span class="math inline">\sqrt{1 + (\bar n - 1)\rho}</span>.</p>
+derived from a special case studied by Kloek (1981), equation (3) of
+Moulton’s article (p. 335): the usual OLS variance must be multiplied by
+<span class="math inline">1 + (\bar n - 1)\rho</span>, so the inflation
+factor of the standard error is <span class="math inline">\sqrt{1 +
+(\bar n - 1)\rho}</span>.</p>
 <p>Data: individual-level survey data paired with aggregate-level
 explanatory variables, exactly the most typical data structure in labor
 economics and policy evaluation.</p>
@@ -1141,8 +1142,10 @@ nonlinearity, or else significance is only an illusion.</p>
 <h2 id="a-full-walkthrough-on-halcyon-data">6 A Full Walkthrough on
 Halcyon Data</h2>
 <p>Now let us run the earlier tools once through Halcyon from the top.
-The code below uses R 4.6.1 with all random seeds fixed, and every
-number cited in the text comes from the actual output of this code.</p>
+The code below runs under R 4.6.1 and shows only the key statements; the
+bootstraps and the Monte Carlo runs are in this chapter’s scripts. All
+random seeds are fixed, and every Halcyon number in this chapter comes
+from an actual run of those scripts.</p>
 <h3 id="the-data-generating-process">6.1 The Data-Generating
 Process</h3>
 <p>Three blocks of data. Delivery-pricing data: satisfaction <span
@@ -1488,8 +1491,8 @@ Repeatedly generate placebo data with <span class="math inline">\tau =
 test the correct null “the effect is zero” at the 5% level. With 1,000
 samples, a rejection rate <span class="math inline">p</span> has a Monte
 Carlo standard error of <span
-class="math inline">\sqrt{p(1-p)/1000}</span>, about 0.01 for the four
-cluster entries:</p>
+class="math inline">\sqrt{p(1-p)/1{,}000}</span>, about 0.01 for the
+four cluster entries:</p>
 <div class="table-scroll">
 <table>
 <thead>
@@ -1754,8 +1757,12 @@ tails should be when there are few clusters.” The wild cluster
 bootstrap, because it simulates the distribution of <span
 class="math inline">t</span> directly from the cluster structure of the
 data without assuming normality, is the most trustworthy under few
-clusters, and its “actually not significant” is the honest
-conclusion.</p>
+clusters. By the bootstrap <span class="math inline">p</span> value,
+this sample does not establish an effect at the 5% level. The true
+effect in this sample is 0.25, so the nonrejection is a missed effect.
+With only 10 clusters, the test here has low power, which the normal
+critical value hides and the bootstrap makes visible. The nonrejection
+is no evidence that the effect is zero.</p>
 <h3 id="hac-the-same-lesson-in-time-series">6.5 HAC: The Same Lesson in
 Time Series</h3>
 <p>A daily-series regression, comparing iid and Newey-West standard
@@ -2063,6 +2070,11 @@ small samples: Some practical advice. <em>The Review of Economics and
 Statistics, 98</em>(4), 701-712. <a
 href="https://doi.org/10.1162/REST_a_00552"
 class="uri">https://doi.org/10.1162/REST_a_00552</a></li>
+<li>Kloek, T. (1981). OLS estimation in a model where a microvariable is
+explained by aggregates and contemporaneous disturbances are
+equicorrelated. <em>Econometrica, 49</em>(1), 205-207. <a
+href="https://doi.org/10.2307/1911134"
+class="uri">https://doi.org/10.2307/1911134</a></li>
 <li>MacKinnon, J. G., &amp; Webb, M. D. (2017). Wild bootstrap inference
 for wildly different cluster sizes. <em>Journal of Applied Econometrics,
 32</em>(2), 233-254. <a href="https://doi.org/10.1002/jae.2508"

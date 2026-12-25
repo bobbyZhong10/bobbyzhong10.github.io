@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# tests/test_sync.R -- the synchronous-update control (06_algo_sync.R -> res34_sync.rds) against the old
-# asynchronous block (02_algo_collusion.R -> res26_collusion.rds, not rerun here).
-# Run from the chapter code directory (tests/run_tests.R does this). The threshold of assertion (c) was written
-# in the task's thresholds.md before the first run.
+# tests/test_sync.R -- the synchronous-update control (06_algo_sync.R -> res_sync.rds) against the
+# asynchronous sessions (02_algo_collusion.R -> res_collusion.rds, not rerun here).
+# Run from the chapter code directory (tests/run_tests.R does this). The bound on the synchronous mean index is
+# half the asynchronous mean index.
 # ------------------------------------------------------------------
-s <- readRDS("res34_sync.rds")
-old <- readRDS("res26_collusion.rds")
+s <- readRDS("res_sync.rds")
+old <- readRDS("res_collusion.rds")
 
-## ---- the brief's assertion (c): synchronous updating lowers the mean collusion index, to at most half ----
+## ---- synchronous updating lowers the mean collusion index, to at most half ----
 stopifnot(mean(s$sync$delta) < old$Delta_mean,
           mean(s$sync$delta) <= 0.5 * old$Delta_mean)
 
@@ -15,7 +15,7 @@ stopifnot(mean(s$sync$delta) < old$Delta_mean,
 stopifnot(identical(s$pNash, old$pNash), identical(s$pMon, old$pMon), identical(s$grid, old$grid),
           identical(s$params, old$params), identical(s$Tmax, old$Tmax), identical(s$m, old$m),
           identical(s$seeds, 1:6))
-# 06 reran the six asynchronous sessions with the shared session function: they reproduce the old block exactly
+# 06 reran the six asynchronous sessions with the shared session function: they reproduce 02's mean prices exactly
 stopifnot(identical(s$async_rerun$pbar, old$pbars))
 
 ## ---- per-session results and summaries ----
@@ -47,7 +47,7 @@ for (v in c("sync", "async_rerun")) for (k in 1:6) {
             abs(s[[v]]$delta_profit[k] - (pibar - s$pi_nash) / (s$pi_mon - s$pi_nash)) < 1e-10)
 }
 
-## ---- one-shot benchmark on the grid (descriptive; added after the first formal run) ----
+## ---- one-shot benchmark on the grid (descriptive) ----
 source("added_fns.R"); env <- ql_env()
 for (j in s$grid_ne) stopifnot(which.max(env$PI[, j]) == j)                  # j is a static best response to j
 stopifnot(all(sapply(setdiff(1:11, s$grid_ne), function(j) which.max(env$PI[, j]) != j)),

@@ -6,15 +6,15 @@
 #            firm-clustered sandwich (clogit refuses robust variances under its exact method)
 #   fe, bc   FE logit with firm dummies (alpaca::feglm, the incidental-parameters MLE) and its analytical
 #            bias correction (alpaca::biasCorr: the correction of Fernandez-Val and Weidner 2016, with
-#            bandwidth L = 0 for strictly exogenous X; with firm effects only, the one-way case, it coincides
-#            with the analytical correction of Hahn and Newey 2004); APEs by alpaca::getAPEs
+#            bandwidth L = 0 for strictly exogenous X; with firm effects only, the one-way case, it follows
+#            the same idea as the analytical correction of Hahn and Newey 2004); APEs by alpaca::getAPEs
 #            (marginaleffects does not support feglm objects)
 #   cre      pooled CRE probit (cre_probit: Mundlak device) and the CRE random-effects probit by MLE
 #            (lme4::glmer, nAGQ = 8) on (X_it, Xbar_i)
-# TWO DESIGNS AT T = 4 (controller ruling 42), never mixed:
+# TWO DESIGNS AT T = 4, never mixed:
 #   one sample, "T = 4" (keys panel_T4_*)   months 1 to 4 of the T = 8 panel in helix_B5.rds: alpha_i was built
 #            on the 8-month mean of X_it. Its truths: dgp_B5_T8first4_*; the law of (X_it, alpha_i) is the same in
-#            every month, so they EQUAL the T = 8 truths exactly (2-D Gauss-Hermite quadrature, controller ruling 44:
+#            every month, so they EQUAL the T = 8 truths exactly (2-D Gauss-Hermite quadrature:
 #            pooled-logit limit 0.97690, true APE 0.124527, pooled-APE limit 0.18877); every one-sample T = 4
 #            estimate is compared with them. The large draw of 01_dgp.R only checks them.
 #   Monte Carlo, T = 4 (keys panel_mc_T4_*)   a 4-month DGP, gen_B5(T = 4): alpha_i built on the 4-month mean.
@@ -30,7 +30,7 @@
 # (ape_fe_kept for the FE MLE only; "kept" = the firms feglm keeps), compared with the average true effect over the
 # movers' firm-months of the same panel (ape_true_movers). There is no movers-only bias-corrected APE:
 # getAPEs(bc)$delta is the mean over all rows minus alpaca's APE bias term, so dividing by share_kept also rescales
-# that term (controller ruling 44). The all-firm FE APE is nearly unbiased (-0.7% at T = 4, -0.2% at T = 8) because
+# that term. The all-firm FE APE is nearly unbiased (-0.7% at T = 4, -0.2% at T = 8) because
 # two large errors offset, which the Monte Carlo stores as ape_fe_kept_part (the kept firms' overstated effects,
 # positive: sum over kept rows of (estimated - true effect) / all rows) and ape_fe_drop_part (the dropped firms'
 # zero estimated effect, negative: minus the true effects of their rows / all rows); with ape_fe_sampling_part (the
@@ -42,7 +42,9 @@
 # misspecified (alpha_i depends on X), so its score does not have mean zero given X: the standard error of its APE
 # also has twice the covariance of the two parts (argument infl of avg_effect_inference). So does the standard error of
 # the CRE probit APE (cre_probit in bin_fns.R): the errors of B5 are logistic, so the probit is misspecified as well.
-# Reads helix_B5.rds, truth12.rds.
+# Both use the sandwich with the sample Hessian as its bread; for the logit the sample Hessian equals the expected
+# information, so vcov() of the glm fit is that bread.
+# Reads helix_B5.rds, truth.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -50,7 +52,7 @@ local({
 })
 source("bin_fns.R")
 suppressPackageStartupMessages({ library(survival); library(alpaca); library(sandwich) })
-tr <- readRDS("truth12.rds"); P5 <- tr$params$B5; seed <- tr$params$seed
+tr <- readRDS("truth.rds"); P5 <- tr$params$B5; seed <- tr$params$seed
 cores <- max(1L, min(8L, parallel::detectCores() - 2L))
 covers_num <- function(ci, v) as.numeric(ci[1] <= v && v <= ci[2])
 beta <- P5$beta

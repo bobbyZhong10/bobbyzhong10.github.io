@@ -22,7 +22,7 @@ local({
 source("iv_fns.R")
 suppressPackageStartupMessages(library(ivreg))
 
-tr <- readRDS("truth09.rds")
+tr <- readRDS("truth.rds")
 S4 <- readRDS("bramble_S4.rds"); S4v <- readRDS("bramble_S4v.rds")
 b <- tr$S4$beta[["n_sellers"]]
 

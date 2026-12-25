@@ -1,34 +1,36 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers12(dir = "."): every quotable number of chapter 14 as a flat named
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 14 as a flat named
 # list of finite numeric scalars (10_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth12.rds, res_helix.rds and res_extra.rds in `dir`.
+# Reads truth.rds, res_helix.rds and res_extra.rds in `dir`.
 #
 # Name scheme: <prefix>_<block>_<field>. Prefixes: dgp (01_dgp.R: seeds, parameters, truth, large-sample
-# checks), helix (04_helix.R, inherited block B1), cs (05_cross_section.R, blocks B2 to B4), panel
+# checks), helix (04_helix.R, block B1), cs (05_cross_section.R, blocks B2 to B4), panel
 # (06_panel.R, block B5), mult (07_multinomial.R, blocks B6 and B7). Conventions:
 #   *_est, *_se          estimate and standard error (APEs: delta method plus the sampling variance of X,
 #                        see avg_effect_inference in bin_fns.R; *_se_delta the delta-method part alone;
-#                        cs_B3_naive_ape_se, panel_T*_pooled_ape_se and panel_cre_ape_se also have the
-#                        covariance of the two parts)
+#                        helix_probit_ape_se, cs_B3_naive_ape_se, panel_T*_pooled_ape_se, panel_cre_ape_se and the
+#                        interval mult_B6_homo_ape_top_* belong to misspecified fits: sandwich variance with the
+#                        sample Hessian as its bread, and the covariance of the two parts added; helix_probit_se1 is a sandwich standard error,
+#                        cs_B3_naive_*_se and mult_B6_homo_coef_*_se are model-based)
 #   *_lb, *_ub           95% interval of the same row (est -/+ 1.96 se unless named otherwise:
 #                        *_pct_lb, *_pct_ub are bootstrap percentiles)
 #   *_covers_*           1 when that interval contains the named value, 0 otherwise
-#   *_log10p             log10 of a p-value (ruling 30: tiny p-values are stored as log10)
-#   ame                  the legacy field name of the APE (notation 1.10 rule 6: APE in the text)
+#   *_log10p             log10 of a p-value (tiny p-values are stored as log10)
+#   ame                  the field name of the APE of block B1 (APE in the text)
 #   coefficient names    int = intercept; B2 x1, x2, x1x2 (beta_jj'); B3 X (log cloud spend), D, vhat (rho);
 #                        B7 pro_*, ent_* (beta_Pro, beta_Ent, base Free) with int, x (engagement), s (log seats)
 #   mc_*, *_mc_*         Monte Carlo summaries; cover_* coverage rates of nominal 95% intervals
 #   money                *_usd in US dollars, *_kusd in thousands of US dollars
-# Block B5 has two "T = 4" designs that are never mixed (controller ruling 42):
+# Block B5 has two "T = 4" designs that are never mixed:
 #   panel_T4_*, panel_T8_*      the ONE sample (helix_B5.rds, T = 8); panel_T4_* is its months 1 to 4. Truths:
 #                               dgp_B5_T8first4_* (months 1 to 4 of the T = 8 panel, alpha_i built on the 8-month
 #                               mean) and dgp_B5_T8_* / dgp_B5_ape; panel_T*_truth_* repeat the benchmark used and
 #                               panel_T*_*_minus_truth, *_covers_truth, *_minus_plim, *_covers_plim compare with it
 #   panel_mc_T4_*, panel_mc_T8_* the Monte Carlo; panel_mc_T4_* draws a 4-month DGP (alpha_i built on the 4-month
 #                               mean). Truths: dgp_B5_T4_*, dgp_B5_ape_T4
-# B5 truths are EXACT 2-D Gauss-Hermite quadrature values (controller ruling 44): because (X_it, alpha_i) has the same
+# B5 truths are EXACT 2-D Gauss-Hermite quadrature values: because (X_it, alpha_i) has the same
 # law in every month, dgp_B5_T8first4_{ape,rate,pooled_plim,pooled_ape_plim} equal the dgp_B5_T8_* / dgp_B5_ape values;
 # dgp_B5_*_draw are the large-draw CHECKS of the same quantities (Monte Carlo error: about 0.003 for the pooled limit,
 # 0.00013 for the APE). The CRE-probit limits dgp_B5_*_cre_probit_plim_* and dgp_B5_*_cre_probit_ape_plim are exact 3-D
@@ -52,21 +54,21 @@
 # mult_B7_iia_mc_median_eigen_ratio is the median of the signed ratio.
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
-collect_numbers12 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 08 first")
     readRDS(p)
   }
-  tr <- rd("truth12.rds"); h <- rd("res_helix.rds"); x <- rd("res_extra.rds")
+  tr <- rd("truth.rds"); h <- rd("res_helix.rds"); x <- rd("res_extra.rds")
   P <- tr$params
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers12: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers12: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers12: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -83,7 +85,7 @@ collect_numbers12 <- function(dir = ".") {
   ## ---- dgp: seeds ---------------------------------------------------------------------------------
   for (k in names(P$seed)) put(paste0("dgp_seed_", k), P$seed[[k]])
 
-  ## ---- dgp: B1 (inherited) -----------------------------------------------------------------------
+  ## ---- dgp: B1 -----------------------------------------------------------------------
   T1 <- tr$B1
   put("dgp_B1_n", P$B1$n); put("dgp_B1_beta0", T1$beta[1]); put("dgp_B1_beta1", T1$beta[2])
   put("dgp_B1_oracle_N", 5e6)
@@ -167,7 +169,7 @@ collect_numbers12 <- function(dir = ".") {
   put_vec("dgp_B7_ent_minus_pro", P7$coef["Enterprise", ] - P7$coef["Pro", ], c("int", "x", "s"))
   put("dgp_B7_large_N", T7$large$N)
 
-  ## ---- helix: block B1 results (04_helix.R; legacy 02 and 03) ---------------------------------------
+  ## ---- helix: block B1 results (04_helix.R) ---------------------------------------
   L <- h$lpm
   for (k in c("intercept", "slope", "se", "se_intercept", "se_hc1", "se_hc0", "min_phat", "max_phat", "share_out",
               "share_above", "share_below", "n_above", "n_below")) put(paste0("helix_lpm_", k), L[[k]])
@@ -176,7 +178,7 @@ collect_numbers12 <- function(dir = ".") {
   for (k in c("beta0", "beta1", "se0_fisher", "se1_fisher", "se0_sand", "se1_sand", "sand_over_fisher", "ame",
               "ame_se", "ame_se_delta", "pea", "mean_x", "iter", "se1_glm", "se1_hc0", "loglik"))
     put(paste0("helix_logit_", k), G[[k]])
-  put("helix_logit_glm_maxdiff_log10", log10(G$glm_maxdiff))           # ruling 30: tiny numbers as log10
+  put("helix_logit_glm_maxdiff_log10", log10(G$glm_maxdiff))           # tiny numbers as log10
   put_ci("helix_logit_ame", G$ame_ci); put_ci("helix_logit_beta1", G$ci1)
   put("helix_logit_beta1_covers_truth", covers_num(G$ci1, T1$beta[2]))
   put("helix_logit_ame_covers_truth", covers_num(G$ame_ci, T1$ame_exact))
@@ -297,7 +299,7 @@ collect_numbers12 <- function(dir = ".") {
   put("mult_B6_sigma_managed", B6$sigma_managed)
   put("mult_B6_x1_minus_truth_in_se", (B6$coef[["x1"]] - P6$beta[1]) / B6$se[["x1"]])
   put_est("mult_B6_ape_top", B6$ape_top, B6$ape_top_se, B6$ape_top_ci); put("mult_B6_ape_top_se_delta", B6$ape_top_se_delta)
-  put("mult_B6_ape_top_covers_truth", B6$covers_truth)                       # 0: the ruling-29 miss
+  put("mult_B6_ape_top_covers_truth", B6$covers_truth)                       # 0: an ordinary sampling miss
   put("mult_B6_ape_top_minus_truth_in_se", (B6$ape_top - T6$ape_top) / B6$ape_top_se)
   put_vec("mult_B6_ape", B6$ape_by_rating, paste0("r", 1:5))
   for (j in 1:7) put_est(paste0("mult_B6_homo_coef_", cn6[j]), B6$homo$coef[j], B6$homo$se[j])

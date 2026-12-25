@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# numbers_def.R -- collect_numbers11(dir = "."): every quotable number of chapter 13 as a flat named list
+# numbers_def.R -- collect_numbers(dir = "."): every quotable number of chapter 13 as a flat named list
 # of finite numeric scalars (10_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth11.rds, res_dynamic.rds (the legacy 03) and res_extra.rds (08) in `dir`.
+# Reads truth.rds, res_dynamic.rds (03) and res_extra.rds (08) in `dir`.
 #
 # Name scheme: <prefix>_<object>_<field>. Prefixes: dgp (01_dgp.R: seeds, parameters, truth, exact and
-# closed-form limits, large-sample checks), d1 and d1p (blocks D1, D1p: 02 and the legacy 03), d1t (the
-# legacy Nickell Monte Carlo of 03), d2 (04), d3 (05), d4 (06), d5 (07). Conventions:
+# closed-form limits, large-sample checks), d1 and d1p (blocks D1, D1p: 02 and 03), d1t (the
+# Nickell Monte Carlo of 03), d2 (04), d3 (05), d4 (06), d5 (07). Conventions:
 #   T_obs, T          months observed per merchant; T = T_obs - 1 regression periods
 #   *_est, *_se       estimate and its SE: CR0 clustered by merchant (pooled OLS, FE, Anderson-Hsiao), the
 #                     robust one-step SE (GMM "ab1", D2 to D4 one-step), the Windmeijer-corrected two-step SE
@@ -24,7 +24,7 @@
 #                     has floor(T/2) and ceiling(T/2) periods, cut 2 the reverse), *_spj_half_mean = bar_rho_{1/2}, the cuts'
 #                     |S|/T-weighted piece averages averaged over the cuts (eq. 2.4), *_spj_est = 2 FE - bar_rho_{1/2}
 #   *_usd             a parameter converted to US dollars (the blocks record thousands or hundreds of USD)
-#   d1_legacy_*       as the legacy code computes them (Sargan with two-step weights, mtest with the
+#   d1_legacy_*       as 03_dynamic_nickell.R computes them (Sargan with two-step weights, mtest with the
 #                     conventional variance)
 #   d1p_ah_diff_mc_*  Monte Carlo (seed D1p_ah_mc, 1,000 samples of the D1p design) of Anderson-Hsiao with the differenced
 #                     instrument: cover = share of nominal 95% intervals containing 0.90, median (no mean: a just-identified
@@ -47,21 +47,21 @@
 # a test and is not stored (dyn_fns.R, gmm_summary).
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
-collect_numbers11 <- function(dir = ".") {
+collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
     if (!file.exists(p)) stop(f, " is missing: run 01 to 08 first")
     readRDS(p)
   }
-  tr <- rd("truth11.rds"); dy <- rd("res_dynamic.rds"); x <- rd("res_extra.rds")
+  tr <- rd("truth.rds"); dy <- rd("res_dynamic.rds"); x <- rd("res_extra.rds")
   P <- tr$params
 
   nums <- list()
   put_raw <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers11: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers11: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers11: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -70,7 +70,7 @@ collect_numbers11 <- function(dir = ".") {
   put <- function(name, value) {
     if (!is_pkey(name)) return(put_raw(name, value))
     p <- as.numeric(value)
-    if (length(p) != 1L || !is.finite(p) || p < 0 || p > 1) stop("collect_numbers11: ", name, " is not a p-value (", p, ")")
+    if (length(p) != 1L || !is.finite(p) || p < 0 || p > 1) stop("collect_numbers: ", name, " is not a p-value (", p, ")")
     if (p >= 1e-4) return(put_raw(name, p))
     base <- if (grepl("_p$", name)) name else paste0(name, "_p")
     put_raw(paste0(sub("_p$", "", base), "_p_lt_0001"), 1)                    # flag: p < 1e-4
@@ -142,7 +142,7 @@ collect_numbers11 <- function(dir = ".") {
     put(paste0(nm, "_spj_plim"), tr$D5$spj_plim[j])
   }
 
-  ## ---- d1, d1p: the inherited samples (02; legacy 03) ------------------------------------------------
+  ## ---- d1, d1p: one sample each (02 and 03) ----------------------------------------------------------
   for (b in c("D1", "D1p")) {
     z <- x[[b]]; pre <- tolower(b); truth <- if (b == "D1") tr$rho else tr$rho_persist
     put_est(paste0(pre, "_pool"), z$pool, truth); put_est(paste0(pre, "_fe"), z$fe, truth)
@@ -163,11 +163,11 @@ collect_numbers11 <- function(dir = ".") {
                                                   "median", "median_bias", "iqr", "q025", "q975"))   # no mean or SD: a just-identified IV has no finite moments
   put("d1_ah_se_over_ab1_se", x$ah$se / x$ab_onestep$se)
   put("d1p_ab2_se_over_bb2_se", x$D1p$ab$se / x$D1p$bb$se)
-  # The legacy "Sargan p 0.290" is the two-step Hansen J p-value (plm::sargan(fit, "twosteps") of the two-step
+  # The Sargan p of 0.290 (dy$sargan_p) is the two-step Hansen J p-value (plm::sargan(fit, "twosteps") of the two-step
   # fit, the "Sargan test" line of summary.pgmm); it equals d1_ab2_J_p. Not a one-step Sargan statistic.
   put("d1_legacy_sargan_p", dy$sargan_p); put("d1_legacy_ar1_p", dy$ar1_p); put("d1_legacy_ar2_p", dy$ar2_p)
 
-  ## ---- d1t: the legacy Nickell Monte Carlo (03, set.seed(303)) ---------------------------------------
+  ## ---- d1t: the Nickell Monte Carlo (03, set.seed(303)) ----------------------------------------------
   put("d1t_R", 40); put("d1t_N", 300)
   for (j in seq_len(ncol(dy$nick))) {
     nm <- paste0("d1t_T", colnames(dy$nick)[j])

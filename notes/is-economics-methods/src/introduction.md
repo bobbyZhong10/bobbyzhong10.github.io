@@ -1,11 +1,11 @@
 ---
-title: "Introduction & How to Use"
+title: "Introduction & How to Use These Notes"
 subtitle: "A Roadmap to the Notes"
 seriesline: "Foundations of Information Systems Economics · Introduction"
 series: "Foundations of Information Systems Economics: Empirical Methods for Information Systems Economics"
 sidebartitle: "Foundations of Information Systems Economics"
 sidebarsub: "Empirical Methods for Information Systems Economics"
-chapterlabel: "Introduction & How to Use"
+chapterlabel: "Introduction & How to Use These Notes"
 bodyclass: "notes-introduction"
 ---
 

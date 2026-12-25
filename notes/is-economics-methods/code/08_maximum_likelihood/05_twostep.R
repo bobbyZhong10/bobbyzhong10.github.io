@@ -4,7 +4,7 @@
 # Step 1 (CMLE): Poisson regression of first-week check-ins v on z = (1, hh_size, quiz_std): gamma_hat,
 #   usage-intensity index u_hat = z'gamma_hat.
 # Step 2 (MLE): Weibull PH hazard with x = (1, fee_usd, u_hat); the coefficient of interest is beta_u
-#   (truth06$C4$beta = -0.80).
+#   (truth$C4$beta = -0.80).
 # Standard errors of beta_u_hat (twostep_weibull in ml_fns.R):
 #   naive      A2^-1 / n, the second-step Hessian treating u_hat as data (what software prints);
 #   naive_sand the second-step sandwich, still treating u_hat as data;
@@ -29,7 +29,7 @@ local({
 })
 source("ml_fns.R")
 
-tr <- readRDS("truth06.rds")
+tr <- readRDS("truth.rds")
 P4 <- tr$params$C4
 C4 <- readRDS("sorrel_C4.rds")
 z <- qnorm(0.975)

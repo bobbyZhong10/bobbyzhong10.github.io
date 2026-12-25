@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
 # 00_run_all.R -- rebuild everything for chapter 12 (linear panels: FE, RE, FD and CRE), then run the tests.
-#   01_dgp.R              Nimbus data: inherited static block P1 (legacy, set.seed(737)) first, then
-#                         P2 to P7 and truth10.rds
-#   02_static_fe_re.R     inherited legacy script, block P1: pooled OLS, RE, FE, Hausman  -> res_static.rds
+#   01_dgp.R              Nimbus data: the static block P1 (set.seed(737)) first, then
+#                         P2 to P7 and truth.rds
+#   02_static_fe_re.R     block P1: pooled OLS, RE, FE, Hausman                          -> res_static.rds
 #   03_static_more.R      block P1: between, FD, varphi, Mundlak, Hausman, lead test, MD -> res_p1.rds
 #   04_fe_fd_feedback.R   blocks P2 (with a 1,000-sample Monte Carlo) and P3            -> res_p23.rds
 #   05_ht_slopes.R        blocks P4, P5, P5b                                             -> res_p45.rds
 #   06_unbalanced.R       block P6                                                       -> res_p6.rds
 #   07_mc_hausman.R       block P7: 2,000-sample Monte Carlo of the Hausman tests        -> res_p7.rds
-#   08_collect.R          res_extra.rds (the chapter card's field names)
+#   08_collect.R          res_extra.rds (the results of 03 to 07 in one list)
 #   09_figures.R          ../../assets/fig/fig_12_*.svg
 #   10_summary.R          numbers.json, sessionInfo.txt
 #   tests/run_tests.R     test_fns, test_dgp, test_reproduce, test_conclusions, test_numbers_fresh

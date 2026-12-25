@@ -1,5 +1,5 @@
 # ============================================================================
-# 10_figures_added.R  —  Love plot for the chapter 17 additions
+# 10_figures_added.R  —  Love plot of Section 6.8
 #   fig_17_love.svg : absolute standardized difference of each covariate, raw and after
 #                     NN matching, IPW and entropy balancing (res_balance.rds), with the
 #                     customary 0.1 reference line. Written to ../../assets/fig/.

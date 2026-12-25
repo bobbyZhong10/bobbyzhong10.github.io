@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------
-# tests/test_v5.R -- conclusions of block V5 (08_discrimination.R -> res_v5.rds). Directions and margins were
-# fixed from the model before the first registered run ($PP/task-38-evidence/thresholds.md).
+# tests/test_v5.R -- conclusions of block V5 (08_discrimination.R -> res_v5.rds). Directions and margins
+# were set from the model, not from the computed results.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("disc_fns.R")
 v5 <- readRDS("res_v5.rds")
 P <- v5$params
 
-## ---- the brief's assertions ---------------------------------------------------------------------------------
+## ---- directions: the two wage channels, the error rates ----------------------------------------------------
 # (a) same prior and same precision: the two groups' wage functions coincide
 stopifnot(P$wage$base$A$mean == P$wage$base$B$mean, P$wage$base$A$sd_noise == P$wage$base$B$sd_noise,
           v5$base$max_abs_gap < 1e-12)
@@ -25,14 +25,14 @@ stopifnot(P$wage$prec$A$mean == P$wage$prec$B$mean, P$wage$prec$B$sd_noise > P$w
 # (b) different base rates, scores calibrated within each group, one threshold: in this example the false
 # positive rates differ AND the false negative rates differ (an example, not a statement about every score: see
 # the counterexample below). Direction from the model: A's score distribution dominates B's in likelihood ratio,
-# so A, the group with the higher base rate, has the higher FPR and the lower FNR; margin 0.1 (thresholds.md)
+# so A, the group with the higher base rate, has the higher FPR and the lower FNR; margin 0.1
 cA <- v5$calib$A; cB <- v5$calib$B
 stopifnot(abs(cA$base_rate - cB$base_rate) > 0.05,
           max(abs(cA$table$good / cA$table$mass - cA$table$score)) < 1e-12,
           max(abs(cB$table$good / cB$table$mass - cB$table$score)) < 1e-12,
           cA$fpr - cB$fpr > 0.1, cB$fnr - cA$fnr > 0.1)
 
-## ---- added tests (Task 38 implementer) ----------------------------------------------------------------------
+## ---- recomputation, identities, crossing point, counterexample ----------------------------------------------
 # the stored results are what disc_fns.R gives on the stored parameters (recomputed, not read back)
 sc <- P$wage$scores
 for (k in c("base", "mean", "prec")) for (g in c("A", "B"))

@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
-# 08_collect.R -- res_extra.rds: the results of 03 to 07 under the field names of the chapter card
-# (tests/test_conclusions.R reads it together with res_static.rds and truth10.rds).
+# 08_collect.R -- res_extra.rds: the results of 03 to 07 collected in one list
+# (tests/test_conclusions.R reads it together with res_static.rds and truth.rds).
 #   mundlak, mundlak_tw, twfe                      block P1 (balanced): Mundlak = FE, two-way Mundlak = TWFE
 #   mundlak_unbal, fe_unbal, mundlak_tw_unbal,     block P6 with attrition on alpha_i (unbalanced): the same
 #   twfe_unbal, mundlak_tw_naive_unbal             identities; the naive two-way version without the averaged

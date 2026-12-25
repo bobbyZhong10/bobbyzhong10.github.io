@@ -1,11 +1,11 @@
 # tests/test_added_fns.R
-# Helpers of the Task 35 additions (added_fns.R). Run from the code directory:  Rscript tests/test_added_fns.R
+# Helpers of scripts 07 to 11 (added_fns.R). Run from the code directory:  Rscript tests/test_added_fns.R
 # Seeds: 243901-243912 (toys of this test only). set.seed(1313) is used once, inside halcyon_draw(), to check
-# that the generator reproduces the stored halcyon.rds (the chapter's own data, not a new block).
+# that the generator reproduces the stored halcyon.rds (the data of 01_dgp.R).
 suppressPackageStartupMessages({ library(DRDID); library(sandwich) })
 source("added_fns.R")
 
-## ---- 1. median_agg on five hand-computed values (brief) --------------------------------------------------
+## ---- 1. median_agg on five hand-computed values ----------------------------------------------------------
 est <- c(0.10, 0.12, 0.11, 0.15, 0.09); se <- c(0.010, 0.012, 0.011, 0.009, 0.010)
 # median(est) = 0.11; se_s^2 + (est_s - 0.11)^2 = 2.00e-4, 2.44e-4, 1.21e-4, 1.681e-3, 5.00e-4; median 2.44e-4
 a <- median_agg(est, se)
@@ -99,11 +99,11 @@ stopifnot(!oof_ok(sm, yt, Xt, lib, 243910), max(abs(sm$coef - sf$coef)) > 0.01)
 env <- new.env(parent = asNamespace("SuperLearner"))   # wrappers here; SuperLearner's "All" screen found in the parent
 for (j in names(lib)) local({
   f <- lib[[j]]
-  assign(paste0("SL.t35_", j), function(Y, X, newX, family, obsWeights, ...)
-    list(pred = f(Y, as.matrix(X), as.matrix(newX), 243910), fit = structure(list(), class = "t35fit")), envir = env)
+  assign(paste0("SL.own_", j), function(Y, X, newX, family, obsWeights, ...)
+    list(pred = f(Y, as.matrix(X), as.matrix(newX), 243910), fit = structure(list(), class = "ownfit")), envir = env)
 })
 sl <- suppressWarnings(SuperLearner::SuperLearner(Y = yt, X = as.data.frame(Xt), newX = as.data.frame(newX),
-  SL.library = paste0("SL.t35_", names(lib)), method = "method.NNLS",
+  SL.library = paste0("SL.own_", names(lib)), method = "method.NNLS",
   cvControl = list(V = 5L, validRows = split(seq_len(nn), sf$vfold)), control = list(saveFitLibrary = FALSE), env = env))
 stopifnot(max(abs(unname(sl$coef) - unname(sf$coef))) < 1e-10, max(abs(as.vector(sl$SL.predict) - sf$pred)) < 1e-10)
 # stack_learner() is stack_fit() behind the learner interface used by dml_plr
@@ -134,8 +134,8 @@ for (k in 1:5) stopifnot(setequal(seen$rows[[k]], Xd[cf$fold != k & pd$D == 0, 1
 
 ## ---- 6. the generators are the chapter's DGP --------------------------------------------------------------
 # Equal to machine precision, not bit for bit: halcyon.rds was written under R 4.5.3, and the product
-# X %*% chol(Sigma) rounds differently under R 4.6.1 (max |dX| = 4.4e-16, one ulp; amendment of 2026-12-15 in
-# thresholds.md, found on the first run of this test, before any registered run). D is identical.
+# X %*% chol(Sigma) rounds differently under R 4.6.1 (max |dX| = 4.4e-16, one ulp).
+# D is identical.
 h <- halcyon_draw(10000L, 1313); st <- readRDS("halcyon.rds"); Xs <- as.matrix(st[, paste0("X", 1:20)])
 stopifnot(max(abs(h$X - Xs)) < 1e-14, identical(as.integer(h$D), st$D), max(abs(h$Y - st$Y)) < 1e-14,
           max(abs(h$e - st$e_true)) < 1e-14, max(abs(h$tau - st$tau_true)) < 1e-14)

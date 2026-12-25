@@ -6,8 +6,8 @@
 # naive logit is built from the scores. Then the conclusions the text draws, and the printed digits.
 # Run from the chapter code directory (tests/run_tests.R does this). A few seconds.
 # ------------------------------------------------------------------
-D <- readRDS("truth24.rds"); E <- readRDS("res24_estimate.rds")
-source("numbers_def_added.R"); n <- collect_numbers32_added()
+D <- readRDS("truth.rds"); E <- readRDS("res_estimate.rds")
+source("numbers_def_added.R"); n <- collect_numbers_added()
 P <- as.data.frame(readRDS("cadence_panel.rds")); P <- P[order(P$merchant, P$month), ]
 TT <- max(P$month); N <- max(P$merchant)
 Y <- matrix(P$choiceA, N, TT, byrow = TRUE)

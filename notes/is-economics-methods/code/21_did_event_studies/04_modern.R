@@ -11,7 +11,8 @@ library(fixest)
 library(did)
 library(didimputation)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 dt    <- readRDS(file.path(code_dir, "kestrel_panel.rds"))
 truth <- readRDS(file.path(code_dir, "truth.rds"))
 

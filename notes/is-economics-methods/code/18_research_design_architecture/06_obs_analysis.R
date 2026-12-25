@@ -6,7 +6,7 @@
 # (plus the outcome in the outcome model); (3) rebuild the weights exactly as the plan says,
 # from the design file; (4) only then read the outcomes file and merge it by merchant_id;
 # (5) run the planned estimator and, for contrast, two comparisons outside the plan.
-# Every choice comes from the plan (fix round 1): the weighting method (estimator$ps_method),
+# Every choice comes from the plan: the weighting method (estimator$ps_method),
 # the estimand (estimand$code), the treatment and outcome names (estimand$treatment,
 # estimand$outcome), both formulas, the variance (estimator$vcov), the interval level
 # (estimator$level) and the trimming rule. Nothing about the estimator is typed in here.

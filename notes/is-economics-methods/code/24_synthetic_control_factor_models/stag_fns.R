@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # stag_fns.R -- the block S3 estimator recipes, shared by 05_staggered.R
-# (the stored draw, seed seeds22[["S3"]]) and 05b_stag_screen.R (the 24-seed screen).
+# (the stored draw, seed block_seeds[["S3"]]) and 05b_stag_screen.R (the 24-seed screen).
 #
 # Each fit_*() takes an S3 panel (aster_S3.rds$panel or gen_S3(seed)$data$panel:
 # columns unit, month, log_gmv, cohort (Inf = never treated), treat_it) and returns
@@ -20,15 +20,44 @@
 #                                     "month"), force = "two-way", se = TRUE, parallel =
 #                                     FALSE); interval = est.avg CI.lower, CI.upper
 #                                     (fect's bootstrap). "ife": CV over r in 0..4.
-#                                     "mc": CV over lambda (fect defaults).
+#                                     "mc": CV over lambda (fect defaults). fect runs its
+#                                     CV, and its final fit after CV, at tol >= 1e-3
+#   fit_ife_refit(p, r, nboots, seed, tol, max_iter, blocks, cores, keep_boot)
+#                                     fect IFE with r factors, CV = FALSE, tol = 1e-7,
+#                                     max.iteration = 5000 (fect's default); the point fit
+#                                     and every bootstrap fit use the same tol and limit.
+#                                     se = sd of the bootstrap estimates, interval = est -/+
+#                                     qnorm(.975) se, as in fect. With blocks > 1 the
+#                                     replications are split into that many fect runs with
+#                                     seeds 1000 seed + 1, 2, ... and pooled, so the result
+#                                     does not depend on cores. keep_boot = TRUE also returns
+#                                     the bootstrap estimates. fect does not return the
+#                                     iteration counts of the bootstrap fits, so they are
+#                                     read by tracing its EM routine inter_fe_ub:
+#                                     n_boot_at_limit = bootstrap fits
+#                                     that stop at the limit, ci_converged = est -/+
+#                                     qnorm(.975) sd over the other bootstrap fits
 #   fit_mc_refit(p, lambda, nboots, seed)
 #                                     fect MC at a given lambda with CV = FALSE, tol =
-#                                     1e-7, max.iteration = 50000 (fect runs its CV, and
-#                                     its final IFE or MC fit after CV, at tol >= 1e-3;
-#                                     Task 9 report 7.1, Ruling S6a)
-#   fit_multisynth(p, seed)           augsynth::multisynth(log_gmv ~ treat_it, unit, month)
-#                                     with defaults; summary() (bootstrap, seeded); row
-#                                     Level "Average", Time NA
+#                                     1e-7, max.iteration = 50000
+#   boot_se_until_clear(fits, truth, seed, block)
+#                                     bootstrap se of several fect fits, with more
+#                                     replications where the question whether est -/+
+#                                     qnorm(.975) se contains `truth` is close. fits: a list
+#                                     of list(method = "mc", p, lambda, est, tol, max_iter) or
+#                                     list(method = "ife", p, r, est, tol, max_iter), each
+#                                     with an optional `boot`, replications already made.
+#                                     A fit without them starts with one block; while the end
+#                                     of its interval is less than 3 Monte Carlo standard
+#                                     errors from `truth`, its replications are doubled, up to
+#                                     block max_blocks. Returns one row per fit: se, nboots
+#                                     and, for IFE, added_at_limit = added fits that stop at
+#                                     the iteration limit. The b-th added block has fect seed
+#                                     1000 seed + b, so the result does not depend on cores
+#   fit_multisynth(p, seed, n_boot)   augsynth::multisynth(log_gmv ~ treat_it, unit, month)
+#                                     with defaults; summary() (bootstrap with n_boot
+#                                     replications, seeded; 1000 is augsynth's default);
+#                                     row Level "Average", Time NA
 #   fit_sdid_cohort(p, B, seed, cores)
 #                                     SDID per adoption cohort (AAHIW 2021, Section 8):
 #                                     cohort g's units plus the never-treated units, all
@@ -89,6 +118,37 @@ fit_fect <- function(p, method = c("ife", "mc"), nboots = 100, seed = 1) {
   out
 }
 
+fit_ife_refit <- function(p, r, nboots = 100, seed = 1, tol = 1e-7, max_iter = 5000, blocks = 1L, cores = 1L,
+                          keep_boot = FALSE) {
+  one_block <- function(s) {
+    em <- new.env(); em$niter <- integer(0)
+    ns <- asNamespace("fect")
+    .st_quiet(trace("inter_fe_ub", where = ns, print = FALSE,
+                    exit = substitute(assign("niter", c(get("niter", E), as.integer(returnValue()$niter)), envir = E), list(E = em))))
+    on.exit(.st_quiet(untrace("inter_fe_ub", where = ns)))
+    nb <- nboots / blocks
+    f <- .st_quiet(fect::fect(log_gmv ~ treat_it, data = p, index = c("unit", "month"), method = "ife",
+                              force = "two-way", CV = FALSE, r = r, se = TRUE, nboots = nb,
+                              parallel = FALSE, seed = s, tol = tol, max.iteration = max_iter))
+    # the point fit calls the routine twice (r factors, then none), each bootstrap fit once
+    boot <- as.numeric(f$att.avg.boot)
+    stopifnot(length(em$niter) == nb + 2L, length(boot) == nb, all(is.finite(boot)), em$niter[1] == f$niter)
+    list(est = unname(f$att.avg), niter = unname(f$niter), boot = boot, at_limit = utils::tail(em$niter, nb) >= max_iter)
+  }
+  stopifnot(nboots %% blocks == 0)
+  seeds <- if (blocks == 1L) seed else 1000L * seed + seq_len(blocks)
+  z <- parallel::mclapply(seeds, one_block, mc.cores = cores)
+  bad <- vapply(z, inherits, logical(1), "try-error")
+  if (any(bad)) stop("fit_ife_refit: ", as.character(z[bad][[1]]), call. = FALSE)
+  boot <- unlist(lapply(z, `[[`, "boot")); at_limit <- unlist(lapply(z, `[[`, "at_limit"))
+  est <- z[[1]]$est; se <- stats::sd(boot)
+  ci_of <- function(s) est + c(-1, 1) * stats::qnorm(0.975) * s
+  out <- list(est = est, se = se, ci = ci_of(se), n_boot_at_limit = sum(at_limit), ci_converged = ci_of(stats::sd(boot[!at_limit])),
+              r = r, tol = tol, max_iter = max_iter, nboots = nboots, niter = z[[1]]$niter)
+  if (keep_boot) out$boot <- boot
+  out
+}
+
 fit_mc_refit <- function(p, lambda, nboots = 100, seed = 1, tol = 1e-7, max_iter = 50000) {
   f <- .st_quiet(fect::fect(log_gmv ~ treat_it, data = p, index = c("unit", "month"), method = "mc",
                             force = "two-way", CV = FALSE, lambda = lambda, se = TRUE, nboots = nboots,
@@ -99,14 +159,52 @@ fit_mc_refit <- function(p, lambda, nboots = 100, seed = 1, tol = 1e-7, max_iter
   out
 }
 
-fit_multisynth <- function(p, seed = 1) {
+boot_se_until_clear <- function(fits, truth, seed = 1, block = 1000L, max_blocks = 128L, cores = 1L) {
+  one_block <- function(i, b) {
+    a <- fits[[i]]; s <- 1000L * seed + b
+    if (a$method == "ife") {
+      f <- fit_ife_refit(a$p, a$r, nboots = block, seed = s, tol = a$tol, max_iter = a$max_iter, keep_boot = TRUE)
+      return(list(boot = f$boot, at_limit = f$n_boot_at_limit))
+    }
+    f <- .st_quiet(fect::fect(log_gmv ~ treat_it, data = a$p, index = c("unit", "month"), method = "mc", force = "two-way",
+                              CV = FALSE, lambda = a$lambda, se = TRUE, nboots = block, parallel = FALSE,
+                              seed = s, tol = a$tol, max.iteration = a$max_iter))
+    list(boot = as.numeric(f$att.avg.boot), at_limit = NA_integer_)
+  }
+  n_fit <- length(fits)
+  boot <- lapply(fits, function(a) a[["boot"]])                      # replications already made, if any
+  added <- integer(n_fit); at_limit <- integer(n_fit)
+  is_clear <- function(i) {
+    x <- boot[[i]]; n <- length(x)
+    if (n == 0L) return(FALSE)
+    s <- stats::sd(x)
+    s_mc <- s * sqrt((mean((x - mean(x))^4) / stats::var(x)^2 - 1) / (4 * n))            # Monte Carlo se of s
+    abs(stats::qnorm(0.975) * s - abs(fits[[i]]$est - truth)) > 3 * stats::qnorm(0.975) * s_mc
+  }
+  repeat {
+    open <- which(!vapply(seq_len(n_fit), is_clear, NA) & lengths(boot) < max_blocks * block)
+    if (length(open) == 0L) break
+    todo <- do.call(rbind, lapply(open, function(i) data.frame(i = i, b = added[i] + seq_len(max(1L, length(boot[[i]]) %/% block)))))
+    z <- parallel::mclapply(seq_len(nrow(todo)), function(k) one_block(todo$i[k], todo$b[k]), mc.cores = cores, mc.preschedule = FALSE)
+    if (any(vapply(z, inherits, logical(1), "try-error"))) stop("boot_se_until_clear: a bootstrap block failed", call. = FALSE)
+    for (i in open) {
+      zi <- z[todo$i == i]
+      boot[[i]] <- c(boot[[i]], unlist(lapply(zi, `[[`, "boot")))
+      at_limit[i] <- at_limit[i] + sum(vapply(zi, `[[`, 1L, "at_limit"))
+      added[i] <- added[i] + length(zi)
+    }
+  }
+  data.frame(se = vapply(boot, stats::sd, numeric(1)), nboots = lengths(boot), added_at_limit = at_limit)
+}
+
+fit_multisynth <- function(p, seed = 1, n_boot = 1000) {
   ms <- .st_quiet(augsynth::multisynth(log_gmv ~ treat_it, unit, month, p))
   set.seed(seed)
-  sm <- .st_quiet(summary(ms))
+  sm <- .st_quiet(summary(ms, n_boot = n_boot))
   a <- sm$att
   row <- a[a$Level == "Average" & is.na(a$Time), ]
   list(est = row$Estimate, se = row$Std.Error, ci = c(row$lower_bound, row$upper_bound),
-       nu = ms$nu, by_cohort = a[a$Level != "Average" & is.na(a$Time), c("Level", "Estimate")])
+       n_boot = n_boot, nu = ms$nu, by_cohort = a[a$Level != "Average" & is.na(a$Time), c("Level", "Estimate")])
 }
 
 # SDID for each adoption cohort, aggregated by treated metro-months
@@ -142,13 +240,13 @@ fit_sdid_cohort <- function(p, B = 500, seed = 1, cores = 1) {
        by_cohort = point$by_cohort, cells = point$cells, B = B)
 }
 
-# Staleness guard for the cached S3 screen (Task 10 review, Important 3). The screen is
-# recomputed only on demand (05b_stag_screen.R, RUN_SLOW=1), so an edit to a recipe above,
-# to gen_S3() or a package upgrade could leave it describing an old recipe while res_stag.rds
-# moves on. Returns a character vector of problems, empty when the cache is consistent:
+# Staleness guard for the cached S3 screen. The screen is recomputed only on demand
+# (05b_stag_screen.R, RUN_SLOW=1), so an edit to a recipe above, to gen_S3() or a package
+# upgrade could leave it describing an old recipe while res_stag.rds moves on. Returns a
+# character vector of problems, empty when the cache is consistent:
 #   * the screen's row for the stored seed must reproduce the point estimates of res_stag.rds
 #     (twfe, cs, ife, mc_default, mc, multisynth) within tol; point estimates do not depend on
-#     the number of bootstrap draws, so nboots 100 (screen) vs 500 (res_stag) does not matter;
+#     the number of bootstrap draws, so it does not matter that the two files differ in it;
 #   * the package versions recorded with the screen must be the installed ones.
 screen_staleness <- function(screen, st, stored_seed, tol = 1e-8) {
   if (is.null(screen)) return("there is no screen")

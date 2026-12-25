@@ -12,7 +12,8 @@ d  <- S$demand; grid <- S$grid
 rl <- readRDS("res_linear.rds"); rk <- readRDS("res_kernel.rds")
 rc <- readRDS("res_cv.rds"); rr <- readRDS("res_robinson.rds"); rcu <- readRDS("res_curse.rds")
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 if (length(code_dir) == 0) code_dir <- getwd()  # sourced interactively: run from this directory
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
 navy <- "#1a365d"; blue <- "#2b6cb0"; red <- "#c53030"
@@ -101,7 +102,7 @@ figB <- pB1 + pB2 + plot_layout(widths = c(1.25, 1))
 ggsave(file.path(fig_dir, "fig_16_semipar.svg"), figB, width = 11.0, height = 4.4, device = svglite::svglite)
 
 if (nzchar(Sys.getenv("PNG_INSPECT"))) {
-  ggsave(file.path(Sys.getenv("PNG_INSPECT"), "A8.png"), figA, width=10.8, height=4.3)
-  ggsave(file.path(Sys.getenv("PNG_INSPECT"), "B8.png"), figB, width=11.0, height=4.4)
+  ggsave(file.path(Sys.getenv("PNG_INSPECT"), "A.png"), figA, width=10.8, height=4.3)
+  ggsave(file.path(Sys.getenv("PNG_INSPECT"), "B.png"), figB, width=11.0, height=4.4)
 }
 cat("Wrote fig_16_curve.svg and fig_16_semipar.svg\n")

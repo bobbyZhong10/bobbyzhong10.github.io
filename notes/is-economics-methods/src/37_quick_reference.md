@@ -417,7 +417,7 @@ In words: the before-after change in the treated group minus the contemporaneous
 ::: {.theorem data-label="Goodman-Bacon decomposition · Chapter 21 §4.3"}
 $$\mathrm{plim}\; \hat\beta_{TWFE} = VWATT + VWCT - \Delta ATT$$
 
-In words: in a staggered design, the static TWFE estimate is exactly a weighted average of all the 2×2 comparisons, with non-negative weights summing to one (Theorem 4); the $\Delta ATT$ term comes from the forbidden comparison that uses already-treated units as controls, and when effects grow over time it systematically pulls the estimate down or even flips its sign.
+In words: in a staggered design, the static TWFE estimate is exactly a weighted average of all the 2×2 comparisons, with non-negative weights summing to one (Theorem 5); the $\Delta ATT$ term comes from the forbidden comparison that uses already-treated units as controls, and when effects grow over time it systematically pulls the estimate down or even flips its sign.
 :::
 
 ::: {.theorem data-label="Group-time ATT and CS / SA / BJS · Chapter 21 §3.6"}
@@ -507,7 +507,7 @@ In words: RD estimates a local quantity at the cutoff; with a low and a high cut
 ::: {.theorem data-label="Difference-in-discontinuities · Chapter 23 §3.9"}
 $$\mathrm{RD}_1 - \mathrm{RD}_0 = \mathbb{E}\big[Y_{i1}(1, 1) - Y_{i1}(1, 0) \mid X_{i1} = c\big]$$
 
-In words: when the same cutoff first triggers only an old treatment (period 0) and later a new one as well (period 1), the difference between the two periods' jumps at the cutoff identifies the effect of the new treatment at the cutoff for units that also receive the old one (in $Y_{it}(a, d)$, $a$ is the old treatment and $d$ the new one; Theorem 11, Grembi, Nannicini and Troiano 2016). It requires the conditional means of the four potential outcomes to be continuous at $c$ and the effect of the old treatment at the cutoff to be the same in both periods (A14); the latter is a parallel-trends assumption that holds only at the cutoff, and it is just as untestable.
+In words: when the same cutoff first triggers only an old treatment (period 0) and later a new one as well (period 1), the difference between the two periods' jumps at the cutoff identifies the effect of the new treatment at the cutoff for units that also receive the old one (in $Y_{it}(a, d)$, $a$ is the old treatment and $d$ the new one; Theorem 9, Grembi, Nannicini and Troiano 2016). It requires the conditional means of the four potential outcomes to be continuous at $c$ and the effect of the old treatment at the cutoff to be the same in both periods (A12); the latter is a parallel-trends assumption that holds only at the cutoff, and it is just as untestable.
 :::
 
 ::: {.theorem data-label="Synthetic control weights and the bias bound · Chapter 24 §3.1"}
@@ -1042,7 +1042,7 @@ A regression under selection on observables should come with at least a minimal 
 - bounds benchmarked at 1, 2, and 3 times the strongest observed covariate, with the adjusted estimate and interval;
 - a contour plot and an extreme-scenario plot.
 
-When the design offers other supporting evidence, add the placebo estimate and interval, the estimates from the two control groups and their difference, and the breakdown values that match the design (Section 4.7 of Chapter 25). A benchmark is a comparison, not an upper bound (Section 4.2 of Chapter 25); fix the sensitivity parameters, benchmarks, and ranges before looking at results (Section 7 of Chapter 25).
+When the design offers other supporting evidence, add the placebo estimate and interval, the estimates from the two control groups and their difference, and the breakdown values that match the design (Section 4.7 of Chapter 25). A benchmark is a comparison, not an upper bound (Section 4.2 of Chapter 25); fix the sensitivity parameters, benchmarks, and ranges before looking at results (Section 7 of Chapter 25). The strength of the benchmark covariate is itself an estimate, so the intervals at 1, 2, and 3 times should count the sampling error in that strength, for example with a bootstrap (Section 6.3 of Chapter 25).
 
 When variables come from platform logs, machine labels, or a measure you built yourself, also report on the measurement itself:
 

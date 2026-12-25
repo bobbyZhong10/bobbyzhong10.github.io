@@ -97,11 +97,11 @@ cat(sprintf("Mean collusion index Delta = %.3f (range %.3f to %.3f)\n",
 cat(sprintf("Supra-competitive sessions: %d of %d\n",
             sum(Delta_vec > 0.1), length(seeds)))
 
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
 saveRDS(list(pNash = pNash, pMon = pMon, grid = grid, path1 = path1,
              pbars = pbars, Delta_vec = Delta_vec, Delta_mean = Delta_mean,
              Tmax = Tmax, m = m,
              params = list(a=a,a0=a0,mu=mu,cost=cost,lr=lr,delta=delta,beta=beta)),
-        file.path(dirname(normalizePath(sub("--file=", "",
-          grep("--file=", commandArgs(FALSE), value = TRUE)))),
-          "res26_collusion.rds"))
-cat("Saved res26_collusion.rds\n")
+        file.path(dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))),
+          "res_collusion.rds"))
+cat("Saved res_collusion.rds\n")

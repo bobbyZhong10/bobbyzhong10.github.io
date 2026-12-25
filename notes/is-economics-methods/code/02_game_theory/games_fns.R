@@ -6,14 +6,14 @@
 # row and Boreal's first column (High, S1, Yield ...). Mixed strategies are p = Pr(Osprey plays action 1)
 # and q = Pr(Boreal plays action 1).
 #
-# Chapter card interface:
+# Main functions:
 #   nash_2x2(A, B)                      -> list(pure = list(c(i, j), ...), mixed = c(p, q) or numeric(0))
 #   logit_qre(A, B, lambda, start)      -> c(p = , q = ): a logit quantal response equilibrium (nleqslv);
 #                                          lambda is the precision chi of the text
 #   qre_logodds_ols(df)                 -> list(coef, ci, ...): payoffs from group log-odds by OLS; with
 #                                          several replications (a rep column), coef is the mean estimate and
-#                                          ci the 2.5% to 97.5% range of the estimates (Ruling P23: no
-#                                          standard-error formulas in Part I)
+#                                          ci the 2.5% to 97.5% range of the estimates (a simulation
+#                                          range, computed without a standard-error formula)
 #   gp_simulate(par, T, K, seed)        -> data.table(market, t, war, price, trigger_hit): Green-Porter panel
 #   osd_check(par)                      -> logical: no profitable one-shot deviation from the trigger strategy
 #   rubinstein_share(delta1, delta2)    -> the first proposer's share in Rubinstein's alternating offers
@@ -31,7 +31,7 @@
 #   minmax_2x2, folk_sets                               the minmax payoff of a 2x2 game; the feasible payoff
 #                                                       set and its individually rational part (folk theorem)
 #
-# Models, in the notation the text uses (notation_v3.md 5.3):
+# Models, in the notation of the text:
 #   Logit QRE: p = Lambda(chi [u1(1, q) - u1(2, q)]), q = Lambda(chi [u2(1, p) - u2(2, p)]), Lambda the
 #     logistic cdf; so log(p / (1 - p)) is chi times Osprey's expected payoff difference (McKelvey and
 #     Palfrey 1995).
@@ -211,7 +211,7 @@ qre_bifurcation <- function(A, B, lower, upper) {
 #' their mean (the estimate itself without a rep column). With several replications, ci and ci_u22 are the
 #' central `level` ranges of the estimates across replications (quantiles (1 - level)/2 and (1 + level)/2,
 #' type 7) and sd their standard deviations: a statement about the estimator over simulated samples, not a
-#' standard-error formula from one sample (Ruling P23). With one replication, ci, ci_u22 and sd are NULL.
+#' standard-error formula from one sample. With one replication, ci, ci_u22 and sd are NULL.
 qre_logodds_ols <- function(df, level = 0.95) {
   need <- c("p", "q", "x", "chi")
   if (!all(need %in% names(df))) stop("qre_logodds_ols: df needs columns p, q, x, chi")

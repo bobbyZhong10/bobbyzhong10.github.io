@@ -1,16 +1,14 @@
 # ------------------------------------------------------------------
-# network_fns.R -- theory functions of chapter 6 ("networks, social learning and collective
-# action"; staged under the number 37 until the joint integration). Written in Task 26; Task 27 appends below the
-# marked line at the end and does not change the signatures above it.
+# network_fns.R -- functions of chapter 6 ("networks, social learning and collective action"). First the theory
+# functions (the closed forms of Sections 3 and 4), then the functions of the Linnet case (blocks N1 and N2).
 #
-# Every function is deterministic, except that cascade_play() takes the coin flips as an argument. No paper was
-# read for this file (Task 26 brief: closed forms are checked against independent numerical solutions or
-# enumerations, tests/test_fns.R). The sources named below are the works the chapter will cite for each model;
-# the forms are the standard textbook versions and the chapter's own derivations, not transcriptions.
+# Every theory function is deterministic; cascade_play() takes the coin flips as an argument. The closed forms are
+# checked against independent numerical solutions or enumerations in tests/test_fns.R. The sources named below are the
+# works the chapter cites for each model; the forms are the standard textbook versions and the chapter's own
+# derivations, not transcriptions.
 #
-# Signatures (stable; Task 27 sources this file). G is a square, symmetric, nonnegative adjacency matrix with
-# zero diagonal (g_ij = 1 for a tie, or a positive weight); "decay" is the Bonacich attenuation parameter (the
-# text must not write it as phi, varphi, alpha, beta or lambda: notation_additions.md 5.11).
+# Signatures. G is a square, symmetric, nonnegative adjacency matrix with zero diagonal (g_ij = 1 for a tie, or a
+# positive weight); "decay" is the Bonacich attenuation parameter (zeta in the chapter's text).
 #   bonacich_c(G, decay, w = NULL)                    -> numeric n: (I - decay G)^(-1) w, w = 1 by default
 #   eigen_c(G)                                        -> numeric n: leading eigenvector, scaled to max 1
 #   spectral_radius(G)                                -> scalar
@@ -369,10 +367,10 @@ review_needed <- function(h, sigma, Q, cutoff) {
   list(k_nosel = k0, k_sel = k0 / rv$var_ratio, inflate = 1 / rv$var_ratio, buyers_sel = k0 / rv$var_ratio / rv$post_prob)
 }
 
-## ==== Task 27 appends below this line (do not change the signatures above) ===============================
+## ==== functions of the Linnet case ========================================================================
 
 # ------------------------------------------------------------------
-# Task 27 (appended): the Linnet case (blocks N1 and N2). Signatures:
+# The Linnet case (blocks N1 and N2). Signatures:
 #   edge_index(edges, n)                          -> list(n, src, tgt, deg): both orientations of an undirected tie list
 #   nbr_count(ix, ad)                             -> integer n: number of neighbours j with ad[j] TRUE
 #   nbr_sum(ix, w)                                -> numeric n: sum of w_j over neighbours j (exact per user)
@@ -610,7 +608,7 @@ bonacich_sparse <- function(ix, decay, tol = 1e-13, max_iter = 100000L) {
 }
 
 # ------------------------------------------------------------------
-# Task 27, fix round after the Task 28 review (appended): the exact split of the naive coefficient by source.
+# Where the naive coefficient comes from: its exact split by source, the relabelling placebo, the long-range share.
 #   lattice_rewired(edges, n, nei)               -> logical m: TRUE for a tie between users at most nei ring positions apart
 #   naive_split(panel, trait, edges, n, nei, h0, b_trait, influence)
 #                                                -> list(b, trait_lattice, trait_rewired, chance_followees, chance_own,
@@ -618,8 +616,10 @@ bonacich_sparse <- function(ix, decay, tol = 1e-13, max_iter = 100000L) {
 #   naive_predict_split(edges, n, nei, trait, h0, b_trait, weeks, at_risk = TRUE)
 #                                                -> c(total, lattice, rewired): naive_predict's value and its split
 #   pooled_split(panel)                          -> list(pooled, within, between, w): pooled = w within + (1 - w) between
-#   relabel_naive(panel, edges, n, perm)         -> scalar: the naive coefficient when the user at node j's place in the
-#                                                   graph is given the adoption history of user perm[j]
+#   relabel_naive(panel, edges, n, perm)         -> scalar: the naive coefficient when user perm[j], with her own adoption
+#                                                   record, is moved to node j of the graph
+#   part_share(ix_part, deg, week, weeks)        -> numeric n x weeks: a user's followees over the ties in ix_part who had
+#                                                   adopted by the end of week t - 1, divided by all her followees (deg)
 #
 #  naive_split  Exact identity on the at-risk rows (within-week deviations ~, as in naive_decomp). With
 #               m_it = sum over i's followees j of F_{t-1}(x_j) / K_i, F_t(x) = 1 - (1 - h0 - b_trait x)^t (each
@@ -635,9 +635,14 @@ bonacich_sparse <- function(ix, decay, tol = 1e-13, max_iter = 100000L) {
 #  pooled_split Without week dummies the slope of y on (1, s) is pooled = w within + (1 - w) between, with within the
 #               week-dummy coefficient, between the slope of week means of y on week means of s (weighted by rows),
 #               w = sum(s~^2) / sum((s - mean s)^2). Exact.
-#  relabel_naive The stored outcomes, weeks, at-risk rows and graph are kept; only which user's adoption history sits
-#               at each node changes, so a user's ties carry no information about her trait. perm = identity gives the
+#  relabel_naive The graph and every user's adoption record (the weeks she is at risk, her outcomes, the history her
+#               followers see) are kept; only the node at which each user sits changes, so a user's ties carry no
+#               information about her trait. The at-risk user-weeks, their outcomes and the weekly adoption rates are
+#               those of the stored panel, whatever perm is; only the shares change. perm = identity gives the
 #               registered coefficient.
+#  part_share   With the rewired ties in ix_part, the regressor of the long-range check: a rewired tie joins unrelated
+#               traits, so without influence the within-week coefficient on this share has expected value about zero;
+#               with influence it is positive.
 # ------------------------------------------------------------------
 lattice_rewired <- function(edges, n, nei) { rd <- abs(edges[, 1] - edges[, 2]); pmin(rd, n - rd) <= nei }
 .at_risk_rows <- function(panel) {
@@ -690,6 +695,11 @@ relabel_naive <- function(panel, edges, n, perm) {
   lagAD <- cbind(0, AD[, -Tw, drop = FALSE])[perm, , drop = FALSE]
   SP <- vapply(seq_len(Tw), function(t) nbr_sum(ix, lagAD[, t]) / ix$deg, numeric(n))
   rw <- .at_risk_rows(panel); gi <- match(rw$week, sort(unique(rw$week))); ng <- max(gi)
-  st <- .within(SP[cbind(rw$user, rw$week)], gi, ng)
+  node <- order(perm)                                        # node[u]: where user u sits, since perm[node[u]] = u
+  st <- .within(SP[cbind(node[rw$user], rw$week)], gi, ng)
   sum(st * rw$y) / sum(st^2)
+}
+part_share <- function(ix_part, deg, week, weeks) {
+  W <- ifelse(is.na(week), weeks + 1L, week)
+  vapply(seq_len(weeks), function(t) nbr_count(ix_part, W < t) / deg, numeric(length(deg)))
 }

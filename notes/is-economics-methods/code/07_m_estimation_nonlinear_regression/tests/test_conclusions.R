@@ -1,8 +1,8 @@
 # ------------------------------------------------------------------
-# tests/test_conclusions.R -- the teaching conclusions of chapter 7 (chapter card, verbatim).
+# tests/test_conclusions.R -- the teaching conclusions of chapter 7.
 # Run from the chapter code directory after 01 to 05 (tests/run_tests.R does this).
 # ------------------------------------------------------------------
-source("../../tools/R/chapter_kit.R"); tr <- readRDS("truth05.rds")
+source("../../tools/R/chapter_kit.R"); tr <- readRDS("truth.rds")
 lg <- readRDS("res_logs.rds"); nl <- readRDS("res_nls.rds"); ts <- readRDS("res_twostep.rds"); mc <- readRDS("res_mc.rds")
 stopifnot(abs(lg$log1p$usd - lg$log1p$cents) > 0.2 * abs(lg$log1p$usd))            # log(1+y) changes with the unit
 stopifnot(abs(lg$ppml$usd$est - lg$ppml$cents$est) < 1e-6, covers(lg$ppml$usd$ci, tr$M1$log_ratio))

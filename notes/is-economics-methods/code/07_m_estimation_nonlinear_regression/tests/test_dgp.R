@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Larkspur data and truth05.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Larkspur data and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("m_fns.R")
-tr <- readRDS("truth05.rds")
+tr <- readRDS("truth.rds")
 M1 <- readRDS("larkspur_M1.rds"); M2 <- readRDS("larkspur_M2.rds"); M2m <- readRDS("larkspur_M2m.rds")
 M3 <- readRDS("larkspur_M3.rds"); M4 <- readRDS("larkspur_M4.rds")
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 
-## ---- truth05 fields named on the chapter card ------------------------------------
+## ---- truth: the true parameter of every block -----------------------------------
 stopifnot(fin(tr$M1$log_ratio), fin(tr$M2$theta, 3L), fin(tr$M2m$pseudo), fin(tr$M3$theta, 2L), fin(tr$M4$beta, 2L))
 # every block has its own seed, all different
 sd <- unlist(tr$params$seed)

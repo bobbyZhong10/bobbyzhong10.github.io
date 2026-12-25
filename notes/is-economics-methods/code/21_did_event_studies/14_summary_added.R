@@ -1,12 +1,12 @@
 # ==================================================================================================
-# 21_did_event_studies / 14_summary_added.R  --  write numbers_added.json (collect_numbers19_added() from
-#   numbers_def_added.R) and sessionInfo_added.txt for the chapter 21 additions. The old numbers.json,
-#   numbers_cited.json and sessionInfo.txt are frozen and not touched.
+# 21_did_event_studies / 14_summary_added.R  --  write numbers_added.json (collect_numbers_added() from
+#   numbers_def_added.R) and sessionInfo_added.txt for scripts 10 to 14. numbers.json,
+#   numbers_cited.json and sessionInfo.txt are not touched.
 # Seeds: none.
 # ==================================================================================================
 source("../../tools/R/chapter_kit.R")
 source("numbers_def_added.R")
-nums <- collect_numbers19_added()
+nums <- collect_numbers_added()
 write_numbers_json(nums, ".", file = "numbers_added.json")
 # write_session_info() writes a file named sessionInfo.txt: write it in a temporary folder and copy it
 # here as sessionInfo_added.txt. Every package the added scripts (10 to 14) and their tests attach or call.

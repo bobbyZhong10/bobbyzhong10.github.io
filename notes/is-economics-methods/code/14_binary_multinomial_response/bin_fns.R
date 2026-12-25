@@ -1,12 +1,12 @@
 # ------------------------------------------------------------------
 # bin_fns.R -- functions for chapter 14 (binary and multinomial response models).
 #
-# Notation (notation_v3.md 1.10; the code keeps short legacy names, the comments give the symbols):
-#   y         binary response Y_i (Helix adoption; the legacy data call it D)
+# Notation (the code uses short names, the comments give the symbols):
+#   y         binary response Y_i (Helix adoption; the B1 data call it D)
 #   X         n x k design matrix with rows X_i' (constant included where the model has one)
 #   beta      index coefficients beta; X %*% beta is the index X_i'beta
 #   link      F(.): "probit" (Phi) or "logit" (Lambda(.)); its density is F'(.), its second derivative F''(.)
-#   j, k      regressor positions j and j' (the card's argument k is j' in the text)
+#   j, k      regressor positions j and j' (the argument k is j' in the text)
 #   x_endog   the endogenous regressor D_i of section 15.7.2 (coefficient beta_D)
 #   Z         excluded instruments Z_i; first stage D_i = X_i'pi_1 + Z_i'pi_2 + v_i
 #   id        unit index i of a balanced panel with T periods
@@ -68,7 +68,7 @@ cross_partial_i <- function(beta, X, j, k, link = c("probit", "logit")) {
   b_jk * L$Fp(u) + (beta[j] + b_jk * X[, k]) * (beta[k] + b_jk * X[, j]) * L$Fpp(u)
 }
 
-#' Sample average cross-partial effect (the chapter card's cross_partial(beta, X, j, k, link)).
+#' Sample average cross-partial effect: the mean of cross_partial_i.
 cross_partial <- function(beta, X, j, k, link = c("probit", "logit")) {
   mean(cross_partial_i(beta, X, j, k, link))
 }
@@ -149,8 +149,9 @@ fe_logit_ape <- function(fe, bc, id, y) {
 
 ## ---- binary MLE helpers -------------------------------------------------------------------------
 #' Probit or logit MLE by glm.fit on a design matrix (no formula), with the model-based variance
-#' (inverse Hessian; information-matrix equality) and the HC0 sandwich (Wooldridge 2010 eq. 15.18 and
-#' the robust form of section 13.5). Returns coef, vcov_model, vcov_sand, loglik.
+#' (inverse of the expected information; Wooldridge 2010 eq. 15.18) and the HC0 sandwich around it (the robust
+#' form of section 13.5). The bread of vcov_sand is the expected information: for a misspecified probit use
+#' probit_infl instead. Returns coef, vcov_model, vcov_sand, scores, loglik.
 binary_mle <- function(y, X, link = c("probit", "logit")) {
   link <- match.arg(link)
   X <- as.matrix(X)
@@ -165,6 +166,17 @@ binary_mle <- function(y, X, link = c("probit", "logit")) {
   Ainv <- solve(A)
   list(coef = b, vcov_model = Ainv, vcov_sand = Ainv %*% crossprod(S) %*% Ainv, scores = S,
        loglik = sum(y * log(p) + (1 - y) * log(1 - p)))
+}
+
+#' Contribution of each observation to the probit coefficients b: its score times the inverse of the sample Hessian of
+#' -log L, the bread that is valid under misspecification (Theorem 6 (iii) of chapter 8). The probit Hessian contains y,
+#' so it differs from the expected information of vcov(glm). The sandwich variance is crossprod(infl), or
+#' crossprod(rowsum(infl, id)) with clusters. (For a logit the sample Hessian does not contain y and equals the
+#' expected information, so vcov(glm) is already the right bread.)
+probit_infl <- function(y, X, b) {
+  u <- drop(X %*% b)
+  lam <- ifelse(y == 1, dnorm(u) / pnorm(u), -dnorm(u) / pnorm(-u))       # derivative of log L_i with respect to the index
+  (X * lam) %*% solve(crossprod(X, X * (lam * (lam + u))))
 }
 
 ## ---- Rivers-Vuong control function (Wooldridge 2010 section 15.7.2, eqs. 15.43 to 15.47) ----------
@@ -190,7 +202,7 @@ rv_fit <- function(y, X_exog, x_endog, Z, idx = seq_along(y), chunk = 400L) {
   list(coef = unname(b), pi = unname(pi_hat), vhat = vhat, ape = ape, glm = f, R = R)
 }
 
-#' The chapter card's rivers_vuong(y, X_exog, x_endog, Z, B = 499, seed). X_exog: exogenous regressors
+#' rivers_vuong(y, X_exog, x_endog, Z, B = 499, seed). X_exog: exogenous regressors
 #' X_i including the constant; x_endog: D_i; Z: excluded instruments Z_i (matrix or vector).
 #' Both steps are bootstrapped together (pairs bootstrap of whole rows, B draws, indices drawn after
 #' set.seed(seed)). Returns
@@ -256,11 +268,12 @@ ivprobit_mle <- function(y, X_exog, x_endog, Z, start = NULL) {
 }
 
 ## ---- panel binary models (Wooldridge 2010 section 15.8) ------------------------------------------
-#' The chapter card's cre_probit(y, X, id): pooled correlated random effects probit (Mundlak device,
+#' cre_probit(y, X, id): pooled correlated random effects probit (Mundlak device,
 #' Chamberlain 1980; Wooldridge 2010 eqs. 15.72 to 15.76): pooled probit of Y_it on (1, X_it, Xbar_i),
 #' which estimates the scaled coefficients (xi_0, beta, xi) / sqrt(1 + sigma_a^2). The APE of the j-th
 #' time-varying regressor averages over all (i, t): mean_it beta_aj phi(xi_a0 + X_it'beta_a + Xbar_i'xi_a).
-#' Variance: cluster-robust by unit (the partial-likelihood sandwich of section 15.8.1); the APE standard
+#' Variance: cluster-robust by unit (the partial-likelihood sandwich of section 15.8.1), with the sample
+#' Hessian as its bread (probit_infl), because the probit may be misspecified; the APE standard
 #' error adds the clustered sampling variance of the per-observation effects and twice the covariance of the two
 #' parts (argument infl of avg_effect_inference), which is not zero when the probit is misspecified.
 #' X: n x k matrix (or vector) of time-varying regressors without a constant. Returns beta (all pooled
@@ -273,10 +286,8 @@ cre_probit <- function(y, X, id) {
   R <- cbind("(Intercept)" = 1, X, Xbar)
   m <- binary_mle(y, R, "probit")
   b <- setNames(m$coef, colnames(R))
-  # cluster-robust variance: A^-1 (sum over units of summed scores) A^-1
-  Sc <- rowsum(m$scores, id)
-  V <- m$vcov_model %*% crossprod(Sc) %*% m$vcov_model
-  infl <- m$scores %*% m$vcov_model                            # contribution of each row to the coefficients
+  infl <- probit_infl(y, R, m$coef)                            # contribution of each row to the coefficients
+  V <- crossprod(rowsum(infl, id))                             # cluster-robust variance
   apes <- lapply(seq_len(ncol(X)), function(j) {
     jj <- 1 + j
     avg_effect_inference(function(t) dnorm(drop(R %*% t)) * t[jj], m$coef, V, cluster = id, infl = infl)
@@ -454,8 +465,8 @@ oprobit_probs <- function(index, cuts, sigma = 1) {
 #' Per-observation effect of regressor x_j on P(Y = top category): beta_j / sigma_i phi((mu_M - x_i'beta)/sigma_i).
 oprobit_top_i <- function(beta_j, index, mu_top, sigma = 1) beta_j / sigma * dnorm((mu_top - index) / sigma)
 
-## ---- data generators of the new Helix blocks B2 to B7 (01_dgp.R calls them after set.seed) --------
-## p is the block's parameter list (truth12.rds$params); every generator draws in a fixed order, so that
+## ---- data generators of the Helix blocks B2 to B7 (01_dgp.R calls them after set.seed) --------
+## p is the block's parameter list (truth.rds$params); every generator draws in a fixed order, so that
 ## set.seed(seed) followed by the generator reproduces the saved data exactly (tests/test_dgp.R).
 
 #' B2: two features. x1 = API engagement (z-score), x2 = Helix Deploy pipeline usage (z-score),
@@ -544,7 +555,7 @@ gauss_hermite_normal <- function(n = 120L) {
   list(z = e$values, w = e$vectors[1, ]^2)
 }
 
-#' Exact population truths of block B5 (gen_B5) by two-dimensional Gauss-Hermite quadrature (controller ruling 44).
+#' Exact population truths of block B5 (gen_B5) by two-dimensional Gauss-Hermite quadrature.
 #' In gen_B5, X_it = c_i + w_it and alpha_i = xi0 + xi Xbar_i + a_i, with Xbar_i the mean of the Tm months' X: the pair
 #' (X_it, alpha_i) is bivariate normal with the same law in every month t:
 #'   Var X = sigma_c^2 + 1,  Cov(X, alpha) = xi (sigma_c^2 + 1 / Tm),  Var alpha = xi^2 (sigma_c^2 + 1 / Tm) + sigma_a^2,

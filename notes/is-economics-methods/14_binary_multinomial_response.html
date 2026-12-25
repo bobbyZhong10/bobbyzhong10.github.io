@@ -451,8 +451,8 @@ regressors, <span
 class="math inline">F&#39;(\mathbb{E}[X_i]&#39;\beta)\,\beta_j</span>.
 In Helix the true APE is 0.216 and the PEA is 0.264: the average of a
 nonlinear function is not the function evaluated at the average. The
-target of this chapter is the APE, and <code>ame</code> in the inherited
-code refers to the same quantity.</p>
+target of this chapter is the APE, and <code>ame</code> in the code of
+Section 6 refers to the same quantity.</p>
 <p>Each of Helix’s other six data blocks corresponds to one theoretical
 point of Section 3. The table below lists their designs and estimands;
 the true values are computed by numerical integration or in closed form
@@ -886,8 +886,8 @@ class="math inline">(\beta_j +
 average of this expression. The interaction term is the extreme case of
 this logic: <span class="math inline">\beta_{jj&#39;}</span> acts only
 on latent utility, while the cross-partial effect also depends on <span
-class="math inline">F&#39;&#39;</span>. The adoption rate in B2 is
-0.727, so most firms have a positive index, where the normal density is
+class="math inline">F&#39;&#39;</span>. In B2 more than three quarters
+of the firms have a positive index, where the normal density is
 decreasing; the second term is negative and outweighs the first, so the
 positive 0.221 turns into -0.0161. A common mistake is to average only
 the first term, <span
@@ -1893,7 +1893,7 @@ instance of Theorem 1 (ii).</p>
 Endogenous Regressors: The Control Function and IV Probit</h3>
 <p>In block B3, a probit run directly on <span class="math inline">(X_i,
 D_i)</span> gives an APE of engagement of 0.241, with interval <span
-class="math inline">[0.2324, 0.2496]</span>, 1.63 times the true 0.1475:
+class="math inline">[0.2323, 0.2497]</span>, 1.63 times the true 0.1475:
 firms in a rush to launch are both more active and keener on Pro. The
 onboarding reminder is randomized, and with a first-stage F statistic of
 642.2 the instrument is strong.</p>
@@ -2970,7 +2970,9 @@ few interface details affect the numbers.
 <code>binomial()</code> estimate probit and logit; their built-in
 variance is the inverse of the information matrix,
 <code>sandwich::sandwich</code> gives the sandwich, and for panels
-<code>sandwich::vcovCL</code> clusters by unit.
+<code>sandwich::vcovCL</code> clusters by unit; for <code>glm</code>
+objects both take the information matrix as the bread, so Section 6
+computes the sandwich of a misspecified probit from the sample Hessian.
 <code>marginaleffects::avg_slopes</code> computes APEs, and its standard
 error contains only the Delta-method term, that is, the conditional
 variance given the sample regressors; when the target is the population
@@ -3217,8 +3219,8 @@ Data</h2>
 generate the data, run the estimations, and summarize the Monte Carlo,
 with several statements merged onto one line; every number in the text
 comes from the output of an actual run, and the result lines in the code
-that start with <code>#</code> copy what the run printed. The code keeps
-the inherited variable names: adoption is written <code>D</code>,
+that start with <code>#</code> copy what the run printed. The variable
+names in the code are as follows: adoption is written <code>D</code>,
 engagement <code>x</code>, the true values <code>a0</code> and
 <code>a1</code>, <code>ame</code> is the APE, and <code>mem</code> is
 the PEA; the endogenous regressor of B3 is also called <code>D</code> in
@@ -3241,13 +3243,13 @@ the full model and the model with one category dropped and computes the
 <code>hm_test_stacked</code> is the stacked-score version of Section 7;
 <code>mnl_ape</code> computes the APEs of the MNL.</p>
 <h3 id="the-dgp">6.1 The DGP</h3>
-<p>Block B1 is inherited code: seed 512 generates the 4,000 firms, and
-seed 9001 generates a reference population of five million firms, used
-to compute the true APE; the true adoption rate, <code>base_rate</code>,
-is computed by numerical integration. The inherited generator also draws
-a usage variable that this chapter does not use; it is omitted here, and
-since it is drawn after adoption, it does not affect <code>x</code> and
-<code>D</code>.</p>
+<p>For block B1, seed 512 generates the 4,000 firms, and seed 9001
+generates a reference population of five million firms, used to compute
+the true APE; the true adoption rate, <code>base_rate</code>, is
+computed by numerical integration. The generating function in the script
+also draws a usage variable that this chapter does not use; it is
+omitted here, and since it is drawn after adoption, it does not affect
+<code>x</code> and <code>D</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">512</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>a0 <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.40</span>; a1 <span class="ot">&lt;-</span> <span class="fl">1.10</span>          <span class="co"># logit adoption:  P(D=1|x) = plogis(a0 + a1 x)</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>n_main <span class="ot">&lt;-</span> <span class="dv">4000</span>                   <span class="co"># main analysis sample</span></span>
@@ -3256,7 +3258,7 @@ since it is drawn after adoption, it does not affect <code>x</code> and
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="do">## (A) adoption -- logit</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  pD <span class="ot">&lt;-</span> <span class="fu">plogis</span>(a0 <span class="sc">+</span> a1 <span class="sc">*</span> x)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  D  <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, pD)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="do">## (the legacy generator then draws a usage count that this chapter does not use)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="do">## (the script then draws a usage count that this chapter does not use)</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">D =</span> D, <span class="at">pD =</span> pD)</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">gen_helix</span>(n_main)</span>
@@ -3328,8 +3330,8 @@ and the 4-month DGP (1.04498 and 0.121431); the 4-month Monte Carlo uses
 the latter.</p>
 <h3 id="block-b1-lpm-logit-and-probit">6.2 Block B1: LPM, Logit, and
 Probit</h3>
-<p>The LPM and logit code is inherited; only references such as
-<code>oracle$</code> have been replaced by the <code>a0</code>,
+<p>In the LPM and logit code below, references such as
+<code>oracle$</code> in the scripts are replaced by the <code>a0</code>,
 <code>a1</code>, and <code>ame_logit</code> defined above, and file
 reading and writing, along with printing that this chapter does not use,
 are omitted.</p>
@@ -3394,17 +3396,16 @@ the sampling fluctuation of the individual partial effects, and their
 squares are added, as in Theorem 3 (i); for panels the latter term is
 clustered by unit. Adding the squares is right when the two terms are
 uncorrelated, as they are when the score has mean zero given the
-regressors. The naive probit of B3 and the pooled logit and CRE probit
-of B5 are misspecified, their scores do not have mean zero given the
-regressors, and the two terms are correlated; for these three estimators
-Sections 6.3 and 6.4 therefore also pass <code>infl</code>, the
-contribution of each observation to <span
+regressors. The probit of B1, the naive probit of B3, the pooled logit
+and CRE probit of B5, and the ordered probit of B6 without the variance
+equation are misspecified, their scores do not have mean zero given the
+regressors, and the two terms are correlated; for these five estimators
+Sections 6.2 to 6.5 therefore take the sandwich with the sample Hessian
+as its bread (Theorem 6 (iii) of Chapter 8) as the variance of <span
+class="math inline">\hat\beta</span>, clustered by firm in B5, and also
+pass <code>infl</code>, the contribution of each observation to <span
 class="math inline">\hat\beta</span>, and the function adds twice the
-covariance of the two terms. For the naive probit, the Delta-method term
-takes the inverse of the information matrix as the variance of <span
-class="math inline">\hat\beta</span>; under misspecification the
-sandwich is the consistent estimator, and on B3 the two give nearly the
-same interval.</p>
+covariance of the two terms.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>avg_effect_inference <span class="ot">&lt;-</span> <span class="cf">function</span>(g, theta, V, <span class="at">cluster =</span> <span class="cn">NULL</span>, <span class="at">infl =</span> <span class="cn">NULL</span>) {    <span class="co"># g(theta): the n per-observation effects</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  gi <span class="ot">&lt;-</span> <span class="fu">g</span>(theta); est <span class="ot">&lt;-</span> <span class="fu">mean</span>(gi)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  G <span class="ot">&lt;-</span> numDeriv<span class="sc">::</span><span class="fu">grad</span>(<span class="cf">function</span>(t) <span class="fu">mean</span>(<span class="fu">g</span>(t)), theta)</span>
@@ -3415,17 +3416,22 @@ same interval.</p>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(se_delta<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> se_sample<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> cov_ds)                 <span class="co"># standard error for the population APE</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">est =</span> est, <span class="at">se =</span> se, <span class="at">ci =</span> <span class="fu">ci95</span>(est, se))</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ape_l <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dlogis</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">2</span>], <span class="fu">drop</span>(fit<span class="sc">$</span>coef), V_fisher)</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>gp <span class="ot">&lt;-</span> <span class="fu">glm</span>(D <span class="sc">~</span> x, <span class="at">data =</span> dat, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">&quot;probit&quot;</span>), <span class="at">control =</span> <span class="fu">glm.control</span>(<span class="at">epsilon =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">12</span>, <span class="at">maxit =</span> <span class="dv">100</span>))</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>bp <span class="ot">&lt;-</span> <span class="fu">coef</span>(gp)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>ape_p <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dnorm</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">2</span>], bp, <span class="fu">vcov</span>(gp))</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;LPM slope HC1 SE %.4f; logit APE %.4f (SE %.4f) [%.4f, %.4f], PEA %.4f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sqrt</span>(sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(lpm, <span class="at">type =</span> <span class="st">&quot;HC1&quot;</span>)[<span class="dv">2</span>, <span class="dv">2</span>]), ape_l<span class="sc">$</span>est, ape_l<span class="sc">$</span>se, ape_l<span class="sc">$</span>ci[<span class="dv">1</span>], ape_l<span class="sc">$</span>ci[<span class="dv">2</span>],</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>            fit<span class="sc">$</span>coef[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">dlogis</span>(fit<span class="sc">$</span>coef[<span class="dv">1</span>] <span class="sc">+</span> fit<span class="sc">$</span>coef[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">mean</span>(dat<span class="sc">$</span>x))))</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;probit beta1 %.4f (SE %.4f), APE %.4f (SE %.4f), PEA %.4f; logit / probit coefficient ratio %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>            bp[<span class="dv">2</span>], <span class="fu">sqrt</span>(<span class="fu">vcov</span>(gp)[<span class="dv">2</span>, <span class="dv">2</span>]), ape_p<span class="sc">$</span>est, ape_p<span class="sc">$</span>se, bp[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">dnorm</span>(bp[<span class="dv">1</span>] <span class="sc">+</span> bp[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">mean</span>(dat<span class="sc">$</span>x)), fit<span class="sc">$</span>coef[<span class="dv">2</span>] <span class="sc">/</span> bp[<span class="dv">2</span>]))</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># LPM slope HC1 SE 0.0059; logit APE 0.2171 (SE 0.0060) [0.2054, 0.2289], PEA 0.2653</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># probit beta1 0.6593 (SE 0.0250), APE 0.2169 (SE 0.0059), PEA 0.2567; logit / probit coefficient ratio 1.664</span></span></code></pre></div>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>probit_infl <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X, b) {                                  <span class="co"># score times the inverse sample Hessian of -log L</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> b); lam <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(y <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">dnorm</span>(u) <span class="sc">/</span> <span class="fu">pnorm</span>(u), <span class="sc">-</span><span class="fu">dnorm</span>(u) <span class="sc">/</span> <span class="fu">pnorm</span>(<span class="sc">-</span>u))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  (X <span class="sc">*</span> lam) <span class="sc">%*%</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X, X <span class="sc">*</span> (lam <span class="sc">*</span> (lam <span class="sc">+</span> u))))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>ape_l <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dlogis</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">2</span>], <span class="fu">drop</span>(fit<span class="sc">$</span>coef), V_fisher)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>gp <span class="ot">&lt;-</span> <span class="fu">glm</span>(D <span class="sc">~</span> x, <span class="at">data =</span> dat, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">&quot;probit&quot;</span>), <span class="at">control =</span> <span class="fu">glm.control</span>(<span class="at">epsilon =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">12</span>, <span class="at">maxit =</span> <span class="dv">100</span>))</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>bp <span class="ot">&lt;-</span> <span class="fu">coef</span>(gp); infl_p <span class="ot">&lt;-</span> <span class="fu">probit_infl</span>(dat<span class="sc">$</span>D, X, bp)                 <span class="co"># contribution of each firm to the coefficients</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>Vp <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(infl_p)                                             <span class="co"># probit on logit data: misspecified, sandwich variance</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>ape_p <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dnorm</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">2</span>], bp, Vp, <span class="at">infl =</span> infl_p)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;LPM slope HC1 SE %.4f; logit APE %.4f (SE %.4f) [%.4f, %.4f], PEA %.4f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sqrt</span>(sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(lpm, <span class="at">type =</span> <span class="st">&quot;HC1&quot;</span>)[<span class="dv">2</span>, <span class="dv">2</span>]), ape_l<span class="sc">$</span>est, ape_l<span class="sc">$</span>se, ape_l<span class="sc">$</span>ci[<span class="dv">1</span>], ape_l<span class="sc">$</span>ci[<span class="dv">2</span>],</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>            fit<span class="sc">$</span>coef[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">dlogis</span>(fit<span class="sc">$</span>coef[<span class="dv">1</span>] <span class="sc">+</span> fit<span class="sc">$</span>coef[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">mean</span>(dat<span class="sc">$</span>x))))</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;probit beta1 %.4f (SE %.4f), APE %.4f (SE %.4f), PEA %.4f; logit / probit coefficient ratio %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>            bp[<span class="dv">2</span>], <span class="fu">sqrt</span>(Vp[<span class="dv">2</span>, <span class="dv">2</span>]), ape_p<span class="sc">$</span>est, ape_p<span class="sc">$</span>se, bp[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">dnorm</span>(bp[<span class="dv">1</span>] <span class="sc">+</span> bp[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">mean</span>(dat<span class="sc">$</span>x)), fit<span class="sc">$</span>coef[<span class="dv">2</span>] <span class="sc">/</span> bp[<span class="dv">2</span>]))</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co"># LPM slope HC1 SE 0.0059; logit APE 0.2171 (SE 0.0060) [0.2054, 0.2289], PEA 0.2653</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co"># probit beta1 0.6593 (SE 0.0250), APE 0.2169 (SE 0.0059), PEA 0.2567; logit / probit coefficient ratio 1.664</span></span></code></pre></div>
 <p>The largest fitted value, 1.2133, is the 121% of Section 1. The
 conventional LPM standard error, 0.0071, is too large, and the
 heteroskedasticity-robust HC1 is 0.0059: LPM errors are heteroskedastic
@@ -3434,9 +3440,9 @@ projection errors are heteroskedastic too), and here the conventional
 formula errs on the conservative side. The logit APE interval <span
 class="math inline">[0.2054, 0.2289]</span> covers the true value
 0.2156.</p>
-<p>The Monte Carlo for consistency is also inherited, with the same
-changes: the DGP is fixed, and each sample size is replicated 400
-times.</p>
+<p>The code of the Monte Carlo for consistency makes the same
+replacements and omissions. The DGP is fixed, and each sample size is
+replicated 400 times.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">778</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="cf">function</span>(n){ x<span class="ot">&lt;-</span><span class="fu">rnorm</span>(n); D<span class="ot">&lt;-</span><span class="fu">rbinom</span>(n,<span class="dv">1</span>,<span class="fu">plogis</span>(a0<span class="sc">+</span>a1<span class="sc">*</span>x)); <span class="fu">data.frame</span>(x,D) }</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>ns  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">400</span>, <span class="dv">1600</span>, <span class="dv">6400</span>, <span class="dv">25600</span>, <span class="dv">102400</span>)</span>
@@ -3495,8 +3501,8 @@ Heterogeneity</h3>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1203</span>); d3 <span class="ot">&lt;-</span> <span class="fu">gen_B3</span>(P3)</span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>Xe <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="st">&quot;(Intercept)&quot;</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="at">X =</span> d3<span class="sc">$</span>X); Xn <span class="ot">&lt;-</span> <span class="fu">cbind</span>(Xe, <span class="at">D =</span> d3<span class="sc">$</span>D)</span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>mn <span class="ot">&lt;-</span> <span class="fu">binary_mle</span>(d3<span class="sc">$</span>Y, Xn, <span class="st">&quot;probit&quot;</span>)                                      <span class="co"># naive probit of Y on (1, X, D)</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>infl_n <span class="ot">&lt;-</span> mn<span class="sc">$</span>scores <span class="sc">%*%</span> mn<span class="sc">$</span>vcov_model                                     <span class="co"># contribution of each firm to the coefficients</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>naive3 <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dnorm</span>(<span class="fu">drop</span>(Xn <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">3</span>], mn<span class="sc">$</span>coef, mn<span class="sc">$</span>vcov_model, <span class="at">infl =</span> infl_n)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>infl_n <span class="ot">&lt;-</span> <span class="fu">probit_infl</span>(d3<span class="sc">$</span>Y, Xn, mn<span class="sc">$</span>coef)                                  <span class="co"># contribution of each firm to the coefficients</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>naive3 <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dnorm</span>(<span class="fu">drop</span>(Xn <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">3</span>], mn<span class="sc">$</span>coef, <span class="fu">crossprod</span>(infl_n), <span class="at">infl =</span> infl_n)</span>
 <span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lm</span>(D <span class="sc">~</span> X <span class="sc">+</span> Z, <span class="at">data =</span> d3)</span>
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>fs_F <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fs)[<span class="st">&quot;Z&quot;</span>] <span class="sc">/</span> <span class="fu">sqrt</span>(sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(fs, <span class="at">type =</span> <span class="st">&quot;HC0&quot;</span>)[<span class="st">&quot;Z&quot;</span>, <span class="st">&quot;Z&quot;</span>]))<span class="sc">^</span><span class="dv">2</span></span>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>cf <span class="ot">&lt;-</span> <span class="fu">rivers_vuong</span>(d3<span class="sc">$</span>Y, Xe, d3<span class="sc">$</span>D, <span class="fu">cbind</span>(<span class="at">Z =</span> d3<span class="sc">$</span>Z), <span class="at">B =</span> <span class="dv">499</span>, <span class="at">seed =</span> <span class="dv">1233</span>)  <span class="co"># rv_fit on 499 pairs-bootstrap samples</span></span>
@@ -3511,7 +3517,7 @@ Heterogeneity</h3>
 <span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    IV-probit MLE: beta_D %.4f [%.4f, %.4f], Corr %.3f, APE %.4f [%.4f, %.4f]; 2SLS %.4f [%.4f, %.4f]</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
 <span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>            iv<span class="sc">$</span>beta[<span class="dv">3</span>], <span class="fu">ci95</span>(iv<span class="sc">$</span>beta[<span class="dv">3</span>], iv<span class="sc">$</span>se_beta[<span class="dv">3</span>])[<span class="dv">1</span>], <span class="fu">ci95</span>(iv<span class="sc">$</span>beta[<span class="dv">3</span>], iv<span class="sc">$</span>se_beta[<span class="dv">3</span>])[<span class="dv">2</span>], iv<span class="sc">$</span>r,</span>
 <span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>            iv_ape<span class="sc">$</span>est, iv_ape<span class="sc">$</span>ci[<span class="dv">1</span>], iv_ape<span class="sc">$</span>ci[<span class="dv">2</span>], b_iv[<span class="dv">3</span>], <span class="fu">ci95</span>(b_iv[<span class="dv">3</span>], se_iv)[<span class="dv">1</span>], <span class="fu">ci95</span>(b_iv[<span class="dv">3</span>], se_iv)[<span class="dv">2</span>]))</span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co"># B3: naive probit APE 0.2410 [0.2324, 0.2496]; CF APE 0.1659 (bootstrap SE 0.0148) [0.1370, 0.1949]; t on v-hat 7.11; first-stage F 642.2</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co"># B3: naive probit APE 0.2410 [0.2323, 0.2497]; CF APE 0.1659 (bootstrap SE 0.0148) [0.1370, 0.1949]; t on v-hat 7.11; first-stage F 642.2</span></span>
 <span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co">#     CF scaled coefficients: X 0.3548, D 0.6474, v-hat 0.4799</span></span>
 <span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="co">#     IV-probit MLE: beta_D 0.5831 [0.4384, 0.7278], Corr 0.434, APE 0.1660 [0.1357, 0.1962]; 2SLS 0.1559 [0.1259, 0.1860]</span></span></code></pre></div>
 <p>The scaled true values are <span class="math inline">(\beta, \beta_D,
@@ -3548,7 +3554,7 @@ the short probit’s 0.2135.</p>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  cl <span class="ot">&lt;-</span> survival<span class="sc">::</span><span class="fu">clogit</span>(Y <span class="sc">~</span> X <span class="sc">+</span> <span class="fu">strata</span>(id), <span class="at">data =</span> d)                      <span class="co"># conditional MLE</span></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  pl <span class="ot">&lt;-</span> <span class="fu">glm</span>(Y <span class="sc">~</span> X, <span class="at">data =</span> d, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">&quot;logit&quot;</span>), <span class="at">control =</span> <span class="fu">glm.control</span>(<span class="at">epsilon =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">12</span>, <span class="at">maxit =</span> <span class="dv">100</span>))</span>
 <span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  Vpl <span class="ot">&lt;-</span> sandwich<span class="sc">::</span><span class="fu">vcovCL</span>(pl, <span class="at">cluster =</span> d<span class="sc">$</span>id, <span class="at">type =</span> <span class="st">&quot;HC0&quot;</span>, <span class="at">cadjust =</span> <span class="cn">FALSE</span>)   <span class="co"># firm-clustered</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  infl <span class="ot">&lt;-</span> sandwich<span class="sc">::</span><span class="fu">estfun</span>(pl) <span class="sc">%*%</span> <span class="fu">vcov</span>(pl)                                 <span class="co"># contribution of each firm-month to the coefficients</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  infl <span class="ot">&lt;-</span> sandwich<span class="sc">::</span><span class="fu">estfun</span>(pl) <span class="sc">%*%</span> <span class="fu">vcov</span>(pl)                                 <span class="co"># contribution of each firm-month; logit: sample Hessian = information</span></span>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  pa <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dlogis</span>(<span class="fu">drop</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, d<span class="sc">$</span>X) <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">2</span>], <span class="fu">unname</span>(<span class="fu">coef</span>(pl)), Vpl, <span class="at">cluster =</span> d<span class="sc">$</span>id, <span class="at">infl =</span> infl)</span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  mov <span class="ot">&lt;-</span> <span class="sc">!</span>(<span class="fu">ave</span>(d<span class="sc">$</span>Y, d<span class="sc">$</span>id) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))                                     <span class="co"># firm-months of firms whose Y changes</span></span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  me_true <span class="ot">&lt;-</span> P5<span class="sc">$</span>beta <span class="sc">*</span> <span class="fu">dlogis</span>(d<span class="sc">$</span>alpha_true <span class="sc">+</span> P5<span class="sc">$</span>beta <span class="sc">*</span> d<span class="sc">$</span>X)                 <span class="co"># true partial effects (simulation truth)</span></span>
@@ -3570,8 +3576,8 @@ the short probit’s 0.2135.</p>
 <span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>cre_probit <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X, id) {                                          <span class="co"># pooled probit on (1, X_it, Xbar_i)</span></span>
 <span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(X); R <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, X, <span class="fu">apply</span>(X, <span class="dv">2</span>, <span class="cf">function</span>(x) <span class="fu">ave</span>(x, id)))</span>
 <span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">binary_mle</span>(y, R, <span class="st">&quot;probit&quot;</span>)</span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> m<span class="sc">$</span>vcov_model <span class="sc">%*%</span> <span class="fu">crossprod</span>(<span class="fu">rowsum</span>(m<span class="sc">$</span>scores, id)) <span class="sc">%*%</span> m<span class="sc">$</span>vcov_model   <span class="co"># firm-clustered sandwich</span></span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  infl <span class="ot">&lt;-</span> m<span class="sc">$</span>scores <span class="sc">%*%</span> m<span class="sc">$</span>vcov_model                                        <span class="co"># contribution of each firm-month to the coefficients</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>  infl <span class="ot">&lt;-</span> <span class="fu">probit_infl</span>(y, R, m<span class="sc">$</span>coef)                                        <span class="co"># contribution of each firm-month to the coefficients</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(<span class="fu">rowsum</span>(infl, id))                                         <span class="co"># firm-clustered sandwich</span></span>
 <span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">dnorm</span>(<span class="fu">drop</span>(R <span class="sc">%*%</span> t)) <span class="sc">*</span> t[<span class="dv">2</span>], m<span class="sc">$</span>coef, V, <span class="at">cluster =</span> id, <span class="at">infl =</span> infl)</span>
 <span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">beta =</span> m<span class="sc">$</span>coef, <span class="at">ape =</span> a<span class="sc">$</span>est, <span class="at">ape_ci =</span> a<span class="sc">$</span>ci)</span>
 <span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>}</span>
@@ -3627,24 +3633,25 @@ and B7: Ordered and Multinomial Response</h3>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>top_i <span class="ot">&lt;-</span> <span class="cf">function</span>(t, s) t[<span class="dv">5</span>] <span class="sc">/</span> s <span class="sc">*</span> <span class="fu">dnorm</span>((t[<span class="dv">4</span>] <span class="sc">-</span> <span class="fu">drop</span>(Xo <span class="sc">%*%</span> t[<span class="dv">5</span><span class="sc">:</span><span class="dv">7</span>])) <span class="sc">/</span> s)        <span class="co"># effect of x1 on P(5 stars)</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>top <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">top_i</span>(t, <span class="fu">exp</span>(t[<span class="dv">8</span>] <span class="sc">*</span> d6<span class="sc">$</span>G)), <span class="fu">unname</span>(th), <span class="fu">vcov</span>(f6))</span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>f6h <span class="ot">&lt;-</span> ordinal<span class="sc">::</span><span class="fu">clm</span>(rating <span class="sc">~</span> x1 <span class="sc">+</span> bill_kusd <span class="sc">+</span> G, <span class="at">data =</span> d6, <span class="at">link =</span> <span class="st">&quot;probit&quot;</span>)       <span class="co"># no scale part (= MASS::polr)</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>toph <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">top_i</span>(t, <span class="dv">1</span>), <span class="fu">unname</span>(<span class="fu">coef</span>(f6h)), <span class="fu">vcov</span>(f6h))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>lr_scale <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">as.numeric</span>(<span class="fu">logLik</span>(f6)) <span class="sc">-</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(f6h)))</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;B6: APE of engagement on P(5) %.4f [%.4f, %.4f]; homoskedastic %.4f; delta_G %.3f, sigma_managed %.3f, LR (scale) %.1f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>            top<span class="sc">$</span>est, top<span class="sc">$</span>ci[<span class="dv">1</span>], top<span class="sc">$</span>ci[<span class="dv">2</span>], toph<span class="sc">$</span>est, th[<span class="dv">7</span>], <span class="fu">exp</span>(th[<span class="dv">8</span>]), lr_scale))</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>fit_B6 <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {                                           <span class="co"># the same estimator on a fresh sample</span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> ordinal<span class="sc">::</span><span class="fu">clm</span>(rating <span class="sc">~</span> x1 <span class="sc">+</span> bill_kusd <span class="sc">+</span> G, <span class="at">scale =</span> <span class="sc">~</span> G, <span class="at">data =</span> d, <span class="at">link =</span> <span class="st">&quot;probit&quot;</span>); X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(d<span class="sc">$</span>x1, d<span class="sc">$</span>bill_kusd, d<span class="sc">$</span>G)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) t[<span class="dv">5</span>] <span class="sc">/</span> <span class="fu">exp</span>(t[<span class="dv">8</span>] <span class="sc">*</span> d<span class="sc">$</span>G) <span class="sc">*</span> <span class="fu">dnorm</span>((t[<span class="dv">4</span>] <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> t[<span class="dv">5</span><span class="sc">:</span><span class="dv">7</span>])) <span class="sc">/</span> <span class="fu">exp</span>(t[<span class="dv">8</span>] <span class="sc">*</span> d<span class="sc">$</span>G)),</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">unname</span>(<span class="fu">coef</span>(f)), <span class="fu">vcov</span>(f))</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">est =</span> a<span class="sc">$</span>est, <span class="at">se =</span> a<span class="sc">$</span>se, <span class="at">lo =</span> a<span class="sc">$</span>ci[<span class="dv">1</span>], <span class="at">hi =</span> a<span class="sc">$</span>ci[<span class="dv">2</span>])</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>M6 <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>, <span class="cf">function</span>(r) { <span class="fu">set.seed</span>(<span class="dv">1260000</span> <span class="sc">+</span> r); <span class="fu">fit_B6</span>(<span class="fu">gen_B6</span>(P6)) }))</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    Monte Carlo (R = %d): mean APE %.5f, sd %.5f, mean SE %.5f, coverage %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">nrow</span>(M6), <span class="fu">mean</span>(M6[, <span class="st">&quot;est&quot;</span>]),</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sd</span>(M6[, <span class="st">&quot;est&quot;</span>]), <span class="fu">mean</span>(M6[, <span class="st">&quot;se&quot;</span>]), <span class="fu">mean</span>(M6[, <span class="st">&quot;lo&quot;</span>] <span class="sc">&lt;=</span> truth_B6<span class="sc">$</span>ape_top <span class="sc">&amp;</span> truth_B6<span class="sc">$</span>ape_top <span class="sc">&lt;=</span> M6[, <span class="st">&quot;hi&quot;</span>])))</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    log of E[g | managed] / E[g | self-serve] at fixed covariates %.3f (truth %.3f)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>            <span class="sc">-</span>th[<span class="dv">7</span>] <span class="sc">+</span> (<span class="fu">exp</span>(th[<span class="dv">8</span>])<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>, <span class="sc">-</span>P6<span class="sc">$</span>delta_G <span class="sc">+</span> (P6<span class="sc">$</span>sigma[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> P6<span class="sc">$</span>sigma[<span class="dv">1</span>]<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>))</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="co"># B6: APE of engagement on P(5) 0.1118 [0.1023, 0.1214]; homoskedastic 0.1148; delta_G 0.210, sigma_managed 1.561, LR (scale) 140.8</span></span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="co">#     Monte Carlo (R = 1000): mean APE 0.10063, sd 0.00491, mean SE 0.00487, coverage 0.953</span></span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="co">#     log of E[g | managed] / E[g | self-serve] at fixed covariates 0.508 (truth 0.425)</span></span></code></pre></div>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>toph <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) <span class="fu">top_i</span>(t, <span class="dv">1</span>), <span class="fu">unname</span>(<span class="fu">coef</span>(f6h)), sandwich<span class="sc">::</span><span class="fu">sandwich</span>(f6h),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>                             <span class="at">infl =</span> sandwich<span class="sc">::</span><span class="fu">estfun</span>(f6h) <span class="sc">%*%</span> <span class="fu">vcov</span>(f6h))              <span class="co"># misspecified: no scale part</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>lr_scale <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">as.numeric</span>(<span class="fu">logLik</span>(f6)) <span class="sc">-</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(f6h)))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;B6: APE of engagement on P(5) %.4f [%.4f, %.4f]; homoskedastic %.4f; delta_G %.3f, sigma_managed %.3f, LR (scale) %.1f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>            top<span class="sc">$</span>est, top<span class="sc">$</span>ci[<span class="dv">1</span>], top<span class="sc">$</span>ci[<span class="dv">2</span>], toph<span class="sc">$</span>est, th[<span class="dv">7</span>], <span class="fu">exp</span>(th[<span class="dv">8</span>]), lr_scale))</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>fit_B6 <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {                                           <span class="co"># the same estimator on a fresh sample</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> ordinal<span class="sc">::</span><span class="fu">clm</span>(rating <span class="sc">~</span> x1 <span class="sc">+</span> bill_kusd <span class="sc">+</span> G, <span class="at">scale =</span> <span class="sc">~</span> G, <span class="at">data =</span> d, <span class="at">link =</span> <span class="st">&quot;probit&quot;</span>); X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(d<span class="sc">$</span>x1, d<span class="sc">$</span>bill_kusd, d<span class="sc">$</span>G)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">avg_effect_inference</span>(<span class="cf">function</span>(t) t[<span class="dv">5</span>] <span class="sc">/</span> <span class="fu">exp</span>(t[<span class="dv">8</span>] <span class="sc">*</span> d<span class="sc">$</span>G) <span class="sc">*</span> <span class="fu">dnorm</span>((t[<span class="dv">4</span>] <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> t[<span class="dv">5</span><span class="sc">:</span><span class="dv">7</span>])) <span class="sc">/</span> <span class="fu">exp</span>(t[<span class="dv">8</span>] <span class="sc">*</span> d<span class="sc">$</span>G)),</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">unname</span>(<span class="fu">coef</span>(f)), <span class="fu">vcov</span>(f))</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">est =</span> a<span class="sc">$</span>est, <span class="at">se =</span> a<span class="sc">$</span>se, <span class="at">lo =</span> a<span class="sc">$</span>ci[<span class="dv">1</span>], <span class="at">hi =</span> a<span class="sc">$</span>ci[<span class="dv">2</span>])</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>M6 <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>, <span class="cf">function</span>(r) { <span class="fu">set.seed</span>(<span class="dv">1260000</span> <span class="sc">+</span> r); <span class="fu">fit_B6</span>(<span class="fu">gen_B6</span>(P6)) }))</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    Monte Carlo (R = %d): mean APE %.5f, sd %.5f, mean SE %.5f, coverage %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">nrow</span>(M6), <span class="fu">mean</span>(M6[, <span class="st">&quot;est&quot;</span>]),</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sd</span>(M6[, <span class="st">&quot;est&quot;</span>]), <span class="fu">mean</span>(M6[, <span class="st">&quot;se&quot;</span>]), <span class="fu">mean</span>(M6[, <span class="st">&quot;lo&quot;</span>] <span class="sc">&lt;=</span> truth_B6<span class="sc">$</span>ape_top <span class="sc">&amp;</span> truth_B6<span class="sc">$</span>ape_top <span class="sc">&lt;=</span> M6[, <span class="st">&quot;hi&quot;</span>])))</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;    log of E[g | managed] / E[g | self-serve] at fixed covariates %.3f (truth %.3f)</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>            <span class="sc">-</span>th[<span class="dv">7</span>] <span class="sc">+</span> (<span class="fu">exp</span>(th[<span class="dv">8</span>])<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>, <span class="sc">-</span>P6<span class="sc">$</span>delta_G <span class="sc">+</span> (P6<span class="sc">$</span>sigma[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> P6<span class="sc">$</span>sigma[<span class="dv">1</span>]<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="co"># B6: APE of engagement on P(5) 0.1118 [0.1023, 0.1214]; homoskedastic 0.1148; delta_G 0.210, sigma_managed 1.561, LR (scale) 140.8</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="co">#     Monte Carlo (R = 1000): mean APE 0.10063, sd 0.00491, mean SE 0.00487, coverage 0.953</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="co">#     log of E[g | managed] / E[g | self-serve] at fixed covariates 0.508 (truth 0.425)</span></span></code></pre></div>
 <p>In the Monte Carlo the standard errors average 0.00487, almost the
 same as the standard deviation of the estimates, 0.00491; the failure of
 this sample’s interval to cover the truth is the kind of unlucky draw
@@ -3746,7 +3753,7 @@ lists this row anyway. The APE of engagement on the Pro probability is
 <td>B3</td>
 <td>Naive probit APE</td>
 <td>0.2410</td>
-<td>[0.2324, 0.2496]</td>
+<td>[0.2323, 0.2497]</td>
 <td>0.1475</td>
 <td>No</td>
 </tr>

@@ -1,13 +1,12 @@
 # ------------------------------------------------------------------
-# tests/test_reproduce.R -- the inherited Halcyon code (v2, seeds 626, 6261, 313, 99, 101, 202,
-# 11, 12, 414, 818) reproduces every number chapter 10 prints, at the printed rounding.
+# tests/test_reproduce.R -- the stored results of scripts 01 to 05 (seeds 626, 6261, 101, 202, 11, 12,
+# 313, 414, 818) give the numbers that chapter 10 prints, at the printed rounding.
 # Field names follow the res_*.rds files (03 stores s40/s10 as named vectors iid, cr1_z, cr1_t).
-# Both WTP bootstraps draw 4,000,000 resamples; the first 4,000 of each are the v2 draws.
-# One further deliberate change from v2: the wild cluster bootstrap p is 0.0742 (76 of the 1024 sign
-# patterns of G = 10 clusters, all enumerated, ties counted) and prints as 0.074, not the v2 text's 0.073
-# (the frozen v2 run counted 145 of 1999 random draws): the all +1 and all -1 patterns reproduce |t_obs|
-# exactly, and floating point decided whether such a tie counted (numbers_def.R). The conclusion (not
-# significant at 5%) is the same.
+# Both WTP bootstraps draw 4,000,000 resamples; res_delta.rds keeps the first 4,000 draws of each, which
+# the figure plots.
+# The wild cluster bootstrap p is 0.0742 (76 of the 1024 sign patterns of G = 10 clusters, all enumerated,
+# ties counted) and prints as 0.074. The all +1 and all -1 patterns reproduce |t_obs| exactly, so ties are
+# counted up to a relative tolerance: the last bits of floating point do not decide them (numbers_def.R).
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 H <- readRDS("halcyon.rds"); dl <- readRDS("res_delta.rds"); cl <- readRDS("res_cluster.rds")

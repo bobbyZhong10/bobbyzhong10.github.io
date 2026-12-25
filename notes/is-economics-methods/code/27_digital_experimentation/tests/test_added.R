@@ -1,8 +1,14 @@
 # tests/test_added.R
-# The conclusions of the chapter 27 added blocks, checked against the result files written by 07_rerand.R
+# The conclusions of Section 6.6 of chapter 27, checked against the result files written by 07_rerand.R
 # (res_rerand.rds), 08_strat_adjust.R (res_strat_adjust.rds), 09_noncompliance.R (res_noncompliance.rds) and
-# 10_ri_strat.R (res_ri_strat.rds). Every threshold below (tol_lc, r_min, b_min, the 3- and 5-mcse bands, the
-# Monte Carlo sizes) was fixed before the first registered run: sdd_causal/task-26-evidence/thresholds.md.
+# 10_ri_strat.R (res_ri_strat.rds). Every threshold below and the Monte Carlo sizes were fixed before the first
+# registered run:
+#   tol_lc = 0.01  bound on |var(Lin) - var(CUPED)| / var(unadjusted); the gap expected at n = 4,000 is of order 1/n,
+#                  about 2.5e-4
+#   r_min = 0.5    floor for the size of the across-strata permutation test on the placebo outcome; the design puts
+#                  this rejection rate at about 0.99
+#   b_min = 5      the per-protocol and as-treated means exceed the true complier effect by at least 5 mcse
+#   3 mcse         simulation against theory or nominal level; 5 mcse for Monte Carlo means against analytic limits
 # Run from the code directory:  Rscript tests/test_added.R
 source("../../tools/R/chapter_kit.R"); source("added_fns.R")
 r <- readRDS("res_rerand.rds"); sa <- readRDS("res_strat_adjust.rds"); s <- sa$strat; a <- sa$adjust
@@ -10,7 +16,7 @@ n <- readRDS("res_noncompliance.rds"); i <- readRDS("res_ri_strat.rds")
 tol_lc <- 0.01; r_min <- 0.5; b_min <- 5
 k <- r$params$k; aa <- r$params$a
 
-## ==== the brief ===================================================================================================
+## ==== main conclusions ===================================================================================================
 # rerandomization (Morgan and Rubin 2012, Theorems 3.1 and 3.2): equal groups, additive effect, normal covariate means
 stopifnot(abs(r$var_ratio_x - v_a(k, aa)) < 3 * r$var_ratio_x_mcse)
 stopifnot(abs(r$var_ratio_y - (1 - (1 - v_a(k, aa)) * r$R2)) < 3 * r$var_ratio_y_mcse)
@@ -41,7 +47,7 @@ stopifnot(f$n == 100L, f$n1 == 50L, f$R == 2000L,
           f$acc_rate < f$pa - 3 * f$acc_rate_mcse,                # acceptance far below the chi-square value
           f$var_ratio_x1 > f$va + 3 * f$var_ratio_x1_mcse,        # less variance removed from the skewed covariate than v_a says
           abs(f$cover_ri_rate - 0.95) < 3 * f$cover_ri_mcse)      # randomization inference with the rule stays nominal
-# G24: the design stage of 07 reads no outcome, and run alone it reproduces the registered assignments
+# the design stage of 07 reads no outcome, and run alone it reproduces the registered assignments
 src <- readLines("07_rerand.R")
 b <- grep("^## ==== DESIGN STAGE", src); e <- grep("^## ==== ANALYSIS STAGE", src)
 stopifnot(length(b) == 1L, length(e) == 1L, b < e)

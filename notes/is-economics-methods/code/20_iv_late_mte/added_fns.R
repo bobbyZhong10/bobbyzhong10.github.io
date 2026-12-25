@@ -44,7 +44,7 @@
 #      the cell-by-z mean of D; after removing cell means it equals (Z - p_x) fs_x within cell x (p_x the
 #      sample share of Z = 1 in x). Hence beta = sum_x n_x p_x (1 - p_x) fs_x rf_x / sum_x n_x p_x (1 - p_x) fs_x^2
 #      = sum_x w_x Wald_x with w_x proportional to n_x p_x (1 - p_x) fs_x^2 = n_x Var_n(E_n[D | x, Z] | x).
-#      Exact in every sample. The idea goes back to Angrist and Imbens (1995) (not on disk; derived here).
+#      Exact in every sample. The idea goes back to Angrist and Imbens (1995); the steps are derived here.
 # (D2) Dummies as controls, Z alone as instrument: the instrument after removing cell means is Z - p_x, so
 #      beta = sum_x n_x p_x (1 - p_x) rf_x / sum_x n_x p_x (1 - p_x) fs_x, weights proportional to n_x p_x (1 - p_x) fs_x.
 # (D3) x entering linearly: the instrument after projection on (1, x) is Z~ = Z - a - b x = (Z - p_x) + r_x,
@@ -58,7 +58,7 @@
 #      g = Y (D / p - (1 - D) / (1 - p)): kappa D / p = D (Z - p) / (p (1 - p)) and kappa (1 - D) / (1 - p) =
 #      -(1 - D)(Z - p) / (p (1 - p)), so E[kappa g] = E[(Z - p(X)) Y / (p(X)(1 - p(X)))] = E[RF(X)] and
 #      E[kappa] = E[FS(X)]; the ratio is the complier LATE E[Y1 - Y0 | c]. With p(X) the sample cell share the
-#      estimate equals sum_x n_x rf_x / sum_x n_x fs_x exactly. The kappa idea is Abadie (2003) (not on disk);
+#      estimate equals sum_x n_x rf_x / sum_x n_x fs_x exactly. The kappa idea is Abadie (2003);
 #      the steps above are derived here.
 # (D5) SE of the kappa estimate: delta method on the influence function of the ratio of sums, including the
 #      sampling of cell sizes and of p_x: IF_i = [rf_x - est fs_x + Z_i e_i / p_x - (1 - Z_i) e_i / (1 - p_x)] / FSbar,

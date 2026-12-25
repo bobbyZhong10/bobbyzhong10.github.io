@@ -1,5 +1,5 @@
 # ============================================================================
-# 10_diagnostics.R  --  design diagnostics for the Meridian encouragement (old data, read only)
+# 10_diagnostics.R  --  design diagnostics for the Meridian encouragement (data of 01_dgp.R, read only)
 # ----------------------------------------------------------------------------
 # Reads meridian_data.rds (written by 01_dgp.R, seed 404, n = 30,000) and res_iv.rds without changing them.
 # No random numbers are drawn.
@@ -19,7 +19,8 @@
 #       quintile-interacted instruments (derivation D1 in added_fns.R).
 # Writes res_diag.rds. Run from this directory:  Rscript 10_diagnostics.R
 # ============================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "added_fns.R"))
 

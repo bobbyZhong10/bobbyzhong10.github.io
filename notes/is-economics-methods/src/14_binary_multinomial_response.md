@@ -56,7 +56,7 @@ The first layer of estimands is the model parameter $\beta$, whose true values i
 
 $$\frac{\partial P(x)}{\partial x_j} = F'(x'\beta)\,\beta_j,$$
 
-which varies with $x$, is largest near a probability of 0.5, and tends to zero at both ends. There are two conventions for collapsing it into one number: the APE averages each firm's partial effect, $\mathrm{APE}_j = \mathbb{E}[F'(X_i'\beta)]\,\beta_j$; the PEA (partial effect at the average) computes it only once, at the mean of the regressors, $F'(\mathbb{E}[X_i]'\beta)\,\beta_j$. In Helix the true APE is 0.216 and the PEA is 0.264: the average of a nonlinear function is not the function evaluated at the average. The target of this chapter is the APE, and `ame` in the inherited code refers to the same quantity.
+which varies with $x$, is largest near a probability of 0.5, and tends to zero at both ends. There are two conventions for collapsing it into one number: the APE averages each firm's partial effect, $\mathrm{APE}_j = \mathbb{E}[F'(X_i'\beta)]\,\beta_j$; the PEA (partial effect at the average) computes it only once, at the mean of the regressors, $F'(\mathbb{E}[X_i]'\beta)\,\beta_j$. In Helix the true APE is 0.216 and the PEA is 0.264: the average of a nonlinear function is not the function evaluated at the average. The target of this chapter is the APE, and `ame` in the code of Section 6 refers to the same quantity.
 
 Each of Helix's other six data blocks corresponds to one theoretical point of Section 3. The table below lists their designs and estimands; the true values are computed by numerical integration or in closed form (Section 6.1).
 
@@ -141,7 +141,7 @@ which is generally nonzero when $\beta_{jj'} = 0$; its sign can change with $x$ 
 
 The proof sketch has three steps. Step one (Theorem 2): $\hat\beta$ is consistent and $F'$ is continuous, so by the uniform law of large numbers (Theorem 1 of Chapter 7) the sample average converges to $\mathbb{E}[F'(X_i'\beta)]\beta_j$ (equation (15.32)). Step two (BR.1 and BR.2): split $\widehat{\mathrm{APE}}_j - \mathrm{APE}_j$ into two terms: one is the error that, given the sample $X_i$, comes from $\hat\beta$ and is handled by the Delta method of Section 3.2 of Chapter 10 (equation (15.30)), and the other is the fluctuation of $n^{-1}\sum_i F'(X_i'\beta)\beta_j$ around its population mean; the score has mean zero given $X_i$, so the two terms are asymptotically uncorrelated and their variances add. Step three (BR.1: $F$ twice differentiable): differentiating $(\beta_j + \beta_{jj'}x_{j'})F'(x'\beta)$ once more with respect to $x_{j'}$, the product rule gives (ii); when $\beta_{jj'} = 0$, what remains is $\beta_j\beta_{j'}F''(x'\beta)$.
 
-In words: under BR.1 and BR.2, the APE estimates the population average effect on the probability scale; it does not depend on the scale normalization and can therefore be compared across models (Wooldridge 2010 p. 578): Helix's logit, probit, and LPM coefficients are 1.097, 0.659, and 0.215, and their APEs are 0.2171, 0.2169, and 0.2153. When $F$ is misspecified, the APE is far more robust than the coefficients; the APE implied by the probit pseudo-true value in the previous section is an example. Who sets the weights: the APE gives equal weight to every firm in the distribution of $X_i$, while the PEA looks only at one "average firm." In the Helix sample the PEA is 0.265, more than a fifth higher than the APE, because the average firm happens to sit near where $F'$ is largest; when the regressors include interactions or squares, the PEA is not even clearly defined (pp. 575-576). The formula in (i) is the APE of a regressor that enters the index only through $\beta_jx_j$; when the index also contains $\beta_{jj'}x_jx_{j'}$, the partial effect of $x_j$ is $(\beta_j + \beta_{jj'}x_{j'})F'(x'\beta)$, and the APE is the average of this expression. The interaction term is the extreme case of this logic: $\beta_{jj'}$ acts only on latent utility, while the cross-partial effect also depends on $F''$. The adoption rate in B2 is 0.727, so most firms have a positive index, where the normal density is decreasing; the second term is negative and outweighs the first, so the positive 0.221 turns into -0.0161. A common mistake is to average only the first term, $\beta_{jj'}\phi(X_i'\beta)$; on B2 this gives 0.0456, which gets even the sign wrong. The figure below shows the mechanism.
+In words: under BR.1 and BR.2, the APE estimates the population average effect on the probability scale; it does not depend on the scale normalization and can therefore be compared across models (Wooldridge 2010 p. 578): Helix's logit, probit, and LPM coefficients are 1.097, 0.659, and 0.215, and their APEs are 0.2171, 0.2169, and 0.2153. When $F$ is misspecified, the APE is far more robust than the coefficients; the APE implied by the probit pseudo-true value in the previous section is an example. Who sets the weights: the APE gives equal weight to every firm in the distribution of $X_i$, while the PEA looks only at one "average firm." In the Helix sample the PEA is 0.265, more than a fifth higher than the APE, because the average firm happens to sit near where $F'$ is largest; when the regressors include interactions or squares, the PEA is not even clearly defined (pp. 575-576). The formula in (i) is the APE of a regressor that enters the index only through $\beta_jx_j$; when the index also contains $\beta_{jj'}x_jx_{j'}$, the partial effect of $x_j$ is $(\beta_j + \beta_{jj'}x_{j'})F'(x'\beta)$, and the APE is the average of this expression. The interaction term is the extreme case of this logic: $\beta_{jj'}$ acts only on latent utility, while the cross-partial effect also depends on $F''$. In B2 more than three quarters of the firms have a positive index, where the normal density is decreasing; the second term is negative and outweighs the first, so the positive 0.221 turns into -0.0161. A common mistake is to average only the first term, $\beta_{jj'}\phi(X_i'\beta)$; on B2 this gives 0.0456, which gets even the sign wrong. The figure below shows the mechanism.
 
 ::: {.intuition}
 The interaction coefficient speaks of complementarity in latent utility, the cross-partial effect of complementarity in probability, and between the two stands a ceiling. For a firm already nine-tenths sure to adopt, using one more feature can raise the probability only a little; when it uses both more, the first has already used up most of the room the second could push into. Once the probability is above one half, each further step raises the probability by less than the step before, and that is what $F'' < 0$ means. In B2 more than three quarters of the firms have an adoption probability above one half; the little complementarity in latent utility cannot withstand the squeeze of the ceiling, and on the probability scale the features become substitutes. For firms with an adoption probability below one half the situation is reversed: they are near the floor and far from the ceiling, and the cross effect is positive, which is why almost all the points on the negative-index side of the figure lie above zero.
@@ -173,7 +173,7 @@ In words: under NH.1, the short probit estimates $\beta/\sqrt{1 + \sigma_a^2}$. 
 
 ### 3.5 Endogenous Regressors: The Control Function and IV Probit
 
-In block B3, a probit run directly on $(X_i, D_i)$ gives an APE of engagement of 0.241, with interval $[0.2324, 0.2496]$, 1.63 times the true 0.1475: firms in a rush to launch are both more active and keener on Pro. The onboarding reminder is randomized, and with a first-stage F statistic of 642.2 the instrument is strong.
+In block B3, a probit run directly on $(X_i, D_i)$ gives an APE of engagement of 0.241, with interval $[0.2323, 0.2497]$, 1.63 times the true 0.1475: firms in a rush to launch are both more active and keener on Pro. The onboarding reminder is randomized, and with a first-stage F statistic of 642.2 the instrument is strong.
 
 ::: {.assumption}
 **CF.1 (Wooldridge 2010 equations (15.39) to (15.41), p. 585)** $Y_i = \mathbf{1}\{X_i'\beta + \beta_D D_i + \varepsilon_i > 0\}$ and $D_i = X_i'\pi_1 + Z_i'\pi_2 + v_i$; $(\varepsilon_i, v_i)$ is bivariate normal with mean zero and independent of $(X_i, Z_i)$, with $\mathrm{Var}(\varepsilon_i) = 1$ and $\mathrm{Var}(v_i) = \sigma_v^2$.
@@ -350,7 +350,7 @@ The numbers in the panel rows all come from the 8-month sample. To choose among 
 
 ### 4.3 Software
 
-The computations in this chapter use the following R packages, and a few interface details affect the numbers. `glm(family = binomial("probit"))` and `binomial()` estimate probit and logit; their built-in variance is the inverse of the information matrix, `sandwich::sandwich` gives the sandwich, and for panels `sandwich::vcovCL` clusters by unit. `marginaleffects::avg_slopes` computes APEs, and its standard error contains only the Delta-method term, that is, the conditional variance given the sample regressors; when the target is the population APE, the sampling fluctuation of the regressors must be added, which on B2 changes the standard error of the APE of $x_1$ from 0.0052 to 0.0056. `survival::clogit` computes the CMLE of FE logit exactly, but refuses to give a cluster-robust variance under the exact method, so this chapter writes its own sandwich for the CMLE; on B5 it is 0.0353, against a model standard error of 0.0344. `alpaca::feglm` estimates FE logit with dummies, `alpaca::biasCorr` performs the bias correction of Fernández-Val and Weidner (2016), and `alpaca::getAPEs` gives the all-firm APE, whose variance is likewise the conditional variance given the regressors, to which this chapter adds the sampling variance of the partial effects; `marginaleffects` does not support `feglm` objects. `bife` is another implementation of FE logit and probit (Stammann, Heiss and McFadden 2016). `lme4::glmer` estimates the RE probit, with 8 quadrature points in this chapter. `ordinal::clm` estimates the ordered probit, `scale = ~ G` adds the variance equation, and without it the fit is the same as `MASS::polr`. `nnet::multinom` estimates the MNL; its default convergence tolerance shifts the value of the Hausman-McFadden statistic, so it must be tightened to `reltol = 1e-12`; `mlogit::hmftest` computes the classical Hausman-McFadden statistic and agrees with this chapter's hand-written version.
+The computations in this chapter use the following R packages, and a few interface details affect the numbers. `glm(family = binomial("probit"))` and `binomial()` estimate probit and logit; their built-in variance is the inverse of the information matrix, `sandwich::sandwich` gives the sandwich, and for panels `sandwich::vcovCL` clusters by unit; for `glm` objects both take the information matrix as the bread, so Section 6 computes the sandwich of a misspecified probit from the sample Hessian. `marginaleffects::avg_slopes` computes APEs, and its standard error contains only the Delta-method term, that is, the conditional variance given the sample regressors; when the target is the population APE, the sampling fluctuation of the regressors must be added, which on B2 changes the standard error of the APE of $x_1$ from 0.0052 to 0.0056. `survival::clogit` computes the CMLE of FE logit exactly, but refuses to give a cluster-robust variance under the exact method, so this chapter writes its own sandwich for the CMLE; on B5 it is 0.0353, against a model standard error of 0.0344. `alpaca::feglm` estimates FE logit with dummies, `alpaca::biasCorr` performs the bias correction of Fernández-Val and Weidner (2016), and `alpaca::getAPEs` gives the all-firm APE, whose variance is likewise the conditional variance given the regressors, to which this chapter adds the sampling variance of the partial effects; `marginaleffects` does not support `feglm` objects. `bife` is another implementation of FE logit and probit (Stammann, Heiss and McFadden 2016). `lme4::glmer` estimates the RE probit, with 8 quadrature points in this chapter. `ordinal::clm` estimates the ordered probit, `scale = ~ G` adds the variance equation, and without it the fit is the same as `MASS::polr`. `nnet::multinom` estimates the MNL; its default convergence tolerance shifts the value of the Hausman-McFadden statistic, so it must be tightened to `reltol = 1e-12`; `mlogit::hmftest` computes the classical Hausman-McFadden statistic and agrees with this chapter's hand-written version.
 
 ## 5 Anchoring Papers
 
@@ -406,11 +406,11 @@ This paper matters for the chapter because it sets the identification problem of
 
 ## 6 A Full Walkthrough on Helix Data
 
-The code below runs under R 4.6.1. It lists only the statements that generate the data, run the estimations, and summarize the Monte Carlo, with several statements merged onto one line; every number in the text comes from the output of an actual run, and the result lines in the code that start with `#` copy what the run printed. The code keeps the inherited variable names: adoption is written `D`, engagement `x`, the true values `a0` and `a1`, `ame` is the APE, and `mem` is the PEA; the endogenous regressor of B3 is also called `D` in the code and has nothing to do with the adoption of B1. `ci95` returns the estimate plus or minus the normal quantile times the standard error; `binary_mle` estimates a probit or logit with `glm.fit` and returns the coefficients, the inverse of the information matrix, and the observation-by-observation scores; `rivers_vuong` calls `rv_fit`, listed in Section 6.3, on the full sample, redoes the two steps on 499 pairs-bootstrap samples, and returns, for $\hat v_i$, the usual probit $t$ statistic; `ivprobit_mle` starts from the two-step estimates of `rv_fit` and maximizes the likelihood of equation (15.50); `fe_logit_ape` takes the all-firm APE of `alpaca::getAPEs` and adds the sampling variance of the partial effects to its conditional variance; `hm_test` fits the full model and the model with one category dropped and computes the $H$ of Section 3.9, and `hm_test_stacked` is the stacked-score version of Section 7; `mnl_ape` computes the APEs of the MNL.
+The code below runs under R 4.6.1. It lists only the statements that generate the data, run the estimations, and summarize the Monte Carlo, with several statements merged onto one line; every number in the text comes from the output of an actual run, and the result lines in the code that start with `#` copy what the run printed. The variable names in the code are as follows: adoption is written `D`, engagement `x`, the true values `a0` and `a1`, `ame` is the APE, and `mem` is the PEA; the endogenous regressor of B3 is also called `D` in the code and has nothing to do with the adoption of B1. `ci95` returns the estimate plus or minus the normal quantile times the standard error; `binary_mle` estimates a probit or logit with `glm.fit` and returns the coefficients, the inverse of the information matrix, and the observation-by-observation scores; `rivers_vuong` calls `rv_fit`, listed in Section 6.3, on the full sample, redoes the two steps on 499 pairs-bootstrap samples, and returns, for $\hat v_i$, the usual probit $t$ statistic; `ivprobit_mle` starts from the two-step estimates of `rv_fit` and maximizes the likelihood of equation (15.50); `fe_logit_ape` takes the all-firm APE of `alpaca::getAPEs` and adds the sampling variance of the partial effects to its conditional variance; `hm_test` fits the full model and the model with one category dropped and computes the $H$ of Section 3.9, and `hm_test_stacked` is the stacked-score version of Section 7; `mnl_ape` computes the APEs of the MNL.
 
 ### 6.1 The DGP
 
-Block B1 is inherited code: seed 512 generates the 4,000 firms, and seed 9001 generates a reference population of five million firms, used to compute the true APE; the true adoption rate, `base_rate`, is computed by numerical integration. The inherited generator also draws a usage variable that this chapter does not use; it is omitted here, and since it is drawn after adoption, it does not affect `x` and `D`.
+For block B1, seed 512 generates the 4,000 firms, and seed 9001 generates a reference population of five million firms, used to compute the true APE; the true adoption rate, `base_rate`, is computed by numerical integration. The generating function in the script also draws a usage variable that this chapter does not use; it is omitted here, and since it is drawn after adoption, it does not affect `x` and `D`.
 
 ```r
 set.seed(512)
@@ -421,7 +421,7 @@ gen_helix <- function(n) {
   ## (A) adoption -- logit
   pD <- plogis(a0 + a1 * x)
   D  <- rbinom(n, 1, pD)
-  ## (the legacy generator then draws a usage count that this chapter does not use)
+  ## (the script then draws a usage count that this chapter does not use)
   data.frame(x = x, D = D, pD = pD)
 }
 dat <- gen_helix(n_main)
@@ -480,7 +480,7 @@ The true values of the blocks are computed by numerical integration: normal grid
 
 ### 6.2 Block B1: LPM, Logit, and Probit
 
-The LPM and logit code is inherited; only references such as `oracle$` have been replaced by the `a0`, `a1`, and `ame_logit` defined above, and file reading and writing, along with printing that this chapter does not use, are omitted.
+In the LPM and logit code below, references such as `oracle$` in the scripts are replaced by the `a0`, `a1`, and `ame_logit` defined above, and file reading and writing, along with printing that this chapter does not use, are omitted.
 
 ```r
 lpm <- lm(D ~ x, data = dat)
@@ -543,7 +543,7 @@ cat(sprintf("AME (logit MLE)   = %.4f   (oracle %.4f)\n", ame_hat, ame_logit))
 # AME (logit MLE)   = 0.2171   (oracle 0.2156)
 ```
 
-The standard errors of APEs are given by the function below: the Delta-method term conditions on the sample regressors, the other term is the sampling fluctuation of the individual partial effects, and their squares are added, as in Theorem 3 (i); for panels the latter term is clustered by unit. Adding the squares is right when the two terms are uncorrelated, as they are when the score has mean zero given the regressors. The naive probit of B3 and the pooled logit and CRE probit of B5 are misspecified, their scores do not have mean zero given the regressors, and the two terms are correlated; for these three estimators Sections 6.3 and 6.4 therefore also pass `infl`, the contribution of each observation to $\hat\beta$, and the function adds twice the covariance of the two terms. For the naive probit, the Delta-method term takes the inverse of the information matrix as the variance of $\hat\beta$; under misspecification the sandwich is the consistent estimator, and on B3 the two give nearly the same interval.
+The standard errors of APEs are given by the function below: the Delta-method term conditions on the sample regressors, the other term is the sampling fluctuation of the individual partial effects, and their squares are added, as in Theorem 3 (i); for panels the latter term is clustered by unit. Adding the squares is right when the two terms are uncorrelated, as they are when the score has mean zero given the regressors. The probit of B1, the naive probit of B3, the pooled logit and CRE probit of B5, and the ordered probit of B6 without the variance equation are misspecified, their scores do not have mean zero given the regressors, and the two terms are correlated; for these five estimators Sections 6.2 to 6.5 therefore take the sandwich with the sample Hessian as its bread (Theorem 6 (iii) of Chapter 8) as the variance of $\hat\beta$, clustered by firm in B5, and also pass `infl`, the contribution of each observation to $\hat\beta$, and the function adds twice the covariance of the two terms.
 
 ```r
 avg_effect_inference <- function(g, theta, V, cluster = NULL, infl = NULL) {    # g(theta): the n per-observation effects
@@ -556,22 +556,27 @@ avg_effect_inference <- function(g, theta, V, cluster = NULL, infl = NULL) {    
   se <- sqrt(se_delta^2 + se_sample^2 + 2 * cov_ds)                 # standard error for the population APE
   list(est = est, se = se, ci = ci95(est, se))
 }
+probit_infl <- function(y, X, b) {                                  # score times the inverse sample Hessian of -log L
+  u <- drop(X %*% b); lam <- ifelse(y == 1, dnorm(u) / pnorm(u), -dnorm(u) / pnorm(-u))
+  (X * lam) %*% solve(crossprod(X, X * (lam * (lam + u))))
+}
 ape_l <- avg_effect_inference(function(t) dlogis(drop(X %*% t)) * t[2], drop(fit$coef), V_fisher)
 gp <- glm(D ~ x, data = dat, family = binomial("probit"), control = glm.control(epsilon = 1e-12, maxit = 100))
-bp <- coef(gp)
-ape_p <- avg_effect_inference(function(t) dnorm(drop(X %*% t)) * t[2], bp, vcov(gp))
+bp <- coef(gp); infl_p <- probit_infl(dat$D, X, bp)                 # contribution of each firm to the coefficients
+Vp <- crossprod(infl_p)                                             # probit on logit data: misspecified, sandwich variance
+ape_p <- avg_effect_inference(function(t) dnorm(drop(X %*% t)) * t[2], bp, Vp, infl = infl_p)
 cat(sprintf("LPM slope HC1 SE %.4f; logit APE %.4f (SE %.4f) [%.4f, %.4f], PEA %.4f\n",
             sqrt(sandwich::vcovHC(lpm, type = "HC1")[2, 2]), ape_l$est, ape_l$se, ape_l$ci[1], ape_l$ci[2],
             fit$coef[2] * dlogis(fit$coef[1] + fit$coef[2] * mean(dat$x))))
 cat(sprintf("probit beta1 %.4f (SE %.4f), APE %.4f (SE %.4f), PEA %.4f; logit / probit coefficient ratio %.3f\n",
-            bp[2], sqrt(vcov(gp)[2, 2]), ape_p$est, ape_p$se, bp[2] * dnorm(bp[1] + bp[2] * mean(dat$x)), fit$coef[2] / bp[2]))
+            bp[2], sqrt(Vp[2, 2]), ape_p$est, ape_p$se, bp[2] * dnorm(bp[1] + bp[2] * mean(dat$x)), fit$coef[2] / bp[2]))
 # LPM slope HC1 SE 0.0059; logit APE 0.2171 (SE 0.0060) [0.2054, 0.2289], PEA 0.2653
 # probit beta1 0.6593 (SE 0.0250), APE 0.2169 (SE 0.0059), PEA 0.2567; logit / probit coefficient ratio 1.664
 ```
 
 The largest fitted value, 1.2133, is the 121% of Section 1. The conventional LPM standard error, 0.0071, is too large, and the heteroskedasticity-robust HC1 is 0.0059: LPM errors are heteroskedastic by nature (the variance formula of Theorem 1 (i); when LP.1 fails, the projection errors are heteroskedastic too), and here the conventional formula errs on the conservative side. The logit APE interval $[0.2054, 0.2289]$ covers the true value 0.2156.
 
-The Monte Carlo for consistency is also inherited, with the same changes: the DGP is fixed, and each sample size is replicated 400 times.
+The code of the Monte Carlo for consistency makes the same replacements and omissions. The DGP is fixed, and each sample size is replicated 400 times.
 
 ```r
 set.seed(778)
@@ -629,8 +634,8 @@ rv_fit <- function(y, X_exog, x_endog, Z, idx = seq_along(y)) {           # the 
 set.seed(1203); d3 <- gen_B3(P3)
 Xe <- cbind("(Intercept)" = 1, X = d3$X); Xn <- cbind(Xe, D = d3$D)
 mn <- binary_mle(d3$Y, Xn, "probit")                                      # naive probit of Y on (1, X, D)
-infl_n <- mn$scores %*% mn$vcov_model                                     # contribution of each firm to the coefficients
-naive3 <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, mn$vcov_model, infl = infl_n)
+infl_n <- probit_infl(d3$Y, Xn, mn$coef)                                  # contribution of each firm to the coefficients
+naive3 <- avg_effect_inference(function(t) dnorm(drop(Xn %*% t)) * t[3], mn$coef, crossprod(infl_n), infl = infl_n)
 fs <- lm(D ~ X + Z, data = d3)
 fs_F <- unname(coef(fs)["Z"] / sqrt(sandwich::vcovHC(fs, type = "HC0")["Z", "Z"]))^2
 cf <- rivers_vuong(d3$Y, Xe, d3$D, cbind(Z = d3$Z), B = 499, seed = 1233)  # rv_fit on 499 pairs-bootstrap samples
@@ -645,7 +650,7 @@ cat(sprintf("    CF scaled coefficients: X %.4f, D %.4f, v-hat %.4f\n", cf$beta[
 cat(sprintf("    IV-probit MLE: beta_D %.4f [%.4f, %.4f], Corr %.3f, APE %.4f [%.4f, %.4f]; 2SLS %.4f [%.4f, %.4f]\n",
             iv$beta[3], ci95(iv$beta[3], iv$se_beta[3])[1], ci95(iv$beta[3], iv$se_beta[3])[2], iv$r,
             iv_ape$est, iv_ape$ci[1], iv_ape$ci[2], b_iv[3], ci95(b_iv[3], se_iv)[1], ci95(b_iv[3], se_iv)[2]))
-# B3: naive probit APE 0.2410 [0.2324, 0.2496]; CF APE 0.1659 (bootstrap SE 0.0148) [0.1370, 0.1949]; t on v-hat 7.11; first-stage F 642.2
+# B3: naive probit APE 0.2410 [0.2323, 0.2497]; CF APE 0.1659 (bootstrap SE 0.0148) [0.1370, 0.1949]; t on v-hat 7.11; first-stage F 642.2
 #     CF scaled coefficients: X 0.3548, D 0.6474, v-hat 0.4799
 #     IV-probit MLE: beta_D 0.5831 [0.4384, 0.7278], Corr 0.434, APE 0.1660 [0.1357, 0.1962]; 2SLS 0.1559 [0.1259, 0.1860]
 ```
@@ -678,7 +683,7 @@ fit_panel <- function(d) {
   cl <- survival::clogit(Y ~ X + strata(id), data = d)                      # conditional MLE
   pl <- glm(Y ~ X, data = d, family = binomial("logit"), control = glm.control(epsilon = 1e-12, maxit = 100))
   Vpl <- sandwich::vcovCL(pl, cluster = d$id, type = "HC0", cadjust = FALSE)   # firm-clustered
-  infl <- sandwich::estfun(pl) %*% vcov(pl)                                 # contribution of each firm-month to the coefficients
+  infl <- sandwich::estfun(pl) %*% vcov(pl)                                 # contribution of each firm-month; logit: sample Hessian = information
   pa <- avg_effect_inference(function(t) dlogis(drop(cbind(1, d$X) %*% t)) * t[2], unname(coef(pl)), Vpl, cluster = d$id, infl = infl)
   mov <- !(ave(d$Y, d$id) %in% c(0, 1))                                     # firm-months of firms whose Y changes
   me_true <- P5$beta * dlogis(d$alpha_true + P5$beta * d$X)                 # true partial effects (simulation truth)
@@ -700,8 +705,8 @@ for (s in list(list("T = 8", s8), list("months 1-4", s4))) { o <- s[[2]]
 cre_probit <- function(y, X, id) {                                          # pooled probit on (1, X_it, Xbar_i)
   X <- as.matrix(X); R <- cbind(1, X, apply(X, 2, function(x) ave(x, id)))
   m <- binary_mle(y, R, "probit")
-  V <- m$vcov_model %*% crossprod(rowsum(m$scores, id)) %*% m$vcov_model   # firm-clustered sandwich
-  infl <- m$scores %*% m$vcov_model                                        # contribution of each firm-month to the coefficients
+  infl <- probit_infl(y, R, m$coef)                                        # contribution of each firm-month to the coefficients
+  V <- crossprod(rowsum(infl, id))                                         # firm-clustered sandwich
   a <- avg_effect_inference(function(t) dnorm(drop(R %*% t)) * t[2], m$coef, V, cluster = id, infl = infl)
   list(beta = m$coef, ape = a$est, ape_ci = a$ci)
 }
@@ -757,7 +762,8 @@ th <- coef(f6); Xo <- cbind(d6$x1, d6$bill_kusd, d6$G)            # th: four cut
 top_i <- function(t, s) t[5] / s * dnorm((t[4] - drop(Xo %*% t[5:7])) / s)        # effect of x1 on P(5 stars)
 top <- avg_effect_inference(function(t) top_i(t, exp(t[8] * d6$G)), unname(th), vcov(f6))
 f6h <- ordinal::clm(rating ~ x1 + bill_kusd + G, data = d6, link = "probit")       # no scale part (= MASS::polr)
-toph <- avg_effect_inference(function(t) top_i(t, 1), unname(coef(f6h)), vcov(f6h))
+toph <- avg_effect_inference(function(t) top_i(t, 1), unname(coef(f6h)), sandwich::sandwich(f6h),
+                             infl = sandwich::estfun(f6h) %*% vcov(f6h))              # misspecified: no scale part
 lr_scale <- 2 * (as.numeric(logLik(f6)) - as.numeric(logLik(f6h)))
 cat(sprintf("B6: APE of engagement on P(5) %.4f [%.4f, %.4f]; homoskedastic %.4f; delta_G %.3f, sigma_managed %.3f, LR (scale) %.1f\n",
             top$est, top$ci[1], top$ci[2], toph$est, th[7], exp(th[8]), lr_scale))
@@ -824,7 +830,7 @@ Of the six MNL coefficients, Pro's seats coefficient, 0.213, has an interval, $[
 | B1 | Logit slope | 1.0969 | [1.0103, 1.1835] | 1.10 | Yes |
 | B1 | Logit APE | 0.2171 | [0.2054, 0.2289] | 0.2156 | Yes |
 | B2 | Average cross-partial effect | -0.0161 | [-0.0272, -0.0051] | -0.0194 | Yes |
-| B3 | Naive probit APE | 0.2410 | [0.2324, 0.2496] | 0.1475 | No |
+| B3 | Naive probit APE | 0.2410 | [0.2323, 0.2497] | 0.1475 | No |
 | B3 | Control-function APE | 0.1659 | [0.1370, 0.1949] | 0.1475 | Yes |
 | B3 | IV probit $\beta_D$ | 0.583 | [0.438, 0.728] | 0.5 | Yes |
 | B4 | Short-probit coefficient | 0.638 | [0.590, 0.685] | $\beta/\sqrt{1 + \sigma_a^2}$ 0.636 | Yes |

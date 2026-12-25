@@ -9,8 +9,7 @@
 #       DID_l estimators (effects = 12) and placebos (placebo = 6),
 #       clustered by city.
 #
-# Return-object mapping (packages inspected 2026-10-20: TwoWayFEWeights
-# 2.1.0, DIDmultiplegtDYN 2.4.0).
+# Return-object mapping (TwoWayFEWeights 2.1.0, DIDmultiplegtDYN 2.4.0).
 #
 # twowayfeweights() returns a list:
 #   $dat_result  data.table with columns G, T, weight for EVERY (G,T) cell
@@ -58,7 +57,8 @@ library(TwoWayFEWeights)
 library(polars)            # must be attached before DIDmultiplegtDYN
 library(DIDmultiplegtDYN)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 dt <- readRDS(file.path(code_dir, "kestrel_panel.rds"))
 df <- as.data.frame(dt[, .(city_id, month, lgmv, D)])
 

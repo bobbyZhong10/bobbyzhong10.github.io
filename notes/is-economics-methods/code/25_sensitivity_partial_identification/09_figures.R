@@ -1,9 +1,8 @@
 # =====================================================================
 # 25_sensitivity_partial_identification / 09_figures.R
-# Figures of the new blocks (base R svg(), colours of 03_figures_summary.R and chapter 18), written
-# to ../../assets/fig/ under names that differ from the three inherited figures. They stay in the
-# R copy until the prose task (Task 40) places the ones the text uses. Every series is told apart
-# by line type or marker shape and a label as well as by colour.
+# Figures of scripts 05 to 08 (base R svg(), colours of 03_figures_summary.R and chapter 18), written
+# to ../../assets/fig/ under names that differ from the figures of 03. Every series is told
+# apart by line type or marker shape and a label as well as by colour.
 #   fig_25_contour_bench.svg     contours of the adjusted estimate over R2_{D~U|X} and R2_{Y~U|D,X}
 #                                (05), the zero contour, the 1x, 2x, 3x x benchmarks, the robustness
 #                                value on the diagonal and the simulation's U
@@ -18,13 +17,14 @@
 #                                adopter sells more that Gamma allows under the null, Gamma/(1+Gamma),
 #                                against the observed shares for "no effect" and "effect 0.20"; the
 #                                breakdown values; the simulation's median within-pair odds ratio
-#   fig_25_conley_uci.svg        IV block (08): the union of 2SLS intervals over gamma in [0, g]
-#                                against g, with the true direct effect and gamma_bd
+#   fig_25_conley_uci.svg        IV block (08): the union of 2SLS intervals over direct effects
+#                                beta_Z of the instrument in [0, g], against g, with the true direct
+#                                effect and the g at which zero enters the union (gamma_bd)
 # Seeds: none.  Run from this directory after 04 to 08:  Rscript 09_figures.R
 # =====================================================================
 source("sens_fns.R")
 S <- readRDS("res_sensemakr.rds"); B <- readRDS("res_benchmarks.rds"); Fa <- readRDS("res_falsification.rds")
-L <- readRDS("res_lee_rosenbaum.rds"); O <- readRDS("res_oster_conley.rds"); tr <- readRDS("truth23.rds")
+L <- readRDS("res_lee_rosenbaum.rds"); O <- readRDS("res_oster_conley.rds"); tr <- readRDS("truth.rds")
 dir.create("../../assets/fig", recursive = TRUE, showWarnings = FALSE)
 navy <- "#1a365d"; red <- "#c53030"; green <- "#4a7c59"; grey <- "#4a5568"; light <- "#cbd5e0"
 fig <- function(name) file.path("../../assets/fig", name)
@@ -134,7 +134,7 @@ f0 <- ft(0); gg <- seq(0, 0.12, by = 0.0025)
 cu <- t(vapply(gg, function(gm) { f <- ft(gm); c(est = f$est, lo = min(f0$lo, f$lo), hi = max(f0$hi, f$hi)) }, numeric(3)))
 svg(fig("fig_25_conley_uci.svg"), width = 7.6, height = 4.6)
 par(mar = c(4.6, 4.6, 1, 1), family = "sans")
-plot(NA, xlim = range(gg), ylim = range(cu[, c("lo", "hi")], 0, iv$par$tau), xlab = expression("Largest direct effect allowed, " * g * " (range " * gamma %in% "[0, g])"),
+plot(NA, xlim = range(gg), ylim = range(cu[, c("lo", "hi")], 0, iv$par$tau), xlab = expression("Largest direct effect allowed, " * g * " (range " * beta[Z] %in% "[0, g])"),
      ylab = "Union of 95% intervals for the effect", bty = "l", xaxs = "i")
 polygon(c(gg, rev(gg)), c(cu[, "lo"], rev(cu[, "hi"])), col = "#bee3f8aa", border = NA)
 lines(gg, cu[, "lo"], col = navy, lwd = 2); lines(gg, cu[, "hi"], col = navy, lwd = 2)
@@ -144,7 +144,7 @@ abline(v = iv$par$beta_z, col = red, lty = 4); abline(v = iv$gamma_bd, col = gre
 text(iv$par$beta_z, 0.45, sprintf("true direct effect %.2f", iv$par$beta_z), pos = 2, cex = 0.75, col = red)
 text(iv$gamma_bd, min(cu[, "lo"]), sprintf("zero enters at g = %.3f", iv$gamma_bd), pos = 4, cex = 0.75, col = grey)
 text(0.012, iv$par$tau, sprintf("true effect %.2f", iv$par$tau), adj = c(0, -0.5), cex = 0.75, col = green)
-text(0.11, cu[nrow(cu) - 4, "est"], "2SLS of Y - gZ", pos = 3, cex = 0.75, col = navy)
+text(0.085, 0.105, "2SLS of Y - gZ", pos = 4, cex = 0.75, col = navy)
 invisible(dev.off())
 
 sz <- file.size(fig(c("fig_25_contour_bench.svg", "fig_25_extreme.svg", "fig_25_falsification.svg", "fig_25_attrition_bounds.svg",

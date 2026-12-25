@@ -1,15 +1,15 @@
 # ------------------------------------------------------------------
 # 05_twosided_duopoly.R -- chapter 34, section 2.3: two competing Cadence platforms (A and B) and a merger.
-# Writes res32_duopoly.rds. Uses no random numbers (no seed): every number is a closed form, checked against a
-# numerical FOC solution (nleqslv) and against best-response iteration from five starts, each best response a
-# global grid search over the platform's own fees followed by Nelder-Mead and a FOC polish. Functions and the
-# demand systems: duopoly_fns.R.
+# Writes res_duopoly.rds. Uses no random numbers (no seed): every fee, share, profit and surplus is a closed form,
+# checked against a numerical FOC solution (nleqslv) and against best-response iteration from five starts, each best
+# response a global grid search over the platform's own fees followed by Nelder-Mead and a FOC polish. The
+# best-response paths of (a) at t = 1.7 and t = 2.0 are numerical. Functions and the demand systems: duopoly_fns.R.
 #
 # Setting. Group 1 = merchants, group 2 = cardholders, as in 2.1. Cross-group gains alpha_1 = 3.0 (a merchant
 # per cardholder), alpha_2 = 0.6 (a cardholder per merchant), per-member costs f_1 = f_2 = 1.0, and the merchant
-# membership demand n_1 = 0.6 + 0.5 u of 2.1 are read from res24_twosided.rds (04_twosided.R), not retyped.
+# membership demand n_1 = 0.6 + 0.5 u of 2.1 are read from res_twosided.rds (04_twosided.R), not retyped.
 # A and B sit at the two ends of a Hotelling line; t_i is group i's mismatch (transport) cost; everyone joins
-# some platform (stand-alone value large enough, as in Armstrong 2006 §4). Notation (notation_additions.md 5.14):
+# some platform (stand-alone value large enough, as in Armstrong 2006 §4). Notation:
 # cross-group gains alpha_i as in 2.1, transport cost t as in chapter 4's Hotelling; the text writes fees with
 # upright subscripts.
 #
@@ -27,9 +27,11 @@
 #     alpha_1 + alpha_2 - t_1 - t_2 more than that platform did, so when that is positive cornering
 #     both sides is no pure-strategy
 #     equilibrium either. At t = 1.7 (difference 0.2) the one-side-cornered cases fail too, no pure-strategy
-#     equilibrium exists and best responses cycle (Task 51 review). Expectation-driven tipping needs
-#     t_1 t_2 < alpha_1 alpha_2 (allocation at given fees not unique). Shown at t = 1.7, where the symmetric
-#     candidate earns -0.1 and a best deviation gains more than 0.01; no equilibrium is computed there.
+#     equilibrium exists. Expectation-driven tipping needs t_1 t_2 < alpha_1 alpha_2 (allocation at given fees
+#     not unique). Computed at t = 1.7: the symmetric candidate earns -0.1 and a best deviation gains more than
+#     0.01; and when the platforms take turns playing best responses for 60 rounds from three starts, the fees
+#     keep cycling: in each of the last ten rounds some fee moves by more than 0.5. The same 60 rounds at t = 2.0
+#     settle at the closed form (control).
 # (b) Competitive bottleneck: merchants multihome (each decides about each platform with 2.1's demand),
 #     cardholders single-home (model of Armstrong 2006 §5; closed form derived for this chapter).
 #     p_1 = f_1 - alpha_2/2 + n_1/b_1 (2.1's monopoly formula with the platform's own cardholders) = 1.7,
@@ -51,7 +53,7 @@ local({
 source("duopoly_fns.R")
 
 ## ---- parameters (cross-group gains, costs and merchant demand from 2.1) ------------------------------------
-L <- readRDS("res24_twosided.rds")
+L <- readRDS("res_twosided.rds")
 alpha <- c(L$params$alpha1, L$params$alpha2); f <- c(L$params$f1, L$params$f2)
 a1 <- L$params$a1; b1 <- L$params$b1
 v <- c(8, 8)
@@ -96,6 +98,17 @@ tip <- list(par = par_tip, closed = cft, cand_profit = hs_profit(cft$p, cft$p, p
             dev_p = dev_tip$p, dev_n = hs_demand(dev_tip$p, cft$p, par_tip), dev_profit = dev_tip$profit)
 tip$gain <- tip$dev_profit - tip$cand_profit
 
+## ---- (a) alternating best responses: no rest point at t = 1.7, convergence at t = 2.0 (control) --------------
+br_paths <- function(par, rounds = 60) {
+  p <- hs_closed(par)$p; f <- par$f
+  starts <- list(list(pA = f, pB = f), list(pA = p + 1, pB = p + 1), list(pA = p + c(1, -1), pB = p + c(-1, 1)))
+  paths <- lapply(starts, function(s) br_path("hs", s$pA, s$pB, par, rounds))
+  last <- seq(rounds - 9, rounds)
+  list(par = par, rounds = rounds, starts = starts, paths = paths,
+       change_last10 = vapply(paths, function(z) z[last, "change"], numeric(10)))      # rounds x starts
+}
+cycle <- list(tip = br_paths(par_tip), base = br_paths(pars$hs_base))
+
 ## ---- (c) merger at unchanged fees ----------------------------------------------------------------------------
 merger <- function(par) {
   cf <- hs_closed(par); p <- cf$p; a <- par$alpha; t <- par$t
@@ -126,6 +139,11 @@ for (nm in names(eq)) {
 }
 cat(sprintf("\n[tip t = 1.7] candidate (%s), profit %.3f; Hessian eigenvalues (%s); best deviation (%s), shares (%s), profit %.4f, gain %.4f\n",
             f3(cft$p), tip$cand_profit, f3(tip$hess_eig), f3(tip$dev_p), f3(tip$dev_n), tip$dev_profit, tip$gain))
+for (nm in names(cycle)) {
+  z <- cycle[[nm]]
+  cat(sprintf("[best-response path, t = %.1f] %d rounds, 3 starts; largest fee change per round over the last ten rounds: from %.2e to %.2e\n",
+              z$par$t[1], z$rounds, min(z$change_last10), max(z$change_last10)))
+}
 cb <- eq$cb_base$closed
 cat(sprintf("\n[bottleneck] bound t2 > %.3f; p1 = %.3f = Pigou fee %.3f + markup n1/b1 %.3f; cardholder discounts alpha1 n1 = %.3f, rival channel %.3f\n",
             cb$bound_t2, cb$p[1], cb$pigou_p1, cb$markup1, cb$disc_own, cb$disc_rival))
@@ -138,6 +156,6 @@ for (s in c("net", "dif")) {
 }
 
 saveRDS(list(params = list(alpha = alpha, f = f, a1 = a1, b1 = b1, v = v),
-             eq = eq, tip = tip, mg = mg),
-        "res32_duopoly.rds")
-cat("Saved res32_duopoly.rds\n")
+             eq = eq, tip = tip, cycle = cycle, mg = mg),
+        "res_duopoly.rds")
+cat("Saved res_duopoly.rds\n")

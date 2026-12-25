@@ -4,7 +4,7 @@
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(16)
-D<-readRDS("ch28_dgp.rds"); L<-readRDS("ch28_logit.rds"); B<-readRDS("ch28_blp.rds")
+D<-readRDS("demand_dgp.rds"); L<-readRDS("demand_logit.rds"); B<-readRDS("demand_blp.rds")
 dt<-D$dt; J<-D$J; Tm<-D$Tm; truth<-D$truth; R<-D$R; nu_x1<-D$nu_x1; nu_p<-D$nu_p
 setkey(dt,t,j)
 X1<-matrix(dt$x1,nrow=J); X2<-matrix(dt$x2,nrow=J); P<-matrix(dt$p,nrow=J); Sobs<-matrix(dt$s,nrow=J)
@@ -100,7 +100,7 @@ cat("sig_p  est",round(B$sigma_p,3)," se",round(se["sigma_p"],3),"\n")
 
 saveRDS(list(E_true=E_true,E_blp=E_blp,E_log=E_log,
              div_true=div_from(DD_true),div_blp=div_from(DD_blp),div_log=div_log,
-             se=se, DD_true=DD_true, DD_blp=DD_blp), "ch28_elast.rds")
+             se=se, DD_true=DD_true, DD_blp=DD_blp), "demand_elast.rds")
 
 ## ---------- Figure 1: recovery of the price coefficient / demand slope ----------
 svglite::svglite("../../assets/fig/fig_30_recovery.svg", width=8.2, height=4.4)

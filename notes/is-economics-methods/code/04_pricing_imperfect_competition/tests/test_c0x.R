@@ -1,7 +1,6 @@
 # ------------------------------------------------------------------
-# tests/test_c0x.R -- conclusions of the C0 extension (08_c0_extension.R -> res_c0x.rds). Directions and
-# thresholds were fixed before the first run (sdd_partI/task-43-evidence/thresholds.md). The stored results are
-# recomputed from the functions on the stored parameters, then the conclusions are asserted.
+# tests/test_c0x.R -- conclusions of the C0 extension (08_c0_extension.R -> res_c0x.rds). The stored
+# results are recomputed from the functions on the stored parameters, then the conclusions are asserted.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("c0x_fns.R")

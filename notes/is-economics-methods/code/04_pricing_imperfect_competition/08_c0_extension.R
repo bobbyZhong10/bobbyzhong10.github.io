@@ -7,8 +7,7 @@
 #                                                                                           (section 4.6)
 #   (d) innovation incentives: Arrow's replacement effect; Gilbert-Newbery preemption       (section 4.10)
 # Cirrus primitives throughout: inverse demand p = 12 - q, marginal cost 2, USD. Functions in c0x_fns.R.
-# Directions and thresholds of the assertions: sdd_partI/task-43-evidence/thresholds.md (written before the
-# first run); tests/test_c0x.R asserts them on res_c0x.rds.
+# tests/test_c0x.R asserts the conclusions on res_c0x.rds.
 # Reads nothing. Writes res_c0x.rds. Prints the display that section 6.1 of the text reproduces.
 # ------------------------------------------------------------------
 local({

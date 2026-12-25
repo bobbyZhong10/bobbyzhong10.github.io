@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 04_peeking.R -- continuous monitoring, peeking, and always-valid
-#                 inference (mSPRT), Module 14.
+#                 inference (mSPRT), chapter 27.
 #   - naive fixed-0.05 peeking: type-I error inflates with # looks
 #     (simulated)
 #   - mSPRT (Johari-Pekelis-Walsh-Koomen): an always-valid test whose

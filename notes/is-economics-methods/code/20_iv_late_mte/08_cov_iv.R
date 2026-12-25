@@ -28,14 +28,15 @@
 # the tier weights) and the medium tier is the one encouraged most; the instrument then compares outcome
 # LEVELS across tiers (net weights P_x r_x / den on each tier's level, D3).
 # Standard errors: HC1 for every 2SLS; delta method (influence function) for kappa.
-# Monte Carlo (controller ruling of 2026-12-14): R = 500 fresh samples of the same DGP, seeds 18340000 + r; for the
+# Monte Carlo: R = 500 fresh samples of the same DGP, seeds 18340000 + r; for the
 # linear-tier, dummies, saturated and kappa estimators the mean, its mcse, the distance from its own target and the
-# coverage of that target by the 95 % interval (HC1, or delta method for kappa). The registered single sample
+# coverage of that target by the 95 % interval (HC1, or delta method for kappa). The single sample
 # (seed 183001) is an illustration; the targets stay the analytic population values.
-# Writes meridian_cov.rds (data and parameters), truth18_added.rds (population values), res_cov_iv.rds.
+# Writes meridian_cov.rds (data and parameters), truth_added.rds (population values), res_cov_iv.rds.
 # Run from this directory:  Rscript 08_cov_iv.R   (about two minutes)
 # ============================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "added_fns.R"))
 
@@ -49,7 +50,7 @@ tr <- cov_truth(prm)
 late_sample <- vapply(prm$cells, function(x) mean(dat$tau[dat$x == x & dat$type == "complier"]), numeric(1))
 truth <- c(tr, list(late_cells_sample = late_sample,
                     late_sample = mean(dat$tau[dat$type == "complier"])))
-saveRDS(truth, file.path(here, "truth18_added.rds"))
+saveRDS(truth, file.path(here, "truth_added.rds"))
 
 ## ---- estimators ------------------------------------------------------------------------------------
 y <- dat$y; d <- dat$d; z <- dat$z; x <- dat$x

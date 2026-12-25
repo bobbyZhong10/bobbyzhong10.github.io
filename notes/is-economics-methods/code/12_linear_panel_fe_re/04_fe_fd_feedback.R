@@ -5,7 +5,7 @@
 #       and a Monte Carlo of R_mc = 1000 samples for the sampling SDs (Wooldridge 2010 §10.7.1).
 #   P3  feedback from last month's shock: FE and FD against their probability limits, the lead test
 #       of strict exogeneity (§10.7.1, p. 325) and Chamberlain's overidentification test (§11.1.2).
-# Reads nimbus_P2.rds, nimbus_P3.rds, truth10.rds; writes res_p23.rds.
+# Reads nimbus_P2.rds, nimbus_P3.rds, truth.rds; writes res_p23.rds.
 # "se" is the cluster-robust (by merchant, CR0) standard error.
 # ------------------------------------------------------------------
 local({
@@ -14,7 +14,7 @@ local({
 })
 source("panel_fns.R")
 suppressPackageStartupMessages(library(plm))
-tr <- readRDS("truth10.rds"); P2 <- tr$params$P2; P3 <- tr$params$P3
+tr <- readRDS("truth.rds"); P2 <- tr$params$P2; P3 <- tr$params$P3
 
 row_fe <- function(f, truth) {
   e <- unname(f$b[1]); se <- sqrt(f$V[1, 1])

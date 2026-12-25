@@ -1,8 +1,8 @@
 # tests/run_tests_added.R
-# Run every Task 35 test of chapter 26, each in its own R process, from the code directory:
+# Run every test of chapter 26, each in its own R process, from the code directory:
 #   Rscript tests/run_tests_added.R
-# Order: helpers, inherited numbers (reads only the stored .rds; nothing old is re-run, G27), conclusions of
-# the added blocks, registry freshness.
+# Order: helpers, numbers of 01 to 06 and 03b (reads only the stored .rds; those scripts are not run),
+# conclusions of Section 6.6, registry freshness.
 # Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("halcyon.rds") || !dir.exists("tests"))
   stop("run_tests_added.R: run it from the chapter 26 code directory (Rscript tests/run_tests_added.R)", call. = FALSE)

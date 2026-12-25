@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
 # tests/test_numbers_fresh.R -- numbers.json must not be older than the res_*.rds files
-# (Phase 2 Task 7): its keys and values equal collect_numbers11() to 1e-12.
+# it is built from: its keys and values equal collect_numbers() to 1e-12.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
-source("numbers_def.R"); j <- jsonlite::read_json("numbers.json"); n <- collect_numbers11()
+source("numbers_def.R"); j <- jsonlite::read_json("numbers.json"); n <- collect_numbers()
 stopifnot(setequal(names(j), names(n)), all(abs(unlist(j[names(n)]) - unlist(n)) < 1e-12))
 # One rule for tiny p-values (numbers_def.R header): a p-value key (ends in _p, _p_full or _p_collapsed, not a
 # mean or a share) is stored as is when it is at least 1e-4; a smaller one is stored as the flag *_p_lt_0001 = 1
@@ -22,12 +22,12 @@ stopifnot(all(unlist(n[flag]) == 1), length(flag) > 0,                      # m1
 # every GMM fit has its m1 p-value (flag or number): none was silently dropped
 m1 <- unique(sub("_m1$", "", k[grepl("_m1$", k)]))
 stopifnot(length(m1) > 0, all(paste0(m1, "_m1_p") %in% k | paste0(m1, "_m1_p_lt_0001") %in% k))
-# fix round 2 (11.3a E1, 11.3b C1 and I2): the one-step large-sample D4 limits, the seed and the summaries of the
+# the one-step large-sample D4 limits, the seed and the summaries of the
 # Anderson-Hsiao (differenced instrument) Monte Carlo at rho = 0.90
 stopifnot(all(c("dgp_D4_large_bb_onestep", "dgp_D4_large_ab_onestep", "dgp_D4_large_bb", "dgp_seed_D1p_ah_mc",
                 "d1p_ah_diff_mc_R", "d1p_ah_diff_mc_cover", "d1p_ah_diff_mc_cover_mcse", "d1p_ah_diff_mc_median",
                 "d1p_ah_diff_mc_iqr", "d1p_ah_diff_mc_share_ci_below_truth") %in% k),
           !any(c("d1p_ah_diff_mc_sd", "d1p_ah_diff_mc_mean") %in% k),                                            # no SD: a just-identified IV has no finite moments
           n$d1p_ah_diff_mc_R == 1000, n$dgp_seed_D1p_ah_mc == 1161)
-# numbers_cited.json is a JSON object (empty for this chapter until Task 11.2 adds cited numbers)
+# numbers_cited.json is a JSON object: the numbers the text takes from cited papers
 stopifnot(is.list(jsonlite::read_json("numbers_cited.json")))

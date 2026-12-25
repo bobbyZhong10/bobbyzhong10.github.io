@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# added_fns.R -- helpers of the chapter 27 added blocks (07 to 11). Base R only (stats).
+# added_fns.R -- helpers of scripts 07 to 11 of chapter 27. Base R only (stats).
 #
 # Design (no argument or line of these functions touches an outcome; tests/test_added_fns.R checks it):
 #   lumen_design_rule(dir)          the assignment rules of the Lumen blocks, read from lumen_design.rds only
@@ -24,7 +24,11 @@
 #   ri_stat_many(y, D, s, stat)     statistic for every row of D: "strat" (stratified estimator) or "dim"
 #   ri_pvalue(y, d, s, B, seed, scheme, stat)   p = (1 + #{|T_b| >= |T_obs|}) / (B + 1), mcse sqrt(p (1 - p) / B)
 #   ri_ci_from_parts(tau_hat, a, cc, alpha)     interval by inverting the randomization test of an additive effect
-# Monte Carlo summaries: mc_rate, mc_mean, mc_var, mc_var_known (algorithms in task-26-evidence/thresholds.md).
+# Monte Carlo summaries, each with its standard error (R draws):
+#   mc_rate       a rate p, sqrt(p (1 - p) / R)
+#   mc_mean       a mean, sd / sqrt(R)
+#   mc_var        a variance around the Monte Carlo mean, sd((x - mean)^2) / sqrt(R)
+#   mc_var_known  a variance with known centre 0, mean(e^2) and sd(e^2) / sqrt(R), also as a ratio to an exact V0
 # ------------------------------------------------------------------
 
 ## ---- design ----------------------------------------------------------------------------------------------

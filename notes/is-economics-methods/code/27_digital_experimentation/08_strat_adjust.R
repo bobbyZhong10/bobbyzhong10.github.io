@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 08_strat_adjust.R -- stratification and regression adjustment on the same Lumen users (chapter 27 added block).
+# 08_strat_adjust.R -- stratification and regression adjustment on the same Lumen users (chapter 27, Section 6.6).
 #
 # ESTIMAND: finite population, as in 07: the 4,000 users of lumen_design.rds with the potential outcomes of
 # lumen_outcomes_added.rds (additive effect tau = 0.30); randomness from the assignment only. Variances are
@@ -11,8 +11,7 @@
 #   poststrat stratified estimator on CR data (post-stratification on segment)
 #   lin       Lin's interacted estimator with the single pre-period covariate x_pre, HC2 (Lin 2013, section 2.2, p. 298;
 #             Theorem 1 and Corollary 1.1, p. 302: not less precise than DIM asymptotically)
-#   cuped     CUPED with x_pre, pooled theta = cov(y, x_pre) / var(x_pre) (the formula of 03_cuped.R; Deng et al. 2013 is
-#             not on disk, so the method is implemented from that formula)
+#   cuped     CUPED with x_pre, pooled theta = cov(y, x_pre) / var(x_pre) (the formula of 03_cuped.R)
 #   lin_all   Lin's estimator with x_pre, eng, tenure, ltv and segment dummies
 # and the stratified design (2,000 stratified assignments, seed 253013): strat = stratified estimator.
 # Why CUPED and Lin should not differ materially here: CUPED with one pre-period covariate is regression adjustment
@@ -20,7 +19,7 @@
 # when the arms differ in size and the covariate is correlated with the unit effect (Lin 2013, section 4.2 item (3),
 # p. 301). Here the arms are equal and the effect is additive, so the two agree up to O(1/n).
 # Monte Carlo standard errors: variance around the Monte Carlo mean, mcse = sd((x - mean)^2) / sqrt(R); paired
-# differences sd(e_A^2 - e_B^2) / sqrt(R); independent designs sqrt(mcse_A^2 + mcse_B^2) (task-26-evidence/thresholds.md).
+# differences sd(e_A^2 - e_B^2) / sqrt(R); independent designs sqrt(mcse_A^2 + mcse_B^2).
 # Reads lumen_design.rds, lumen_outcomes_added.rds; writes res_strat_adjust.rds. Run from this directory.
 # ------------------------------------------------------------------
 if (!file.exists("added_fns.R")) stop("08_strat_adjust.R: run it from the chapter 27 code directory", call. = FALSE)

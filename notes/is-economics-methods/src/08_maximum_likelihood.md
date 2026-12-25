@@ -242,7 +242,7 @@ The C2 sample has one more result that must be reported plainly: the sandwich in
 
 ### 3.7 Model Selection: The Vuong Test
 
-C2 also invites another question: of two models that are both wrong, the Weibull and the log-logistic, which is closer to the true distribution? Both have 4 parameters; the log-likelihood is -16034.97 for the Weibull and -16678.82 for a single log-logistic, so per subscriber the Weibull is ahead by 0.0805 on average. Is this difference sampling noise, or is it real? The two models are not nested, so the $\chi^2$ theory of LR does not apply.
+C2 also invites another question: of two models that are both wrong, the Weibull and the log-logistic, which is closer to the true distribution? Both have 4 parameters; the log-likelihood is -16,034.97 for the Weibull and -16,678.82 for a single log-logistic, so per subscriber the Weibull is ahead by 0.0805 on average. Is this difference sampling noise, or is it real? The two models are not nested, so the $\chi^2$ theory of LR does not apply.
 
 ::: {.assumption}
 **VU.1 (Wooldridge 2010 equations (13.73) and (13.77), pp. 506-507)** Each of the two models satisfies QML.1, and their log-likelihoods at the pseudo-true values are not identical: their difference is nonzero with positive probability, which holds when the two models are strictly non-nested (the two families share no distribution).
@@ -499,7 +499,7 @@ cat(sprintf("# H0 kappa = 1: W %.3f, LR %.3f, LM %.3f; largest gap %.2f%% of LR;
 # H0 kappa = 1: W 63.733, LR 67.621, LM 63.932; largest gap 5.75% of LR; 5% critical value 3.841
 ```
 
-The log-likelihood at the MLE is -9888.23, and the estimated median tenure of non-referred users in the USD 60 tier is 8.30 months, against a truth of 8.02.
+The log-likelihood at the MLE is -9,888.23, and the estimated median tenure of non-referred users in the USD 60 tier is 8.30 months, against a truth of 8.02.
 
 ### 6.3 Block C2: QMLE, Vuong, and Coverage
 

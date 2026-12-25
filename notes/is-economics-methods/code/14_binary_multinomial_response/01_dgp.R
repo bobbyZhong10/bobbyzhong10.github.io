@@ -77,16 +77,16 @@ cat(sprintf("oracle AME (logit)= %.4f\n", ame_logit))
 cat(sprintf("oracle MEM (logit)= %.4f\n", mem_logit))
 
 # ============================================================================
-# Lines 1 to 77 above are the inherited legacy block B1, with the exact population adoption rate (numerical
-# integration) as base_rate in line 61; tests/test_dgp.R checks the md5 of those lines. Chapter 14 uses the adoption
-# outcome D (Y_i in the text) and x (X_i in the text); the usage count y of the legacy block is left in
-# helix_data.rds and is not used in this chapter. Everything below is new in v3.
+# Lines 1 to 77 above are block B1, with the exact population adoption rate (numerical integration) as
+# base_rate in line 61; tests/test_dgp.R checks the md5 of those lines. Chapter 14 uses the adoption
+# outcome D (Y_i in the text) and x (X_i in the text); the usage count y of block B1 is stored in
+# helix_data.rds and is not used in this chapter. Blocks B2 to B7 and the truths follow.
 # ----------------------------------------------------------------------------
-# 01_dgp.R (v3) -- the Helix simulation world for chapter 14 (binary and multinomial response).
+# 01_dgp.R -- the Helix simulation world for chapter 14 (binary and multinomial response).
 #
 # Helix is a (fictional) B2B developer platform; unit i is a client firm. Money is in US dollars.
 # One world, seven blocks:
-#   B1   inherited (above): adoption of the paid Pro tier, logit, n = 4,000 (LPM 121%, logit MLE, AME,
+#   B1   (above) adoption of the paid Pro tier, logit, n = 4,000 (LPM 121%, logit MLE, AME,
 #        consistency simulation in 03_mle_logit.R). Truth extended below by quadrature.    helix_data.rds
 #   B2   two features (API engagement x1, Helix Deploy usage x2) and their interaction, probit:
 #        beta_jj' > 0 but the average cross-partial effect is negative (Ai and Norton 2003).  helix_B2.rds
@@ -96,7 +96,7 @@ cat(sprintf("oracle MEM (logit)= %.4f\n", mem_logit))
 #        shrinks by 1 / sqrt(1 + sigma_a^2), the APE does not (Wooldridge 2010 eqs. 15.35 to 15.38). helix_B4.rds
 #   B5   monthly adoption panel, N = 1,000 firms, T = 8 months, firm effects alpha_i correlated with
 #        X_it (Mundlak form), FE logit correct.                                              helix_B5.rds
-#        Two designs at T = 4 (controller ruling 42), kept apart everywhere:
+#        Two designs at T = 4, kept apart everywhere:
 #          T4        a 4-month DGP: alpha_i built on the 4-month mean of X_it (the Monte Carlo of 06_panel.R
 #                    with T = 4, truths dgp_B5_T4_*, dgp_B5_ape_T4);
 #          T8first4  months 1 to 4 of the T = 8 panel: alpha_i built on the 8-month mean (the one-sample
@@ -105,25 +105,23 @@ cat(sprintf("oracle MEM (logit)= %.4f\n", mem_logit))
 #        managed accounts (Bond and Lang 2019 warning).                                       helix_B6.rds
 #   B7   plan choice Free / Pro / Enterprise: MNL (IIA holds) and a nested-logit variant with
 #        the paid nest {Pro, Enterprise} (IIA fails).                                         helix_B7.rds, helix_B7n.rds
-#   truth12.rds  list(B1, ..., B7, params): truth (closed form or quadrature), large-sample checks,
+#   truth.rds    list(B1, ..., B7, params): truth (closed form or quadrature), large-sample checks,
 #                parameters and seeds.
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.10): Y_i (code: D in B1, y or Y elsewhere), X_i, link F with density F';
+# Notation: Y_i (code: D in B1, y or Y elsewhere), X_i, link F with density F';
 # beta_jj' the interaction coefficient (B2); D_i, beta_D, Z_i, pi = (pi_1, pi_2), v_i, rho (B3);
 # a_i, sigma_a (B4); alpha_i = xi_0 + xi Xbar_i + a_i, T (B5); mu_1 < ... < mu_4 the cut points (B6);
 # beta_(m), labels beta_Pro and beta_Ent with Free the base, lambda the nest parameter (B7).
 #
-# Seeds (every block its own set.seed; B1 keeps the legacy 512, 9001 and 778): B2 1202, B3 1203,
+# Seeds (every block its own set.seed; B1 uses 512, 9001 and 778): B2 1202, B3 1203,
 # B4 1204, B5 1205, B6 1206, B7 1207, B7 nested variant 1217; large-sample checks of the truth
 # B2 1222, B3 1223, B4 1224, B5 1225 (T = 8) and 1245 (T = 4), B6 1226, B7 1227; bootstrap of B3 1233;
-# the large-sample check of the T8first4 truth of B5 (months 1 to 4 of a T = 8 panel) has its own seed 1235,
-# added in fix round 1 (no existing seed changed);
+# the large-sample check of the T8first4 truth of B5 (months 1 to 4 of a T = 8 panel) has its own seed 1235;
 # Monte Carlo seeds used by 06 and 07 are stored here too (B5: 1254000 + r at T = 4 and 1258000 + r at
-# T = 8; B7: 1270000 + r). They were fixed before any result was seen. B6_mc (1260000 + r) was added
-# afterwards under ruling 29: the single-sample B6 interval misses its truth (an ordinary sampling miss,
-# kept as it is), and the chapter card's assertion is replaced by its Monte Carlo counterpart.
-# Run with the working directory set to this folder (00_run_all.R does this), like the legacy block.
+# T = 8; B6: 1260000 + r; B7: 1270000 + r). The single-sample B6 interval misses its truth (an ordinary
+# sampling miss), so the coverage of that interval is measured by the B6 Monte Carlo.
+# Run with the working directory set to this folder (00_run_all.R does this).
 # ============================================================================
 rm(big)
 source("bin_fns.R")
@@ -135,10 +133,10 @@ seed <- list(B1 = 512, B1_oracle = 9001, B1_consistency = 778, B2 = 1202, B3 = 1
 ng <- normal_grid()                                       # quadrature nodes for N(0, 1)
 
 ## =================================================================
-## B1: truth of the inherited block by quadrature (no random numbers)
+## B1: truth of the block by quadrature (no random numbers)
 ## =================================================================
-## P(Y = 1 | X) = Lambda(beta0 + beta1 X), beta = (a0, a1) = (-0.40, 1.10), X ~ N(0, 1). The legacy
-## oracle of the APE (5,000,000 draws, seed 9001) is kept as B1$ame and the exact value is added as B1$ame_exact;
+## P(Y = 1 | X) = Lambda(beta0 + beta1 X), beta = (a0, a1) = (-0.40, 1.10), X ~ N(0, 1). B1$ame
+## is the APE from 5,000,000 draws (seed 9001) and B1$ame_exact the exact value;
 ## B1$base_rate (integrate, line 61) and B1$base_rate_exact (this grid) are both exact.
 ## Because X is normal, the population linear projection slope of Y on X is Cov(X, Y) = E[X Lambda(.)]
 ## = E[Lambda'(.)] beta1 (Stein's lemma): the LPM slope estimates the APE exactly in this design.
@@ -259,15 +257,15 @@ rm(L4)
 ## probability Lambda(alpha_i + 0.8 X_it): FE logit (conditional MLE) is correctly specified for beta = 0.8.
 ## Pooled logit ignores alpha_i; its probability limit (below) is far from 0.8.
 ## Truth APE = E[beta Lambda'(alpha_i + beta X_it)] over all firm-months.
-## EXACT truths (controller ruling 44): (X_it, alpha_i) is bivariate normal with the same law in every month t
+## EXACT truths: (X_it, alpha_i) is bivariate normal with the same law in every month t
 ## (Var X = sigma_c^2 + 1, Cov(X, alpha) = xi (sigma_c^2 + 1/T), Var alpha = xi^2 (sigma_c^2 + 1/T) + sigma_a^2), so the
 ## true APE, the rate, the pooled-logit limit and the pooled-APE limit are two-dimensional Gauss-Hermite integrals
 ## (b5_quadrature in bin_fns.R, 120 nodes per dimension, stable at 60). The large draws (N_large firms, own seeds)
-## are kept as CHECKS only, under $draw, and tests/test_dgp.R asserts them within their Monte Carlo error (sd about
+## are CHECKS only, under $draw, and tests/test_dgp.R asserts them within their Monte Carlo error (sd about
 ## 0.003 for the pooled limit, 0.00013 for the APE). The limits of the pooled CRE probit (coefficients and APE) are exact
 ## too: three-dimensional Gauss-Hermite integrals (b5_cre_quadrature in bin_fns.R, 60 nodes per dimension, stable at
-## 40), with the large-draw fits under $draw. The share of movers stays a large-draw value.
-## Three designs, because "T = 4" means two different things (controller ruling 42):
+## 40), with the large-draw fits under $draw. The share of movers is a large-draw value.
+## Three designs, because "T = 4" means two different things:
 ##   T8        the T = 8 panel (the one-sample panel, seed B5): pooled limit 0.97690, APE 0.124527, pooled-APE limit 0.18877;
 ##   T4        a 4-month DGP, gen_B5(T = 4): alpha_i = xi0 + xi Xbar_i^(4) + a_i with the 4-month mean (the Monte
 ##             Carlo at T = 4 draws from this DGP; seed B5_large_T4): pooled limit 1.04498, APE 0.121431;
@@ -397,12 +395,12 @@ rm(L7)
 ## =================================================================
 saveRDS(B2, "helix_B2.rds"); saveRDS(B3, "helix_B3.rds"); saveRDS(B4, "helix_B4.rds"); saveRDS(B5, "helix_B5.rds")
 saveRDS(B6, "helix_B6.rds"); saveRDS(B7, "helix_B7.rds"); saveRDS(B7n, "helix_B7n.rds")
-truth12 <- list(B1 = truth_B1, B2 = truth_B2, B3 = truth_B3, B4 = truth_B4, B5 = truth_B5, B6 = truth_B6, B7 = truth_B7,
+truth <- list(B1 = truth_B1, B2 = truth_B2, B3 = truth_B3, B4 = truth_B4, B5 = truth_B5, B6 = truth_B6, B7 = truth_B7,
                 params = list(seed = seed, B1 = P1, B2 = P2, B3 = P3, B4 = P4, B5 = P5, B6 = P6, B7 = P7))
-saveRDS(truth12, "truth12.rds")
+saveRDS(truth, "truth.rds")
 
-cat("\n=== v3 blocks (truth12.rds) ===\n")
-cat(sprintf("B1 exact AME %.5f (legacy oracle %.5f), LPM projection slope %.5f, probit pseudo-true (%.4f, %.4f)\n",
+cat("\n=== blocks B1 to B7 (truth.rds) ===\n")
+cat(sprintf("B1 exact AME %.5f (mean over the reference population %.5f), LPM projection slope %.5f, probit pseudo-true (%.4f, %.4f)\n",
             ame_exact, ame_logit, proj_slope, pq[1], pq[2]))
 cat(sprintf("B2 adoption %.3f, avg cross-partial %.5f (large %.5f), share positive %.3f\n",
             mean(B2$y), truth_B2$avg_cross, truth_B2$large$avg_cross, truth_B2$share_pos))

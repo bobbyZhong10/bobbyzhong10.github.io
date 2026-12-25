@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------
-# disc_fns.R -- functions for block V5 of chapter 3 (new section 3.9: statistical discrimination; calibration
+# disc_fns.R -- functions for block V5 of chapter 3 (Section 3.9: statistical discrimination; calibration
 # and error rates). Sourced by 08_discrimination.R and the V5 tests. Base R (stats) only.
 #
-# Models (the code names; the prose task picks the printed letters under notation_additions.md 5.13: the score is
-# not written s or y, a group index is not g or G, the noise variance is declared apart from K.3's sigma^2):
+# Models, with the names used in the code. In the chapter mean_k is kappa_k, sd_ability is sigma_theta, sd_noise_k
+# is sigma_{nu,k}, the score is theta with a tilde, and weight_k is gamma_k.
 #   (a) Signal extraction (the normal model of statistical discrimination). In group k, ability theta is
 #       N(mean_k, sd_ability^2); the employer sees score = theta + noise, noise N(0, sd_noise_k^2) independent of
 #       theta, and the group. Competing employers pay expected ability:

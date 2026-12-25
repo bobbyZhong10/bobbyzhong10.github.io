@@ -1,5 +1,5 @@
 # tests/test_added_fns.R
-# Unit tests of added_fns.R (chapter 27 added blocks). Toy data are written out by hand, or drawn with the
+# Unit tests of added_fns.R (chapter 27, scripts 07 to 11). Toy data are written out by hand, or drawn with the
 # test-only seeds 253901-253909 (no registered block uses them). Run from the code directory:
 #   Rscript tests/test_added_fns.R
 source("added_fns.R")

@@ -11,7 +11,8 @@ iv  <- readRDS("res_iv.rds")
 mte <- readRDS("res_mte.rds")
 par <- d$params; truth <- d$truth
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 if (length(code_dir) == 0) code_dir <- getwd()  # sourced interactively: run from this directory
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
 

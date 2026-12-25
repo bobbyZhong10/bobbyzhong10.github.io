@@ -6,13 +6,16 @@
 #   (b) fig_10_cluster.svg : the false-positive-rate punchline + CI widths
 # ============================================================================
 
+local({
+  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  # Rscript writes a space in --file= as "~+~"; decode it so that a path with spaces works
+  if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
+})
 suppressMessages({library(ggplot2); library(patchwork); library(svglite)})
 H  <- readRDS("halcyon.rds"); truth <- H$truth
 dl <- readRDS("res_delta.rds"); cl <- readRDS("res_cluster.rds")
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
-if (length(code_dir) == 0) code_dir <- getwd()  # sourced interactively: run from this directory
-fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
+fig_dir  <- normalizePath(file.path("..", "..", "assets", "fig"))
 navy <- "#1a365d"; blue <- "#2b6cb0"; red <- "#c53030"
 olive<- "#6b7c3a"; grey <- "#718096"; gold <- "#b7791f"; bg <- "#fafaf9"; ink <- "#2d3748"
 base_theme <- theme_minimal(base_size = 12) +

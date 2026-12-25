@@ -6,7 +6,8 @@
 # to ../../assets/fig/fig_19_two_measures.svg. The chapter does not use the figure: it reports
 # these numbers in the table of Section 6.4. Run from this directory:  Rscript 05_figures_added.R
 # =====================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 r <- readRDS(file.path(here, "res_two_measures.rds"))
 dir.create(file.path(here, "..", "..", "assets", "fig"), recursive = TRUE, showWarnings = FALSE)

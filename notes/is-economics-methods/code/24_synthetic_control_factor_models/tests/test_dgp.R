@@ -1,36 +1,35 @@
 # tests/test_dgp.R
 # Checks on the simulated Aster world written by 01_dgp.R (blocks S1 to S4 and
-# truth22.rds). Run from the code directory AFTER 01_dgp.R:
+# truth.rds). Run from the code directory AFTER 01_dgp.R:
 #     Rscript tests/test_dgp.R
 #
-# Part 1 is the Task 9 brief's test, verbatim except that its Chinese comments are
-# translated to English (Ruling S7; assertions unchanged). Part 2 checks the truth
-# file, the single seed definition, that S1 is the legacy block, the structure each
-# new block promises, the S3 selection mechanism (Ruling S5) and that gen_S3() in
-# dgp_s3.R reproduces aster_S3.rds (Ruling S6). Part 2 was written after the block
-# designs were fixed, to lock them.
+# Part 1 checks the two properties the chapter needs: the treated metro of S2 is
+# outside the donor hull, and in S3 the loadings are related to adoption. Part 2
+# checks the truth file, the single seed definition, the layout and printed numbers
+# of S1, the structure of the other blocks, the S3 selection mechanism and that
+# gen_S3() in dgp_s3.R reproduces aster_S3.rds.
 
-## ---- Part 1: the brief ------------------------------------------------------------
+## ---- Part 1: S2 outside the hull, S3 loadings and adoption ---------------------------
 S2 <- readRDS("aster_S2.rds"); S3 <- readRDS("aster_S3.rds")
 stopifnot(isTRUE(S2$meta$treated_outside_hull))                          # 01_dgp.R decides this by LP feasibility
 stopifnot(length(unique(S3$panel$cohort[is.finite(S3$panel$cohort)])) >= 3,
-          abs(cor(S3$meta$loading1, S3$meta$adopt_rank)) > 0.3)          # loadings related to adoption (brief: "loadings drive adoption timing"; in S3 mostly who adopts, see Part 2)
+          abs(cor(S3$meta$loading1, S3$meta$adopt_rank)) > 0.3)          # loadings related to adoption (mostly to who adopts, see Part 2)
 
-## ---- Part 2: truth22.rds ------------------------------------------------------------
+## ---- Part 2: truth.rds ------------------------------------------------------------
 source("sc_fns.R")
-tr <- readRDS("truth22.rds"); S1 <- readRDS("aster_S1.rds"); S4 <- readRDS("aster_S4.rds")
+tr <- readRDS("truth.rds"); S1 <- readRDS("aster_S1.rds"); S4 <- readRDS("aster_S4.rds")
 fin1 <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
 stopifnot(fin1(tr$S1$att_post), fin1(tr$S2$att_post), fin1(tr$S3$att), fin1(tr$S4$tau))
-stopifnot(length(tr$S1$tau_path) == 12, abs(tr$S1$att_post - mean(tr$S1$tau_path)) < 1e-15,      # Ruling S1
+stopifnot(length(tr$S1$tau_path) == 12, abs(tr$S1$att_post - mean(tr$S1$tau_path)) < 1e-15,
           identical(tr$S1$tau_path, S1$meta$true_effect_path[25:36]), tr$S1$att_post == S1$meta$true_post_avg)
 stopifnot(is.data.frame(tr$S3$att_gt), all(c("g", "t", "att") %in% names(tr$S3$att_gt)))
-# the seeds are defined once, as seeds22 at the top of 01_dgp.R; truth22 must carry them
-seed_line <- grep("^seeds22 <- c\\(", readLines("01_dgp.R"), value = TRUE)
+# the seeds are defined once, as block_seeds at the top of 01_dgp.R; truth must carry them
+seed_line <- grep("^block_seeds <- c\\(", readLines("01_dgp.R"), value = TRUE)
 stopifnot(length(seed_line) == 1)
-seeds22 <- eval(parse(text = seed_line))
-stopifnot(identical(tr$seeds, seeds22), seeds22[["S1"]] == 12021)            # S1 keeps the legacy seed
+block_seeds <- eval(parse(text = seed_line))
+stopifnot(identical(tr$seeds, block_seeds), block_seeds[["S1"]] == 12021)            # the seed behind the S1 numbers checked below
 
-## ---- Part 2: S1 is the legacy block (layout and printed numbers) -------------------------
+## ---- Part 2: S1, layout and printed numbers ----------------------------------------------
 stopifnot(identical(names(S1), c("panel", "Y", "meta", "unit_names")), all(dim(S1$Y) == c(21, 36)), S1$meta$T0 == 25,
           identical(names(S1$panel), c("metro", "unit", "month", "log_gmv", "treated", "post", "treat_it")))
 stopifnot(abs(S1$meta$true_post_avg - 0.095) < 5e-4, abs(S1$meta$true_effect_path[36] - 0.118) < 5e-4,
@@ -51,7 +50,7 @@ stopifnot(all(S2$panel$treat_it == as.integer(S2$panel$unit == 1 & S2$panel$mont
 stopifnot(length(tr$S2$tau_path) == 12, tr$S2$att_post == S2$meta$true_post_avg,
           identical(tr$S2$tau_path, S2$meta$true_effect_path[25:36]))
 
-## ---- Part 2: S3, staggered waves; the cycle loading drives who adopts (Ruling S5) ---------
+## ---- Part 2: S3, staggered waves; the cycle loading drives who adopts ---------------------
 m3 <- S3$meta; p3 <- S3$panel
 coh <- as.vector(tapply(p3$cohort, p3$unit, function(x) x[1]))
 stopifnot(nrow(p3) == m3$N * m3$Tt, all(table(p3$unit) == m3$Tt),
@@ -65,7 +64,7 @@ stopifnot(length(m3$loading1) == m3$N, identical(m3$adopt_rank, rank(m3$cohort, 
 stopifnot(abs(tr$S3$att - mean(p3$tau_true[p3$treat_it == 1])) < 1e-15, all(p3$tau_true[p3$treat_it == 0] == 0))
 gt <- tr$S3$att_gt
 stopifnot(nrow(gt) == sum(m3$Tt - m3$waves + 1), all(gt$t >= gt$g), all(abs(gt$att - tr$S3$att) < 1e-15))
-# What the cycle loading drives (Ruling S5): selection into the program, not the wave
+# What the cycle loading drives: selection into the program, not the wave
 # order. Stored draw: adopters' mean loading1 0.208 vs 0.113 for the never-treated (a gap
 # of 0.095, about 1.3 sd of U(0, 0.25)); the test asks for a gap above 0.06 (0.8 sd).
 # Within the 15 adopters cor(loading1, cohort) = -0.113 (wave means 0.212, 0.210, 0.203):
@@ -73,9 +72,9 @@ stopifnot(nrow(gt) == sum(m3$Tt - m3$waves + 1), all(gt$t >= gt$g), all(abs(gt$a
 ad3 <- is.finite(m3$cohort)
 stopifnot(mean(m3$loading1[ad3]) - mean(m3$loading1[!ad3]) > 0.06,
           abs(cor(m3$loading1[ad3], m3$cohort[ad3])) < 0.3)
-# gen_S3() in dgp_s3.R redraws exactly the stored block and its truth (Ruling S6)
+# gen_S3() in dgp_s3.R redraws exactly the stored block and its truth
 source("dgp_s3.R")
-g3 <- gen_S3(seeds22[["S3"]])
+g3 <- gen_S3(block_seeds[["S3"]])
 stopifnot(identical(g3$data, S3), identical(g3$truth, tr$S3))
 
 ## ---- Part 2: S4, the pilot design ---------------------------------------------------------

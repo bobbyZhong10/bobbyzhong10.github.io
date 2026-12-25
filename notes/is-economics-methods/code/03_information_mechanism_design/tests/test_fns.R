@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of mech_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The first block is the chapter card's assertions, verbatim (comments translated, Ruling P6);
+# The first block checks fpa_bid, deferred_acceptance and len_bstar on one or two small cases each;
 # the rest checks each function against closed forms (uniform first-price bids with and without a
 # reserve, the uniform virtual value and its optimal menu, the two-type screening solution, the LEN
 # slope with one and two signals) and against small cases whose answer is known (stable matchings
@@ -10,7 +10,7 @@
 # ------------------------------------------------------------------
 source("mech_fns.R")
 
-## ---- chapter card (verbatim) -------------------------------------------------------
+## ---- small cases with known answers --------------------------------------------------
 stopifnot(abs(fpa_bid(0.6, 2, punif) - 0.3) < 1e-8)                          # U[0,1], n = 2: b(v) = v/2
 stopifnot(abs(fpa_bid(0.6, 3, punif) - 0.4) < 1e-8)                          # n = 3: b(v) = 2v/3
 pp <- list(c(1, 2, 3), c(1, 3, 2), c(2, 1, 3)); pr <- list(c(2, 1, 3), c(1, 2, 3), c(3, 2, 1))
@@ -164,10 +164,10 @@ kp <- len_contract(A = 0.5, c2 = 1, Sigma = matrix(c(4, 2.4, 2.4, 4), 2), mu = c
 stopifnot(abs(kp$sigma_s2 - 4 * (1 - 0.36)) < 1e-12, abs(kp$b[2] / kp$b[1] + 0.6) < 1e-12, kp$beta > 1 / 3)
 
 ## ---- deferred_acceptance and is_stable --------------------------------------------------------------
-# the card example: proposers 1 and 2 both rank receiver 1 first; receiver 1 keeps proposer 2, proposer 1
+# the market pp, pr of the first block: proposers 1 and 2 both rank receiver 1 first; receiver 1 keeps proposer 2, proposer 1
 # moves on to receiver 2, which rejects proposer 3, who ends with receiver 3
 stopifnot(identical(m, c(2L, 1L, 3L)), is.integer(m))
-# legacy 3 x 3 (section 6.5): workers propose -> (1, 2, 3); companies propose -> worker view (2, 1, 3)
+# the 3 x 3 market of Section 6.2: workers propose -> (1, 2, 3); companies propose -> worker view (2, 1, 3)
 wp <- list(c(1, 2, 3), c(2, 1, 3), c(1, 2, 3)); fp <- list(c(2, 1, 3), c(1, 2, 3), c(1, 2, 3))
 stopifnot(identical(deferred_acceptance(wp, fp), c(1L, 2L, 3L)),
           identical(invert_match(deferred_acceptance(fp, wp), 3L), c(2L, 1L, 3L)))

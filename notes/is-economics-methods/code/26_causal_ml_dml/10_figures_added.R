@@ -1,15 +1,14 @@
 # ==================================================================================================
-# 26_causal_ml_dml / 10_figures_added.R  --  Task 35 figure (R 4.6.1)
+# 26_causal_ml_dml / 10_figures_added.R  --  figure of Section 6.6 (R 4.6.1)
 #   fig_26_split_spread.svg: the 20 single-split DML estimates of the PLR on the Halcyon data (sorted), each
 #   with its 95% interval, for the chapter's ranger and for xgboost (same 20 partitions); the median over the
 #   splits (solid line), its median-adjusted 95% interval (shaded band) and the PLR target 0.144 (dashed).
-# Seeds: none. Reads res_splits.rds. Writes ../../assets/fig/fig_26_split_spread.svg (left in the R copy; the
-#   prose task moves it into the workspace when the text cites it, G6).
+# Seeds: none. Reads res_splits.rds. Writes ../../assets/fig/fig_26_split_spread.svg.
 # ==================================================================================================
 suppressPackageStartupMessages(library(ggplot2))
 r <- readRDS("res_splits.rds")
 z <- qnorm(0.975)
-lab <- c(rf = "Random forest (ranger, 1000 trees)", xgb = "Gradient boosting (xgboost, 200 rounds)")
+lab <- c(rf = "Random forest (ranger, 1,000 trees)", xgb = "Gradient boosting (xgboost, 200 rounds)")
 d <- do.call(rbind, lapply(c("rf", "xgb"), function(L) {
   b <- r[[L]]; o <- order(b$est)
   data.frame(learner = lab[[L]], rank = seq_along(o), est = b$est[o], lo = b$est[o] - z * b$se[o], hi = b$est[o] + z * b$se[o])

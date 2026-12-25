@@ -1,26 +1,27 @@
 # ------------------------------------------------------------------
 # 01_dgp.R -- the Osprey-Boreal world for chapter 2 (game theory)
 #
-# Osprey and Boreal are two (fictional) digital platforms (Osprey replaces the legacy Aster, Ruling P12).
+# Osprey and Boreal are two fictional digital platforms.
 # Money is in US dollars. Five blocks:
-#   G0  the legacy hand calculations (no random numbers): pricing prisoner's dilemma (10, 14, 6, 2), its
-#       minmax and its feasible and individually rational payoff sets (new), the compatibility game (pure and mixed equilibria, 3/4, 1/4, 3/8), the sequential version,
-#       the BNE with beta = 2/5 (7.2 against 6.6), grim trigger (delta >= 1/2), Nash bargaining (50/50, 60/40,
-#       68), Rubinstein 1/(1 + delta), Binmore-Rubinstein-Wolinsky shares as the time between offers shrinks
-#       (new), the public-coin correlated equilibrium (2 against 3/4), the global-game threshold 1/2.
-#   G1  QRE markets (new): 4,000 local markets in which the two platforms play the compatibility game with a
+#   G0  the examples worked by hand in the text (no random numbers): pricing prisoner's dilemma (10, 14, 6, 2),
+#       its minmax and its feasible and individually rational payoff sets, the compatibility game (pure and
+#       mixed equilibria, 3/4, 1/4, 3/8), the sequential version, the BNE with beta = 2/5 (7.2 against 6.6),
+#       grim trigger (delta >= 1/2), Nash bargaining (50/50, 60/40, 68), Rubinstein 1/(1 + delta),
+#       Binmore-Rubinstein-Wolinsky shares as the time between offers shrinks, the public-coin correlated
+#       equilibrium (2 against 3/4), the global-game threshold 1/2.
+#   G1  QRE markets: 4,000 local markets in which the two platforms play the compatibility game with a
 #       market-level payoff shifter x_m (thousand USD a month) on S1. Unique block: 2,000 markets at
 #       precision chi = 0.8, one QRE at every x_m. High-precision block: 2,000 markets at chi = 2, three QRE at
 #       every x_m; a market plays the QRE that favours the standard that came first in it (history), and S1
 #       came first with probability plogis(8 x_m). Each market makes 50 integration decisions per platform.
-#   G2  imperfect public monitoring (new; Green and Porter 1984): Cournot duopoly in K = 200 local markets
+#   G2  imperfect public monitoring (Green and Porter 1984): Cournot duopoly in K = 200 local markets
 #       for T = 300 months, demand shocks the firms never see, trigger price and a 6-month punishment; for
 #       each shock sd sigma in {0, 0.1, 0.2, 0.4} USD the trigger price that maximises the collusive value and
 #       the collusive quantity are solved numerically from the incentive constraint.
-#   G3  learning (new): regret matching (Hart and Mas-Colell 2000) for 50,000 periods on the compatibility
+#   G3  learning: regret matching (Hart and Mas-Colell 2000) for 50,000 periods on the compatibility
 #       game and on a Chicken game, plus 100 independent runs of each; fictitious play for 50,000 periods
 #       on matching pennies.
-#   G4  global game (new): adoption game with payoff theta + l - 1, a public prior theta ~ N(0.25, 0.5^2)
+#   G4  global game: adoption game with payoff theta + l - 1, a public prior theta ~ N(0.25, 0.5^2)
 #       and private noise sigma in {0.1, 0.05, 0.01}; thresholds solved numerically; simulated populations
 #       of 2,000 players on a grid of theta, and a Monte Carlo check of the marginal player's indifference.
 # Every number in chapter 2 comes from these data, truth02.rds and the res_*.rds files.
@@ -34,8 +35,8 @@
 #   truth02.rds     list(G0, G1, G2, G3, G4, params)
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 5.3): QRE precision chi (code: lambda), Green-Porter trigger price underline-p
-# (code: trigger), punishment length N_pun (code: n_pun), number of markets N_mkt (code: K), periods
+# Symbols of the text and their names in the code: QRE precision chi (code: lambda), Green-Porter trigger
+# price underline-p (code: trigger), punishment length N_pun (code: n_pun), number of markets N_mkt (code: K), periods
 # script-T (code: T), private noise sigma of the global game, threshold theta*.
 #
 # Seeds (every simulated block its own seed, set at its start): G1 2101, G1 Monte Carlo 2102 (used in
@@ -54,9 +55,9 @@ seed <- list(G1 = 2101, G1_mc = 2102, G2 = 2103, G3_rm_compat = 2104, G3_rm_chic
              G3_rm_reps = 2107, G4 = 2108)
 
 ## =================================================================
-## G0: the legacy hand calculations (no random numbers)
+## G0: the examples worked by hand in the text (no random numbers)
 ## =================================================================
-## Payoffs in million USD a month (legacy section 1). Matrices are [Osprey's action, Boreal's action].
+## Payoffs in million USD a month (the pricing game of Section 1). Matrices are [Osprey's action, Boreal's action].
 lab <- function(r, c) list(Osprey = r, Boreal = c)
 A_pd <- matrix(c(10, 2, 14, 6), 2, byrow = TRUE, dimnames = lab(c("High", "Low"), c("High", "Low")))
 B_pd <- matrix(t(A_pd), 2, dimnames = dimnames(A_pd))                       # symmetric game: B = t(A)
@@ -64,7 +65,7 @@ A_cp <- matrix(c(3, 0, 0, 1), 2, byrow = TRUE, dimnames = lab(c("S1", "S2"), c("
 B_cp <- matrix(c(1, 0, 0, 3), 2, byrow = TRUE, dimnames = lab(c("S1", "S2"), c("S1", "S2")))
 G0 <- local({
   out <- list()
-  ## 6.1 pricing game: Low strictly dominates High; (Low, Low) is the unique equilibrium
+  ## pricing game: Low strictly dominates High; (Low, Low) is the unique equilibrium
   ne <- nash_2x2(A_pd, B_pd)
   out$pd_A <- A_pd; out$pd_B <- B_pd
   out$pd_high_dominated <- all(A_pd["Low", ] > A_pd["High", ])
@@ -78,7 +79,7 @@ G0 <- local({
   fs <- folk_sets(unname(A_pd), unname(B_pd))                                  # fig_02_folk.svg
   out$folk_hull <- fs$hull; out$folk_ir <- fs$ir; out$folk_minmax <- fs$minmax
   out$folk_area_hull <- fs$area_hull; out$folk_area_ir <- fs$area_ir
-  ## 6.2 compatibility game: two pure equilibria and the mixed one
+  ## compatibility game: two pure equilibria and the mixed one
   nc <- nash_2x2(A_cp, B_cp)
   p <- nc$mixed[1]; q <- nc$mixed[2]
   joint <- outer(c(p, 1 - p), c(q, 1 - q))
@@ -86,13 +87,13 @@ G0 <- local({
   out$compat_p <- p; out$compat_q <- q
   out$compat_coord_prob <- joint[1, 1] + joint[2, 2]; out$compat_miscoord_prob <- 1 - out$compat_coord_prob
   out$compat_eu_osprey <- sum(joint * A_cp); out$compat_eu_boreal <- sum(joint * B_cp)
-  ## 6.3 Osprey moves first: Boreal matches, Osprey picks S1 (backward induction)
+  ## Osprey moves first: Boreal matches, Osprey picks S1 (backward induction)
   follow <- c(unname(which.max(B_cp[1, ])), unname(which.max(B_cp[2, ])))   # Boreal's reply to S1, to S2
   pay_if <- c(A_cp[1, follow[1]], A_cp[2, follow[2]])
   out$seq_boreal_follow <- follow; out$seq_osprey_choice <- unname(which.max(pay_if))
   out$seq_payoff_osprey <- A_cp[out$seq_osprey_choice, follow[out$seq_osprey_choice]]
   out$seq_payoff_boreal <- B_cp[out$seq_osprey_choice, follow[out$seq_osprey_choice]]
-  ## 6.4 BNE: Boreal is Normal (plays Low) with probability beta, Committed (plays High) otherwise
+  ## BNE: Boreal is Normal (plays Low) with probability beta, Committed (plays High) otherwise
   A_bne <- matrix(c(10, 3, 7, 6), 2, byrow = TRUE, dimnames = lab(c("High", "Low"), c("High", "Low")))
   beta <- 2 / 5
   eu <- drop(A_bne %*% c(1 - beta, beta))
@@ -100,7 +101,7 @@ G0 <- local({
   out$bne_eu_high <- eu[["High"]]; out$bne_eu_low <- eu[["Low"]]
   out$bne_threshold <- (A_bne[1, 1] - A_bne[2, 1]) / ((A_bne[1, 1] - A_bne[2, 1]) + (A_bne[2, 2] - A_bne[1, 2]))
   out$bne_osprey_high <- eu[["High"]] >= eu[["Low"]]
-  ## 6.5 and 4.1 grim trigger: cooperate on High while the rival does, Low forever after a cut
+  ## grim trigger: cooperate on High while the rival does, Low forever after a cut
   R <- A_pd["High", "High"]; Tm <- A_pd["Low", "High"]; P <- A_pd["Low", "Low"]
   coop <- function(d) R / (1 - d); cheat <- function(d) Tm + d * P / (1 - d)
   out$R <- R; out$T <- Tm; out$P <- P
@@ -108,14 +109,14 @@ G0 <- local({
   out$grim_coop_at_star <- coop(out$grim_delta_star); out$grim_cheat_at_star <- cheat(out$grim_delta_star)
   out$grim_deltas <- c(0.4, 0.5, 0.7, 0.9)
   out$grim_slack <- coop(out$grim_deltas) - cheat(out$grim_deltas)
-  ## 6.6 bargaining over V = 100: Nash solution d1 + alpha (V - d1 - d2); Rubinstein 1 / (1 + delta)
+  ## bargaining over V = 100: Nash solution d1 + alpha (V - d1 - d2); Rubinstein 1 / (1 + delta)
   V <- 100
   nb <- function(d1, d2, alpha = 0.5) d1 + alpha * (V - d1 - d2)
   out$V <- V; out$nb_d1 <- 20; out$nb_alpha <- 0.6
   out$nb_sym <- nb(0, 0); out$nb_asym <- nb(20, 0); out$nb_asym_boreal <- V - nb(20, 0); out$nb_weighted <- nb(20, 0, 0.6)
   out$rub_delta <- c(0.8, 0.99)
   out$rub_mover <- rubinstein_share(out$rub_delta, out$rub_delta); out$rub_responder <- 1 - out$rub_mover
-  ## (new) Binmore, Rubinstein and Wolinsky (1986): offers every dt years, delta_i = exp(-r_i dt). Osprey's
+  ## Binmore, Rubinstein and Wolinsky (1986): offers every dt years, delta_i = exp(-r_i dt). Osprey's
   ## yearly discount rate 0.10, Boreal's 0.05 (Boreal is more patient). As dt -> 0 Osprey's share tends to
   ## r_B / (r_O + r_B) = 1/3 whoever proposes first: generalized Nash bargaining with weight 1/3.
   out$brw_r <- c(osprey = 0.10, boreal = 0.05)
@@ -125,12 +126,12 @@ G0 <- local({
   out$brw_share_osprey_second <- 1 - rubinstein_share(dB, dO)              # Boreal proposes first
   out$brw_limit <- out$brw_r[["boreal"]] / sum(out$brw_r)
   out$brw_nash_share <- nb(0, 0, out$brw_limit)                            # generalized Nash, weight 1/3, of V = 100
-  ## 6.7 a public fair coin over (S1, S1) and (S2, S2)
+  ## a public fair coin over (S1, S1) and (S2, S2)
   coin <- matrix(c(0.5, 0, 0, 0.5), 2)
   out$ce_osprey <- sum(coin * A_cp); out$ce_boreal <- sum(coin * B_cp)
   out$ce_mixed_ne <- out$compat_eu_osprey
   out$ce_violation_coin <- ce_violation(coin, A_cp, B_cp)
-  ## 6.8 global game with a flat prior: E[l | x*] = 1/2, threshold 1/2 (for any private noise)
+  ## global game with a flat prior: E[l | x*] = 1/2, threshold 1/2 (for any private noise)
   out$gg_E_l <- stats::pnorm(0); out$gg_theta_star <- gg_threshold(0.1)
   out
 })

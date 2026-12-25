@@ -1,21 +1,22 @@
 # =====================================================================
 # 27_digital_experimentation / 12_summary_added.R
-# Write the number registry and the session record of the added blocks, and print a summary:
-#   numbers_added.json  write_numbers_json(collect_numbers25_added(), ".", file = "numbers_added.json")
-#   sessionInfo.txt     write_session_info() after attaching every package the added scripts and tests use
+# Write the number registry and the session record of scripts 07 to 11, and print a summary:
+#   numbers_added.json  write_numbers_json(collect_numbers_added(), ".", file = "numbers_added.json")
+#   sessionInfo.txt     write_session_info() after attaching every package that 07 to 11 and the tests use
 # Run LAST (after 07 to 11), from this directory:  Rscript 12_summary_added.R
 # =====================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "..", "..", "tools", "R", "chapter_kit.R"))
 source(file.path(here, "numbers_def_added.R"))
 
-nums <- collect_numbers25_added(here)
+nums <- collect_numbers_added(here)
 write_numbers_json(nums, here, file = "numbers_added.json")
 write_session_info(here, c("jsonlite", "estimatr", "ivreg", "sandwich"))
 
 n <- nums; f3 <- function(v) sprintf("%.3f", v); f4 <- function(v) sprintf("%.4f", v)
-cat("\n######################  CHAPTER 27 ADDED BLOCKS SUMMARY  ######################\n")
+cat("\n######################  CHAPTER 27 SUMMARY, SCRIPTS 07 TO 10  ######################\n")
 cat(sprintf("numbers_added.json: %d keys; sessionInfo.txt written\n", length(n)))
 cat("rerandomization: p_a", f3(n$rr_pa), "acceptance", f4(n$rr_acc_rate), "| covariate ratio", f4(n$rr_var_ratio_x), "theory",
     f4(n$rr_var_ratio_x_theory), "| outcome ratio", f4(n$rr_var_ratio_y), "theory", f4(n$rr_var_ratio_y_theory),

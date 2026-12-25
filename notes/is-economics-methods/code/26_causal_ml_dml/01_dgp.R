@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 01_dgp.R -- Halcyon "Growth Playbook" DGP for Module 13 (Causal ML).
+# 01_dgp.R -- Halcyon "Growth Playbook" DGP for the causal ML chapter.
 #
 # Setting: Halcyon is a marketplace platform. It rolled out an AI
 # merchant-advisory tool ("Growth Playbook") to a subset of merchants.

@@ -1,14 +1,14 @@
 # ==================================================================================================
-# 26_causal_ml_dml / numbers_def_added.R  --  the number registry of the Task 35 additions
-#   collect_numbers24_added(): a named list of finite scalars read from res_splits.rds, res_stacking.rds,
-#   res_dml_did.rds and the chapter's stored old .rds files (legacy_ keys). Written to numbers_added.json by
+# 26_causal_ml_dml / numbers_def_added.R  --  the number registry of the chapter
+#   collect_numbers_added(): a named list of finite scalars read from res_splits.rds, res_stacking.rds,
+#   res_dml_did.rds and the stored .rds files of 01 to 06 and 03b (legacy_ keys). Written to numbers_added.json by
 #   11_summary_added.R; checked by tests/test_numbers_added_fresh.R. No run time enters the registry.
 #
 # Key families
 #   rs_      repeated splits (07). rs_<L>_ with L = rf (ranger, the chapter's learner) or xgb (xgboost):
 #              _est_min/_q25/_q75/_max/_iqr/_sd/_range  the S = 20 single-split estimates
 #              _se_med/_se_min/_se_max                   their SEs;  _*_over_se = divided by _se_med
-#              _agg_est/_agg_se/_agg_lo/_agg_hi          median aggregation (brief's formula) and its 95% interval
+#              _agg_est/_agg_se/_agg_lo/_agg_hi          median aggregation (Section 4.1) and its 95% interval
 #              _agg_se_over_se                           adjusted SE / median single-split SE
 #              _agg_se_dml                               DoubleML 1.0.2's convention (dispersion term / n)
 #              _agg_covers, _agg_covers_pop              1 if the aggregated interval covers the sample target
@@ -20,7 +20,7 @@
 #            Learners: rf = ranger at the chapter's 6.3 spec; xgb = xgboost (eta 0.1, max_depth 5, 200 rounds). The
 #            Monte Carlo (rs_mc_) uses xgboost only, for run time: ranger at the chapter's spec takes about 28 s per
 #            single-thread fit, about 6 hours for 200 x 20 x 10 fits; xgboost takes about 15 minutes.
-#            Aggregation: the brief's formula, se = sqrt(median(se_s^2 + (est_s - est)^2)) (rs_*_agg_se); beside it
+#            Aggregation: the formula of 4.1, se = sqrt(median(se_s^2 + (est_s - est)^2)) (rs_*_agg_se); beside it
 #            DoubleML 1.0.2's variant (rs_*_agg_se_dml, rs_mc_cover_agg_dml), which scales the squared deviation by
 #            1/n: sqrt(median(se_s^2 + (est_s - est)^2 / n)). The variant with 1/n is equation (3.14) of
 #            Chernozhukov et al. (2018), p. C30; the formula of the first is the chapter's own.
@@ -43,16 +43,23 @@
 #            dd_<s>_<e>_interval_covers_att (1/0: does that one interval contain the population ATT?) and
 #            dd_<s>_<e>_est_minus_att_over_se (distance from the ATT in its own SEs). On the registered panel the
 #            chapter's estimator MISSES: dd_nl_drml_interval_covers_att = 0, dd_nl_drml_est_minus_att_over_se =
-#            2.11 (controller ruling 1, 2026-12-15: reported as such, with the Monte Carlo beside it).
+#            2.11; Section 6.6 reports the miss and the Monte Carlo beside it.
 #            ML nuisances are xgboost (binary:logistic for p, squared error for m), chosen for run time and used for
 #            both the panel and the Monte Carlo. dd_<s>_identity_diff: own DR without cross-fitting minus DRDID.
 #            dd_mc_<s>_<e>_bias/_bias_mcse/_sd/_mean_se/_rmse/_cover/_cover_mcse/_bias_over_sd (R = 300).
-#   legacy_  the chapter's old numbers (R 4.5.3), read from the stored .rds, never re-computed (G27):
-#            single split (res_dml.rds), naive estimators and truths (res_naive.rds, truth.rds), the old Monte
-#            Carlo (res_mc.rds; 300 draws, n = 4000, coverage against the SATE).
+#   legacy_  the numbers of 01 to 06 and 03b (R 4.5.3), read from the stored .rds, never re-computed:
+#            single split (res_dml.rds), naive estimators and truths (res_naive.rds, truth.rds), the Monte
+#            Carlo of 03b (res_mc.rds; 300 draws, n = 4000, coverage against the SATE);
+#            the causal forest (res_cf.rds): legacy_forest_ AIPW ATE, correlation of the estimated with the true
+#            CATE, calibration test; legacy_blp_ best linear projection on size X1 and tenure X2 (_true_: the
+#            same projection of the true CATE); legacy_gates_q1..q5_ group effect, SE, true group mean;
+#            legacy_rate_ AUTOC; legacy_clan_ mean size and tenure of the lowest and highest CATE quintile;
+#            *_minus_<a>_over_se: distance from <a> in the estimate's own SEs;
+#            legacy_policy_ (res_policy.rds): net value gain over treating no one at the true tau, share treated,
+#            the tree's gain as a share of the oracle's, agreement with the oracle rule, split values of the tree.
 # Seeds: none (reads results).
 # ==================================================================================================
-collect_numbers24_added <- function() {
+collect_numbers_added <- function() {
   rs <- readRDS("res_splits.rds"); st <- readRDS("res_stacking.rds"); dd <- readRDS("res_dml_did.rds")
   old <- readRDS("res_dml.rds"); nv <- readRDS("res_naive.rds"); mco <- readRDS("res_mc.rds"); tr <- readRDS("truth.rds")
   z <- stats::qnorm(0.975)
@@ -126,7 +133,7 @@ collect_numbers24_added <- function() {
       e <- pn$estimator[i]; pre <- paste0("dd_", s, "_", e, "_")
       n[[paste0(pre, "est")]] <- pn$est[i]; n[[paste0(pre, "se")]] <- pn$se[i]
       n[[paste0(pre, "lo")]] <- pn$lo[i]; n[[paste0(pre, "hi")]] <- pn$hi[i]
-      # the registered panel's interval against the population ATT (ruling 1: reported, never asserted)
+      # the registered panel's interval against the population ATT (reported, never asserted)
       n[[paste0(pre, "interval_covers_att")]] <- b01(pn$lo[i] <= dd$truth$att_pop[[s]] && dd$truth$att_pop[[s]] <= pn$hi[i])
       n[[paste0(pre, "est_minus_att_over_se")]] <- (pn$est[i] - dd$truth$att_pop[[s]]) / pn$se[i]
     }
@@ -139,7 +146,7 @@ collect_numbers24_added <- function() {
     }
   }
 
-  ## ---- legacy_ (stored, R 4.5.3; G27) ------------------------------------------------------------------------
+  ## ---- legacy_: results of 01 to 06 and 03b (stored, R 4.5.3) -----------------------------------------------------------------------------
   n$legacy_cf_est <- old$cf[["est"]]; n$legacy_cf_se <- old$cf[["se"]]
   n$legacy_dml_plr_est <- old$dml_plr[["est"]]; n$legacy_dml_plr_se <- old$dml_plr[["se"]]
   n$legacy_dml_irm_est <- old$dml_irm[["est"]]; n$legacy_dml_irm_se <- old$dml_irm[["se"]]
@@ -154,5 +161,40 @@ collect_numbers24_added <- function() {
   n$legacy_mc_bias_naive <- ms$bias[ms$method == "naive plug-in"]; n$legacy_mc_bias_dml <- ms$bias[ms$method == "DML cross-fit"]
   n$legacy_mc_sd_naive <- ms$sd[ms$method == "naive plug-in"]; n$legacy_mc_sd_dml <- ms$sd[ms$method == "DML cross-fit"]
   n$legacy_mc_mean_sate <- mco$mean_sate
+  # causal forest (Section 6.4)
+  cf <- readRDS("res_cf.rds")
+  n$legacy_forest_ate <- cf$ate[["estimate"]]; n$legacy_forest_ate_se <- cf$ate[["std.err"]]
+  n$legacy_forest_cate_cor <- cf$cate_cor
+  cm <- cf$cal["mean.forest.prediction", ]; cd <- cf$cal["differential.forest.prediction", ]
+  n$legacy_forest_cal_mean <- cm[["Estimate"]]; n$legacy_forest_cal_diff <- cd[["Estimate"]]
+  n$legacy_forest_cal_diff_t <- cd[["t value"]]
+  n$legacy_forest_cal_diff_minus_one_over_se <- (cd[["Estimate"]] - 1) / cd[["Std. Error"]]
+  for (v in list(c("size", "X1"), c("tenure", "X2"))) {
+    b <- cf$blp[v[2], "Estimate"]; s <- cf$blp[v[2], "Std. Error"]; b0 <- cf$blp_oracle[[v[2]]]
+    n[[paste0("legacy_blp_", v[1])]] <- b; n[[paste0("legacy_blp_", v[1], "_se")]] <- s
+    n[[paste0("legacy_blp_true_", v[1])]] <- b0
+    n[[paste0("legacy_blp_", v[1], "_minus_true_over_se")]] <- (b - b0) / s
+  }
+  for (g in 1:5) {
+    r <- cf$gates[g, ]; pre <- paste0("legacy_gates_q", g, "_")
+    n[[paste0(pre, "est")]] <- r[["est"]]; n[[paste0(pre, "se")]] <- r[["se"]]; n[[paste0(pre, "true")]] <- r[["tau_true"]]
+    n[[paste0(pre, "est_minus_true_over_se")]] <- (r[["est"]] - r[["tau_true"]]) / r[["se"]]
+  }
+  n$legacy_rate_est <- cf$rate[["estimate"]]; n$legacy_rate_se <- cf$rate[["se"]]
+  for (q in list(c("lowest", "bottom"), c("highest", "top"))) {
+    n[[paste0("legacy_clan_", q[1], "_size")]] <- cf$clan[q[2], "X1_size"]
+    n[[paste0("legacy_clan_", q[1], "_tenure")]] <- cf$clan[q[2], "X2_tenure"]
+  }
+  # policy tree (Section 6.5): node 1 splits on tenure, nodes 2 (short tenure) and 3 (long tenure) on size
+  po <- readRDS("res_policy.rds"); nd <- po$tree$nodes
+  stopifnot(identical(po$tree$columns, c("size_X1", "tenure_X2")),
+            identical(vapply(nd[1:3], function(x) x$split_variable, 1), c(2, 1, 1)))
+  for (k in c("all", "tree", "oracle")) n[[paste0("legacy_policy_gain_", k)]] <- po$true_gain[[k]]
+  for (k in c("tree", "oracle")) n[[paste0("legacy_policy_share_", k)]] <- po$share[[k]]
+  n$legacy_policy_tree_gain_over_oracle_gain <- po$true_gain[["tree"]] / po$true_gain[["oracle"]]
+  n$legacy_policy_agree_oracle <- po$agree_oracle
+  n$legacy_policy_split_tenure <- nd[[1]]$split_value
+  n$legacy_policy_split_size_short_tenure <- nd[[2]]$split_value
+  n$legacy_policy_split_size_long_tenure <- nd[[3]]$split_value
   n
 }

@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Tamarind data and truth07.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Tamarind data and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("gmm_fns.R")
-tr <- readRDS("truth07.rds")
+tr <- readRDS("truth.rds")
 G1 <- readRDS("tamarind_G1.rds"); G1h <- readRDS("tamarind_G1h.rds"); G2 <- readRDS("tamarind_G2.rds"); G3 <- readRDS("tamarind_G3.rds")
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 P <- tr$params
 
-## ---- truth07 fields named on the chapter card --------------------------------------------------
+## ---- the true elasticity of each block and the seeds ---------------------------------------------
 stopifnot(fin(tr$G1$theta), fin(tr$G2$theta), fin(tr$G3$theta),
           tr$G1$theta == -1.6, tr$G2$theta == -1.6, tr$G3$theta == -1.6)          # one elasticity, three designs
 sd <- unlist(P$seed)

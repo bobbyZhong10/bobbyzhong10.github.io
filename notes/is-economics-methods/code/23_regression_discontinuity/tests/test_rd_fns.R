@@ -3,11 +3,11 @@
 # lr_diffmeans, pooled_cutoff_weights) and the block generators gen_*().
 # Run from the code directory:  Rscript tests/test_rd_fns.R   (a few seconds)
 #
-# Part 1 is the Task 6 brief's test, verbatim (toy data, exact values).
-# Part 2 adds hand-checkable cases and non-vacuous guards (ruling R2).
+# Part 1 uses toy data with exact values.
+# Part 2 adds hand-checkable cases and non-vacuous guards.
 source("rd_fns.R"); source("tests/helpers.R")      # helpers.R: is_block()
 
-## ---- Part 1: the brief ------------------------------------------------------------
+## ---- Part 1: toy data ------------------------------------------------------------
 x <- seq(-1, 1, by = 0.01); y <- 1 + 0.5 * x + 2 * (x >= 0)
 stopifnot(abs(ll_jump(y, x, c = 0, h = 0.5)$est - 2) < 1e-10)
 b <- 0.1 * x + 0.2 * pmax(x, 0)
@@ -23,7 +23,7 @@ stopifnot(identical(names(j), c("est", "n_left", "n_right")))
 # seq(-1, 1, by = 0.01) hits -0.5, 0 and 0.5 exactly)
 stopifnot(j$n_left == sum(x < 0 & abs(x) <= 0.5), j$n_right == sum(x >= 0 & abs(x) <= 0.5),
           j$n_left == 50, j$n_right == 51)
-# deriv = 1 returns the slope change: zero for the brief's y, 0.2 for b, under every kernel
+# deriv = 1 returns the slope change: zero for the y of Part 1, 0.2 for b, under every kernel
 for (k in c("triangular", "epanechnikov", "uniform")) {
   stopifnot(abs(ll_jump(y, x, c = 0, h = 0.5, kernel = k)$est - 2) < 1e-10,
             abs(ll_jump(y, x, c = 0, h = 0.5, kernel = k, deriv = 1)$est) < 1e-10,
@@ -99,15 +99,15 @@ stopifnot(identical(names(w), c("75", "80", "85")), all(abs(w - 1 / 3) < 0.1))
 # no unit within h of its cutoff: refused
 stopifnot(inherits(try(pooled_cutoff_weights(c(70, 80), c(50, 50), h = 2), silent = TRUE), "try-error"))
 
-## ---- Part 2: block generators (ruling R4) -------------------------------------------------
-# every generator returns the ruling-R2 layout (equal-length column vectors plus meta),
+## ---- Part 2: block generators -------------------------------------------------
+# every generator returns the block layout (equal-length column vectors plus meta),
 # is reproducible from its seed, and changes with the seed
 for (g in c("gen_R1c", "gen_R1h", "gen_R2", "gen_R3", "gen_R4", "gen_R4g")) {
   f <- get(g)
   a1 <- f(n = 2000, seed = 11); a2 <- f(n = 2000, seed = 11); a3 <- f(n = 2000, seed = 12)
   stopifnot(is_block(a1), length(a1$y) > 0, identical(a1, a2), !identical(a1$y, a3$y))
 }
-# gen_R2 with seed = NULL continues the caller's stream (Task 7 Monte Carlo)
+# gen_R2 with seed = NULL continues the caller's stream (as in the Monte Carlo of 03_discrete_honest.R)
 set.seed(21); r_a <- gen_R2(n = 1500, seed = NULL); r_b <- gen_R2(n = 1500, seed = NULL)
 stopifnot(!identical(r_a$y, r_b$y))
 set.seed(21); stopifnot(identical(gen_R2(n = 1500, seed = NULL), r_a))

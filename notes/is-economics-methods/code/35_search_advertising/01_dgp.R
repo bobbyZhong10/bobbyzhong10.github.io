@@ -121,13 +121,14 @@ cat(sprintf("Prominence effect: P(buy|pos 1)=%.3f vs P(buy|pos %d)=%.3f (lift %.
             top_buy, J_prod, bot_buy, top_buy - bot_buy))
 
 ## ---- save --------------------------------------------------------
-out_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+out_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 saveRDS(list(log = log_dt, n_insp = n_insp, buy_prod = buy_prod,
              pos_mat = pos_mat, prices = prices),
         file.path(out_dir, "lumen_log.rds"))
 saveRDS(list(gamma = gamma_true, alpha = alpha_true, c = c_true, o0 = o0_true,
              z_star = z_star, prices = prices, buy_rate = buy_rate,
              mean_depth = mean_depth, top_buy = top_buy, bot_buy = bot_buy),
-        file.path(out_dir, "truth25.rds"))
+        file.path(out_dir, "truth.rds"))
 fwrite(log_dt, file.path(out_dir, "lumen_log.csv"))
-cat("Saved lumen_log.rds / truth25.rds / lumen_log.csv\n")
+cat("Saved lumen_log.rds / truth.rds / lumen_log.csv\n")

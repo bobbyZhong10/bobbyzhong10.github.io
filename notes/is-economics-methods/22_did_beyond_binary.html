@@ -197,8 +197,8 @@ post-launch” as an instrument for enrollment and run 2SLS with city and
 month fixed effects. With two groups and two periods, this is the DiD of
 the outcome divided by the DiD of the enrollment rate, that is, the
 Wald-DID. The result is 12.002 orders per week. Its 95% city bootstrap
-interval, [11.290, 12.774], excludes the truth; the estimate falls 3.855
-orders short of it, about 9.9 standard errors.</p>
+interval, [11.26, 12.73], excludes the truth; the estimate falls 3.855
+orders short of it, about 10 standard errors.</p>
 <p>The troubling thing about this number is that everything looks clean.
 In the DGP, parallel trends for the untreated outcome holds exactly, the
 control group’s enrollment rate is exactly constant, there are no
@@ -1827,12 +1827,15 @@ Ratios</h3>
 <p>All three estimators are hand-written functions that follow the
 formulas of dCDH (2018); their input is courier-level data with group,
 period, and treatment columns, and inference uses a city bootstrap
-stratified by group, with 999 replications.</p>
+stratified by group, with 100,000 replications. The script runs the loop
+below on six cores with the same draws. Another seed can change the
+second decimal of an interval bound or of a bootstrap standard
+error.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>est3 <span class="ot">&lt;-</span> <span class="cf">function</span>(X) <span class="fu">c</span>(<span class="at">did =</span> <span class="fu">wald_did</span>(X, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;g&quot;</span>, <span class="st">&quot;t&quot;</span>)<span class="sc">$</span>estimate,</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">tc  =</span> <span class="fu">wald_tc</span> (X, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;g&quot;</span>, <span class="st">&quot;t&quot;</span>)<span class="sc">$</span>estimate,</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">cic =</span> <span class="fu">wald_cic</span>(X, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;g&quot;</span>, <span class="st">&quot;t&quot;</span>)<span class="sc">$</span>estimate)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20201</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (b <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="dv">999</span>)) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (b <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="dv">100000</span>)) {</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  drawn <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(cities_by_g, <span class="cf">function</span>(cc) <span class="fu">sample</span>(cc, <span class="fu">length</span>(cc), <span class="at">replace =</span> <span class="cn">TRUE</span>)), <span class="at">use.names =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  rows  <span class="ot">&lt;-</span> <span class="fu">unlist</span>(rows_by_city[drawn], <span class="at">use.names =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  outA[b, ]  <span class="ot">&lt;-</span> <span class="fu">est3</span>(A[rows])</span>
@@ -1874,23 +1877,23 @@ exactly with the generalized inverse defined in the paper.</p>
 <tr>
 <td>Wald-DID</td>
 <td>12.002</td>
-<td>[11.290, 12.774]</td>
+<td>[11.26, 12.73]</td>
 <td>12.124</td>
-<td>[11.225, 13.149]</td>
+<td>[11.18, 13.06]</td>
 </tr>
 <tr>
 <td>Wald-TC</td>
 <td>15.857</td>
-<td>[15.168, 16.578]</td>
+<td>[15.16, 16.55]</td>
 <td>21.349</td>
-<td>[20.537, 22.242]</td>
+<td>[20.56, 22.16]</td>
 </tr>
 <tr>
 <td>Wald-CIC</td>
 <td>15.947</td>
-<td>[15.250, 16.661]</td>
+<td>[15.24, 16.65]</td>
 <td>22.283</td>
-<td>[21.357, 23.391]</td>
+<td>[21.33, 23.31]</td>
 </tr>
 </tbody>
 </table>
@@ -1934,49 +1937,49 @@ exactly with the generalized inverse defined in the paper.</p>
 <polyline points='48.19,224.39 570.52,224.39 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='48.19,140.19 570.52,140.19 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
 <polyline points='48.19,56.00 570.52,56.00 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='102.19,274.91 102.19,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='180.25,274.91 180.25,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='258.31,274.91 258.31,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='336.36,274.91 336.36,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='414.42,274.91 414.42,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='492.48,274.91 492.48,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<line x1='252.72' y1='274.91' x2='252.72' y2='5.48' style='stroke-width: 1.07; stroke: #404040; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<polyline points='132.42,66.52 132.42,66.52 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='132.42,66.52 74.47,66.52 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='74.47,66.52 74.47,66.52 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='147.04,45.47 147.04,45.47 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='147.04,45.47 71.93,45.47 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<polyline points='104.08,274.91 104.08,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='182.33,274.91 182.33,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='260.59,274.91 260.59,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='338.84,274.91 338.84,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='417.10,274.91 417.10,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='495.35,274.91 495.35,5.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<line x1='254.99' y1='274.91' x2='254.99' y2='5.48' style='stroke-width: 1.07; stroke: #404040; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<polyline points='132.75,66.52 132.75,66.52 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='132.75,66.52 75.22,66.52 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='75.22,66.52 75.22,66.52 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='145.46,45.47 145.46,45.47 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<polyline points='145.46,45.47 71.93,45.47 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
 <polyline points='71.93,45.47 71.93,45.47 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='280.88,150.72 280.88,150.72 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='280.88,150.72 225.84,150.72 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='225.84,150.72 225.84,150.72 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='501.92,129.67 501.92,129.67 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='501.92,129.67 435.36,129.67 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='435.36,129.67 435.36,129.67 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='284.09,234.91 284.09,234.91 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='284.09,234.91 229.02,234.91 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='229.02,234.91 229.02,234.91 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='282.13,150.72 282.13,150.72 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='282.13,150.72 227.82,150.72 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='227.82,150.72 227.82,150.72 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='501.69,129.67 501.69,129.67 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<polyline points='501.69,129.67 438.85,129.67 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<polyline points='438.85,129.67 438.85,129.67 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<polyline points='285.97,234.91 285.97,234.91 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='285.97,234.91 230.99,234.91 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='230.99,234.91 230.99,234.91 ' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
 <polyline points='546.78,213.86 546.78,213.86 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='546.78,213.86 467.37,213.86 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<polyline points='467.37,213.86 467.37,213.86 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
-<circle cx='102.27' cy='66.52' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
-<polygon points='107.02,41.27 110.65,47.57 103.38,47.57 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
-<circle cx='252.72' cy='150.72' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
-<polygon points='467.09,125.47 470.72,131.77 463.45,131.77 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
-<circle cx='256.23' cy='234.91' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
-<polygon points='503.52,209.66 507.16,215.96 499.88,215.96 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
-<text x='257.01' y='12.22' style='font-size: 9.10px;fill: #404040; font-family: "Arial";' textLength='42.98px' lengthAdjust='spacingAndGlyphs'>True LATE</text>
+<polyline points='546.78,213.86 469.18,213.86 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<polyline points='469.18,213.86 469.18,213.86 ' style='stroke-width: 0.96; stroke: #D55E00; stroke-linecap: butt;' />
+<circle cx='104.17' cy='66.52' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<polygon points='108.92,41.27 112.56,47.57 105.28,47.57 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<circle cx='254.99' cy='150.72' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<polygon points='469.90,125.47 473.53,131.77 466.26,131.77 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<circle cx='258.51' cy='234.91' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<polygon points='506.42,209.66 510.06,215.96 502.78,215.96 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<text x='259.28' y='12.22' style='font-size: 9.10px;fill: #404040; font-family: "Arial";' textLength='42.98px' lengthAdjust='spacingAndGlyphs'>True LATE</text>
 </g>
 <g clip-path='url(#g1_cpMC4wMHw1NzYuMDB8MC4wMHwzNDUuNjA=)'>
 <text x='43.26' y='227.54' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='37.78px' lengthAdjust='spacingAndGlyphs'>Wald-CIC</text>
 <text x='43.26' y='143.34' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='34.36px' lengthAdjust='spacingAndGlyphs'>Wald-TC</text>
 <text x='43.26' y='59.15' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='37.78px' lengthAdjust='spacingAndGlyphs'>Wald-DID</text>
-<text x='102.19' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>12</text>
-<text x='180.25' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>14</text>
-<text x='258.31' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>16</text>
-<text x='336.36' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>18</text>
-<text x='414.42' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='492.48' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>22</text>
+<text x='104.08' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='182.33' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>14</text>
+<text x='260.59' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>16</text>
+<text x='338.84' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>18</text>
+<text x='417.10' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='495.35' y='286.14' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>22</text>
 <text x='309.36' y='298.60' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='353.97px' lengthAdjust='spacingAndGlyphs'>Estimate of the LATE of switchers (weekly orders, 95% city-bootstrap CI)</text>
 <line x1='159.88' y1='326.00' x2='173.71' y2='326.00' style='stroke-width: 0.96; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='166.79' cy='326.00' r='2.70' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
@@ -2001,10 +2004,10 @@ more reliable: its two biases go in opposite directions and partly
 cancel, one from the failure of A4 and one from the difference between
 the two groups’ switcher effects when <span class="math inline">\alpha
 &gt; 1</span> (Theorem 1 (i)).</p>
-<p>The bootstrap standard errors of the three are similar (0.389, 0.364,
-and 0.364 in block A), so Wald-TC pays no precision cost for relaxing
-A4. The third-party R port Rfuzzydid gives the same Wald-DID and Wald-TC
-as the hand-written functions; its Wald-CIC differs slightly from the
+<p>The bootstrap standard errors of the three are similar (0.37, 0.35,
+and 0.36 in block A), so Wald-TC pays no precision cost for relaxing A4.
+The third-party R port Rfuzzydid gives the same Wald-DID and Wald-TC as
+the hand-written functions; its Wald-CIC differs slightly from the
 paper’s generalized inverse in its rounding convention for quantiles,
 with differences in the fourth decimal place, and the text relies on the
 hand-written implementation.</p>
@@ -2035,13 +2038,13 @@ doses at which the curves are reported. The default grid runs from the
 from the smallest to the largest treated dose, so that the whole curve
 is reported. On both grids the curves equal those computed directly from
 the cubic regression of Section 4.2. The package’s standard errors are
-close to those of the city bootstrap: 0.265 versus 0.257 for the overall
-ATT, and 0.304 versus 0.295 for the overall “ACRT.” Below, the overall
-ATT and the overall “ACRT” both come with the package interval. The
-package’s standard errors come from a multiplier bootstrap with 9,999
-draws, so another seed can change the package intervals in the second
-decimal, and with them the shares of dose points at which they contain
-the truth.</p>
+close to those of a city bootstrap with 100,000 draws: with both, about
+0.26 for the overall ATT and about 0.30 for the overall “ACRT.” Below,
+the overall ATT and the overall “ACRT” both come with the package
+interval. The package’s standard errors come from a multiplier bootstrap
+with 9,999 draws, so another seed can change the package intervals in
+the second decimal, and with them the shares of dose points at which
+they contain the truth.</p>
 <p>Readers with a version of contdid before 0.1.3 should update. The
 earlier versions compute a wrong curve when the grid does not run
 exactly from the smallest to the largest treated dose, and their
@@ -2058,10 +2061,11 @@ estimate is 4.508 with interval [3.97, 5.05], against a true value of
 package interval [2.93, 4.12], which covers the slope identifiable under
 parallel trends, 3.186, but is far from the true <span
 class="math inline">\mathrm{ACRT}^{loc}</span> of 1.854. As a
-cross-check, the city bootstrap interval is [2.931, 4.070], which also
-covers 3.186 and excludes 1.854. The pointwise intervals of the slope
-curve contain the true <span class="math inline">\mathrm{ACRT}(d \mid
-d)</span> at only 0.11 of the dose points.</p>
+cross-check, the city bootstrap interval is [2.92, 4.11], which also
+covers 3.186 and excludes 1.854; another seed can change its second
+decimal too. The pointwise intervals of the slope curve contain the true
+<span class="math inline">\mathrm{ACRT}(d \mid d)</span> at only 0.11 of
+the dose points.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="Left: the ATT(d | d) curve estimated by contdid with 95% pointwise intervals, against the truth. Right: the slope of the fitted curve, against the slope identifiable under parallel trends (solid line) and the true causal response ACRT(d | d) (dashed line)." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -2643,7 +2647,7 @@ and the dose-weighted true per-tier effect (dotted line).</figcaption>
 <td>A</td>
 <td>Wald-DID</td>
 <td>12.002</td>
-<td>[11.290, 12.774]</td>
+<td>[11.26, 12.73]</td>
 <td>LATE 15.857</td>
 <td>No</td>
 </tr>
@@ -2651,7 +2655,7 @@ and the dose-weighted true per-tier effect (dotted line).</figcaption>
 <td>A</td>
 <td>Wald-TC</td>
 <td>15.857</td>
-<td>[15.168, 16.578]</td>
+<td>[15.16, 16.55]</td>
 <td>LATE 15.857</td>
 <td>Yes</td>
 </tr>
@@ -2659,7 +2663,7 @@ and the dose-weighted true per-tier effect (dotted line).</figcaption>
 <td>A</td>
 <td>Wald-CIC</td>
 <td>15.947</td>
-<td>[15.250, 16.661]</td>
+<td>[15.24, 16.65]</td>
 <td>LATE 15.857</td>
 <td>Yes</td>
 </tr>
@@ -2667,7 +2671,7 @@ and the dose-weighted true per-tier effect (dotted line).</figcaption>
 <td>A′</td>
 <td>Wald-TC</td>
 <td>21.349</td>
-<td>[20.537, 22.242]</td>
+<td>[20.56, 22.16]</td>
 <td>LATE 15.857</td>
 <td>No</td>
 </tr>
@@ -2739,9 +2743,9 @@ and the dose-weighted true per-tier effect (dotted line).</figcaption>
 </table>
 </div>
 <p>Interval types depend on the estimator: the three Wald ratios use
-city bootstrap percentile intervals, HAD uses the bias-corrected robust
-interval, and the rest are the intervals reported by the respective
-packages or fixest.</p>
+city bootstrap percentile intervals (100,000 draws), HAD uses the
+bias-corrected robust interval, and the rest are the intervals reported
+by the respective packages or fixest.</p>
 <p>To sum up the reconciliation: in block A, with a stable control-group
 enrollment rate, Wald-TC and Wald-CIC hit the truth while Wald-DID is
 too low, and once the control group’s enrollment rate moves, all three

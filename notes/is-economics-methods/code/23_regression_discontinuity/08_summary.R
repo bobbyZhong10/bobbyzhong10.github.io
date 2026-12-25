@@ -1,20 +1,21 @@
 # =====================================================================
 # 23_regression_discontinuity / 08_summary.R
 # Write the number registry and the session record of chapter 23, and print a summary:
-#   numbers.json        write_numbers_json(collect_numbers21(), ".") (numbers_def.R), every
+#   numbers.json        write_numbers_json(collect_numbers(), ".") (numbers_def.R), every
 #                       number the chapter may print, at full precision
-#   numbers_cited.json  numbers quoted from papers (filled by Task 8); created as the empty
+#   numbers_cited.json  numbers quoted from papers, entered by hand; created as the empty
 #                       object {} only when it does not exist, never overwritten
 #   sessionInfo.txt     write_session_info() after attaching every package the scripts use
 # Run LAST (after 01 to 07), from this directory:  Rscript 08_summary.R
 # =====================================================================
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "..", "..", "tools", "R", "chapter_kit.R"))
 source(file.path(here, "numbers_def.R"))
 
-nums <- collect_numbers21(here)
+nums <- collect_numbers(here)
 write_numbers_json(nums, here)
 cited <- file.path(here, "numbers_cited.json")
 if (!file.exists(cited)) writeLines("{}", cited)
@@ -27,7 +28,7 @@ n <- nums
 cat("\n########################  CHAPTER 23 SUMMARY  ########################\n")
 cat(sprintf("numbers.json: %d keys; numbers_cited.json %s; sessionInfo.txt written\n", length(n),
             if (identical(readLines(cited, warn = FALSE), "{}")) "is {}" else "kept as is"))
-cat("\n--- R1 (inherited): Preferred badge, true jump 0.200 ---\n")
+cat("\n--- R1: Preferred badge, true jump 0.200 ---\n")
 cat("  naive", f3(n$r1_naive), "| sharp", f3(n$r1_sharp_est), "robust CI [", f3(n$r1_sharp_ci_rob_lo), ",",
     f3(n$r1_sharp_ci_rob_hi), "] h", f3(n$r1_sharp_h), "| fuzzy", f3(n$r1_fuzzy_est), "| density p", f3(n$r1_density_p), "\n")
 cat("  power for 0.20:", sprintf("%.4f", n$r1_power_power), "| MDE", f3(n$r1_power_mde), "\n")

@@ -1,23 +1,23 @@
 # ------------------------------------------------------------------
 # 01_dgp.R -- the Cirrus world for chapter 4 (pricing and imperfect competition)
 #
-# Cirrus is the dominant e-commerce platform in a niche; Garnet is its rival (Ruling P12, names.md). Money is in
+# Cirrus is the dominant e-commerce platform in a niche; Garnet is its rival. Money is in
 # US dollars. Five blocks:
-#   C0   the Cirrus market by hand (inherited from the legacy chapter; no random numbers): demand p = 12 - q,
+#   C0   the Cirrus market by hand (no random numbers): demand p = 12 - q,
 #        marginal cost c = 2; monopoly, third-degree discrimination, the two-type commission menu, Cournot,
 #        Bertrand, Hotelling, two-part tariff, bundling, Hotelling's Rule, double marginalisation, the linear
-#        pass-through n / (n + 1); plus (new) the Cournot path to competition, the Cournot Lerner check and the
+#        pass-through n / (n + 1); the Cournot path to competition, the Cournot Lerner check and the
 #        monopoly pass-through under three demand curvatures.
-#   C1   logit duopoly markets (new): 500 local markets in which Cirrus and Garnet sell differentiated operating
+#   C1   logit duopoly markets: 500 local markets in which Cirrus and Garnet sell differentiated operating
 #        services; market-specific marginal costs (cost shifters) and demand shocks; prices under Bertrand-Nash
 #        (kappa = 0) and under joint profit maximisation (kappa = 1), solved with nleqslv; a homogeneous-product
 #        variant with the C0 demand and the same costs, under Cournot and Bertrand.
-#   C2   personalised pricing of Cirrus Pro (new): 20,000 merchants with unit demand; willingness to pay depends
+#   C2   personalised pricing of Cirrus Pro: 20,000 merchants with unit demand; willingness to pay depends
 #        on observed features plus noise; a random half is the training half (WTP observed, as in an earlier
 #        price-elicitation survey), the other half is priced.
-#   C3   bundling (new): 50,000 consumers, independent U[0, 1] values for 100 information goods; bundles of
+#   C3   bundling: 50,000 consumers, independent U[0, 1] values for 100 information goods; bundles of
 #        the first J goods, J in {1, 2, 5, 20, 100}.
-#   C4   price leadership (new, deterministic): the C1 duopoly at its baseline, simultaneous against sequential
+#   C4   price leadership (deterministic): the C1 duopoly at its baseline, simultaneous against sequential
 #        pricing; parameters only, 05_leader.R computes.
 # Every number in chapter 4 comes from these data, truth04.rds and the res_*.rds files.
 #
@@ -31,7 +31,7 @@
 # Columns ending in _true are simulation truth, not observable data. In C2 the analyst observes wtp only in
 # the training half.
 #
-# Notation (notation_v3.md 5.5): inverse demand p(q), marginal cost c, quantities q and Q, profit pi; logit
+# Notation: inverse demand p(q), marginal cost c, quantities q and Q, profit pi; logit
 # u_ij = xi_j - alpha p_j + eps_ij (the code's delta is xi_j), shares s_j, s_0; conduct kappa; pass-through
 # PT_jk = dp_k / dc_j (the code's matrices are indexed [k, j], prices by costs); values v_i, v_ij; bundle size J.
 #
@@ -48,23 +48,23 @@ source("pricing_fns.R")
 seed <- list(C1 = 4101, C2 = 4102, C3 = 4103, C2_mc = 4104)
 
 ## =================================================================
-## C0: the Cirrus market by hand (legacy 6.1 to 6.7 and 4.8; no random numbers)
+## C0: the Cirrus market by hand (no random numbers)
 ## =================================================================
 ## Demand for operating services p = 12 - q (price per unit of operating activity, USD), marginal cost 2 USD.
 C0 <- local({
   a <- 12; b <- 1; cost <- 2
   o <- list(a = a, b = b, cost = cost)
-  # 6.1 single-price monopoly: MR = 12 - 2q = 2
+  # single-price monopoly: MR = 12 - 2q = 2
   qm <- (a - cost) / (2 * b); pm <- a - b * qm; qc <- (a - cost) / b
   o <- c(o, list(qm = qm, pm = pm, profit_m = (pm - cost) * qm, qc = qc, mr_at_qm = a - 2 * b * qm,
                  cs_m = 0.5 * (a - pm) * qm, dwl_m = 0.5 * (qc - qm) * (pm - cost),
                  lerner = (pm - cost) / pm, elas_abs = (1 / b) * pm / qm, inv_elas = qm / pm,
                  ts_competitive = 0.5 * (a - cost) * qc))
   o$ts_m <- o$cs_m + o$profit_m
-  # 6.2 third-degree discrimination: segments p = 12 - q and p = 8 - q, MC 2 in both
+  # third-degree discrimination: segments p = 12 - q and p = 8 - q, MC 2 in both
   seg_a <- c(12, 8); seg_q <- (seg_a - cost) / 2; seg_p <- seg_a - seg_q
   o <- c(o, list(seg_a = seg_a, seg_q = seg_q, seg_p = seg_p, seg_elas = seg_p / seg_q, seg_markup = (seg_p - cost) / seg_p))
-  # 6.3 two merchant types theta_H = 10, theta_L = 6, share of high types mu = 1/2, gross value theta q - q^2/2,
+  # two merchant types theta_H = 10, theta_L = 6, share of high types mu = 1/2, gross value theta q - q^2/2,
   # platform marginal cost 0. Single-package benchmarks, the uniform unit price, the screening menu.
   thH <- 10; thL <- 6; mu <- 0.5
   single_both <- thL * thL - thL^2 / 2                 # q = theta_L priced at the low type's gross value
@@ -82,7 +82,7 @@ C0 <- local({
                  profit_fb = profit_fb, info_cost = profit_fb - profit_menu, gross_H = thH * qH - qH^2 / 2,
                  fb_L = thL^2 / 2, uH_own = thH * qH - qH^2 / 2 - TH, uH_mimic = thH * qL - qL^2 / 2 - TL,
                  uL_own = thL * qL - qL^2 / 2 - TL))
-  # 6.4 Cournot duopoly, Bertrand, Hotelling (quadratic transport cost t = 1, firms at the ends)
+  # Cournot duopoly, Bertrand, Hotelling (quadratic transport cost t = 1, firms at the ends)
   cn <- cournot_n(a, b, cost, 2)
   o <- c(o, list(cournot_q = cn$q, cournot_Q = 2 * cn$q, cournot_p = cn$p, cournot_profit_each = cn$profit,
                  cournot_profit_total = 2 * cn$profit,
@@ -93,36 +93,36 @@ C0 <- local({
   # Cournot and the Lerner index: (p - c) / p = s_i / |E| with s_i = 1/2, |E| = p / Q at the equilibrium
   o$cournot_lerner <- (cn$p - cost) / cn$p
   o$cournot_elas_abs <- (1 / b) * cn$p / (2 * cn$q)
-  # 6.5 two-part tariff for homogeneous merchants with demand p = 12 - q; bundling with negatively correlated values
+  # two-part tariff for homogeneous merchants with demand p = 12 - q; bundling with negatively correlated values
   o <- c(o, list(tpt_q = a - cost, tpt_F = 0.5 * (a - cost) * (a - cost), tpt_profit = 0.5 * (a - cost)^2,
                  tpt_profit_single = (pm - cost) * qm))
   vA <- c(10, 2); vB <- c(2, 10)
   revA <- max(2 * sum(vA >= 2), 10 * sum(vA >= 10)); revB <- max(2 * sum(vB >= 2), 10 * sum(vB >= 10))
   o <- c(o, list(vA = vA, vB = vB, rev_A = revA, rev_B = revB, rev_separate = revA + revB,
                  bundle_price = 12, rev_bundle = 12 * sum((vA + vB) >= 12)))
-  # 6.6 Hotelling's Rule: interest rate 0.05, initial scarcity rent 4, extraction cost 2
+  # Hotelling's Rule: interest rate 0.05, initial scarcity rent 4, extraction cost 2
   rate <- 0.05; rent0 <- 4; cext <- 2; tt <- 0:2
   rent <- rent0 * (1 + rate)^tt
   o <- c(o, list(rate = rate, rent0 = rent0, cext = cext, hot_t = tt, hot_rent = rent, hot_price = cext + rent,
                  hot_pv = rent / (1 + rate)^tt))
-  # 6.7 double marginalisation: upstream cost 2, wholesale price w; downstream MR = w gives q = (12 - w) / 2;
+  # double marginalisation: upstream cost 2, wholesale price w; downstream MR = w gives q = (12 - w) / 2;
   # upstream maximises (w - 2)(12 - w) / 2, so w = 7
   w <- (a + cost) / 2; qd <- (a - w) / 2; pd <- (a + w) / 2
   o <- c(o, list(vert_pm = pm, vert_profit_int = (pm - cost) * qm, vert_w = w, vert_qd = qd, vert_pd = pd,
                  vert_profit_up = (w - cost) * qd, vert_profit_down = (pd - w) * qd,
                  vert_profit_joint = (w - cost) * qd + (pd - w) * qd, vert_cs = 0.5 * (a - pd) * qd,
                  vert_cs_int = 0.5 * (a - pm) * qm))
-  # 4.8 linear-demand pass-through, monopoly to Cournot n = 8
+  # linear-demand pass-through, monopoly to Cournot n = 8
   o$pt_n <- 1:8
   o$pt_cournot <- passthrough_cournot(1:8)
-  # new: the Cournot path to competition (theorem box), n = 1 to 8 and 100
+  # the Cournot path to competition (theorem box), n = 1 to 8 and 100
   o$path_n <- c(1:8, 100)
   path <- lapply(o$path_n, function(n) cournot_n(a, b, cost, n))
   o$path_p <- vapply(path, `[[`, numeric(1), "p")
   o$path_Q <- o$path_n * vapply(path, `[[`, numeric(1), "q")
   o$path_profit_total <- o$path_n * vapply(path, `[[`, numeric(1), "profit")
   o$path_dwl <- 0.5 * (qc - o$path_Q) * (o$path_p - cost)
-  # new: monopoly pass-through 1 / (2 + Q p''/p') under three curvatures; constant elasticity e = 2 and 3
+  # monopoly pass-through 1 / (2 + Q p''/p') under three curvatures; constant elasticity e = 2 and 3
   o$ptm_linear <- passthrough_monopoly(qm, -b, 0)
   o$ptm_ce_e <- c(2, 3)
   o$ptm_ce <- vapply(o$ptm_ce_e, function(e) passthrough_monopoly(1, -1 / e, (1 / e) * (1 / e + 1)), numeric(1))

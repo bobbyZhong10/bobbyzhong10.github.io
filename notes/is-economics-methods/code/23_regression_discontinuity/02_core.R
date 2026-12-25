@@ -1,8 +1,7 @@
 # =====================================================================
 # 23_regression_discontinuity / 02_core.R
-# Block R1 (the inherited Preferred-badge world, aster_R1.rds): every inherited number of
-# chapter 23, computed with the legacy calls of 02_rdd_estimate.R (which this script
-# replaces), plus two bandwidth checks for the local-polynomial section.
+# Block R1 (the Preferred-badge world, aster_R1.rds): the sharp, fuzzy, polynomial and density
+# numbers of chapter 23, plus two bandwidth checks for the local-polynomial section.
 #   (1) naive above-vs-below difference (selection-biased);
 #   (2) sharp local-linear RD (rdrobust, triangular kernel, CCT / MSE-optimal bandwidth),
 #       conventional and bias-corrected robust inference;
@@ -19,7 +18,8 @@ suppressWarnings(suppressMessages({
   library(rddensity)
 }))
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 obj  <- readRDS(file.path(here, "aster_R1.rds"))
 dat  <- obj$dat
@@ -34,7 +34,7 @@ res <- list(truth = list(jump = meta$tau_true, first_stage = meta$first_stage_ju
             sample = list(N = meta$N, n_below = meta$n_below, n_above = meta$n_above,
                           frac_badge_below = meta$frac_badge_below, frac_badge_above = meta$frac_badge_above))
 
-# ---- (1) naive above-vs-below difference (stored by 01_dgp.R, legacy definition) ----
+# ---- (1) naive above-vs-below difference (stored by 01_dgp.R) ----
 res$naive <- meta$naive_diff
 
 # ---- (2) sharp local-linear RD ------------------------------------------------------
@@ -70,7 +70,7 @@ res$p2 <- list(h = rd_p2$bws["h", "left"], est = rd_p2$coef["Conventional", 1],
                ci_conv = ci_of(rd_p2, "Conventional"), ci_rob = ci_of(rd_p2, "Robust"),
                n_eff = as.integer(rd_p2$N_h))
 
-# ---- (4) global polynomials (legacy code) ------------------------------------------------
+# ---- (4) global polynomials ------------------------------------------------
 # Rescale the running variable to [-1, 1] and use RAW powers, so that at the cutoff (x = 0)
 # every power vanishes and the coefficient on D is exactly the estimated jump.
 sc_c <- (dat$score - c_cut) / max(abs(dat$score - c_cut))
@@ -102,9 +102,9 @@ res$fuzzy$wald <- res$fuzzy$rf / res$fuzzy$fs      # hand Wald ratio (first stag
 
 saveRDS(res, file.path(here, "res_core.rds"))
 
-# ---- report (legacy layout and precision) ----------------------------------------------------
+# ---- report ----------------------------------------------------
 f3 <- function(v) sprintf("%.3f", v)
-cat("================ R1: inherited RD estimates ================\n")
+cat("================ R1: RD estimates ================\n")
 cat(sprintf("true jump                     : %.3f\n", res$truth$jump))
 cat(sprintf("naive above-vs-below diff     : %.3f  (%.1f times the truth)\n", res$naive, res$naive / res$truth$jump))
 cat(sprintf("rdrobust conventional est     : %.3f  (se %.3f)\n", res$sharp$est, res$sharp$se))

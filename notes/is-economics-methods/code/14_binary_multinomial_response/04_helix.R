@@ -1,14 +1,17 @@
 # ------------------------------------------------------------------
-# 04_helix.R -- block B1 (inherited Helix adoption data): res_helix.rds, the numbers of the legacy
-# scripts 02_lpm_naive.R (printed only) and 03_mle_logit.R (res_mle.rds) under the field names of the
-# chapter card, plus the v3 additions on the same data (no random numbers):
+# 04_helix.R -- block B1 (Helix adoption data): res_helix.rds, the numbers of the scripts
+# 02_lpm_naive.R (printed only) and 03_mle_logit.R (res_mle.rds) under one set of field names, plus
+# further estimates on the same data (no random numbers):
 #   lpm      OLS of D on x (Y_i on X_i in the text): gamma_0, gamma_1, SEs, fitted-value range and shares
-#   logit    hand-rolled Newton logit (legacy 03), its iterations and distance to glm, Fisher and sandwich
+#   logit    hand-rolled Newton logit (as in 03_mle_logit.R), its iterations and distance to glm, Fisher and sandwich
 #            SEs, the AME with a standard error (delta method plus the sampling variance of X), the PEA
-#   probit   probit on the same data: coefficients, APE, PEA; logit / probit coefficient ratio
-#   consistency   the legacy Monte Carlo table (03_mle_logit.R, set.seed(778))
-# The last part prints the legacy reconciliation table (the logic of the legacy 04_summary.R, unchanged).
-# Reads helix_data.rds, oracle.rds, res_mle.rds, truth12.rds.
+#   probit   probit on the same data: coefficients, APE, PEA; logit / probit coefficient ratio. The probit is
+#            misspecified (the data are logit): its variance is the sandwich with the sample Hessian as its bread
+#            (probit_infl in bin_fns.R), and the standard error of its APE also
+#            has twice the covariance of its two parts (argument infl of avg_effect_inference in bin_fns.R)
+#   consistency   the Monte Carlo table of 03_mle_logit.R (set.seed(778))
+# The last part prints the main numbers of the logit fit and the consistency table.
+# Reads helix_data.rds, oracle.rds, res_mle.rds, truth.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -17,9 +20,9 @@ local({
 source("bin_fns.R")
 suppressPackageStartupMessages(library(sandwich))
 dat <- readRDS("helix_data.rds"); oracle <- readRDS("oracle.rds"); mle <- readRDS("res_mle.rds")
-tr <- readRDS("truth12.rds")
+tr <- readRDS("truth.rds")
 
-## ---- LPM (legacy 02_lpm_naive.R, the same lm call) ----------------------------------------------------
+## ---- LPM (the lm call of 02_lpm_naive.R) ----------------------------------------------------
 lpm <- lm(D ~ x, data = dat)
 b <- coef(lpm); phat <- fitted(lpm)
 lpm_res <- list(intercept = unname(b[1]), slope = unname(b[2]),
@@ -30,9 +33,9 @@ lpm_res <- list(intercept = unname(b[1]), slope = unname(b[2]),
                 n_above = sum(phat > 1), n_below = sum(phat < 0))
 lpm_res$ci_hc1 <- ci95(lpm_res$slope, lpm_res$se_hc1)
 
-## ---- logit MLE (legacy 03_mle_logit.R; the Newton iterations are re-run without random numbers) ------
+## ---- logit MLE (03_mle_logit.R; the Newton iterations are re-run without random numbers) ------
 X <- cbind(1, dat$x); y <- dat$D
-newton <- function(X, y, tol = 1e-10, maxit = 100) {         # the legacy newton_logit, with the step size kept
+newton <- function(X, y, tol = 1e-10, maxit = 100) {         # newton_logit of 03_mle_logit.R, which also returns the step sizes
   b <- rep(0, ncol(X)); steps <- numeric(0)
   for (it in 1:maxit) {
     F <- plogis(drop(X %*% b)); score <- crossprod(X, y - F); H <- -crossprod(X, X * (F * (1 - F)))
@@ -43,7 +46,7 @@ newton <- function(X, y, tol = 1e-10, maxit = 100) {         # the legacy newton
 }
 nt <- newton(X, y)
 g <- glm(D ~ x, data = dat, family = binomial())
-stopifnot(max(abs(nt$coef - drop(mle$coef))) < 1e-12)          # = the legacy res_mle.rds
+stopifnot(max(abs(nt$coef - drop(mle$coef))) < 1e-12)          # = res_mle.rds
 bl <- drop(mle$coef)
 ame_inf <- avg_effect_inference(function(t) dlogis(drop(X %*% t)) * t[2], bl, solve(crossprod(X, X * (dlogis(drop(X %*% bl))))))
 logit_res <- list(beta0 = bl[1], beta1 = bl[2], se0_fisher = mle$se_fisher[1], se1_fisher = mle$se_fisher[2],
@@ -59,8 +62,10 @@ stopifnot(abs(ame_inf$est - mle$ame) < 1e-12)
 ## ---- probit on the same data: coefficients differ by a scale factor, APEs agree --------------------
 gp <- glm(D ~ x, data = dat, family = binomial("probit"), control = glm.control(epsilon = 1e-12, maxit = 100))
 bp <- coef(gp)
-ape_p <- avg_effect_inference(function(t) dnorm(drop(X %*% t)) * t[2], bp, vcov(gp))
-probit_res <- list(beta0 = unname(bp[1]), beta1 = unname(bp[2]), se1 = sqrt(vcov(gp)[2, 2]),
+infl_p <- probit_infl(dat$D, X, bp)                            # contribution of each firm to the coefficients
+Vp <- crossprod(infl_p)                                        # the probit is misspecified: sandwich variance
+ape_p <- avg_effect_inference(function(t) dnorm(drop(X %*% t)) * t[2], bp, Vp, infl = infl_p)
+probit_res <- list(beta0 = unname(bp[1]), beta1 = unname(bp[2]), se1 = sqrt(Vp[2, 2]),
                    ape = ape_p$est, ape_se = ape_p$se, ape_ci = ape_p$ci,
                    pea = unname(bp[2] * dnorm(bp[1] + bp[2] * mean(dat$x))),
                    ratio_logit_probit = unname(bl[2] / bp[2]), loglik = as.numeric(logLik(gp)))
@@ -75,7 +80,7 @@ cat(sprintf("logit beta1 %.4f, AME %.4f (SE %.4f), PEA %.4f; probit beta1 %.4f, 
             probit_res$ratio_logit_probit))
 cat("Saved res_helix.rds\n\n")
 
-## ---- legacy 04_summary.R (reconciliation print), logic unchanged ----------------------------------
+## ---- summary print -------------------------------------------------------------------------------
 line <- function(...) cat(sprintf(...), "\n")
 cat("================ CHAPTER 14 NUMBER RECONCILIATION ================\n\n")
 

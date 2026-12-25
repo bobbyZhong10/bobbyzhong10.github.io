@@ -1,29 +1,28 @@
 # tests/test_added.R
-# The teaching conclusions of the blocks Task 14 adds to chapter 17, checked against
+# The conclusions of section 6.8 of chapter 17 (genetic matching apart), checked against
 # res_balance.rds (07_balance.R), res_subclass_cem.rds (08_subclass_cem.R) and
 # res_placebo.rds (09_placebo.R). Run from the code directory:  Rscript tests/test_added.R
 #
 # Setup: the same objects test_reproduce.R loads (d, rn) and chapter_kit.R for covers().
-# Part 1 is the Task 14 brief's test, code verbatim except the CEM line, which ruling C11
-# replaces with thresholds fixed from the data-generating process before 08 was first run.
-# Part 2 adds guards that keep Part 1 from passing vacuously. Directions and thresholds are
+# Part 1 checks the conclusions; the thresholds of the CEM line were fixed from the
+# data-generating process before 08 was first run. Part 2 adds guards that keep Part 1 from passing vacuously. Directions and thresholds are
 # never changed after a run.
 source("../../tools/R/chapter_kit.R")
 d <- readRDS("northwind.rds"); rn <- readRDS("res_naive_reg.rds")
 
-## ---- Part 1: the brief ------------------------------------------------------------------
+## ---- Part 1: conclusions ----------------------------------------------------------------
 b <- readRDS("res_balance.rds"); s <- readRDS("res_subclass_cem.rds"); p <- readRDS("res_placebo.rds")
 att <- d$truths$true_ATT_cia; bias <- function(e) abs(e - att)
 stopifnot(max(abs(b$smd$raw)) > 0.1, max(abs(b$smd$matched)) < max(abs(b$smd$raw)), max(abs(b$smd$ipw)) < max(abs(b$smd$raw)))
 stopifnot(max(abs(b$smd$ebal)) < 1e-3)                                   # entropy balancing equalises the means (within solver tolerance)
 stopifnot(bias(b$att_ebal$est) < bias(rn$naive))
 stopifnot(bias(s$sub5$est) < bias(rn$naive), bias(s$sub10$est) < bias(rn$naive))
-# CEM drops treated units and the estimand moves with them (ruling C11). Thresholds from the
+# CEM drops treated units and the estimand moves with them. Thresholds from the
 # DGP, derived before the first run (population Monte Carlo of the 01_dgp.R design, n = 6000,
 # cutpoints seq(-2, 2, by = 0.5) on size, dig and eff, industry exact): expected share of
 # treated firms in cells without a control 0.32, expected true ATT among retained treated
 # minus the ATT -0.031 (retained adopters are the lower-gain ones). Each threshold is set at
-# a bit over half of the expected value, and the shift bound is above ruling C11's 0.01.
+# a bit over half of the expected value.
 stopifnot(s$cem$n_treated_dropped / s$cem$n_treated > 0.20, s$cem$true_att_retained < att - 0.015)
 stopifnot(covers(p$cia, 0), !covers(p$fail, 0))                          # placebo passes in the CIA arm, is rejected in the CIA-fails arm
 

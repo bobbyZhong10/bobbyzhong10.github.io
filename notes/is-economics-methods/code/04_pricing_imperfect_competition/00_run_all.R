@@ -8,10 +8,10 @@
 #   03_personalized.R   block C2: uniform, coarse and fine pricing, BBM, the output test, Monte Carlo -> res_pd.rds
 #   04_bundle.R         block C3: pure bundling of J = 1 to 100 goods, exact                   -> res_bundle.rds
 #   05_leader.R         block C4: simultaneous against sequential pricing                      -> res_leader.rds
-#   06_figures.R        figures/fig_04_*.svg (Ruling P2)
+#   06_figures.R        figures/fig_04_*.svg
 #   07_summary.R        numbers.json, sessionInfo.txt
 #   tests/run_tests.R   every tests/test_*.R (eight files)
-# Usage: Rscript 00_run_all.R (from any directory). About 5 seconds on the author's machine.
+# Usage: Rscript 00_run_all.R (from any directory). About 7 seconds on the author's machine.
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # ------------------------------------------------------------------
 local({

@@ -3,7 +3,7 @@
 # Then own/cross elasticities and diversion ratios vs the DGP truth.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
-D <- readRDS("ch27_data.rds")
+D <- readRDS("choice_data.rds")
 long <- D$long; J <- D$J; nest <- D$nest; truth <- D$truth
 setkey(long, oid, alt)
 Nocc <- uniqueN(long$oid)
@@ -142,5 +142,5 @@ cat("\nrepresentative shares (0,A,B,C,D) TRUTH:",round(tr$s0,3),"\n")
 saveRDS(list(pnl=pnl,se_nl=se_nl,lam_hat=lam_hat,se_lam=se_lam,
              est_m=est_m,se_m=se_m,
              div=list(truth=tr,plain=pl,nested=nl,mixed=mx),rbar=rbar,pbar=pbar),
-        "ch27_estimates.rds")
-cat("saved ch27_estimates.rds\n")
+        "choice_estimates.rds")
+cat("saved choice_estimates.rds\n")

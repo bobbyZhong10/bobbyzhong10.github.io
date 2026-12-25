@@ -1,13 +1,14 @@
 # ------------------------------------------------------------------
-# numbers_def_added.R -- collect_numbers32_added(dir = "."): every quotable number of the duopoly block of
-# chapter 34, section 2.3 (05_twosided_duopoly.R), the old numbers of 2.1 that the new text may quote again, and
-# the numbers of the state-dependence example (sections 1, 3, 4 and 6; 01_dgp.R and 02_estimate.R), as a flat
-# named list of finite numeric scalars. 06_summary_added.R writes it to numbers_added.json with
+# numbers_def_added.R -- collect_numbers_added(dir = "."): every quotable number of the duopoly block of
+# chapter 34, section 2.3 (05_twosided_duopoly.R), the numbers of the worked example of 2.1 (04_twosided.R), and
+# the numbers of the state-dependence example (sections 1, 3, 4 and 6; 01_dgp.R and 02_estimate.R) and of the
+# tipping illustration (section 2.2; 03_figures.R), as a flat named list of
+# finite numeric scalars. 06_summary_added.R writes it to numbers_added.json with
 # chapter_kit.R's write_numbers_json(..., file = "numbers_added.json"); tests/test_numbers_added_fresh.R checks
-# the file against it. Chapter 34 has no numbers.json; no old file is touched.
+# the file against it. The chapter has no numbers.json.
 #
-# Reads res32_duopoly.rds (05_twosided_duopoly.R), res24_twosided.rds (04_twosided.R, the frozen 2.1 example),
-# truth24.rds (01_dgp.R) and res24_estimate.rds (02_estimate.R).
+# Reads res_duopoly.rds (05_twosided_duopoly.R), res_twosided.rds (04_twosided.R, the example of 2.1),
+# truth.rds (01_dgp.R), res_estimate.rds (02_estimate.R) and res34_tipping.rds (03_figures.R).
 #
 # Name scheme. d32_<block>_<item>; groups 1 = merchants, 2 = cardholders; fees are the closed forms (the numerical
 # checks are in the .rds, not registered).
@@ -17,7 +18,10 @@
 #   tip_    (a) at t = d32_tip_t (below the region): symmetric candidate fees, its profit (negative), A's best
 #           deviation (A's shares of merchants and cardholders, profit) and the gain; share_lhs as above. The
 #           deviation cedes both sides to B; its fees are arbitrary (any fees that cede both sides do) and are
-#           not registered
+#           not registered. br_rounds and br_change_min: the platforms take turns playing best responses for
+#           br_rounds rounds from three starts; br_change_min is the smallest, over the last ten rounds and the
+#           starts, of the largest fee change in a round (fees never settle). hs_br_change_max is the largest such
+#           change at t = d32_hs_t (fees settle)
 #   cb_     (b) competitive bottleneck at t_2 = 2.0 (base_) and 1.5 (fierce_): fees, merchants per platform n1,
 #           margins, profit; bound_t2 (shared cardholder side iff t_2 > bound); pigou_p1 = f_1 - alpha_2/2 (the
 #           merchant fee that only passes on the merchant's gain to cardholders), markup1 = n_1/b_1;
@@ -32,27 +36,31 @@
 #           per estimator m in {naive, re, cre}: m_delta, m_se (naive clustered by merchant; re and cre from the
 #           full Hessian), m_lo and m_hi (delta -/+ 1.96 se), m_beta, m_sc, m_rel_pct = 100 (delta / true - 1),
 #           and for re and cre m_sigma, the sd of the random intercept. sc = delta / |beta|, dollars per month
-#   legacy_ old 2.1 numbers read from res24_twosided.rds: alpha1, alpha2, f1, f2, merchant demand a1, b1,
+#   tip34_  the tipping illustration of 2.2, P(n) = (1 - n)(v0 + v1 n): v0, v1, the price, and the two adoption
+#           levels where P(n) equals the price, critical_mass (unstable) and high (stable)
+#   legacy_ the numbers of 2.1, read from res_twosided.rds: alpha1, alpha2, f1, f2, merchant demand a1, b1,
 #           monopoly fees mono_p1, mono_p2 and members mono_n1, mono_n2, isolated fees iso_p1,
 #           iso_p2, externality discounts ext_merchant (alpha_2 n_2*) and ext_cardholder (alpha_1 n_1*), markups
 #           markup_merchant, markup_cardholder, iso_markup_merchant
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
-collect_numbers32_added <- function(dir = ".") {
-  p <- file.path(dir, "res32_duopoly.rds"); q <- file.path(dir, "res24_twosided.rds")
-  tf <- file.path(dir, "truth24.rds"); ef <- file.path(dir, "res24_estimate.rds")
-  if (!file.exists(p)) stop("res32_duopoly.rds is missing: run 05_twosided_duopoly.R first")
-  if (!file.exists(q)) stop("res24_twosided.rds is missing: run 04_twosided.R first")
-  if (!file.exists(tf)) stop("truth24.rds is missing: run 01_dgp.R first")
-  if (!file.exists(ef)) stop("res24_estimate.rds is missing: run 02_estimate.R first")
-  r <- readRDS(p); L <- readRDS(q); D <- readRDS(tf); E <- readRDS(ef)
+collect_numbers_added <- function(dir = ".") {
+  p <- file.path(dir, "res_duopoly.rds"); q <- file.path(dir, "res_twosided.rds")
+  tf <- file.path(dir, "truth.rds"); ef <- file.path(dir, "res_estimate.rds")
+  gf <- file.path(dir, "res34_tipping.rds")
+  if (!file.exists(p)) stop("res_duopoly.rds is missing: run 05_twosided_duopoly.R first")
+  if (!file.exists(q)) stop("res_twosided.rds is missing: run 04_twosided.R first")
+  if (!file.exists(tf)) stop("truth.rds is missing: run 01_dgp.R first")
+  if (!file.exists(ef)) stop("res_estimate.rds is missing: run 02_estimate.R first")
+  if (!file.exists(gf)) stop("res34_tipping.rds is missing: run 03_figures.R first")
+  r <- readRDS(p); L <- readRDS(q); D <- readRDS(tf); E <- readRDS(ef); G <- readRDS(gf)
 
   nums <- list()
   put <- function(name, value) {
-    if (name %in% names(nums)) stop("collect_numbers32_added: duplicate key ", name)
+    if (name %in% names(nums)) stop("collect_numbers_added: duplicate key ", name)
     value <- as.numeric(value)
-    if (length(value) != 1L) stop("collect_numbers32_added: ", name, " is not a scalar")
-    if (!is.finite(value)) stop("collect_numbers32_added: ", name, " is not finite (", value, ")")
+    if (length(value) != 1L) stop("collect_numbers_added: ", name, " is not a scalar")
+    if (!is.finite(value)) stop("collect_numbers_added: ", name, " is not finite (", value, ")")
     nums[[name]] <<- value
     invisible(NULL)
   }
@@ -73,6 +81,8 @@ collect_numbers32_added <- function(dir = ".") {
   put("d32_tip_cand_profit", tp$cand_profit)
   put("d32_tip_dev_n1", tp$dev_n[1]); put("d32_tip_dev_n2", tp$dev_n[2])
   put("d32_tip_dev_profit", tp$dev_profit); put("d32_tip_gain", tp$gain)
+  put("d32_tip_br_rounds", r$cycle$tip$rounds); put("d32_tip_br_change_min", min(r$cycle$tip$change_last10))
+  put("d32_hs_br_change_max", max(r$cycle$base$change_last10))
 
   ## ---- (b) competitive bottleneck ----
   for (s in c("base", "fierce")) {
@@ -114,7 +124,12 @@ collect_numbers32_added <- function(dir = ".") {
     if (m != "naive") put(k("sigma"), E$tab$sigma_theta[i])
   }
 
-  ## ---- legacy: 2.1's example, read from the frozen res24_twosided.rds ----
+  ## ---- the tipping illustration (section 2.2) ----
+  if (length(G$roots) != 2L) stop("collect_numbers_added: the price line must cross the demand curve twice")
+  put("tip34_v0", G$v0); put("tip34_v1", G$v1); put("tip34_price", G$price)
+  put("tip34_critical_mass", G$roots[1]); put("tip34_high", G$roots[2])
+
+  ## ---- legacy_: the example of 2.1, read from res_twosided.rds ----
   put("legacy_alpha1", L$params$alpha1); put("legacy_alpha2", L$params$alpha2)
   put("legacy_f1", L$params$f1); put("legacy_f2", L$params$f2)
   put("legacy_a1", L$params$a1); put("legacy_b1", L$params$b1)

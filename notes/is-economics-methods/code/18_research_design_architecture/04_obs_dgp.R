@@ -10,10 +10,10 @@
 #                            no true propensity.
 #   aurora_obs_outcomes.rds  data.frame: merchant_id, sales_post_usd (sales in the month after
 #                            onboarding, USD). Read only by 06_obs_analysis.R, after the plan.
-#   truth16.rds              list: $obs (att and ate from the individual potential outcomes of
+#   truth.rds                list: $obs (att and ate from the individual potential outcomes of
 #                            this draw, n, n_treated, par = OBS_PAR). 07_lord_magnitude.R adds
-#                            $lord and $magnitude (their parameters live in 07, fix round 1).
-# Seed: set.seed(161101) for block O (new; the chapter's inherited seed is 1010).
+#                            $lord and $magnitude (their parameters live in 07).
+# Seed: set.seed(161101) for block O (the randomized experiment of 01_dgp.R uses 1010).
 # Run from this directory:  Rscript 04_obs_dgp.R
 # =====================================================================
 
@@ -78,7 +78,7 @@ truth <- list(obs = list(att = mean(O$y1[O$treated == 1] - O$y0[O$treated == 1])
 
 saveRDS(design, "aurora_obs_design.rds")
 saveRDS(outcomes, "aurora_obs_outcomes.rds")
-saveRDS(truth, "truth16.rds")
+saveRDS(truth, "truth.rds")
 
 cat(sprintf("block O: N = %d | treated %d (share %.3f) | true ATT %.1f USD | true ATE %.1f USD\n",
             nrow(O), sum(O$treated), mean(O$treated), truth$obs$att, truth$obs$ate))

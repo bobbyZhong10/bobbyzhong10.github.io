@@ -11,11 +11,11 @@
 #       on both sides (Barreca, Guldi, Lindo and Waddell 2011; the headline); donut_heap:
 #       dropping only x = 80.0. No true-score benchmark: on x_true the heapers keep d = 1,
 #       so the design on the true score is fuzzy (first stage about 0.48), and a sharp
-#       rdrobust on x_true does not target the 0.20 jump (Task 14 final review, ruling 25).
+#       rdrobust on x_true does not target the 0.20 jump.
 #   R1 (aster_R1.rds): power. rdpower (Cattaneo, Titiunik and Vazquez-Bare 2019) of the
 #       robust test for a 0.20 jump in the R1 design (the test's number), for a 0.10 jump,
 #       and the minimum detectable effect at 80% power (rdmde with init.cond and a timeout:
-#       its Newton loop can hang, see the track notes).
+#       its Newton loop can hang).
 # Output: res_extra.rds. Run from this directory:  Rscript 06_covs_donut_power.R  (a few seconds)
 # =====================================================================
 
@@ -26,12 +26,13 @@ suppressWarnings(suppressMessages({
   library(R.utils)
 }))
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 C  <- readRDS(file.path(here, "aster_R1c.rds"))
 H  <- readRDS(file.path(here, "aster_R1h.rds"))
 R1o <- readRDS(file.path(here, "aster_R1.rds")); R1 <- R1o$dat
-tr <- readRDS(file.path(here, "truth21.rds"))
+tr <- readRDS(file.path(here, "truth.rds"))
 c_cut <- C$meta$cutoff                                  # 80 in all three blocks
 stopifnot(H$meta$cutoff == c_cut, R1o$meta$c_cut == c_cut)
 DONUT <- 0.5

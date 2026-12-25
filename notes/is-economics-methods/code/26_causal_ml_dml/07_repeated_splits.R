@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 26_causal_ml_dml / 07_repeated_splits.R  --  Task 35 block 1: repeated cross-fitting (R 4.6.1)
+# 26_causal_ml_dml / 07_repeated_splits.R  --  repeated cross-fitting (Section 6.6, R 4.6.1)
 #
 # Question: how much does a DML estimate on the Halcyon data move when only the random fold assignment
 # changes, and how does the median over S splits, with its adjusted SE, behave?
@@ -10,8 +10,8 @@
 #       xgb : xgboost, eta 0.1, max_depth 5, min_child_weight 10, 200 rounds, one thread (the Monte Carlo
 #             learner below).
 #     Both learners use the same 20 partitions (paired by design: the split is held fixed while the learner
-#     changes). S = 20 by the brief's rule (one split took 23.5 s <= 60 s; task-35-evidence/thresholds.md).
-#     Aggregation: median_agg() (brief): est = median(est_s), se = sqrt(median(se_s^2 + (est_s - est)^2)).
+#     changes). S = 20 (one split of the forest took 23.5 s).
+#     Aggregation: median_agg(), the formula of Section 4.1: est = median(est_s), se = sqrt(median(se_s^2 + (est_s - est)^2)).
 #     DoubleML 1.0.2's convention is registered beside it (median_agg_dml_convention()).
 #     Truth: res_dml.rds$theta_plr_true (sample overlap-weighted effect, 0.144 in the text); the population PLR
 #     target E[e(1-e) tau] / E[e(1-e)] from 4,000,000 draws of X.
@@ -20,13 +20,13 @@
 #     one thread, about 6 hours for this design). Target: the population PLR target. Coverage of the split-1
 #     interval, of all single-split intervals, and of the median-aggregated interval.
 #
-# Seeds (G9, G22; none of the chapter's old seeds 1313, 7, 1001-1005, 2001-2005, 5001-5300):
-#   243000 + s, s = 1..20      fold assignment of split s (brief); learner seeds 20 * (243000 + s) + k (l) and
+# Seeds (none of the seeds of 01 to 06 and 03b: 1313, 7, 1001-1005, 2001-2005, 5001-5300):
+#   243000 + s, s = 1..20      fold assignment of split s; learner seeds 20 * (243000 + s) + k (l) and
 #                              + 10 + k (m), k = 1..5 (4,860,021-4,860,415); xgboost draws nothing
 #   243301                     population PLR target (8 chunks of 500,000 draws)
 #   243400 + r, r = 1..200     Monte Carlo sample r; its split s uses fold seed 100 * (243400 + r) + s
 #                              (24,340,101-24,360,020); learner seeds 20 x fold seed + k (+ 10)
-# Reads: halcyon.rds, res_dml.rds (stored; old scripts not run, G27). Writes: res_splits.rds.
+# Reads: halcyon.rds, res_dml.rds (stored; 01 to 06 and 03b are not run). Writes: res_splits.rds.
 # Run from this directory:  Rscript 07_repeated_splits.R   (about 30 minutes on 18 cores)
 # ==================================================================================================
 suppressPackageStartupMessages({ library(ranger); library(xgboost); library(parallel) })

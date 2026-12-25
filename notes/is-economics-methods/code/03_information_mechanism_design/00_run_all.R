@@ -6,7 +6,7 @@
 #   03_menu.R           block V2: optimal SaaS menus with and without ironing, two types           -> res_menu.rds
 #   04_contract.R       block V3: the LEN contract with extra signals, small simulation          -> res_len.rds
 #   05_matching.R       block V4: deferred acceptance both ways, manipulation checks             -> res_match.rds
-#   06_figures.R        figures/fig_03_*.svg (Ruling P2)
+#   06_figures.R        figures/fig_03_*.svg
 #   07_summary.R        numbers.json, sessionInfo.txt
 #   tests/run_tests.R   every tests/test_*.R
 # Block V5 is rebuilt by 00_run_added.R. In a folder without res_v5.rds and numbers_added.json, run

@@ -9,7 +9,7 @@
 #                           Windmeijer SE), iterated and continuously updated GMM
 #   fig_09_s_set.svg        blocks G2 and G3: the S statistic S_n(theta) of the sample against theta, its
 #                           chi^2 critical value, the S confidence set and the two-step Wald interval
-# Reads truth07.rds, res_md.rds, res_gmm_mc.rds, res_weak.rds.
+# Reads truth.rds, res_md.rds, res_gmm_mc.rds, res_weak.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -18,7 +18,7 @@ local({
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth07.rds")
+tr <- readRDS("truth.rds")
 md <- readRDS("res_md.rds")
 g2 <- readRDS("res_gmm_mc.rds")
 g3 <- readRDS("res_weak.rds")

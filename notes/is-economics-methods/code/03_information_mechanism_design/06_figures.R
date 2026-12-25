@@ -1,7 +1,6 @@
 # ------------------------------------------------------------------
 # 06_figures.R -- chapter 3 figures (SVG), same style as chapter 1's 05_figures.R.
-# Ruling P2: written to figures/ in this directory only (the text tasks copy them into assets/fig/).
-# Ruling P24: R versions replace the legacy hand-drawn fig_03_position.svg and fig_03_screening.svg.
+# The files are written to figures/ in this directory; the chapter shows copies of them from assets/fig/.
 #   fig_03_position.svg    block V0: values and per-click prices in Vireo's two-slot auction (VCG, GSP with
 #                          truthful bids), and the revenue of each rule (1240, 760, 680)
 #   fig_03_screening.svg   block V2, two types: participation lines t = theta q, the high type's indifference
@@ -60,7 +59,7 @@ pts_a$panel <- factor(pts_a$panel, levels = c(panel_a, panel_b))
 p_a <- ggplot() +
   geom_col(data = bars_a, aes(x = x, y = y, fill = what), width = 0.55) +
   geom_col(data = bars_b, aes(x = x, y = y, fill = what), width = 0.55) +
-  geom_text(data = bars_b, aes(x = x, y = y, label = sprintf("%g", y)), vjust = -0.4, size = 3.3, colour = col_true) +
+  geom_text(data = bars_b, aes(x = x, y = y, label = formatC(y, format = "fg", big.mark = ",")), vjust = -0.4, size = 3.3, colour = col_true) +
   geom_point(data = pts_a, aes(x = x, y = y, colour = what), size = 3,
              position = position_dodge(width = 0.35)) +
   geom_text(data = pts_a, aes(x = x, y = y, label = lab, colour = what, vjust = vj), size = 3,
@@ -68,7 +67,8 @@ p_a <- ggplot() +
   facet_wrap(~panel, scales = "free") +
   scale_fill_manual(values = fill_map, breaks = c(lab_val, "Not an equilibrium")) +
   scale_colour_manual(values = setNames(c(col_blue, col_orange), c(lab_vcg, lab_gsp))) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12)),
+                     labels = function(b) format(b, big.mark = ",", trim = TRUE, justify = "left")) +
   labs(x = NULL, y = NULL, fill = NULL, colour = NULL) +
   guides(colour = guide_legend(order = 1), fill = guide_legend(order = 2)) +
   base_theme

@@ -1,11 +1,10 @@
 # tests/test_added.R
-# Conclusions of the Task 29 blocks. Thresholds were fixed before the first registered run in
-# sdd_causal/task-29-evidence/thresholds.md (A1 to A8 there; the comments below name them).
+# Conclusions of scripts 10 to 12 (A1 to A10 below).
 # Run from the code directory:  Rscript tests/test_added.R
 # Seeds: none (reads the .rds files written by 10 to 12).
 source("../../tools/R/chapter_kit.R")
 source("added_fns.R")
-p  <- readRDS("dgp_params.rds"); tr <- readRDS("truth.rds"); t2 <- readRDS("truth19_added.rds")
+p  <- readRDS("dgp_params.rds"); tr <- readRDS("truth.rds"); t2 <- readRDS("truth_added.rds")
 pc <- readRDS("res_placebo_cg.rds"); pe <- readRDS("res_pretrend_equiv.rds"); pm <- readRDS("res_panelmatch.rds")
 
 ## A1: the CS interval for the placebo outcome covers 0 ------------------------------------------------
@@ -32,9 +31,8 @@ for (f in list(eq_margin, expected_cohort_att)) {
 re <- equiv_tost(pe$eq$beta, pe$eq$V, pe$eq$margin)
 stopifnot(abs(re$p - eq$p) < 1e-15, re$reject_nonequiv == eq$reject_nonequiv)
 
-## A5' (fix round 1; replaces A5, whose interval was the package's block bootstrap): the city-cluster
-## bootstrap interval of the PanelMatch pooled ATT covers its own estimand; matched controls untreated in the
-## lead window. The package's own interval stays registered as a result and is not asserted.
+## A5: the city-cluster bootstrap interval of the PanelMatch pooled ATT covers its own estimand; matched
+## controls are untreated in the lead window. The package's own interval is stored and is not checked here.
 stopifnot(covers(pm$pm$cluster, pm$pm$truth_pooled), pm$pm$controls_tau_max_abs == 0,
           abs(pm$pm$truth_pooled - mean(pm$pm$leads$truth)) < 1e-15,
           abs(pm$pm$pooled$est - mean(pm$pm$leads$est)) < 1e-12)
@@ -45,7 +43,7 @@ pp <- pm_point(ka)
 stopifnot(max(abs(pp$leads - pm$pm$leads$est)) < 1e-12, abs(pp$pooled - pm$pm$pooled$est) < 1e-12,
           abs(pm$pm$cluster$est - pm$pm$pooled$est) < 1e-15,
           abs(pm$pm$if_mean$est - pm$pm$pooled$est) < 1e-12)
-# every package SE method is registered on the registered sample
+# every SE method of the package is stored for the Kestrel sample
 stopifnot(nrow(pm$pm$cond) == 6L, nrow(pm$pm$uncond) == 6L, all(pm$pm$cond$se > 0), all(pm$pm$uncond$se > 0))
 
 ## A6: two weighting targets differ by more than w_min; each estimate covers its own target ---------------
@@ -60,12 +58,12 @@ stopifnot(mc$R == 300L, mc$rate_bound <= 0.05 + 2 * mc$rate_bound_mcse)
 ## A8: the violation scenario sits exactly at the margin; parallel trends give exact zeros ------------------
 stopifnot(abs(pe$margin$nf_max_at_star - pe$eq$margin) < 1e-10, pe$margin$nf_max_pt < 1e-12)
 
-## A9 (fix round 1): the cluster-bootstrap SE is within a factor 1.5 of the Monte Carlo sampling sd -------
+## A9: the cluster-bootstrap SE is within a factor 1.5 of the Monte Carlo sampling sd -------
 mp <- pm$mc
 stopifnot(mp$R == 200L, length(unique(mp$reps$r)) == 200L,
           pm$pm$cluster$se >= mp$sd_err_pooled / 1.5, pm$pm$cluster$se <= 1.5 * mp$sd_err_pooled)
 
-## A10 (fix round 1): placebo rejection rates over the same 200 replications ------------------------------
+## A10: placebo rejection rates over the same 200 replications ------------------------------
 stopifnot(abs(mp$pl_cover_valid - 0.95) <= 3 * sqrt(0.95 * 0.05 / 200), mp$pl_excl_viol >= 0.90)
 
 ## the generator of 10 as a function reproduces kestrel_added.rds -------------------------------------------

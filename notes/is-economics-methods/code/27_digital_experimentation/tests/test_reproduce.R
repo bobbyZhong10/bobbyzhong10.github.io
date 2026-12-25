@@ -1,8 +1,7 @@
 # tests/test_reproduce.R
-# The old chapter 27 numbers the new text may cite (causal_phase23_prep.md section 5), read from the stored
-# lumen_params.rds, res_cuped.rds, res_power.rds, res_peek.rds and res_interf.rds, each rounded to the digits the
+# The numbers that chapter 27 prints from scripts 01 to 06, read from the stored lumen_params.rds, res_cuped.rds, res_power.rds, res_peek.rds and res_interf.rds, each rounded to the digits the
 # chapter prints and compared with the printed value. The order-probability cap 0.95 is a DGP constant of
-# 05_interference.R (four pmin(..., 0.95) lines). Nothing is recomputed: the old scripts are not run.
+# 05_interference.R (four pmin(..., 0.95) lines). Nothing is recomputed: scripts 01 to 06 are not run.
 # Run from the code directory:  Rscript tests/test_reproduce.R
 p <- readRDS("lumen_params.rds"); cu <- readRDS("res_cuped.rds"); pw <- readRDS("res_power.rds")
 pk <- readRDS("res_peek.rds"); it <- readRDS("res_interf.rds")
@@ -27,6 +26,19 @@ stopifnot(pk$naive_curve$looks[5] == 14, rnd(pk$naive_curve$fpr[5], 0.21, 2))
 ## ---- mSPRT exact type I error by number of looks: rises to 0.008 at 14 looks, below 0.01 throughout --------------------------
 stopifnot(identical(pk$msprt_curve$looks, pk$naive_curve$looks), pk$msprt_curve$fpr[5] == pk$msprt_typeI,
           rnd(pk$msprt_typeI, 0.008, 3), all(diff(pk$msprt_curve$fpr) > 0), all(pk$msprt_curve$fpr < 0.01))
+## ---- design of the opening run (Sections 1 and 6.1): MDE 0.194 (3.9 %), power 0.303, simulated power 0.306 ---------------
+stopifnot(rnd(pw$mde_run, 0.194, 3), rnd(100 * pw$mde_run_rel, 3.9, 1), rnd(pw$power_run, 0.303, 3),
+          abs(pw$emp_power_run - 0.306) <= 5e-4 + 1e-12)
+## ---- power table (Section 6.2) and the fixed-sample test at 40,000 per arm (Sections 3.3 and 6.4): 0.654 ----------------
+stopifnot(pw$curve$n == c(5000, 10000, 15000, 25000, 40000, 56500, 80000, 120000),
+          rnd(pw$curve$power, c(0.13, 0.22, 0.30, 0.46, 0.65, 0.80, 0.92, 0.98), 2), rnd(pw$curve$power[5], 0.654, 3))
+## ---- CUPED p value on the opening run 0.032; simulated power 0.305 plain, 0.502 CUPED (Section 6.3) ---------------------
+stopifnot(rnd(cu$cuped["p"], 0.032, 3), rnd(cu$power["plain"], 0.305, 3), rnd(cu$power["cuped"], 0.502, 3))
+## ---- naive peeking at 1, 2, 5 and 10 looks 0.049, 0.082, 0.145, 0.193; mSPRT power 0.312 (Section 6.4) -------------------
+stopifnot(abs(pk$naive_curve$fpr[1:4] - c(0.049, 0.082, 0.145, 0.193)) <= 5e-4 + 1e-12,
+          abs(pk$msprt_power - 0.312) <= 5e-4 + 1e-12)
+## ---- interference: order probabilities 0.20 and 0.35, bias of the user-level A/B 0.089 (Section 6.5) ---------------------
+stopifnot(it$params["p0"] == 0.20, it$params["p1"] == 0.35, rnd(it$userAB["bias"], 0.089, 3))
 ## ---- order-probability cap 0.95: a constant of 05_interference.R ------------------------------------------------
 src <- readLines("05_interference.R")
 stopifnot(sum(grepl("pmin\\(.*, 0\\.95\\)", src)) == 4)

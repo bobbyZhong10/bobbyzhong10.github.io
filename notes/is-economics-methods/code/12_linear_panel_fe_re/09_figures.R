@@ -1,15 +1,14 @@
 # ------------------------------------------------------------------
 # 09_figures.R -- chapter 12 figures (SVG), same style as 07_m_estimation_nonlinear_regression/06_figures.R
-# and 22_did_beyond_binary/05_figures.R (replaces the legacy 04_figures.R).
-#   fig_12_estimators.svg    block P1 (inherited static panel): pooled OLS, between, RE, FE, FD and
+# and 22_did_beyond_binary/05_figures.R.
+#   fig_12_estimators.svg    block P1 (static panel): pooled OLS, between, RE, FE, FD and
 #                            Chamberlain MD with 95% intervals, their probability limits and the truth
-#                            (redrawn at 8 in wide; the legacy figure showed pooled, RE and FE only)
 #   fig_12_hausman_size.svg  block P7: Monte Carlo rejection rate of the classical and the robust
 #                            (Mundlak) Hausman tests against the nominal level, RE.1 true, RE.3 false
 #   fig_12_slopes.svg        blocks P5 and P5b: merchant slopes by within-merchant promotion SD, the
 #                            FE weight of each type, the average slope, the FE probability limit and
 #                            the FE estimate
-# Reads truth10.rds, res_static.rds, res_extra.rds.
+# Reads truth.rds, res_static.rds, res_extra.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -18,7 +17,7 @@ local({
 suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- normalizePath(file.path("..", "..", "assets", "fig"))
 
-tr <- readRDS("truth10.rds"); st <- readRDS("res_static.rds"); x <- readRDS("res_extra.rds")
+tr <- readRDS("truth.rds"); st <- readRDS("res_static.rds"); x <- readRDS("res_extra.rds")
 
 col_true <- "grey25"; col_blue <- "#0072B2"; col_orange <- "#D55E00"; col_green <- "#009E73"
 base_theme <- theme_minimal(base_size = 11) +
@@ -56,7 +55,7 @@ p1 <- ggplot() +
   scale_colour_manual(values = setNames(c(col_blue, col_orange), unname(lab_s))) +
   scale_shape_manual(values = setNames(c(16, 5), unname(lab_s))) +
   scale_x_continuous(breaks = seq(0.4, 1.6, 0.2), limits = c(0.4, 1.7)) +
-  labs(x = "Estimate of beta (inherited static Nimbus panel: 600 merchants, 6 months)",
+  labs(x = "Estimate of beta (block P1, static panel: 600 merchants, 6 months)",
        y = NULL, colour = NULL, shape = NULL) +
   guides(colour = guide_legend(nrow = 2), shape = guide_legend(nrow = 2)) +
   base_theme

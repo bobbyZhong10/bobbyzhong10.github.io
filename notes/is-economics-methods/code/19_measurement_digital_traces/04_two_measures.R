@@ -4,14 +4,14 @@
 # factor; the second measure as an instrument for the first recovers the slope when the two
 # measurement errors are independent, and fails when they are correlated.
 #
-# Reads only stored files of the old scripts (lyra_labels.rds, from 01_dgp.R) and added_fns.R;
+# Reads only lyra_labels.rds (stored by 01_dgp.R) and added_fns.R;
 # it relies on no object in the global environment. Run from this directory:
 #   Rscript 04_two_measures.R
 # Writes lyra_two_measures.rds (the data block) and res_two_measures.rds (the results).
 #
 # Case: Lyra, the customer-service platform of sections 1 and 6. The latent construct is the
 # true satisfaction score of a conversation (the column true_satisfaction of lyra_labels.rds,
-# N = 20,000, scale of the old DGP). The new outcome is the customer's 90-day spend in USD:
+# N = 20,000, scale of 01_dgp.R). The outcome is the customer's 90-day spend in USD:
 #   x*   = true_satisfaction                        (latent regressor, population variance sx2)
 #   y    = 40 + beta x* + eps,  beta = 12 USD per satisfaction point,  eps ~ N(0, 25^2) USD
 #   m1   = x* + u1,  sd(u1) = 0.70                  (the LLM-coded satisfaction, the regressor)
@@ -19,15 +19,15 @@
 # with u1, u2, x*, eps mutually independent (classical errors) in the main variant, and
 #   m2c  = x* + u2c, u2c = sd(u2) (rho z1 + sqrt(1 - rho^2) e2), z1 = u1 / sd(u1), rho = 0.6
 # in the correlated-errors variant (the two coders share a blind spot, for example both read
-# the same sarcastic message the same wrong way). This block does not reuse the old
+# the same sarcastic message the same wrong way). This block does not use the
 # nonclassical LLM label of 01_dgp.R: its error depends on treatment and x, and a classical
-# error is the case of the theory. Thresholds: sdd_causal/task-20-evidence/thresholds.md.
+# error is the case of the theory.
 #
 # Seeds: 173001 for the registered sample (the independent and the correlated variant share it:
 # they use the same eps, u1 and the same independent draw e2, so they differ only in how u2 is
 # built from them); 173100 + r, r = 1..1000, for the Monte Carlo (x* resampled with replacement
-# from the 20,000 stored values, then the same generator). 173101..174100 stay inside the
-# NN3xxx range of the plan; no old seed (1111, 1112) is used.
+# from the 20,000 stored values, then the same generator). None of them is a seed
+# of 01_dgp.R (1111) or 02_naive_validation_correction.R (1112).
 #
 # Theory (classical errors-in-variables, y = a + beta x* + eps, m = x* + u):
 #   OLS slope plim = cov(m, y) / var(m) = beta var(x*) / (var(x*) + var(u1)) = lambda beta,
@@ -47,7 +47,8 @@
 # Intervals: estimate +/- 1.96 HC1 standard error.
 # =====================================================================
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "added_fns.R"))
 

@@ -23,7 +23,7 @@ local({
 })
 source("gmm_fns.R")
 
-tr <- readRDS("truth07.rds")
+tr <- readRDS("truth.rds")
 P3 <- tr$params$G3
 G3 <- readRDS("tamarind_G3.rds")
 z <- qnorm(0.975)

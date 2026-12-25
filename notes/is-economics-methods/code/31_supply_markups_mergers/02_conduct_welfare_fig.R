@@ -1,12 +1,12 @@
 # ============================================================
-# Chapter 31 - testing conduct (Bertrand vs collusion), the efficiency offset,
-# and figures. Reuses Chapter 30 demand (BLP) and DGP.
+# Chapter 31 - testing conduct (Bertrand vs collusion: GMM fit and the Rivers-Vuong
+# test), the efficiency offset, and figures. Reuses Chapter 30 demand (BLP) and DGP.
 # ============================================================
 suppressPackageStartupMessages({library(data.table)})
 set.seed(17)
-D <- readRDS("../30_demand_blp/ch28_dgp.rds")
-B <- readRDS("../30_demand_blp/ch28_blp.rds")
-M <- readRDS("ch29_merger.rds")
+D <- readRDS("../30_demand_blp/demand_dgp.rds")
+B <- readRDS("../30_demand_blp/demand_blp.rds")
+M <- readRDS("merger.rds")
 dt<-D$dt; J<-D$J; Tm<-D$Tm; truth<-D$truth; R<-D$R; nu_x1<-D$nu_x1; nu_p<-D$nu_p
 setkey(dt,t,j)
 X1<-matrix(dt$x1,nrow=J); Pobs<-matrix(dt$p,nrow=J); Sobs<-matrix(dt$s,nrow=J)
@@ -46,6 +46,25 @@ cat("Collusion Q =",format(Qc,digits=4),"\n")
 cat("preferred conduct:", ifelse(Qb<Qc,"Bertrand (correct)","Collusion"),
     " ; ratio Qc/Qb =",round(Qc/Qb,1),"\n")
 
+## Rivers-Vuong test of equal fit: the statistic (Qb-Qc)/se is standard normal when the two conducts fit equally well
+## The cost regressors [1, w, x1] are partialled out of the instrument (zt) and of a recovered cost (ct); then
+## Q = mean(zt*ct)^2/mean(zt^2), and psi() returns the influence function of Q (delta method, not centered).
+## The estimated demand, which enters both costs, is treated as known.
+n<-nrow(dtm); partial_out<-function(v) drop(v-Xs%*%solve(crossprod(Xs),crossprod(Xs,v)))
+zt<-partial_out(dtm$sumw_riv); vz<-mean(zt^2)
+psi<-function(y){ct<-partial_out(y); g<-mean(zt*ct); 2*g*zt*ct/vz-(g*zt/vz)^2}
+se_cl<-function(u) sqrt(Tm/(Tm-1)*sum(rowsum(u,dtm$t)^2))/n    # standard error of a mean, clustered by market
+u<-psi(dtm$mc_b)-psi(dtm$mc_c); u<-u-mean(u)
+rv<-list(diff=Qb-Qc, se_cluster=se_cl(u), se_indep=sqrt(sum(u^2))/n)
+rv$stat_cluster<-rv$diff/rv$se_cluster; rv$stat_indep<-rv$diff/rv$se_indep
+# instrument coefficient in the regression of a recovered cost on [1, w, x1] and the instrument, t clustered by market
+iv_coef<-function(y){ct<-partial_out(y); b<-mean(zt*ct)/vz; c(coef=b, t=b/se_cl(zt*(ct-b*zt)/vz))}
+rv$iv_bert<-iv_coef(dtm$mc_b); rv$iv_coll<-iv_coef(dtm$mc_c)
+cat("Rivers-Vuong: Qb-Qc =",round(rv$diff,4)," se clustered by market",round(rv$se_cluster,4)," statistic",round(rv$stat_cluster,2),
+    " | observations independent: se",round(rv$se_indep,4)," statistic",round(rv$stat_indep,2),"\n")
+cat("instrument coefficient (t clustered by market): Bertrand cost",round(rv$iv_bert["coef"],3),"(",round(rv$iv_bert["t"],2),
+    ") collusive cost",round(rv$iv_coll["coef"],3),"(",round(rv$iv_coll["t"],2),")\n")
+
 ## ---- efficiency offset: mc reduction on merged brands that sets the median brand-2 price change to zero ----
 H1<-diag(J);H1[1,2]<-1;H1[2,1]<-1
 solve_merger_t<-function(a_t,x1_t,H,mc,p0){p<-p0
@@ -69,7 +88,7 @@ cat("mc reduction on merged brands that sets the median brand-2 price change to 
     round(100*e_star,1),"%\n")
 
 saveRDS(list(mc_bert=mc_bert,mc_coll=mc_coll,Qb=Qb,Qc=Qc,e_star=e_star,
-             effs=effs,dP2e=dP2e), "ch29_conduct.rds")
+             effs=effs,dP2e=dP2e,rv=rv), "conduct.rds")
 
 ## ---------- Figure 1: merger price effects, true vs BLP vs logit ----------
 res<-M$res

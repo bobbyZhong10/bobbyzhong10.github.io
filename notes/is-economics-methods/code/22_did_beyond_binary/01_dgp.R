@@ -11,7 +11,7 @@
 #                        tessera_B_had.rds is the same world with no stayers
 #   C  switching dose  : a weekly city-level bonus tier in {0, 1, 2} that is
 #                        switched on, raised, lowered, paused and resumed
-# Every number in chapter 22 comes from these data and from truth20.rds.
+# Every number in chapter 22 comes from these data and from truth.rds.
 #
 # Outputs (in this directory):
 #   tessera_A.rds         data.table: unit city g t d y type_true tau_true
@@ -19,23 +19,23 @@
 #   tessera_B.rds         data.table: unit t post g dose d y tau_true
 #   tessera_B_had.rds     data.table: same columns, no zero-dose unit
 #   tessera_C.rds         data.table: unit t g dose y tau_true
-#   truth20.rds           list(A, A_rising, B, C, params): true parameters
+#   truth.rds             list(A, A_rising, B, C, params): true parameters
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md): block A's g, t, d are the chapter's S_i, T_i, D_i
-# (2.2); block B's dose is D_i with values d (2.3); block C's g is G_i, the
-# first period in which unit i's treatment changes (0 = never switches; 2.2
-# rule 6), and the horizon l is the chapter's ell (2.4). The field name
-# truth20$C$delta follows the Task 10 brief; in the chapter's mathematics the
-# l-period effect is NOT written delta_l (2.4 rule 5: delta is reserved for
-# Wald-TC's delta_d in chapter 22).
+# Notation: block A's g, t, d are the chapter's S_i, T_i, D_i; block B's dose
+# is D_i with values d; block C's g is G_i, the first period in which unit i's
+# treatment changes (0 = never switches), and the horizon l is the chapter's
+# ell. The field truth$C$delta holds the l-period effects; the chapter's
+# mathematics does not write them delta_l, because delta there denotes the
+# control-group change delta_d of Wald-TC.
 #
 # Seeds: block A (and A') 2001, block-A population check 2004, block B 2002,
 # block C 2003.
 # ------------------------------------------------------------------
 library(data.table)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 source(file.path(code_dir, "fuzzy_did_fns.R"))
 
 ## =================================================================
@@ -84,9 +84,9 @@ source(file.path(code_dir, "fuzzy_did_fns.R"))
 ## Truth (target parameter of dCDH 2018, Section 2.1):
 ##   Delta = E(Y_11(1) - Y_11(0) | S),  S = {D(0) < D(1), G = 1},
 ## the LATE of treatment-group switchers at t = 1.
-##   truth20$A$late      sample version: mean of tau_i1 over the g = 1
+##   truth$A$late      sample version: mean of tau_i1 over the g = 1
 ##                       switchers in tessera_A (finite-population target)
-##   truth20$A$late_pop  population value (closed form below)
+##   truth$A$late_pop  population value (closed form below)
 ##
 ## Variant A' (tessera_A_rising.rds): the same couriers, outcome draws and
 ## treatment group; in the control cities the incumbent 30% stay enrolled and a
@@ -102,7 +102,7 @@ source(file.path(code_dir, "fuzzy_did_fns.R"))
 ## (A0, S0, N0: control always-, switchers, never-takers). The control
 ## switchers' delta_0 change mixes the time trend with the departure of
 ## high-level couriers from the D = 0 cell, so Wald-TC (and Wald-CIC) are
-## biased upwards. truth20$A_rising$late equals truth20$A$late (same
+## biased upwards. truth$A_rising$late equals truth$A$late (same
 ## treatment group). The population W_TC and its two bias terms, which the
 ## chapter quotes, are w_tc_pop and tc_bias_pop (computed below by numerical
 ## integration); pop_check and tc_bias_parts hold one large simulated sample
@@ -321,7 +321,7 @@ truth_A_rising <- list(
 ## parallel trends fails (E(b | D = d) varies with d), so the slope of
 ## ATT(d|d) = ACRT(d|d) + kappa * m(d) (selection bias), not ACRT(d|d).
 ##
-## Truth (truth20$B):
+## Truth (truth$B):
 ##   att_curve  data.frame on dose = 0.20, 0.25, ..., 3.00:
 ##     att         ATT(d|d)  = E[Y_2(d) - Y_2(0) | D = d] = (1 + kappa (d - dbar)) m(d)
 ##     att_strong  ATT(d)    = E[Y_2(d) - Y_2(0) | D > 0] = m(d)
@@ -451,7 +451,7 @@ truth_B <- list(
 ## (paused cells with carryover act as controls), by the heterogeneity across
 ## switching cohorts, and by the concave tier response.
 ##
-## Truth (truth20$C). Because every status quo is 0, every switcher is a
+## Truth (truth$C). Because every status quo is 0, every switcher is a
 ## switcher-in (S_g = +1) and no cell has both a larger and a lower dose than
 ## the status quo, so did_multiplegt_dyn drops no cell and DID_l estimates the
 ## effect of having been exposed to a weakly higher dose for l periods.
@@ -545,7 +545,7 @@ truth_C <- list(
 ## =================================================================
 ## Save
 ## =================================================================
-truth20 <- list(A = truth_A, A_rising = truth_A_rising, B = truth_B, C = truth_C,
+truth <- list(A = truth_A, A_rising = truth_A_rising, B = truth_B, C = truth_C,
                 params = list(seed = c(A = 2001L, A_pop_check = 2004L, B = 2002L, C = 2003L),
                               A = PA, B = PB, C = PC))
 saveRDS(A,  file.path(code_dir, "tessera_A.rds"))
@@ -553,7 +553,7 @@ saveRDS(AR, file.path(code_dir, "tessera_A_rising.rds"))
 saveRDS(B,  file.path(code_dir, "tessera_B.rds"))
 saveRDS(H,  file.path(code_dir, "tessera_B_had.rds"))
 saveRDS(C,  file.path(code_dir, "tessera_C.rds"))
-saveRDS(truth20, file.path(code_dir, "truth20.rds"))
+saveRDS(truth, file.path(code_dir, "truth.rds"))
 
 ## ---- Report -----------------------------------------------------
 rate <- function(X, gg, tt) mean(X$d[X$g == gg & X$t == tt])
@@ -589,4 +589,4 @@ cat("delta_l (l = 1..8):", sprintf("%.4f", truth_C$delta), "\n")
 cat("normalized:        ", sprintf("%.4f", truth_C$delta_norm), "\n")
 cat(sprintf("avg_effect %.4f (unweighted %.4f); avg_total_effect %.4f\n",
             truth_C$avg_effect, truth_C$avg_effect_unweighted, truth_C$avg_total_effect))
-cat("Saved tessera_A.rds, tessera_A_rising.rds, tessera_B.rds, tessera_B_had.rds, tessera_C.rds, truth20.rds\n")
+cat("Saved tessera_A.rds, tessera_A_rising.rds, tessera_B.rds, tessera_B_had.rds, tessera_C.rds, truth.rds\n")

@@ -1032,8 +1032,7 @@ is fixed at 848, and each Monte Carlo experiment sets its own seed (9,
 comes from the actual output of this code. Scripts 03, 04, and 06 draw
 only the regressors in their Monte Carlo experiments: given the
 regressors, each estimate is a weighted sum of the outcomes, so the
-average over the noise is computed exactly (and, in script 06, so is the
-average over the signs of the regressors). To reduce the simulation
+average over the noise is computed exactly. To reduce the simulation
 error further, script 04 uses Latin hypercube draws, which spread the
 price of each product evenly over its range across the samples.</p>
 <h3 id="the-data-generating-process">6.1 The Data-Generating
@@ -2195,20 +2194,102 @@ edge of the neighborhood must span, <span
 class="math inline">0.1^{1/d}</span>, is: 0.100 in one dimension, 0.316
 in two, 0.631 in five, 0.794 in ten. In ten dimensions you must span
 nearly eight-tenths on every coordinate axis to hold a tenth of the
-data, and “local” is entirely gone. In estimation, with the sample size
-fixed at <span class="math inline">n = 2{,}000</span> and
-Nadaraya-Watson with a bandwidth of 0.8 in every dimension used to
-estimate the additive function <span class="math inline">\sum_j
-\sin(x_j)</span> at the origin (regressors independent and uniform on
-<span class="math inline">[-1, 1]</span>, noise standard deviation 0.3,
-20,000 draws), the mean squared error rises from 0.000144 in one
-dimension to 0.000636 in five (about 4.4 times as large), worsening
-steadily with dimension. In this symmetric design the bias at the origin
-is zero, so the increase is all variance: mainly because each added
-regressor brings another component <span
-class="math inline">\sin(x_j)</span> that varies inside the
-neighborhood, and to a lesser extent because fewer observations receive
-appreciable weight. This is why, with several regressors, one turns to
+data, and “local” is entirely gone.</p>
+<p>Conversely, a neighborhood of fixed size empties as regressors are
+added, and the estimate loses precision. Fix the sample size at <span
+class="math inline">n = 2{,}000</span>, with regressors independent and
+uniform on <span class="math inline">[-1, 1]</span>, and let the outcome
+be <span class="math inline">\cos(2x_1)</span> plus noise with standard
+deviation 0.3. Only the first regressor matters, but the analyst does
+not know that the other <span class="math inline">d - 1</span>
+regressors are irrelevant. The analyst therefore uses one bandwidth
+<span class="math inline">h</span> for all regressors and estimates the
+value at the origin by Nadaraya-Watson, with a product of Gaussian
+kernels, one for each regressor, as the weight. The function to be
+estimated is the same for every <span class="math inline">d</span>; only
+the number of regressors changes. The effective number of observations,
+<span class="math inline">(\sum_i w_i)^2 / \sum_i w_i^2</span>, where
+<span class="math inline">w_i</span> is the kernel weight of observation
+<span class="math inline">i</span>, measures how much data the
+neighborhood holds: the weighted average has the same noise variance as
+a simple average of that many observations. For each <span
+class="math inline">d</span>, 400,000 samples are drawn. The effective
+numbers in the table are averages over the samples, and the best
+bandwidth is the one with the smallest mean squared error on a grid from
+0.04 to 0.30 in steps of 0.01:</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Number of regressors <span class="math inline">d</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Effective observations at bandwidth 0.07</td>
+<td>248</td>
+<td>31</td>
+<td>4.9</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>Best bandwidth <span class="math inline">h</span></td>
+<td>0.07</td>
+<td>0.11</td>
+<td>0.15</td>
+<td>0.21</td>
+</tr>
+<tr>
+<td>Effective observations at the best bandwidth</td>
+<td>248</td>
+<td>76</td>
+<td>38</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Bias<span class="math inline">^2</span></td>
+<td>0.0001</td>
+<td>0.0006</td>
+<td>0.0020</td>
+<td>0.0076</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>0.0004</td>
+<td>0.0012</td>
+<td>0.0024</td>
+<td>0.0062</td>
+</tr>
+<tr>
+<td>MSE</td>
+<td>0.0005</td>
+<td>0.0018</td>
+<td>0.0044</td>
+<td>0.0138</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The bandwidth 0.07 is the best one with a single regressor. If the
+bandwidth stays at 0.07, the effective number of observations falls from
+248 to 1.4 with five regressors, and the neighborhood is almost empty:
+the aperture of Section 3.2 holds about <span
+class="math inline">nh</span> points, and with <span
+class="math inline">d</span> regressors the number is of order <span
+class="math inline">nh^d</span>. A wider bandwidth brings back only part
+of the observations and adds bias. With five regressors the best
+bandwidth is 0.21, three times as wide. The effective number of
+observations is still only 17, and the squared bias and the variance are
+both far larger than with one regressor. The mean squared error rises
+from 0.00046 with one regressor to 0.0138 with five, about 30 times as
+large, although the function to be estimated has not changed. The
+bandwidths in the table are chosen with knowledge of the true function,
+so the increase does not come from a poor choice of bandwidth. The loss
+of precision is why, with several regressors, one turns to
 semiparametric methods, using parametric structure to hold down the
 dimensions that do not need flexibility.</p>
 <h3 id="the-full-reconciliation">6.7 The Full Reconciliation</h3>

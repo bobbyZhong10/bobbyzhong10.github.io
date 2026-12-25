@@ -3,7 +3,7 @@
 # Plover's subscribers, in USD. Writes res_w4.rds. Uses no random numbers (no seed: every number is a closed
 # form or a deterministic iteration). Functions: behavioral_fns.R (sources and pages in its header).
 #
-# Notation (notation_additions.md 5.12): beta, delta, c_t, t^exp, t^naive, t^soph (present bias); p, p^hid, m
+# Notation: beta, delta, c_t, t^exp, t^naive, t^soph (present bias); p, p^hid, m
 # (attention; the code field `theta` is m, Chetty, Looney and Kroft's theta); v_j, P^0_j, P_j, lambda_info
 # (rational inattention); x^ref, p^ref, nu(.), lambda_loss (reference dependence).
 #

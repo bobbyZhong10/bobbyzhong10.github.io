@@ -1,11 +1,11 @@
 # tests/test_added_fns.R
-# Helpers of the Task 29 additions (added_fns.R). Run from the code directory:
+# Helpers of scripts 10 to 14 (added_fns.R). Run from the code directory:
 #   Rscript tests/test_added_fns.R
 # Seeds: none (gen_kestrel is checked against the chapter's own seed 11 and kestrel_panel.rds).
 source("added_fns.R")
 p <- readRDS("dgp_params.rds")
 
-## ---- long_from_short on a hand-computed toy (brief) ---------------------------------------------
+## ---- long_from_short on a hand-computed toy -----------------------------------------------------
 # cohort g = 4, periods 1..3 before treatment; group means of Y:
 #   treated: 1, 3, 4      control: 0, 1, 1
 # short (varying base) t = 2: (3 - 1) - (1 - 0) = 1;  t = 3: (4 - 3) - (1 - 1) = 1
@@ -14,7 +14,7 @@ stopifnot(isTRUE(all.equal(long_from_short(c(1, 1)), c(-2, -1, 0), tolerance = 0
 stopifnot(isTRUE(all.equal(long_from_short(c(0.5, -2, 3)), c(-1.5, -1, -3, 0), tolerance = 0)))
 stopifnot(identical(long_from_short(numeric(0)), 0))
 
-## ---- equiv_tost (brief) ----------------------------------------------------------------------------
+## ---- equiv_tost ------------------------------------------------------------------------------------
 b <- c(0.010, -0.004, 0.002); V <- diag(c(0.005, 0.006, 0.004)^2)
 big <- equiv_tost(b, V, margin = 1e6); zero <- equiv_tost(b, V, margin = 0)
 stopifnot(isTRUE(big$reject_nonequiv), isFALSE(zero$reject_nonequiv), zero$p >= 0.5)
@@ -36,7 +36,7 @@ g11t <- gen_kestrel(p, 11, slopes = cohort_slopes(0.001))
 dd <- g11t$lgmv - g11$lgmv
 stopifnot(all(abs(dd[g11$g == 0]) < 1e-15), abs(max(dd[g11$g == 13]) - 0.003 * 36) < 1e-12)
 
-## ---- the margin is a function of the DGP constants only (G24) ---------------------------------------
+## ---- the margin is a function of the DGP constants only ---------------------------------------------
 for (f in list(eq_margin, eq_margin_alt, expected_cohort_att)) {
   body_txt <- paste(deparse(f), collapse = "\n")
   stopifnot(identical(names(formals(f)), "p"),
@@ -54,7 +54,7 @@ ok <- !is.na(u$se)
 stopifnot(max(abs(u$se[ok] - sqrt(diag(u$V))[ok])) < 1e-12)
 
 
-## ---- fix round 1: pm_point, its multiplicity weights, eq_min_margin -------------------------------------
+## ---- pm_point, its multiplicity weights, eq_min_margin -------------------------------------
 # toy: 2 treated cities adopting at t = 3 (cohort 3), 1 adopting at t = 4, 1 never; lead 0 only, lag window
 # irrelevant (all histories zero before adoption). Y by city (rows) and t = 1..4 (columns):
 toy <- data.table(city_id = rep(1:4, each = 4), month = rep(1:4, 4), g = rep(c(3, 3, 4, 0), each = 4),

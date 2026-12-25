@@ -1,22 +1,22 @@
-# tests/test_fns.R -- chapter 5, Task 11: the theory functions of firm_fns.R.
-# The first block is the brief's (Task 11 Step 1), verbatim. Added tests follow, clearly separated.
+# tests/test_fns.R -- chapter 5: the theory functions of firm_fns.R.
+# The first block checks known values and directions; the second checks the functions against numerical computations.
 source("firm_fns.R")
 
-stopifnot(abs(ces_share(k = 2, l = 3, a = 0.3, sigma = 1) - 0.3) < 1e-12)                  # sigma = 1 是 Cobb-Douglas
+stopifnot(abs(ces_share(k = 2, l = 3, a = 0.3, sigma = 1) - 0.3) < 1e-12)                  # sigma = 1 is Cobb-Douglas
 stopifnot(ces_share(4, 3, 0.3, 2) > ces_share(2, 3, 0.3, 2), ces_share(4, 3, 0.3, 0.5) < ces_share(2, 3, 0.3, 0.5))
 stopifnot(abs(solow_residual(dy = 0.05, dx = c(0.04, 0.01), share = c(0.3, 0.7)) - 0.031) < 1e-12)
 M <- 1.25; s <- c(0.1, 0.6); dx <- c(0.20, 0.02); a <- 0.01
-dy <- a + sum(M * s * dx)                                # 真实弹性 = 加成倍数 x 收入份额（第 1 章定理 14）
-stopifnot(abs(solow_residual(dy, dx, s) - (a + (M - 1) * sum(s * dx))) < 1e-12)   # 用收入份额算的残差多出 (M - 1) * sum(s * dx)
+dy <- a + sum(M * s * dx)                                # true elasticity = markup ratio x revenue share (chapter 1 Theorem 14)
+stopifnot(abs(solow_residual(dy, dx, s) - (a + (M - 1) * sum(s * dx))) < 1e-12)   # the residual computed with revenue shares is too large by (M - 1) * sum(s * dx)
 e0 <- task_eq(I = 0.4, N = 1, K = 1, L = 1)
-stopifnot(abs(e0$labor_share - 0.6) < 1e-12)                                              # 劳动份额 = N - I
+stopifnot(abs(e0$labor_share - 0.6) < 1e-12)                                              # labour share = N - I
 stopifnot(task_eq(0.5, 1, 1, 1)$labor_share < e0$labor_share, task_eq(0.4, 1.1, 1, 1)$labor_share > e0$labor_share)
-stopifnot(abs(multitask_rates(b = 1, C = matrix(2), Sigma = matrix(0.5), r = 3) - 0.25) < 1e-12)   # 单任务退回第 3 章定理 5
+stopifnot(abs(multitask_rates(b = 1, C = matrix(2), Sigma = matrix(0.5), r = 3) - 0.25) < 1e-12)   # one task: back to chapter 3 Theorem 5
 Cs <- matrix(c(1, 0.8, 0.8, 1), 2); r1 <- function(C, s2) multitask_rates(c(1, 1), C, diag(c(0.2, s2)), 2)[1]
-stopifnot(r1(Cs, 5) < r1(Cs, 0.2), abs(r1(diag(2), 5) - r1(diag(2), 0.2)) < 1e-12)       # 任务互替时另一任务越难度量，本任务激励越弱；成本可分时无关
+stopifnot(r1(Cs, 5) < r1(Cs, 0.2), abs(r1(diag(2), 5) - r1(diag(2), 0.2)) < 1e-12)       # substitute tasks: the harder the other task is to measure, the weaker the incentive on this one; no effect with separable costs
 stopifnot(abs(rc_delta_min(temptation = 3, gain = 1) - 0.75) < 1e-12)
 
-## ==== added tests (Task 11 executor; not part of the brief's block) ====================================
+## ==== closed forms against numerical derivatives, integrals and optimisation ====================================
 ## CES share = numerical output elasticity d ln f / d ln k (constant returns, price taking)
 ces_f <- function(k, l, a, sigma) { rho <- (sigma - 1) / sigma; (a * k^rho + (1 - a) * l^rho)^(1 / rho) }
 for (sg in c(0.5, 1.5, 3)) for (kk in c(1, 2, 5)) {

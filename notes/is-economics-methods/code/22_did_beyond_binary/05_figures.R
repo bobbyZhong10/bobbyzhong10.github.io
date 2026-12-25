@@ -11,10 +11,11 @@
 library(data.table)
 library(ggplot2)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 fig_dir  <- normalizePath(file.path(code_dir, "..", "..", "assets", "fig"))
 
-tr <- readRDS(file.path(code_dir, "truth20.rds"))
+tr <- readRDS(file.path(code_dir, "truth.rds"))
 f  <- readRDS(file.path(code_dir, "res_fuzzy.rds"))
 dz <- readRDS(file.path(code_dir, "res_dose.rds"))
 sw <- readRDS(file.path(code_dir, "res_switch.rds"))

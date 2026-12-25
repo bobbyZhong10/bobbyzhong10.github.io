@@ -1,21 +1,22 @@
 # =====================================================================
 # 24_synthetic_control_factor_models / 08_summary.R
 # Write the number registry and the session record of chapter 24, and print a summary:
-#   numbers.json        write_numbers_json(collect_numbers22(), ".") (numbers_def.R), every
+#   numbers.json        write_numbers_json(collect_numbers(), ".") (numbers_def.R), every
 #                       number the chapter may print, at full precision
-#   numbers_cited.json  numbers quoted from papers (filled by Task 11); created as the empty
+#   numbers_cited.json  numbers quoted from papers; created as the empty
 #                       object {} only when it does not exist, never overwritten
 #   sessionInfo.txt     write_session_info() after attaching every package the scripts and
 #                       tests use
 # Run LAST (after 01 to 07), from this directory:  Rscript 08_summary.R
 # =====================================================================
 
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "..", "..", "tools", "R", "chapter_kit.R"))
 source(file.path(here, "numbers_def.R"))
 
-nums <- collect_numbers22(here)
+nums <- collect_numbers(here)
 write_numbers_json(nums, here)
 cited <- file.path(here, "numbers_cited.json")
 if (!file.exists(cited)) writeLines("{}", cited)
@@ -32,7 +33,7 @@ n <- nums
 cat("\n########################  CHAPTER 24 SUMMARY  ########################\n")
 cat(sprintf("numbers.json: %d keys; numbers_cited.json %s; sessionInfo.txt written\n", length(n),
             if (identical(readLines(cited, warn = FALSE), "{}")) "is {}" else "kept as is"))
-cat("\n--- S1 (inherited, tidysynth): fee reform in Aster-Metro, truth", f3(n$truth_s1_att_post), "---\n")
+cat("\n--- S1 (tidysynth): fee reform in Aster-Metro, truth", f3(n$truth_s1_att_post), "---\n")
 cat("  naive DiD", f3(n$s1_core_naive_did), "| SC", f3(n$s1_core_att_post), "pre-RMSPE", f4(n$s1_core_pre_rmspe),
     "| MSPE ratio", f3(n$s1_core_mspe_ratio), "p", f3(n$s1_core_p_perm), "| in-time placebo", f4(n$s1_core_intime_gap), "\n")
 cat("--- S1 modern: did_estimate", f4(n$s1_did_uniform), "(= naive DiD) | SDID", f4(n$s1_sdid_est), "[",

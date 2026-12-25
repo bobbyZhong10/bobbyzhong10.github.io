@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # pricing_fns.R -- functions for chapter 4 (pricing and imperfect competition).
 #
-# Chapter card interface:
+# Main functions:
 #   cournot_n(a, b, c, n)              -> list(q, p, profit): symmetric n-firm Cournot with p = a - bQ and
 #                                         constant marginal cost c (q and profit per firm)
 #   passthrough_cournot(n)             -> n / (n + 1): dp/dc of a common cost shock, symmetric Cournot, linear demand
@@ -26,7 +26,7 @@
 #   c1_equilibria                      Bertrand and joint prices and shares in every C1 market
 #   pd_fit, pd_segment_prices, pd_outcomes, pd_run   block C2: OLS prediction, segment prices, welfare
 #
-# Models, in the notation the text uses (notation_v3.md 5.5). Code argument names are not notation:
+# Models, in the notation the text uses. Code argument names are not notation:
 #   delta in the code is the quality xi_j of the text, c is marginal cost c_j (mc), kappa the conduct parameter.
 #   Linear demand: inverse demand p = a - bQ, constant marginal cost c. Monopoly pass-through
 #     PT = 1 / (2 + Q p''(Q) / p'(Q)): 1/2 for linear demand, e / (e - 1) for constant elasticity e,

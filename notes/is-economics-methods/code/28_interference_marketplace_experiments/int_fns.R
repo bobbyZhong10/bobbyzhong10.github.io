@@ -1,7 +1,7 @@
 # ============================================================================
-# int_fns.R  --  hand-coded helpers of the chapter 28 rebuild (interference)
+# int_fns.R  --  hand-coded helpers of chapter 28 (interference)
 #   sourced by 04_analysis_level.R, 05_exposure_ht.R, 06_switchback_carryover.R and the tests;
-#   the inherited Vela scripts 01 to 03 do not use it. Base R only.
+#   scripts 01 to 03 do not use it. Base R only.
 #
 # Exposure mappings (partial interference: a unit's outcome depends on the assignments in its
 # own group only; `market` is the group id, a market for the analysis-level block, a market-by-

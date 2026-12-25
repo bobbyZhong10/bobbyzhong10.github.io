@@ -1,16 +1,17 @@
 # ------------------------------------------------------------------
-# tests/test_duopoly.R -- the registered conclusions of 05_twosided_duopoly.R (res32_duopoly.rds), with
-# directions and thresholds fixed before the first run (sdd_partI/task-48-evidence/thresholds.md).
+# tests/test_duopoly.R -- the registered conclusions of 05_twosided_duopoly.R (res_duopoly.rds), with
+# directions and thresholds derived by hand from the model. The labels in the comments number the checks: A1 to A5
+# both sides single-home, B1 to B4 the competitive bottleneck, C1 and C2 the merger.
 # Stored results are checked against fresh computations (closed forms from the parameters, gradients,
 # a global best response, numerical integration), not only against themselves.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("duopoly_fns.R")
-r <- readRDS("res32_duopoly.rds")
-L <- readRDS("res24_twosided.rds")
+r <- readRDS("res_duopoly.rds")
+L <- readRDS("res_twosided.rds")
 P <- r$params
 
-## ---- parameters are the chapter's 2.1 values, read from the legacy file ----
+## ---- parameters are the chapter's 2.1 values, read from the results of 04_twosided.R ----
 stopifnot(identical(P$alpha, c(L$params$alpha1, L$params$alpha2)), identical(P$f, c(L$params$f1, L$params$f2)),
           identical(P$a1, L$params$a1), identical(P$b1, L$params$b1))
 
@@ -45,6 +46,23 @@ stopifnot(tp$hess_eig[1] > 0, tp$hess_eig[2] < 0, tp$gain > 0.01)
 cft <- hs_closed(tp$par); dev <- best_response("hs", cft$p, tp$par)
 stopifnot(dev$profit - hs_profit(cft$p, cft$p, tp$par) > 0.01)
 
+## ---- (a) taking turns playing best responses: fees keep cycling at t = 1.7 and settle at t = 2.0 ----
+# 0.5 is a round number below the smallest change of a round found at t = 1.7
+cy <- r$cycle; p0 <- r$eq$hs_base$closed$p
+stopifnot(identical(cy$tip$par, tp$par), identical(cy$base$par, r$eq$hs_base$par), cy$tip$rounds == 60,
+          cy$base$rounds == 60, length(cy$tip$paths) == 3, length(cy$base$paths) == 3)
+for (z in cy$tip$paths) {
+  w <- z[51:60, ]
+  stopifnot(min(w[, "change"]) > 0.5)                                       # some fee moves in every round
+  stopifnot(min(w[, "pA1"]) < P$f[1], max(w[, "pA1"]) > cft$p[1] + 1)       # and the merchant fee goes down and up again
+  stopifnot(any(diff(w[, "pA1"]) > 1), any(diff(w[, "pA1"]) < -1))
+}
+for (z in cy$base$paths)
+  stopifnot(max(z[51:60, "change"]) < 1e-5, max(abs(z[60, 1:4] - c(p0, p0))) < 1e-5)
+# the stored paths are best responses: ten rounds recomputed from the first start
+z <- br_path("hs", cy$tip$starts[[1]]$pA, cy$tip$starts[[1]]$pB, tp$par, 10)
+stopifnot(max(abs(z - cy$tip$paths[[1]][1:10, ])) < 1e-6)
+
 ## ---- (b) competitive bottleneck: relations between the two sides' fees (B2 to B4) ----
 cbb <- r$eq$cb_base$closed; cbf <- r$eq$cb_fierce$closed
 stopifnot(r$eq$cb_base$par$t2 == 2, r$eq$cb_fierce$par$t2 == 1.5, r$eq$cb_fierce$par$t2 > cbb$bound_t2)
@@ -70,7 +88,7 @@ for (s in c("net", "dif")) {
 }
 stopifnot(identical(r$eq$hs_base$par$t, mg$net$t), identical(r$eq$hs_dif$par$t, mg$dif$t))
 
-## ---- legacy numbers: read from res24_twosided.rds, rounding to what line "把这个公式在 Cadence 上算一遍" prints ----
+## ---- numbers of 2.1: read from res_twosided.rds, rounding to what the worked example of 2.1 prints ----
 printed <- c(alpha1 = "3.0", alpha2 = "0.6", f1 = "1.0", f2 = "1.0", mono_p1 = "1.384", mono_p2 = "0.684",
              mono_n1 = "0.263", mono_n2 = "0.237", iso_p1 = "1.100", iso_p2 = "1.000", ext_cardholder = "0.789",
              ext_merchant = "0.142", markup_cardholder = "0.474", markup_merchant = "0.526",
@@ -86,6 +104,10 @@ for (k in names(printed)) {
 }
 src <- "../../src/34_platforms_networks.md"
 if (file.exists(src)) {
-  line <- grep("把这个公式在 Cadence 上算一遍", readLines(src, encoding = "UTF-8"), value = TRUE, fixed = TRUE)
+  # the paragraph is found by its opening words, in the Chinese or in the English page
+  opening <- c("把这个公式在 Cadence 上算一遍", "Let us work through this formula on Cadence")
+  Encoding(opening) <- "UTF-8"          # so that the match does not depend on the locale
+  page <- readLines(src, encoding = "UTF-8")
+  line <- page[grepl(opening[1], page, fixed = TRUE) | grepl(opening[2], page, fixed = TRUE)]
   stopifnot(length(line) == 1L, all(vapply(printed, function(s) grepl(s, line, fixed = TRUE), logical(1))))
 }

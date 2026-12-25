@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 23_regression_discontinuity / added_fns.R  --  helpers and constants of the Task 32 additions
+# 23_regression_discontinuity / added_fns.R  --  helpers and constants of scripts 09 to 12
 # (placebo cutoffs, predicted outcome, two ways of drawing an RD plot). Sourced by 09 to 12, by
 # numbers_def_added.R and by the tests. Seeds: none here (the scripts set them; see 00_run_added.R).
 #
@@ -25,7 +25,7 @@
 # ==================================================================================================
 source("rd_fns.R")      # .r1_mu0 (the R1 Y(0) mean) and gen_R1c, the chapter's own DGP code
 
-## ---- constants fixed in task-32-evidence/thresholds.md before the first registered run ----------
+## ---- constants of the placebo, violation, Monte Carlo and plot blocks ---------------------------
 PC_K <- 5L                       # quantiles per side
 PC_M_EXPECTED <- 9L              # placebo cutoffs on aster_R1.rds (81.617 is dropped: 1.617 < h)
 ALPHA <- 0.05
@@ -39,7 +39,7 @@ PLOT_NBINS_SMALL <- 40L; PLOT_NBINS_LARGE <- 5L; PLOT_POLY_P <- 4L
 .af_stop <- function(...) stop(..., call. = FALSE)
 
 #' Placebo cutoffs: candidate points from the running variable's quantiles, drop rule from h (in the
-#' scripts, the main bandwidth, which is estimated from the outcome; G24: no outcome argument). On each
+#' scripts, the main bandwidth, which is estimated from the outcome; the function takes no outcome argument). On each
 #' side of c (left: x < c; right: x >= c) the j/(k+1) quantiles, j = 1, ..., k (stats::quantile type 7); points
 #' closer than h to c are dropped (|p - c| < h). Returns the points in ascending order.
 placebo_cutoffs <- function(x, c, h, k = 5) {
@@ -118,7 +118,7 @@ placebo_procedure <- function(x, y, c = 80) {
 }
 
 #' Global polynomial of order p fitted by OLS on each side of c (raw powers of (x - c) / max|x - c|,
-#' as the old 02_core.R does); jump = right fit minus left fit at c. Also returns the two fits on a grid.
+#' as 02_core.R does); jump = right fit minus left fit at c. Also returns the two fits on a grid.
 poly_jump <- function(x, y, c, p, grid_n = 200) {
   sc <- max(abs(x - c))
   fit_side <- function(s) stats::lm.fit(cbind(1, poly((x[s] - c) / sc, p, raw = TRUE)), y[s])$coefficients

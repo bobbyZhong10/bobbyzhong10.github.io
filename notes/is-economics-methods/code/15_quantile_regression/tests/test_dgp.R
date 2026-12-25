@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Marigold data and truth13.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Marigold data and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("qr_fns.R")
 
-## ---- chapter card (verbatim) ---------------------------------------------------
-tr <- readRDS("truth13.rds")
+## ---- Q1 and Q1r: the same QTE, different quantiles of the individual effects ---
+tr <- readRDS("truth.rds")
 stopifnot(max(abs(tr$Q1r$qte - tr$Q1$qte)) < 1e-12, max(abs(tr$Q1r$ind_effect_quantiles - tr$Q1r$qte)) > 0.2)
 
-## ---- truth13 fields named on the chapter card --------------------------------------------
+## ---- truth.rds: the main true values -----------------------------------------------------
 P <- tr$params; taus <- P$taus
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 stopifnot(identical(taus, c(0.1, 0.25, 0.5, 0.75, 0.9)),

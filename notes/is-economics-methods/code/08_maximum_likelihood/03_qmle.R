@@ -3,10 +3,10 @@
 #
 # The Weibull PH model with x = (1, fee_usd, referred) is misspecified: the truth is a mixture of
 # deal-seekers and regulars with log-logistic tenure. The QMLE theta_hat converges to the pseudo-true
-# value theta_* (truth06$C2: the minimiser of the population objective, by quadrature in 01_dgp.R), and
+# value theta_* (truth$C2: the minimiser of the population objective, by quadrature in 01_dgp.R), and
 # sqrt(n)(theta_hat - theta_*) -> N(0, A_0^-1 B_0 A_0^-1) with A_0 != B_0 (Wooldridge 2010 section 13.11,
 # sandwich estimate eq. 13.71; White 1982). The quantity of interest is the pseudo-true shape kappa_*
-# (truth06$C2$pseudo): a single Weibull summarises two segments by a hazard that falls with tenure.
+# (truth$C2$pseudo): a single Weibull summarises two segments by a hazard that falls with tenure.
 # Three standard errors for kappa_hat (delta method from log kappa: se(kappa) = kappa se(log kappa)):
 #   model     (A_hat^-1 / n)  the usual MLE variance, right only if A_0 = B_0;
 #   opg       (B_hat^-1 / n)  the outer product of the scores (BHHH), also right only if A_0 = B_0;
@@ -27,7 +27,7 @@ local({
 source("ml_fns.R")
 suppressPackageStartupMessages(library(survival))
 
-tr <- readRDS("truth06.rds")
+tr <- readRDS("truth.rds")
 P2 <- tr$params$C2
 C2 <- readRDS("sorrel_C2.rds")
 X <- cbind(1, C2$fee_usd, C2$referred)
@@ -52,8 +52,9 @@ V_s <- Ai %*% ih$B %*% Ai / n
 se3 <- function(i, scale = 1) scale * sqrt(c(model = V_h[i, i], opg = V_o[i, i], sandwich = V_s[i, i]))
 sk <- se3(4, kap)
 sb <- se3(2)
-# seed C2 6102 (fixed before results, ruling 25): this interval misses kappa_* (kappa_hat 2.15 sandwich SEs below);
-# Ruling 29 tests the Monte Carlo below instead (mean of kappa_hat within 0.003 of kappa_*, sandwich coverage >= 0.93)
+# with seed C2 6102 this interval misses kappa_* (kappa_hat is 2.15 sandwich SEs below it), an ordinary 5% event;
+# tests/test_conclusions.R tests the Monte Carlo below (mean of kappa_hat within 0.003 of kappa_*, sandwich
+# coverage >= 0.93)
 qmle <- list(est = kap, se = sk[["sandwich"]], ci = ci95(kap, sk[["sandwich"]]), ci_model = ci95(kap, sk[["model"]]),
              ci_opg = ci95(kap, sk[["opg"]]), par = p, log_kappa = p[4],
              se_model_vec = sqrt(diag(V_h)), se_opg_vec = sqrt(diag(V_o)), se_sand_vec = sqrt(diag(V_s)),

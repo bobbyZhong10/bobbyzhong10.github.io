@@ -2,7 +2,7 @@
 # 02_logit.R -- block C1: pass-through by OLS in the Cirrus-Garnet logit markets under two conducts, the
 # homogeneous-product variant (Cournot against Bertrand), and the pass-through curves of the figure.
 #   OLS of each firm's price on both firms' marginal costs, market by market, separately for the Bertrand world
-#   (kappa = 0) and the joint-maximisation world (kappa = 1); conventional OLS standard errors (Ruling P23). The
+#   (kappa = 0) and the joint-maximisation world (kappa = 1); conventional OLS standard errors. The
 #   slope estimates the average pass-through dp_k / dc_j over the markets (truth04.rds: C1$pt_*_mean).
 #   Homogeneous variant: OLS of the market price on the two costs under Cournot and under Bertrand.
 #   Curves (n = 1 to 10 symmetric firms, common cost shock): Cournot with linear, exponential and constant-

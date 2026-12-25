@@ -1,11 +1,10 @@
 # ==================================================================================================
-# 21_did_event_studies / 13_figures_added.R  --  Task 29 figure
+# 21_did_event_studies / 13_figures_added.R  --  the figure of the pre-period coefficients
 #   fig_21_pretrend_long_short.svg: cohort 13's pre-period coefficients (CS, never-treated controls,
 #   same sample) as short differences (base t - 1) and as long differences (base g - 1 = month 12), with
 #   pointwise 95% intervals (analytic SEs). The long set is the cumulated short set read backwards
 #   (11_pretrend_equiv.R checks the identity); the intervals answer different questions.
 # Seeds: none. Reads res_pretrend_equiv.rds. Writes ../../assets/fig/fig_21_pretrend_long_short.svg
-#   (left in the R copy; the prose task moves it into the workspace when the text cites it, G6).
 # ==================================================================================================
 suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 r <- readRDS("res_pretrend_equiv.rds")

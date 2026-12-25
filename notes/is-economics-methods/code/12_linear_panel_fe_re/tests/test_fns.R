@@ -2,7 +2,7 @@
 # tests/test_fns.R -- unit tests of panel_fns.R on small synthetic panels.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # Every hand-written estimator is checked against a package (plm, fixest, sandwich,
-# clubSandwich) or against an algebraic identity; the card's five functions (within_tf,
+# clubSandwich) or against an algebraic identity; the five main functions (within_tf,
 # mundlak_fit, hausman_classic, hausman_robust, lead_test) come first.
 # ------------------------------------------------------------------
 source("panel_fns.R")

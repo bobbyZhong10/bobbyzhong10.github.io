@@ -1,16 +1,16 @@
 # ------------------------------------------------------------------
-# tests/test_dgp.R -- checks on the simulated Helix data and truth12.rds written by 01_dgp.R.
+# tests/test_dgp.R -- checks on the simulated Helix data and truth.rds written by 01_dgp.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
 # ------------------------------------------------------------------
 source("bin_fns.R")
-tr <- readRDS("truth12.rds"); P <- tr$params
+tr <- readRDS("truth.rds"); P <- tr$params
 fin <- function(x, k = 1L) is.numeric(x) && length(x) == k && all(is.finite(x))
 md5_lines <- function(lines) { f <- tempfile(); on.exit(unlink(f)); writeLines(lines, f); unname(tools::md5sum(f)) }
 
-## ---- truth12 fields named on the chapter card ---------------------------------------------------
+## ---- truth.rds: fields that the chapter uses ------------------------------------------------------
 stopifnot(fin(tr$B1$beta, 2L), fin(tr$B1$ame), fin(tr$B2$avg_cross), fin(tr$B3$ape), fin(tr$B4$beta), fin(tr$B4$ape),
           fin(tr$B5$beta), fin(tr$B6$ape_top), is.matrix(tr$B7$coef), all(dim(tr$B7$coef) == c(2, 3)), all(is.finite(tr$B7$coef)))
-# every block has its own seed, all different; the inherited block keeps 512, 9001 and 778
+# every block has its own seed, all different; block B1 uses 512, 9001 and 778
 sd <- unlist(P$seed)
 stopifnot(length(sd) >= 22, !anyDuplicated(sd), all(sd == round(sd)),
           P$seed$B1 == 512, P$seed$B1_oracle == 9001, P$seed$B1_consistency == 778)
@@ -19,19 +19,19 @@ mc <- list(B5_T4 = P$seed$B5_mc_T4 + seq_len(P$B5$R_mc), B5_T8 = P$seed$B5_mc_T8
            B7 = P$seed$B7_mc + seq_len(P$B7$R_mc), B6 = P$seed$B6_mc + seq_len(P$B6$R_mc))
 stopifnot(!anyDuplicated(c(unlist(mc), sd[!grepl("_mc", names(sd))])))
 
-## ---- inherited block B1: legacy code first (the exact base rate in line 61); data regenerate exactly -------
+## ---- block B1: code lines locked by md5 (the exact base rate in line 61); data regenerate exactly ----------
 src <- readLines("01_dgp.R")
-stopifnot(md5_lines(src[1:77]) == "0ee3675f85ee9cc66171052967280e32",          # = the legacy 01_dgp.R, base_rate exact
+stopifnot(md5_lines(src[1:77]) == "0ee3675f85ee9cc66171052967280e32",          # block B1 of 01_dgp.R
           md5_lines(readLines("02_lpm_naive.R")) == "fcca5906181707afefb11e8e49a5a283",
           md5_lines(readLines("03_mle_logit.R")) == "a9d62a7df1bbf4063caf818d047daa13",
           grep("set.seed", src)[1] == 30, grep("set.seed", src)[2] == 53, grep("^gen_helix <- function", src) == 39,
           grep("set.seed\\(778\\)", readLines("03_mle_logit.R")) == 61)
-e1 <- new.env(); eval(parse(text = src[33:49]), e1)                          # legacy parameters and gen_helix
+e1 <- new.env(); eval(parse(text = src[33:49]), e1)                          # parameters of block B1 and gen_helix
 set.seed(512); h1 <- e1$gen_helix(e1$n_main)
 hd <- readRDS("helix_data.rds"); or <- readRDS("oracle.rds")
 stopifnot(identical(h1, hd), nrow(hd) == 4000, identical(names(hd), c("x", "D", "pD", "y", "mu")),
           identical(c(or$a0, or$a1), tr$B1$beta), tr$B1$ame == or$ame_logit, tr$B1$base_rate == or$base_rate)
-# B1 truth: quadrature agrees with stats::integrate and, for the APE, with the legacy 5,000,000-draw oracle
+# B1 truth: quadrature agrees with stats::integrate and, for the APE, with the 5,000,000-draw oracle
 ig <- function(f) integrate(f, -Inf, Inf, rel.tol = 1e-12)$value
 b <- tr$B1$beta
 stopifnot(abs(tr$B1$ame_exact - ig(function(x) b[2] * dlogis(b[1] + b[2] * x) * dnorm(x))) < 1e-10,
@@ -134,12 +134,12 @@ stopifnot(max(abs(c(mean(B7n$x), mean(B7n$s)))) < 0.05, abs(tr$B7$shares_nested[
 # the coefficient of engagement on Enterprise is positive, its APE on P(Enterprise) is negative
 stopifnot(P7$coef["Enterprise", "x"] > 0, tr$B7$ape_x["Enterprise"] < 0)
 
-## ---- fix round 1 and 2: two B5 designs at T = 4 (controller rulings 42 and 44) ------------------------------
+## ---- two B5 designs at T = 4 ---------------------------------------------------------------------------------
 ## "T4" = a 4-month DGP (alpha_i built on the 4-month mean; used by the Monte Carlo and dgp_B5_T4_*);
 ## "T8first4" = months 1 to 4 of the T = 8 panel (alpha_i built on the 8-month mean; the one-sample T = 4 panel).
-## Ruling 44: (X_it, alpha_i) has the same bivariate normal law in every month, so months 1 to 4 of the T = 8 design have
+## (X_it, alpha_i) has the same bivariate normal law in every month, so months 1 to 4 of the T = 8 design have
 ## exactly the T = 8 pooled-logit limit, true APE, pooled-APE limit and rate. The truths are the 2-D Gauss-Hermite
-## quadrature values (b5_quadrature); the large draws are kept as checks ($draw), within their Monte Carlo error.
+## quadrature values (b5_quadrature); the large draws are checks ($draw), within their Monte Carlo error.
 tf <- tr$B5$T8first4; t8 <- tr$B5$T8; t4 <- tr$B5$T4
 stopifnot(!is.null(tf), tf$T == 4, tf$T_dgp == P5$T, tf$N == P5$N_large, t8$N == P5$N_large, t4$N == P5$N_large,
           is.finite(tf$ape), is.finite(tf$pooled_plim), is.finite(tf$pooled_ape_plim), length(tf$cre_probit_plim) == 3)
@@ -150,7 +150,7 @@ stopifnot(abs(t8$ape - q8$ape) < 1e-12, abs(t8$pooled_plim - q8$pooled_plim) < 1
           abs(tr$B5$ape_T4 - q4$ape) < 1e-12,
           # months 1 to 4 of the T = 8 panel share the T = 8 values
           tf$ape == t8$ape, tf$pooled_plim == t8$pooled_plim, tf$pooled_ape_plim == t8$pooled_ape_plim, tf$rate == t8$rate,
-          # the values of the controller's re-review (quad.R)
+          # the quadrature values to the digits quoted in 01_dgp.R
           abs(t8$pooled_plim - 0.97690) < 5e-6, abs(t8$ape - 0.124527) < 5e-7, abs(t8$pooled_ape_plim - 0.18877) < 5e-6,
           abs(t4$pooled_plim - 1.04498) < 5e-6, abs(t4$ape - 0.121431) < 5e-7)
 # the two designs differ: the pooled-logit limit is farther from beta in the 4-month DGP, the true APE is lower

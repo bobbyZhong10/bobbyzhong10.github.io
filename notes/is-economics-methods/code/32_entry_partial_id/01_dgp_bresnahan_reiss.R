@@ -112,5 +112,5 @@ cat("threshold ratios s_2/s_1:", round(sthr[2]/sthr[1],3),
 saveRDS(list(dt_m=dt_m, Z=Z, eps=eps, xi=xi, config=config, Nentry=Nentry, long=long,
              truth=list(b0=b0,bS=bS,a_Z=a_Z,delta=delta,sd_xi=sd_xi,sd_eps=sd_eps),
              naive=coef(naive), br=list(gS=gS,cuts=cuts,sthr=sthr)),
-        "ch30_dgp.rds")
-cat("saved ch30_dgp.rds\n")
+        "dgp.rds")
+cat("saved dgp.rds\n")

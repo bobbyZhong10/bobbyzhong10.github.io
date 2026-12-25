@@ -5,7 +5,7 @@
 # large enough that every member joins some platform (full coverage). The models are those of Armstrong (2006)
 # §4 (both sides single-home) and §5 (competitive bottleneck). The fee formula of model "hs" is
 # Armstrong's, rederived for this chapter; the closed forms of model "cb" and of the merger are derived for this
-# chapter (derivations in sdd_partI/task-48-evidence/thresholds.md). All are checked against numerical solutions.
+# chapter from the platforms' first-order conditions. All are checked against numerical solutions.
 #
 # Model "hs" (both sides single-home). par = hs_par(alpha, f, t).
 #   Demand: n_i^A = 1/2 + (alpha_i (2 n_j^A - 1) - (p_i^A - p_i^B)) / (2 t_i), clamped to [0, 1]; n_i^B = 1 - n_i^A.
@@ -29,6 +29,7 @@
 #   num_grad, num_hess              central differences
 #   best_response                   global grid search over own fees, then Nelder-Mead, then a FOC polish
 #   br_iterate                      Gauss-Seidel best-response iteration
+#   br_path                         the same iteration for a fixed number of rounds, every round kept
 #   foc_solve                       both platforms' FOCs solved jointly with nleqslv
 #   mg_cs                           consumer surplus per member of each side before / after a merger that
 #                                   moves every user to A at unchanged fees (closed form or integrate())
@@ -176,7 +177,7 @@ best_response <- function(model, pB, par, n_grid = 81) {
   pol <- nleqslv::nleqslv(best, function(x) num_grad(function(y) prof(y, pB, par), x, h = 1e-2),
                           control = list(xtol = 1e-15, ftol = 1e-14, maxit = 200))
   # accept the polish when it reached a root of the gradient: nleqslv may report code 3 ("stalled") at the
-  # root when the central-difference gradient's rounding noise exceeds ftol (first formal run of Task 48)
+  # root when the central-difference gradient's rounding noise exceeds ftol
   if ((pol$termcd %in% c(1, 2) || max(abs(pol$fvec)) < 1e-10) && sum(abs(pol$x - best)) < 0.5) {
     v <- prof(pol$x, pB, par)
     if (v >= best_val - 1e-12) { best <- pol$x; best_val <- v }
@@ -194,6 +195,21 @@ br_iterate <- function(model, pA0, pB0, par, tol = 1e-12, max_rounds = 2000) {
     if (ch < tol) return(list(pA = pA, pB = pB, rounds = r, converged = TRUE, last_change = ch))
   }
   list(pA = pA, pB = pB, rounds = max_rounds, converged = FALSE, last_change = ch)
+}
+
+# One row per round: A's fees, B's fees (B answers A's new fees) and the largest change of a fee since the round
+# before. A platform that does best by ceding both sides has many best responses; the path takes the one that
+# best_response() returns.
+br_path <- function(model, pA0, pB0, par, rounds) {
+  out <- matrix(NA_real_, rounds, 5, dimnames = list(NULL, c("pA1", "pA2", "pB1", "pB2", "change")))
+  old <- c(pA0, pB0)
+  for (r in seq_len(rounds)) {
+    pA <- best_response(model, old[3:4], par)$p
+    pB <- best_response(model, pA, par)$p
+    out[r, ] <- c(pA, pB, max(abs(c(pA, pB) - old)))
+    old <- c(pA, pB)
+  }
+  out
 }
 
 foc_solve <- function(model, start, par) {

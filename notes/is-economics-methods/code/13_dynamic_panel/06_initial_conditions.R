@@ -5,7 +5,7 @@
 #   GMM) adds the level moments E[Delta Y_{i,t-1}(alpha_i + eps_it)] = 0, which need mean stationarity.
 # Both with month effects (effect = "twoways"), every available lag, one-step with the robust SE (main),
 # two-step with the Windmeijer SE alongside; FE for reference.
-# Reads nimbus_D4.rds, truth11.rds; writes res_d4.rds.
+# Reads nimbus_D4.rds, truth.rds; writes res_d4.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -13,7 +13,7 @@ local({
 })
 source("dyn_fns.R")
 suppressPackageStartupMessages(library(plm))
-tr <- readRDS("truth11.rds"); P <- tr$params$D4
+tr <- readRDS("truth.rds"); P <- tr$params$D4
 d <- readRDS("nimbus_D4.rds")
 pd <- pdata.frame(d, index = c("id", "t"))
 

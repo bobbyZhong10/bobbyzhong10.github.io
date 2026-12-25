@@ -1,7 +1,6 @@
 # ------------------------------------------------------------------
 # 05_mc_poisson.R -- block M4: Poisson QMLE on overdispersed order counts.
 #
-# Replaces the retired legacy Helix Poisson demonstration (ruling 6) on Larkspur's own data.
 # The conditional mean exp(beta0 + beta1 x) is right, the variance is negative binomial
 # (Var = mu + mu^2 / size), so Poisson PML is consistent but the information-matrix equality
 # A_0 = B_0 fails. Three standard errors for beta1_hat:
@@ -23,7 +22,7 @@ local({
 source("m_fns.R")
 suppressPackageStartupMessages(library(sandwich))
 
-tr <- readRDS("truth05.rds")
+tr <- readRDS("truth.rds")
 P4 <- tr$params$M4
 M4 <- readRDS("larkspur_M4.rds")
 z <- qnorm(0.975)
@@ -37,13 +36,13 @@ n <- nrow(M4)
 se_model <- sqrt(vcov(g)[2, 2])
 se_sand <- sqrt(m_vcov(pp$S, pp$A)[2, 2])
 stopifnot(abs(se_sand / sqrt(sandwich::sandwich(g)[2, 2]) - 1) < 1e-6, abs(se_model / sqrt(solve(pp$A)[2, 2] / n) - 1) < 1e-6)
-phi <- sum((M4$y - pp$mu)^2 / pp$mu) / (n - 2)                     # Pearson dispersion (1 under Poisson; target truth05$M4$pearson_dispersion)
+phi <- sum((M4$y - pp$mu)^2 / pp$mu) / (n - 2)                     # Pearson dispersion (1 under Poisson; target truth$M4$pearson_dispersion)
 gq <- glm(y ~ x, family = quasipoisson(), data = M4, control = glm.control(epsilon = 1e-12, maxit = 100))
 se_quasi <- sqrt(vcov(gq)[2, 2])
 est <- unname(coef(g)[2])
 # with seed 5105 the sandwich interval misses beta1 (2.07 SEs): an expected 5% event, seed not tuned (see 01_dgp.R seeds)
 # marginal_var_to_mean is Var(y) / E[y] over the whole sample (contains Var(mu) from x): not comparable with
-# the Monte Carlo x-axis E[Var(y | x)] / E[y]; its population value is truth05$M4$marginal_var_to_mean
+# the Monte Carlo x-axis E[Var(y | x)] / E[y]; its population value is truth$M4$marginal_var_to_mean
 sample <- list(est = est, beta = unname(coef(g)), se_model = se_model, se_sandwich = se_sand, se_quasi = se_quasi,
                ci_model = ci95(est, se_model), ci_sandwich = ci95(est, se_sand), pearson_dispersion = phi,
                se_ratio = se_sand / se_model, marginal_var_to_mean = var(M4$y) / mean(M4$y), mean_y = mean(M4$y),

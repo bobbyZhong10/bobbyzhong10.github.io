@@ -6,7 +6,7 @@
 # (y = -0.5 e + eta, Var(eta) = 1, independent of eps); x and a peer team's output (no effort content, noise
 # correlated 0.6 with eps, variance 4); x and a pure-noise metric (variance 1, independent). The principal's
 # expected profit is e - c(e) - risk premium (the fixed salary keeps the moderator's certainty equivalent at 0).
-# Small simulation (seed 3103, Ruling P23): 500 replications of 1,000 moderator-months under the contract on x
+# Small simulation (seed 3103): 500 replications of 1,000 moderator-months under the contract on x
 # alone and the contract on x and the report rate (common draws); the mean and the 2.5% to 97.5% range of the
 # realised profit gain, and the moderator's realised certainty equivalent.
 # Output: res_len.rds.

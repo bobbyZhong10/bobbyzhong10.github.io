@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of qr_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The first block is the chapter card's assertions, verbatim (comments translated);
+# The first block checks the two definitions, the generalized inverse and the check function;
 # the rest checks every hand-written estimator against exact hand computations and,
 # where a package implements the same estimator, against that package:
 #   quantreg 6.1 (rq), rifreg 1.1.0 (rifreg), qte 2.1.0 (unc_qte, cic).
@@ -9,7 +9,7 @@
 source("qr_fns.R")
 suppressPackageStartupMessages(library(quantreg))
 
-## ---- chapter card (verbatim) ---------------------------------------------------
+## ---- generalized inverse and check function: first checks ----------------------
 sup <- c(1, 2, 3); Fv <- c(0.2, 0.5, 1)                                             # discrete distribution: the generalized-inverse properties hold exactly
 stopifnot(gen_inverse(sup, Fv, 0.5) == 2, gen_inverse(sup, Fv, 0.51) == 3,
           all(sapply(c(0.1, 0.3, 0.7), function(u) Fv[match(gen_inverse(sup, Fv, u), sup)] >= u)))
@@ -70,8 +70,8 @@ message(sprintf("  note: quantile(type = 1) differs from k at %d of the 2500 lev
 ## ---- equivariance to a monotone transformation, exact in a saturated design ------------------
 ## Sample quantiles commute with any increasing transformation (order statistics are preserved), so in a
 ## saturated design (one binary regressor) the QR fit of log(y) is the log of the QR fit of y exactly.
-## Wooldridge (2010) section 12.10.1 (p. 453) states this only for the median; the statement for general
-## tau needs another source (Koenker and Bassett 1978 on equivariance; theorem number to be checked).
+## Wooldridge (2010) section 12.10.1 (p. 453) states this only for the median; the argument above
+## holds for every tau.
 ## Arm sizes 301 and 299 make n tau non-integer in each arm, so every sample quantile is unique.
 set.seed(4)
 de <- rep(0:1, c(301, 299)); ye <- exp(0.3 * de + rnorm(600, 0, 0.8))
@@ -168,11 +168,11 @@ ch <- cic_qtt(h00, h01, h10, c(0.2, 0.5, 0.9), h11)
 stopifnot(is.data.frame(ch), identical(names(ch)[1:2], c("tau", "qtt")),
           identical(ch$qtt, c(5, 6, 10)), identical(ch$cf, c(20, 30, 40)))
 stopifnot(identical(qdid(h00, h01, h10, h11, 0.5)$qdid, 36 - 3.5 - 20 + 2))
-# the off-by-one case fixed in chapter 22's .fz_qq: equal cell sizes, y_d00 = 1:25, y_d01 = 101:125
+# the case where floating-point ranks can be off by one: equal cell sizes, y_d00 = 1:25, y_d01 = 101:125
 stopifnot(identical(qq_map(7, 1:25, 101:125), 107L), identical(qq_map(c(0, 25, 26), 1:25, 101:125), c(101L, 125L, 125L)))
 
 ## ---- cic_qtt against qte 2.1.0 -------------------------------------------------------
-## Toy in the spirit of lit_software 13.5 item 8: Y = exp(0.5 U + 0.3 1{t = 2}) + 1{treated, t = 2}.
+## Toy: Y = exp(0.5 U + 0.3 1{t = 2}) + 1{treated, t = 2}.
 ## Cell sizes 1499, 1500, 1501, 1502: cic() must equal cic_qtt to 1e-10.
 set.seed(9)
 nc <- c(1499, 1500, 1501, 1502)

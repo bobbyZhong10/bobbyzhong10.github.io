@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 08_summary.R -- numbers.json and sessionInfo.txt for chapter 15.
-# Run LAST, after 01 to 07: numbers.json = collect_numbers13() (numbers_def.R), written by
+# Run LAST, after 01 to 07: numbers.json = collect_numbers() (numbers_def.R), written by
 # chapter_kit.R's write_numbers_json (full precision, keys sorted); sessionInfo.txt lists
 # every package the chapter's scripts and tests use.
 # ------------------------------------------------------------------
@@ -11,7 +11,7 @@ local({
 source("../../tools/R/chapter_kit.R")
 source("numbers_def.R")
 
-nums <- collect_numbers13(".")
+nums <- collect_numbers(".")
 write_numbers_json(nums, ".")
 cat(sprintf("Saved numbers.json (%d numbers)\n", length(nums)))
 

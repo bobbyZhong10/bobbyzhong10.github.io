@@ -23,7 +23,7 @@ local({
 })
 source("qr_fns.R")
 suppressPackageStartupMessages(library(quantreg))
-tr <- readRDS("truth13.rds"); P <- tr$params; P3 <- P$Q3; taus <- P$taus
+tr <- readRDS("truth.rds"); P <- tr$params; P3 <- P$Q3; taus <- P$taus
 Q3 <- readRDS("marigold_Q3.rds")
 z975 <- qnorm(0.975)
 grid <- round(seq(-0.30, 0.60, by = P3$grid_step), 4)

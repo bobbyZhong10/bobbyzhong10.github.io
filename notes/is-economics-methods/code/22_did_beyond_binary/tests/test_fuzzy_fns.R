@@ -2,7 +2,7 @@
 # Unit tests for the hand-coded fuzzy DiD estimators in fuzzy_did_fns.R
 # (Wald-DID, Wald-TC, Wald-CIC; de Chaisemartin & D'Haultfoeuille 2018).
 # Run from the code directory:  Rscript tests/test_fuzzy_fns.R
-# (the Step 5 cross-check at the end reads tessera_A.rds and tessera_A_rising.rds,
+# (the Rfuzzydid cross-check at the end reads tessera_A.rds and tessera_A_rising.rds,
 # written by 01_dgp.R, and runs only if Rfuzzydid is installed; otherwise it is
 # skipped with a message)
 #
@@ -63,11 +63,11 @@ stopifnot(abs(wald_cic(shift, "y", "d", "g", "t")$estimate -
               wald_tc(shift, "y", "d", "g", "t")$estimate) < 1e-10)
 stopifnot(abs(wald_tc(shift, "y", "d", "g", "t")$delta[["0"]] - del0) < 1e-10)
 
-## ---- generalized inverse in the quantile map (fix round 1) -------------------
+## ---- generalized inverse in the quantile map --------------------------------
 # Q_d(y) = F^{-1}_{Y_d01}(F_{Y_d00}(y)) with F^{-1}(q) = inf{y : F(y) >= q}.
-# Regression: F_{Y00}(7) = 7/25 and F^{-1}_{Y01}(7/25) = 107. The first version
-# used stats::quantile(type = 1) at probs = k/n, where n * (k/n) can land just
-# above k in floating point and return the (k+1)-th order statistic (108).
+# Regression: F_{Y00}(7) = 7/25 and F^{-1}_{Y01}(7/25) = 107.
+# stats::quantile(type = 1) at probs = k/n is not exact: n * (k/n) can land just
+# above k in floating point, which returns the (k+1)-th order statistic (108).
 stopifnot(.fz_qq(7, 1:25, 101:125) == 107)
 for (n in 2:120) stopifnot(identical(.fz_qq(1:n, 1:n, 1000 + 1:n), 1000 + 1:n))
 # ties, unequal cell sizes, values below min(y00) (q = 0 maps to min(y01)) and above max(y00)
@@ -133,13 +133,12 @@ for (f in list(wald_did, wald_tc, wald_cic)) {
             fails(f(toy, "nope", "d", "g", "t")))
 }
 
-## ---- Step 5: cross-check against Rfuzzydid ----------------------------------------
-# Rfuzzydid (CRAN third-party R port of the Stata fuzzydid command; version
-# 1.3.0 was already installed, this task installs nothing). Point estimates
-# only (nose = TRUE). The hand-coded functions stay authoritative: they follow
+## ---- cross-check against Rfuzzydid ------------------------------------------------
+# Rfuzzydid 1.3.0 (CRAN, third-party R port of the Stata fuzzydid command).
+# Point estimates only (nose = TRUE). The hand-coded functions stay authoritative: they follow
 # dCDH (2018) Sections 2.2-2.4 and 4 directly.
-# Finding: Rfuzzydid 1.3.0 evaluates F^{-1}(k/n) like stats::quantile(type = 1)
-# and so has the floating-point off-by-one fixed in .fz_qq above. Its Wald-CIC
+# Rfuzzydid 1.3.0 evaluates F^{-1}(k/n) like stats::quantile(type = 1), which
+# can be one order statistic too high (.fz_qq above is exact). Its Wald-CIC
 # equals ours computed with that convention; the two differ only when
 # n1 * k0 / n0 is an integer, i.e. mostly when a control cell has the same size
 # in both periods (tessera_A: stable control group). Wald-DID and Wald-TC agree.
@@ -154,7 +153,7 @@ if (!requireNamespace("Rfuzzydid", quietly = TRUE)) {
   ours <- function(X) c(W_DID = wald_did(X, "y", "d", "g", "t")$estimate,
                         W_TC  = wald_tc(X, "y", "d", "g", "t")$estimate,
                         W_CIC = wald_cic(X, "y", "d", "g", "t")$estimate)
-  type1_qq <- function(yeval, y_d00, y_d01)      # the convention of the first version
+  type1_qq <- function(yeval, y_d00, y_d01)      # the convention of Rfuzzydid
     stats::quantile(y_d01, probs = stats::ecdf(y_d00)(yeval), type = 1, names = FALSE)
   cic_type1 <- function(X) {
     fixed <- .fz_qq; .fz_qq <<- type1_qq; on.exit(.fz_qq <<- fixed)

@@ -32,16 +32,17 @@
 # the equivalent s_n-weighted shock-level IV regression (Proposition 1, p. 188) and its heteroskedasticity-robust
 # standard error (Proposition 5, p. 197); ss_shock_iv() in added_fns.R. For the recentred instrument the shock-level
 # instrument is g_n minus its average over the same M re-draws (so z~ = S (g - gbar_M)).
-# Runs (controller ruling of 2026-12-14 on this block, thresholds.md):
-#   main         R = 500, seeds 183600 + r (the brief's registered run; draws unchanged by the ruling)
-#   r2000        R = 2,000, seeds 18320000 + r: the finite-shock bias registered with a smaller mcse
+# Runs:
+#   main         R = 500, seeds 183600 + r
+#   r2000        R = 2,000, seeds 18320000 + r: the finite-shock bias with a smaller mcse
 #   more_shocks  K = 400 industries (group A = 1-100, the same 25 % share), everything else equal, R = 500,
-#                seeds 18330000 + r; report only
+#                seeds 18330000 + r; its bias is reported, no test asserts it
 # What remains after recentring is the ordinary finite-sample bias of an IV ratio estimator (about -2 % of beta at
 # K = 100), not a failure of recentring: the recentred estimator with the exact expected instrument has the same bias.
 # Writes res_shiftshare.rds. Run from this directory:  Rscript 11_shiftshare.R   (about three minutes)
 # ============================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "added_fns.R"))
 prm <- ss_params(); Mmax <- max(prm$M); Mmin <- min(prm$M)

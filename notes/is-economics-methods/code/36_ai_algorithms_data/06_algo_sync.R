@@ -1,18 +1,18 @@
 # ------------------------------------------------------------------
-# 06_algo_sync.R -- the synchronous-update control for the Q-learning pricing block of section 6.2 (Task 54).
+# 06_algo_sync.R -- the synchronous-update control for the Q-learning pricing block of section 6.2.
 #
 # Everything is the environment of 02_algo_collusion.R: logit demand (a = 2, a0 = 0, mu = 0.25, cost 1), its
 # Bertrand-Nash and monopoly prices, 11 prices on the same grid, learning rate 0.125, discount 0.95,
 # exploration exp(-6e-6 t), 1,000,000 steps, Q tables started at mean(PI)/(1 - delta), the mean price over the
 # last 5% of steps, Delta = (pbar - pNash)/(pMon - pNash), session seeds 1 to 6. ql_env() (added_fns.R) builds
-# it with 02's own lines and this script stops unless it is identical to the one stored in res26_collusion.rds.
+# it with 02's own lines and this script stops unless it is identical to the one stored in res_collusion.rds.
 #
 # The one change (update = "sync" in ql_session): at each step each firm updates every own price p' in the
 # current state, with the profit p' would have earned against the rival's actual price and the value of the
 # state (p', rival's price) it would have led to; 02 (update = "async") updates only the price charged.
 # Direction expected from Asker, Fershtman and Pakes (2024): synchronous updating prices lower.
 #
-# Seeds (paired variant, as in ruling P18 of the October plan): the six sessions use the session seeds 1 to 6
+# Seeds (paired design): the six sessions use the session seeds 1 to 6
 # of 02_algo_collusion.R, so each synchronous session is paired with the asynchronous session of the same seed.
 # Reason: the two rules then draw the same random numbers (exploration uses runif and sample only, and the
 # update draws none), so each pair shares its starting state and its exploration moves, and the difference
@@ -21,13 +21,13 @@
 # draw: every draw happens inside a session after set.seed(seed).)
 #
 # The six asynchronous sessions are rerun here with the same session function and must reproduce the stored
-# mean prices of res26_collusion.rds exactly (environment check); res26_collusion.rds is only read.
+# mean prices of res_collusion.rds exactly (environment check); res_collusion.rds is only read.
 #
 # Delta is also computed on profits, the measure of Calvano et al. (2020): delta_profit =
 # (pibar - piNash)/(piMon - piNash), where pibar is the average profit of the two firms over the same last 5% of
 # steps (from the table of price pairs charged in those steps) and piNash, piMon are the profits per firm at the
 # Bertrand-Nash and monopoly prices.
-# Writes res34_sync.rds. About one and a half minutes (12 sessions of 1,000,000 steps).
+# Writes res_sync.rds. About one and a half minutes (12 sessions of 1,000,000 steps).
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -36,7 +36,7 @@ local({
 source("added_fns.R")
 
 env <- ql_env()
-old <- readRDS("res26_collusion.rds")
+old <- readRDS("res_collusion.rds")
 stopifnot(identical(env$pNash, old$pNash), identical(env$pMon, old$pMon), identical(env$grid, old$grid),
           identical(env$m, old$m), identical(env$Tmax, old$Tmax), identical(env$params, old$params))
 
@@ -62,7 +62,7 @@ run_all <- function(update) {
 }
 async_rerun <- run_all("async")
 if (!identical(async_rerun$pbar, old$pbars))
-  stop("the asynchronous rerun does not reproduce res26_collusion.rds: the environment differs")
+  stop("the asynchronous rerun does not reproduce res_collusion.rds: the environment differs")
 sync <- run_all("sync")
 
 d <- sync$delta
@@ -87,7 +87,7 @@ out <- list(
 cat("== Q-learning pricing: synchronous vs asynchronous updating (same environment, seeds 1 to 6) ==\n")
 cat(sprintf("Bertrand-Nash price = %.3f, monopoly price = %.3f, %d prices, %d steps\n",
             env$pNash, env$pMon, env$m, env$Tmax))
-cat(sprintf("Async rerun reproduces res26_collusion.rds: mean prices over the last 5%% of steps %s\n",
+cat(sprintf("Async rerun reproduces res_collusion.rds: mean prices over the last 5%% of steps %s\n",
             paste(sprintf("%.3f", async_rerun$pbar), collapse = ", ")))
 cat(sprintf("Sync mean prices over the last 5%% of steps = %s\n", paste(sprintf("%.3f", sync$pbar), collapse = ", ")))
 cat(sprintf("Sync collusion index per session = %s\n", paste(sprintf("%.3f", d), collapse = ", ")))
@@ -113,5 +113,5 @@ cat(sprintf("Tail share of the modal price pair: sync %s; async %s\n",
             paste(sprintf("%.3f", sync$mode_share), collapse = ", "),
             paste(sprintf("%.3f", async_rerun$mode_share), collapse = ", ")))
 
-saveRDS(out, "res34_sync.rds")
-cat("Saved res34_sync.rds\n")
+saveRDS(out, "res_sync.rds")
+cat("Saved res_sync.rds\n")

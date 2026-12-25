@@ -19,7 +19,9 @@
 #       value. Common random numbers keep the draws fixed across
 #       evaluations. The simulated choices are discrete, so the objective
 #       is a step function; Nelder-Mead therefore runs from ten starting
-#       points and is restarted from each point where it stops.
+#       points and is restarted from each point where it stops. The
+#       standard errors come from the sandwich formula for simulated
+#       moments.
 #
 # The two logits are also computed on a simulated population of ten
 # million consumers, which separates their bias from the sampling error of
@@ -28,9 +30,10 @@
 library(data.table)
 library(survival)
 
-code_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+code_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 d      <- readRDS(file.path(code_dir, "lumen_log.rds"))
-truth  <- readRDS(file.path(code_dir, "truth25.rds"))
+truth  <- readRDS(file.path(code_dir, "truth.rds"))
 log_dt <- d$log; setDT(log_dt)
 prices <- d$prices; J <- length(prices); o0 <- truth$o0
 
@@ -122,6 +125,61 @@ g_hat <- smm_search$gamma[best]; a_hat <- smm_search$alpha[best]
 c_hat <- smm_search$c[best]
 sc_dollars <- c_hat / a_hat          # search cost per inspection in dollars
 
+## ---- standard errors of the SMM estimates -----------------------
+## Sandwich formula with the weight matrix W of the objective (four moments
+## and three parameters, so the variance depends on W):
+##   V = (D'WD)^(-1) D'W S W D (D'WD)^(-1) (1/n_log + 1/N).
+## S is the covariance matrix of the moments of one consumer, estimated from
+## the log. 1/n_log counts the sampling error of the consumers in the log and
+## 1/N the simulation error of the N simulated consumers. D is the derivative
+## of the expected moments with respect to (gamma, alpha, log c). The
+## simulated moments are step functions of the parameters, so D comes from the
+## expected moments, which are smooth and, with Gumbel shocks, have a closed
+## form given the reservation value z.
+
+## avg_prod(x)[r + 1] averages the product of r elements of x over all subsets
+## of r elements. With x = P(u_j < z) and a random display order, it is the
+## probability that the first r products in the order all fall short of z.
+avg_prod <- function(x) {
+  e <- 1
+  for (v in x) e <- c(e, 0) + c(0, e * v)
+  e / choose(length(x), 0:length(x))
+}
+expected_moments <- function(p) {
+  mu <- p[1] - p[2] * prices; z <- solve_z(mu, exp(p[3]))
+  F0 <- exp(-exp(o0 - z)); Fj <- exp(-exp(mu - z))   # P(u0 < z), P(u_j < z)
+  w0 <- exp(o0); wj <- exp(mu)
+  go <- F0 * avg_prod(Fj)[2:J]                       # P(depth > r), r = 1, ..., J - 1
+  ## three ways to buy product j: the outside option is above z and j, the one
+  ## product opened, beats it; the outside option is below z and j is the first
+  ## product above z; nothing reaches z and j is the best option of all
+  only  <- (1 - F0 - w0 / (w0 + wj) * (1 - F0 * Fj)) / J
+  clear <- F0 * (1 - Fj) * sapply(1:J, function(j) sum(avg_prod(Fj[-j]))) / J
+  none  <- F0 * prod(Fj) * wj / (w0 + sum(wj))
+  pb <- only + clear + none                          # P(buy j)
+  c(depth = 1 + sum(go), buy = sum(pb), price = sum(pb * prices) / sum(pb), p1 = 1 - go[1])
+}
+
+p_hat <- c(g_hat, a_hat, log(c_hat)); h <- c(1e-3, 1e-5, 1e-3)
+D_smm <- sapply(1:3, function(k) {
+  e <- replace(numeric(3), k, h[k])
+  (expected_moments(p_hat + e) - expected_moments(p_hat - e)) / (2 * h[k])
+})
+## Contribution of each consumer in the log to the four moments. The mean price
+## among buyers is a ratio of two means, hence the division by the buy rate.
+n_log <- length(n_insp)
+paid  <- numeric(n_log); paid[buy == 1] <- purch_pr
+psi   <- cbind(n_insp - m_data["depth"], buy - m_data["buy"],
+               buy * (paid - m_data["price"]) / m_data["buy"], (n_insp == 1) - m_data["p1"])
+S_mom <- crossprod(psi) / n_log
+B_smm <- solve(t(D_smm) %*% W %*% D_smm, t(D_smm) %*% W)
+V_smm <- B_smm %*% S_mom %*% t(B_smm) * (1 / n_log + 1 / N)
+## delta method for c (estimated in logs) and for c / alpha
+grad   <- rbind(alpha = c(0, 1, 0), c = c(0, 0, c_hat), gamma = c(1, 0, 0),
+                c_alpha = c(0, -c_hat / a_hat^2, c_hat / a_hat))
+se_smm <- sqrt(diag(grad %*% V_smm %*% t(grad)))
+m_sim  <- setNames(sim_moments(g_hat, a_hat, c_hat), names(m_data))
+
 ## ---- the two logits on a large simulated population --------------
 ## The true parameters generate ten million consumers in blocks of one
 ## million. A conditional logit depends on the data only through the counts
@@ -166,10 +224,11 @@ gap <- function(a) 100 * (a / truth$alpha - 1)
 cat("== Recovering price sensitivity (true alpha = 0.030) ==\n")
 cat(sprintf("(1) naive full-info clogit alpha = %.4f (SE %.4f)  [attenuated]\n", a_naive, se_naive))
 cat(sprintf("(2) inspected-set clogit  alpha = %.4f (SE %.4f)  [over-corrects]\n", a_insp, se_insp))
-cat(sprintf("(3) structural SMM        alpha = %.4f\n", a_hat))
-cat(sprintf("    structural SMM gamma = %.3f (true 2.90), c = %.3f (true %.3f)\n",
-            g_hat, c_hat, truth$c))
-cat(sprintf("    search cost per inspection = c/alpha = $%.2f\n", sc_dollars))
+cat(sprintf("(3) structural SMM        alpha = %.4f (SE %.4f)\n", a_hat, se_smm["alpha"]))
+cat(sprintf("    structural SMM gamma = %.3f (SE %.2f, true 2.90), c = %.3f (SE %.3f, true %.3f)\n",
+            g_hat, se_smm["gamma"], c_hat, se_smm["c"], truth$c))
+cat(sprintf("    search cost per inspection = c/alpha = $%.2f (SE %.2f)\n",
+            sc_dollars, se_smm["c_alpha"]))
 cat(sprintf("Gap from the truth in this log: naive %+.0f%%, inspected-set %+.0f%%, SMM %+.0f%%\n",
             gap(a_naive), gap(a_insp), gap(a_hat)))
 cat(sprintf("Population of %.0f million: naive alpha = %.3f (%+.0f%%), inspected-set alpha = %.3f (%+.0f%%)\n",
@@ -178,16 +237,17 @@ cat("SMM search: starting point, end point, objective, Nelder-Mead runs\n")
 print(smm_search, digits = 4)
 cat(sprintf("Data moments : depth %.3f, buy %.3f, price %.2f, p1 %.3f\n",
             m_data[1], m_data[2], m_data[3], m_data[4]))
-cat(sprintf("SMM  moments : %s\n", paste(round(sim_moments(g_hat, a_hat, c_hat), 3), collapse = ", ")))
+cat(sprintf("SMM  moments : %s\n", paste(round(m_sim, 3), collapse = ", ")))
 cat(sprintf("Prominence (advertising) lift from randomized ranking = %.3f\n",
             truth$top_buy - truth$bot_buy))
 
 saveRDS(list(a_naive = a_naive, se_naive = se_naive,
              a_insp = a_insp, se_insp = se_insp,
              g_hat = g_hat, a_hat = a_hat, c_hat = c_hat, sc_dollars = sc_dollars,
-             m_data = m_data, prom_lift = truth$top_buy - truth$bot_buy,
+             se_smm = se_smm, V_smm = V_smm, D_smm = D_smm, S_mom = S_mom, n_sim = N,
+             m_data = m_data, m_sim = m_sim, prom_lift = truth$top_buy - truth$bot_buy,
              smm_search = smm_search,
              n_pop = n_block * n_blocks,
              a_naive_pop = a_naive_pop, a_insp_pop = a_insp_pop),
-        file.path(code_dir, "res25_estimate.rds"))
-cat("Saved res25_estimate.rds\n")
+        file.path(code_dir, "res_estimate.rds"))
+cat("Saved res_estimate.rds\n")

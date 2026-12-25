@@ -1,11 +1,10 @@
 # ------------------------------------------------------------------
 # tests/test_fns.R -- unit tests of gmm_fns.R.
 # Run from the chapter code directory (tests/run_tests.R does this).
-# The chapter card has no function-level assertions of its own; this file checks the four card
-# functions (md_fit, gmm_fit, windmeijer_vcov, s_set) against closed forms, against the R
-# packages gmm (two-step, iterative, CUE; vcov = "MDS" with the matching centeredVcov, never the
-# default "HAC") and plm (pgmm's Windmeijer-corrected two-step variance), and against numerical
-# derivatives (numDeriv).
+# This file checks the four main functions (md_fit, gmm_fit, windmeijer_vcov, s_set)
+# against closed forms, against the R packages gmm (two-step, iterative, CUE; vcov = "MDS" with
+# the matching centeredVcov, never the default "HAC") and plm (pgmm's Windmeijer-corrected
+# two-step variance), and against numerical derivatives (numDeriv).
 # ------------------------------------------------------------------
 source("gmm_fns.R")
 suppressPackageStartupMessages({ library(gmm); library(plm) })
@@ -169,7 +168,7 @@ stopifnot(abs(fcc$J - s_stat(g_conc, fcc$theta, dc)) < 1e-10, all(ss$S >= fcc$J 
 fcg <- cue_global(g_conc, dc)
 stopifnot(fcg$converged, fcg$df == 2, abs(fcg$theta - fcc$theta) < 1e-6, abs(fcg$J - fcc$J) < 1e-10, rel(fcg$vcov, fcc$vcov) < 1e-5)
 ## and with weak moments (the first 40 replications of block G3) no theta on a fine grid of the whole line has a lower S
-P3 <- readRDS("truth07.rds")$params
+P3 <- readRDS("truth.rds")$params
 set.seed(P3$seed$G3_mc)
 th_fine <- tan(seq(-pi / 2, pi / 2, length.out = 2002)[2:2001])
 for (i in 1:40) {

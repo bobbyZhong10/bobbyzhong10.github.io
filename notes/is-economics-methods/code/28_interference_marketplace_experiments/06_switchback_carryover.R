@@ -42,7 +42,7 @@
 #                        registered schedule), $beta (market effects), $par
 #   res_switchback.rds   $est (naive, washout, lag, ht: list(est, se, lo, hi)), $drop (share,
 #                        n_dropped, n_cells), $n, $mc (R, draws)
-#   truth26.rds          adds $switchback (tau, kappa, beta_mean, carryover, par)
+#   truth.rds            adds $switchback (tau, kappa, beta_mean, carryover, par)
 # Seeds: set.seed(263021) for the population and the registered schedule; set.seed(263022) for the
 # Monte Carlo stream.
 # Run from this directory after 05:  Rscript 06_switchback_carryover.R   (about two minutes)
@@ -119,10 +119,10 @@ saveRDS(list(est = reg[c("naive", "washout", "lag", "ht")],
              n = list(markets = P$n_markets, periods = P$n_periods, periods_used = P$n_periods - 1L, block = P$block,
                       cells_treated = sum(C2$d), switches = sum(C2$d != C2$d_lag)),
              mc = list(R = P$R_mc, draws = draws)), "res_switchback.rds")
-tr <- readRDS("truth26.rds")
+tr <- readRDS("truth.rds")
 tr$switchback <- list(tau = tau, kappa = P$kappa, beta_mean = mean(pop$beta), carryover = P$carryover,
                       mean_y_l0d0 = mean(C2$y_l0d0), par = P)
-saveRDS(tr, "truth26.rds")
+saveRDS(tr, "truth.rds")
 
 f3 <- function(v) sprintf("%.3f", v)
 cat(sprintf("block switchback: %d markets x %d periods (blocks of %d), carryover %d period | truth %s | dropped %d of %d cells\n",

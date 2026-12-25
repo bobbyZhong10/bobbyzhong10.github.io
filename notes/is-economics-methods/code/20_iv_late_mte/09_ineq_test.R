@@ -25,10 +25,10 @@
 #   half       the same with delta = -1.5 (power at half the violation; Monte Carlo only)
 #   The three share every draw within a sample (common random numbers), so they differ only by delta Z.
 # Seeds: single sample 183011 (data), bootstrap 183501; the single-sample p-values are re-run with the
-# bootstrap seeds 183101, 183201, 183301 (G22: range over bootstrap seeds, same data). Monte Carlo: R = 200
+# bootstrap seeds 183101, 183201, 183301 (range over bootstrap seeds, same data). Monte Carlo: R = 200
 # samples, data seed 183100 + r; inside a replication the bootstrap continues that stream (seed = NULL), and
 # the valid, violation and half tests use the same multipliers (paired).
-# Seed coincidence (kept, controller ruling of 2026-12-14): the brief's extra seeds 183101 and 183201 are also the
+# Seed coincidence: the extra bootstrap seeds 183101 and 183201 are also the
 # Monte Carlo data seeds of r = 1 and r = 101. Here they seed only the bootstrap multipliers of the single-sample
 # re-runs, never a data draw, so no sample is reused.
 # Size: the bootstrap is centred at the least-favourable null (every inequality binding), while in the valid DGP
@@ -36,7 +36,8 @@
 # the valid design is near 0, not 0.05. That row shows no over-rejection; it is not a calibrated size.
 # Writes res_ineq.rds. Run from this directory:  Rscript 09_ineq_test.R   (about a minute)
 # ============================================================================
-here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+here <- dirname(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))
 if (length(here) == 0 || here == "") here <- "."
 source(file.path(here, "added_fns.R"))
 prm <- ineq_params(); K <- prm$n_bins; B <- prm$B

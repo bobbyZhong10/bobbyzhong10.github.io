@@ -3,12 +3,12 @@
 # Run from the code directory AFTER 01_dgp.R (the KKT checks read aster_S1.rds and
 # aster_S2.rds):  Rscript tests/test_sc_fns.R   (a few seconds)
 #
-# Part 1 is the Task 9 brief's test, verbatim except that its Chinese comments are
-# translated to English (Ruling S7; assertions unchanged). Part 2 adds checks on the
-# parts of the interface the brief's toy problems do not reach (names, the weighting
+# Part 1 checks the three functions on toy problems with known answers. Part 2 adds
+# checks on the parts of the interface the toy problems do not reach (names, the weighting
 # matrix V, the scaling of the penalty, the moving-block permutation grid, the
-# placebo MSPE-ratio permutation and its guards, the convex-hull LP), and the KKT
-# conditions of the QP solver on the real S1 and S2 pre-periods (24 x 20).
+# placebo MSPE-ratio permutation and its guards, the exact placebo standard error, the
+# convex-hull LP), and the KKT conditions of the QP solver on the real S1 and S2
+# pre-periods (24 x 20).
 #
 # Hand calculations:
 #   sc_weights toy: X1 = (1, 2) = w1 (0, 2) + w2 (2, 2) + w3 (5, 5) with w on the
@@ -22,7 +22,7 @@
 #     w2 = 0.5; V = I gives (1 - 2 w2)^2 + (10 w2)^2, minimised at w2 = 4 / 208.
 source("sc_fns.R")
 
-## ---- Part 1: the brief ------------------------------------------------------------
+## ---- Part 1: toy problems ---------------------------------------------------------
 X0 <- cbind(c(0, 2), c(2, 2), c(5, 5)); X1 <- c(1, 2)                   # unique solution: 0.5 d1 + 0.5 d2
 stopifnot(all(abs(sc_weights(X1, X0, diag(2)) - c(0.5, 0.5, 0)) < 1e-6))
 wp <- penalized_sc(c(4.9, 5.1), X0, pen = 1e6)$w                        # a huge penalty reduces to the nearest neighbour
@@ -70,6 +70,13 @@ stopifnot(pm > 0, pm <= 1, abs(pm * 30 - round(pm * 30)) < 1e-9)          # 30 c
 ybig <- c(rnorm(24, 0, 0.1), rnorm(6, 5, 0.1))                          # a large post-period effect
 stopifnot(abs(conformal_p(ybig, rep(0, 30), T0 = 24, scheme = "moving_block") - 1/30) < 1e-12,
           conformal_p(ybig, rep(0, 30), T0 = 24, scheme = "iid") <= 0.01)
+# n_perm = Inf: equal to listing every subset (12 periods, 4 of them post) and within the
+# sampling error of 20000 random permutations on 36 periods
+ue <- rnorm(12); sub <- combn(12, 4)
+stopifnot(abs(conformal_p(ue, rep(0, 12), T0 = 8, scheme = "iid", n_perm = Inf) -
+              mean(colSums(matrix(abs(ue)[sub], 4)) >= sum(abs(ue[9:12])) - 1e-12)) < 1e-12)
+ul <- rnorm(36) * rep(c(1, 1.3), c(24, 12)); pe <- conformal_p(ul, rep(0, 36), T0 = 24, scheme = "iid", n_perm = Inf)
+stopifnot(abs(conformal_p(ul, rep(0, 36), T0 = 24, scheme = "iid", n_perm = 20000) - pe) < 5 * sqrt(pe * (1 - pe) / 20000))
 # the p-value depends on y1 - y0hat only
 stopifnot(abs(conformal_p(u + 7, rep(7, 30), T0 = 24, scheme = "moving_block") - pm) < 1e-12)
 # moving-block p-values are exactly uniform on {1/30, ..., 1} under iid noise
@@ -107,13 +114,22 @@ stopifnot(grepl("T0 must be an integer", err(mspe_ratio_perm(Ym, 3, 15.5, mean_f
           grepl("T0 must be an integer", err(mspe_ratio_perm(Ym, 3, 20, mean_fit))))
 Yz <- Ym; Yz[1, ] <- colMeans(Ym[-1, ])                                      # unit 1 = mean of the others
 stopifnot(grepl("pre-period MSPE of unit 1 \\(m1\\) is zero", err(mspe_ratio_perm(Yz, 3, 15, mean_fit))))
-# NA-safe guards (Task 10): NA T0 or treated and a fit returning NA stop with a message,
+# NA-safe guards: NA T0 or treated and a fit returning NA stop with a message,
 # not with R's "missing value where TRUE/FALSE needed"
 na_fit <- function(y1, Y0, T0) rep(NA_real_, length(y1))
 stopifnot(grepl("T0 must be an integer", err(mspe_ratio_perm(Ym, 3, NA, mean_fit))),
           grepl("treated must name one row", err(mspe_ratio_perm(Ym, NA, 15, mean_fit))),
           grepl("fit_fun returned missing", err(mspe_ratio_perm(Ym, 3, 15, na_fit))),
           grepl("T0 must be an integer", err(conformal_p(1:10, rep(0, 10), NA))))
+
+## ---- Part 2: placebo_se_exact ---------------------------------------------------------
+# For DiD the placebo estimate of donor i is d_i minus the mean of the other donors' d, d = the
+# post minus pre mean, so the standard deviation (divisor N0) is N0 / (N0 - 1) times that of d
+Yp <- readRDS("aster_S1.rds")$Y; Yp <- rbind(Yp[-1, ], Yp[1, ])
+pd <- placebo_se_exact(synthdid::did_estimate(Yp, 20, 24))
+dp <- rowMeans(Yp[1:20, 25:36]) - rowMeans(Yp[1:20, 1:24])
+stopifnot(length(pd$tau) == 20L, max(abs(pd$tau - (dp - (sum(dp) - dp) / 19))) < 1e-10,
+          abs(pd$se - 20 / 19 * sqrt(mean((dp - mean(dp))^2))) < 1e-10)
 
 ## ---- Part 2: KKT conditions of the QP solver on the S1 and S2 pre-periods -----------------
 # F(w) = ||X1 - X0 w||^2 + pen sum_j w_j ||X1 - X0[, j]||^2 on the simplex, X0 = 24 pre-months

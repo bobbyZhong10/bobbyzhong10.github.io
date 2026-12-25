@@ -6,13 +6,14 @@
 # called with a full path. Every test file runs with the working directory set to
 # the chapter code directory, in its own environment.
 #
-# Phase 3 ruling 3: tools/R/chapter_kit.R is sourced once here, before the test
+# tools/R/chapter_kit.R is sourced once here, before the test
 # files, so a test file may call covers() without its own source() line.
 #
 # Each test file is a sequence of stopifnot() calls: it passes when it runs to
 # the end. The runner reports PASS or FAIL per file (with the first failing
 # assertion) and exits with status 1 when any file fails.
-# test_reproduce.R locks the numbers the chapter prints (inherited v2 Halcyon code).
+# test_reproduce.R checks the stored results against the numbers the chapter prints;
+# test_numbers_fresh.R checks numbers.json against the stored results.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))

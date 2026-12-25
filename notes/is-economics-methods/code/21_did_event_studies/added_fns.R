@@ -1,5 +1,5 @@
 # ==================================================================================================
-# 21_did_event_studies / added_fns.R  --  helpers of the Task 29 additions to chapter 21
+# 21_did_event_studies / added_fns.R  --  helpers of scripts 10 to 14 of chapter 21
 #
 #   gen_kestrel(p, seed, slopes)      a fresh Kestrel panel from the chapter's DGP (01_dgp.R, same draw
 #                                     order: with seed 11 and slopes 0 it reproduces kestrel_panel.rds);
@@ -71,7 +71,7 @@ gen_kestrel <- function(p, seed, slopes = c(0, 0, 0)) {
 
 cohort_slopes <- function(s) s * c(3, 2, 1)
 
-## ---- the equivalence margin, from the DGP constants only (G24) ---------------------------------
+## ---- the equivalence margin, from the DGP constants only ---------------------------------------
 ## Reads nothing: its one argument is the list stored in dgp_params.rds (DGP constants, no data).
 ## tau_it = (tau_profile(e) + boost_g) * m_i with m_i = max(N(1, mult_sd^2), 0.5), so
 ##   E[ATT(g)] = E[m] * ( mean_{e = 0}^{T - g} tau_profile(e) + boost_g ),
@@ -129,7 +129,7 @@ long_from_short <- function(short) {
 ## coefficients of their model (2.5). Here: TOST per coefficient (more conservative than both), and
 ## the coefficients are Callaway-Sant'Anna event-study coefficients with influence-function
 ## standard errors, not TWFE placebo coefficients. equiv_iu_folded below gives eq. 4.4.
-## In chapter 21's design the two coincide numerically (registered p 0.0979 both; equal Monte Carlo rates):
+## In chapter 21's design the two coincide numerically (p = 0.0979 both; equal Monte Carlo rates):
 ## with se/margin about 0.3 the folded normal's lower tail is negligible, so 'more conservative' costs nothing here.
 equiv_tost <- function(beta, V, margin, alpha = 0.05) {
   beta <- as.numeric(beta); V <- as.matrix(V)
@@ -209,7 +209,7 @@ trend_scale_at_margin <- function(p, margin, window = -12:-2, control_group = "n
 }
 
 ## ==================================================================================================
-## Fix round 1 helpers
+## Placebo generator, PanelMatch estimator with its standard errors, smallest equivalence margin
 ## ==================================================================================================
 
 ## ---- the generator of 10_placebo_controls.R as a function --------------------------------------------

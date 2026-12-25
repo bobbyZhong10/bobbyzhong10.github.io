@@ -4,25 +4,25 @@
 #   (2) OLS on 1-, 3-, 5- and 7-year differences (end-year dummies), against the direct and long-run elasticities;
 #   (3) on F1c (organisation capital switched off): levels OLS and the control function (cf_estimate), against
 #       F1c's elasticity.
-#   Fix round 1 adds: (4) the exact Frisch-Waugh split of the levels and difference coefficients into the direct
+#   (4) the exact Frisch-Waugh split of the levels and difference coefficients into the direct
 #       elasticity, omitted organisation capital, productivity and output noise (fw_decompose, using the hidden
-#       productivity and organisation capital in truth36), on the registered panel and in every replication;
-#       (5) the control function run on the MAIN panel (organisation capital on); (6) the measurement-error variant
-#       F1me (report only): organisation capital and the productivity channel off, classical error in measured IT
-#       capital with sd 0.10 and 0.20, difference coefficients at 1, 3, 5, 7 years. Its registered draw uses seed
-#       3604 and its Monte Carlo (R = 1000) seed 3614; the two error sizes share one draw (a paired variant).
+#       productivity and organisation capital in truth), on the registered panel and in every replication;
+#   (5) the control function run on the MAIN panel (organisation capital on);
+#   (6) the measurement-error variant F1me: organisation capital and the productivity channel off, classical
+#       error in measured IT capital with sd 0.10 and 0.20, difference coefficients at 1, 3, 5, 7 years. Its
+#       registered draw uses seed 3604 and its Monte Carlo (R = 1000) seed 3614; the two error sizes share one draw (a paired variant).
 # Estimates on the registered data (02_dgp.R) come with conventional OLS standard errors. Inference for every
 # estimator is the simulation range: R = 1000 fresh draws of the whole DGP (both panels from one draw, as in
 # 02_dgp.R), the 2.5% and 97.5% quantiles of the estimates; Monte Carlo standard errors of the replication means
-# are sd / sqrt(R). Seed of this Monte Carlo block: 3611 (truth36$params$seed$F1_mc).
-# Reads heron_panel.rds, heron_panel_cf.rds, truth36.rds; writes res_prod.rds.
+# are sd / sqrt(R). Seed of this Monte Carlo block: 3611 (truth$params$seed$F1_mc).
+# Reads heron_panel.rds, heron_panel_cf.rds, truth.rds; writes res_prod.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f) == 1L) setwd(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE))))
 })
 source("firm_fns.R")
-d <- readRDS("heron_panel.rds"); dc <- readRDS("heron_panel_cf.rds"); tr <- readRDS("truth36.rds")
+d <- readRDS("heron_panel.rds"); dc <- readRDS("heron_panel_cf.rds"); tr <- readRDS("truth.rds")
 P <- tr$params
 lens <- c("1", "3", "5", "7")
 
@@ -51,7 +51,7 @@ mc <- t(vapply(seq_len(R), function(r) {
     setNames(vapply(as.integer(lens), function(l) long_diff_ols(s$panel, l)$b_it, numeric(1)), paste0("d", lens)),
     lev_c = lc$b_it, lev_c_se = lc$se_it,
     cf = cf_estimate(s$panel_cf, degree = 3L)$elas_it,
-    # fix round 1: deterministic additions computed on the same draw (the random stream is unchanged)
+    # decomposition and main-panel control function on the same draw: deterministic, no further random numbers
     unlist(fw_decompose(s$panel, s$hidden, P$F1, 0L)[c("org", "prod", "noise")]),
     unlist(lapply(as.integer(lens), function(l) setNames(unlist(fw_decompose(s$panel, s$hidden, P$F1, l)[c("org", "prod", "noise")]),
                                                            paste0(c("org", "prod", "noise"), "_d", l)))),
@@ -97,7 +97,7 @@ res <- list(
   ratio = list(value = lev$b_it / tr$share_it, se = lev$se_it / tr$share_it, range = q(ratio), mean = mean(ratio)),
   mc = mc)
 
-## ---- fix round 1: decompositions and the control function on the main panel ------------------------
+## ---- decompositions and the control function on the main panel ------------------------
 dpart <- function(name) setNames(lapply(lens, function(l) dec_dif[[l]][[name]]), lens)
 dmc <- function(name) setNames(lapply(lens, function(l) mean(mc[, paste0(name, "_d", l)])), lens)
 rise <- res$diff$b_it[["7"]] - res$diff$b_it[["1"]]
@@ -118,7 +118,7 @@ res$decomp$rise_mc_share_org <- (res$decomp$diff_mc$org[["7"]] - res$decomp$diff
 res$decomp$rise_mc_share_prod <- (res$decomp$diff_mc$prod[["7"]] - res$decomp$diff_mc$prod[["1"]]) / rise_mc
 res$cf_main <- c(list(elas_it = cf_main$elas_it, objective = cf_main$objective, reps = R), summ(mc[, "cf_main"], cf_main$elas_it))
 
-## ---- fix round 1: measurement-error variant F1me (report only) -----------------------------------------
+## ---- measurement-error variant F1me -----------------------------------------
 sd_me <- P$F1me$sd_me
 me_fit <- function(panels) vapply(panels, function(pn) vapply(as.integer(lens), function(l) long_diff_ols(pn, l)$b_it, numeric(1)),
                                   numeric(length(lens)))       # rows: lengths, columns: error sizes

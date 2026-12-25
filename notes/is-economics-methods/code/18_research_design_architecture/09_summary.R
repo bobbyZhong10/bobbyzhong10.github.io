@@ -1,8 +1,8 @@
 # =====================================================================
 # 18_research_design_architecture / 09_summary.R
 # Write the number registry and the session record of chapter 18, and print a summary:
-#   numbers.json      write_numbers_json(collect_numbers16(), ".") (numbers_def.R): every number
-#                     the chapter may print, inherited block (legacy_*) and new blocks, at full
+#   numbers.json      write_numbers_json(collect_numbers(), ".") (numbers_def.R): every number
+#                     the chapter may print, the randomized experiment (legacy_*) and blocks O, L, M, at full
 #                     precision
 #   sessionInfo.txt   write_session_info() after attaching every package the scripts use
 # Seeds: none.  Run LAST (after 01 to 08), from this directory:  Rscript 09_summary.R
@@ -10,7 +10,7 @@
 source("../../tools/R/chapter_kit.R")
 source("numbers_def.R")
 
-nums <- collect_numbers16(".")
+nums <- collect_numbers(".")
 write_numbers_json(nums, ".")
 # WeightIt, cobalt: 05/06; randomizr: block M assignment; sandwich: HC2 se in 06/07; digest:
 # sha256 of the plan in 06 and the tests; jsonlite:
@@ -20,7 +20,7 @@ write_session_info(".", c("WeightIt", "cobalt", "randomizr", "sandwich", "digest
 n <- nums; f1 <- function(v) sprintf("%.1f", v); f3 <- function(v) sprintf("%.3f", v)
 cat("\n########################  CHAPTER 18 SUMMARY  ########################\n")
 cat(sprintf("numbers.json: %d keys; sessionInfo.txt written\n", length(n)))
-cat("--- inherited Aurora experiment: diff", f3(n$legacy_diff_est), "adj", f3(n$legacy_adj_est), "bad", f3(n$legacy_bad_est),
+cat("--- randomized Aurora experiment: diff", f3(n$legacy_diff_est), "adj", f3(n$legacy_adj_est), "bad", f3(n$legacy_bad_est),
     "| truth total", f3(n$legacy_truth_total), "direct", f3(n$legacy_truth_direct), "\n")
 cat("--- block O: max|smd| raw", f3(n$obs_smd_raw_max_abs), "adjusted", f3(n$obs_smd_adj_max_abs), "| ps [",
     sprintf("%.4f", n$obs_ps_min), ",", sprintf("%.4f", n$obs_ps_max), "]\n")

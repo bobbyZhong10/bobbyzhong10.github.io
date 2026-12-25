@@ -1,13 +1,13 @@
 # ============================================================================
-# balance_fns.R  —  hand-coded design-stage helpers for the chapter 17 additions
-#   (sourced by 07_balance.R, 08_subclass_cem.R and tests/test_balance_fns.R)
+# balance_fns.R  —  hand-coded design-stage helpers for chapter 17
+#   (sourced by 07_balance.R, 08_subclass_cem.R, 12_genmatch.R and tests/test_balance_fns.R)
 #
 #   smd(x, d, w = NULL)          standardized difference in means, treated minus control.
 #                                Means are w-weighted within each group (w = NULL: equal
 #                                weights); the denominator is always the UNWEIGHTED pooled SD
 #                                sqrt((var_treated + var_control) / 2), so a weighting scheme
 #                                is judged on a fixed scale. Same definition as chapter 18's
-#                                design_fns.R (ruling C10: each chapter's code is self-contained).
+#                                design_fns.R (each chapter's code is self-contained).
 #   var_ratio(x, d, w = NULL)    treated variance over control variance, each w-weighted with
 #                                the unbiased reliability-weight formula
 #                                sum w (x - m)^2 / (sum w - sum w^2 / sum w), which is var()

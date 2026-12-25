@@ -3,7 +3,7 @@
 # then run the tests.
 #   01_theory.R                hand block N0                                         -> res_n0.rds
 #   02_dgp.R                   the Linnet graph and panels (seed 3701)               -> linnet_graph.rds, linnet_panel_h.rds,
-#                                                                                       linnet_panel.rds, truth37.rds
+#                                                                                       linnet_panel.rds, truth.rds
 #   03_network_games.R         block N1: small world, game, key player, missing ties -> res_n1.rds
 #   04_diffusion.R             block N2: Bass, contagion, seeding, homophily          -> res_n2.rds
 #   05_cascades_reviews.R      block N3: cascades and reviews                         -> res_n3.rds

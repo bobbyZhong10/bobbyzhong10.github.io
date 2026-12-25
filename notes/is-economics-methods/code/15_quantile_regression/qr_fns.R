@@ -2,7 +2,7 @@
 # qr_fns.R -- hand-written quantile estimators and the Marigold data generators for chapter 15
 #             (quantile regression)
 #
-# Chapter card interface:
+# Main functions:
 #   check_loss(u, tau)                          -> numeric      rho_tau(u) = (tau - 1{u < 0}) u
 #   gen_inverse(support, cdf, tau)              -> numeric      F^{-1}(tau) = inf{y : F(y) >= tau}
 #   qte_marginal(y, d, taus, B, level)          -> data.frame(tau, est, lo, hi, se)
@@ -12,7 +12,7 @@
 #   canay_qr(y, X, id, tau)                     -> list(beta, beta_mean, alpha_hat)
 #   cic_qtt(y00, y01, y10, taus, y11)           -> data.frame(tau, qtt, q11, cf)
 #   cic_lqte(df, y, d, group, time, tau, B, level) -> list(est, ci, se, num, first_stage, wald, ...)
-# Added here (the card is silent; each is used by an estimation script or a test):
+# Further functions (each is used by an estimation script or a test):
 #   emp_quantile(y, tau)                        F_n^{-1}(tau), the generalized inverse of the empirical cdf
 #   qq_map(yeval, y_d00, y_d01)                 the changes-in-changes map Q_d(y) in exact integer arithmetic
 #   qdid(y00, y01, y10, y11, taus)              quantile difference-in-differences (Athey and Imbens 2006)
@@ -22,7 +22,7 @@
 #   save_extra(name, value, file)               add one block's results to res_extra.rds
 #   gen_Q1 ... gen_Q5f, mix_cdf_Q2, mix_pdf_Q2, h_Q5   data generators and closed-form truth helpers
 #
-# Notation (notation_v3.md 1.11, 2.1, 2.2, 3.2): tau is the quantile level only (never an effect);
+# Notation: tau is the quantile level only (never an effect);
 # individual effects are tau_i; F_Y, F_Y^{-1}, Quant_tau(Y | X = x); beta(tau); rho_tau(u); the CIC
 # cells Y_st have the group s (S_i) first and the period t (T_i) second, as in chapter 22; Q_d is the
 # CIC map, Q_{d=0} for the untreated; the panel length is \mathcal{T} (the code writes Tn).
@@ -294,8 +294,8 @@ qq_map <- function(yeval, y_d00, y_d01) {
 #' CIC quantile treatment effect on the treated (Athey and Imbens 2006, Theorem 3.1 and the quantile effect
 #' after eq. 3.16): QTT(tau) = F^{-1}_{Y11}(tau) - F^{-1}_{Y01}(F_{Y00}(F^{-1}_{Y10}(tau))).
 #' y00, y01: control group (S_i = 0) in periods T_i = 0, 1; y10: treated group (S_i = 1) in period 0;
-#' taus: levels; y11: treated group in period 1. (The card's signature has no y11; it is needed for the
-#' effect and is added as the fifth argument.) The counterfactual quantile cf = Q_{d=0}(F^{-1}_{Y10}(tau))
+#' taus: levels; y11: treated group in period 1. (y11 is needed for the
+#' effect, not for the counterfactual quantile.) The counterfactual quantile cf = Q_{d=0}(F^{-1}_{Y10}(tau))
 #' equals the tau-quantile of Q_{d=0}(Y10) because Q_{d=0} is non-decreasing.
 cic_qtt <- function(y00, y01, y10, taus, y11) {
   if (missing(y11)) stop("cic_qtt: y11 (treated group, period 1) is needed for the QTT")

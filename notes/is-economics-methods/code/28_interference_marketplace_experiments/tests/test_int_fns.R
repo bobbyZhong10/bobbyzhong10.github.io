@@ -1,15 +1,15 @@
 # tests/test_int_fns.R
 # Unit tests for the hand-coded helpers in int_fns.R. Run from the code directory:
 #   Rscript tests/test_int_fns.R
-# Part 1 is the Task 42 brief's test. Part 2 checks the exposure probabilities, the HT estimator
-# and its conservative variance against exact enumeration of every assignment of small designs,
+# Part 1 checks ht_exposure and design_effect on toys worked by hand. Part 2 checks the
+# exposure probabilities, the HT estimator and its conservative variance against exact enumeration of every assignment of small designs,
 # and the regression and switchback helpers against independent computations.
 # Seeds: 263901 (redraw r sets 263901 + r) and 263902, for test-only toys. They overlap the redraw
 # seeds of 05_exposure_ht.R (263101 to 264100); the toys are different designs, so nothing depends
 # on it.
 source("int_fns.R")
 
-## ---- Part 1: the brief ------------------------------------------------------------
+## ---- Part 1: toys worked by hand --------------------------------------------------
 # two units on a toy: ht_exposure equals the hand computation. pij = NULL: the two units' exposures
 # are independent, so the conservative variance has only the own-unit part
 # (1/n^2) sum_i [1{E_i = e1} y_i^2 / pi_i(e1)^2 + 1{E_i = e0} y_i^2 / pi_i(e0)^2]
@@ -21,7 +21,7 @@ for (icc in c(0, 0.066, 0.5, 1)) stopifnot(design_effect(1, icc) == 1)
 
 ## ---- Part 2: exact enumeration -------------------------------------------------------
 num1 <- function(v) is.numeric(v) && length(v) == 1L && is.finite(v)
-# design effect: the formula, and the chapter's legacy ICC (0.12^2 / (0.12^2 + 0.45^2), 80 orders per cell)
+# design effect: the formula, and the ICC of the order-subsidy experiment (0.12^2 / (0.12^2 + 0.45^2), 80 orders per cell)
 icc_l <- 0.12^2 / (0.12^2 + 0.45^2)
 stopifnot(abs(design_effect(80, icc_l) - (1 + 79 * icc_l)) < 1e-12, design_effect(40, 0) == 1,
           inherits(try(design_effect(0.5, 0.1), silent = TRUE), "try-error"))

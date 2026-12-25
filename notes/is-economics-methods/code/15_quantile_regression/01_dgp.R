@@ -2,8 +2,7 @@
 # 01_dgp.R -- the Marigold simulation world for chapter 15 (quantile regression)
 #
 # Marigold is a (fictional) e-commerce platform that hosts online storefronts for independent
-# merchants. Money is in US dollars. One world, seven data sets (all new in v3; nothing is
-# inherited from a legacy chapter). Quantile levels taus = (0.1, 0.25, 0.5, 0.75, 0.9).
+# merchants. Money is in US dollars. One world, seven data sets. Quantile levels taus = (0.1, 0.25, 0.5, 0.75, 0.9).
 #   Q1   AutoPrice experiment: an algorithmic pricing tool is switched on for a random half of
 #        5,002 merchants. Monthly revenue (USD thousands). The tool leaves mean revenue unchanged
 #        (ATE = 0 exactly) but spreads the distribution: small merchants lose, large ones gain.
@@ -25,7 +24,7 @@
 #        is not. Monthly revenue (USD thousands).
 #   Q5f  the fuzzy version: adoption is voluntary (always-takers, switchers, never-takers; a stable
 #        adoption rate in the control region), for the switchers' LQTE (dCDH 2018).
-# Every number in chapter 15 comes from these data and from truth13.rds.
+# Every number in chapter 15 comes from these data and from truth.rds.
 #
 # Outputs (in this directory):
 #   marigold_Q1.rds    data.frame: merchant x D y y0_true y1_true
@@ -35,21 +34,21 @@
 #   marigold_Q4.rds    list(T5, T20): data.frames id t x y alpha_true
 #   marigold_Q5.rds    data.frame: merchant S T D y y0_true y1_true z_true
 #   marigold_Q5f.rds   data.frame: merchant S T D y type_true z_true
-#   truth13.rds        list(Q1, Q1r, Q2, Q3, Q4, Q5, params): truth and parameters
+#   truth.rds          list(Q1, Q1r, Q2, Q3, Q4, Q5, params): truth and parameters
 # Columns ending in _true are simulation truth, not observable data.
 #
-# Notation (notation_v3.md 1.11, 2.1, 2.2): tau is the quantile level; tau_i = Y_i(1) - Y_i(0) the
+# Notation: tau is the quantile level; tau_i = Y_i(1) - Y_i(0) the
 # individual effect (in formulas with tau_i the level is written u); QTE(tau), QTT(tau), LQTE(tau),
 # UQPE(tau); beta(tau) the QR coefficient, beta_D(tau) the IV-QR structural effect; S_i the group
 # (region), T_i the period indicator (as in chapter 22), \mathcal{T} the panel length (written Tn or
-# T_short / T_long here); Q_d the CIC map (Q_{d=0} for the untreated). Field names follow the card.
+# T_short / T_long here); Q_d the CIC map (Q_{d=0} for the untreated).
 #
-# Seeds (every block its own set.seed, nothing inherited): Q1 1301, Q1r 1302, Q2 1303, Q3 1304,
+# Seeds (every block its own set.seed): Q1 1301, Q1r 1302, Q2 1303, Q3 1304,
 # Q4 single samples 1305 (\mathcal{T} = 5) and 1306 (\mathcal{T} = 20), Q5 1307, Q5f 1308; population
 # checks Q1 1311, Q3 1314, Q5 1317, Q5f 1318. Seeds used by the estimation scripts are stored here too:
 # bootstraps Q1 13101, Q1r 13102, Q2 13201, Q3 13301, Q5 13501, Q5f 13502, toy data for the chapter-22 cross-check
 # 13601, and the Q4 Monte Carlo 134000 + r for replication r.
-# Seeds were fixed before any result was seen and are not changed afterwards (ruling 25).
+# Seeds were fixed before any result was seen and are not changed afterwards.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -175,7 +174,7 @@ rm(pop, popr)
 ##   tau-quantile by UQPE(tau) = dq/dp = (F0(q) - F1(q)) / f(q) at q = F^{-1}(tau; p) (FFL 2009,
 ##   Corollary 3), the target of the RIF regression coefficient on W (X independent of W, so the
 ##   population OLS coefficient on W equals E[RIF | W = 1] - E[RIF | W = 0]).
-## truth13$Q2$uqe is UQPE at tau_uqe = 0.9 (about 0.665, against the conditional 0.5).
+## truth$Q2$uqe is UQPE at tau_uqe = 0.9 (about 0.665, against the conditional 0.5).
 ## The discrete counterfactual: the share rises by dp = 0.1 (to 0.3); cf = quantiles at p + dp.
 P2 <- list(n = 6002, n_fbm = 1201, p = 0.2, mu = log(8000), g = 0.5, bx = 0.5, s0 = 0.35, s1 = 0.35,
            tau_uqe = 0.9, dp = 0.1)
@@ -250,9 +249,9 @@ rm(pop, cp)
 ## merchants promote more: X is correlated with alpha_i, so pooled QR without the effects is biased).
 ##   Y_it = mu + alpha_i + beta X_it + sig (1 + gam X_it) e_it,  mu = log(8000), beta = 0.4, sig = 0.3, gam = 1.
 ## beta(tau) = beta + sig gam z_tau: promotions move the top of the conditional distribution more
-## (0.016 at tau = 0.1, 0.784 at tau = 0.9). truth13$Q4$beta_tau is beta(0.9).
+## (0.016 at tau = 0.1, 0.784 at tau = 0.9). truth$Q4$beta_tau is beta(0.9).
 ## The Monte Carlo (05_panel_mc.R, R = 1000 replications, seed 134000 + r) compares QR with merchant
-## dummies and Canay's two-step estimator at \mathcal{T} = 5 and 20. Ruling 17: this is a finite-sample
+## dummies and Canay's two-step estimator at \mathcal{T} = 5 and 20. This is a finite-sample
 ## illustration, not a check of an asymptotic theorem: Kato, Galvao and Montes-Rojas (2012) use the
 ## sufficient condition n^2 (log n)^3 / \mathcal{T} -> 0 for asymptotic normality of the dummy-variable
 ## estimator, and Canay's (2011) rate condition is disputed (Besstremyannaya and Golovan 2019).
@@ -304,7 +303,7 @@ rm(pop, c11)
 ## (Y(d) = h_d(U_d, T) with h_0 = h, h_1 = (1 + delta) h, ranks time-invariant within group and type)
 ## and 8 (support) hold, so Theorem 3 identifies the switchers' period-1 distributions of Y(0) and
 ## Y(1) and LQTE_sw(tau) = delta h(mu1 + sd1 w_tau, 1), with w_tau the tau-quantile of
-## rho Z_V + sqrt(1 - rho^2) eta given Z_V in (qnorm(0.3), qnorm(0.9)]. truth13$Q5$lqte is LQTE_sw(0.5);
+## rho Z_V + sqrt(1 - rho^2) eta given Z_V in (qnorm(0.3), qnorm(0.9)]. truth$Q5$lqte is LQTE_sw(0.5);
 ## late_sw = delta E[h(z, 1) | switcher] is the switchers' LATE (chapter 22's W_CIC target).
 P5f <- modifyList(P5, list(nc = 10000, rho = 0.4, p_at1 = 0.10, p_sw1 = 0.60, p_at0 = 0.15, tau = 0.5, nc_pop = 250000))
 set.seed(seed$Q5f)
@@ -334,11 +333,11 @@ rm(pop, sw, y0s, y1s)
 saveRDS(Q1, "marigold_Q1.rds"); saveRDS(Q1r, "marigold_Q1r.rds"); saveRDS(Q2, "marigold_Q2.rds")
 saveRDS(Q3, "marigold_Q3.rds"); saveRDS(list(T5 = Q4_T5, T20 = Q4_T20), "marigold_Q4.rds")
 saveRDS(Q5, "marigold_Q5.rds"); saveRDS(Q5f, "marigold_Q5f.rds")
-truth13 <- list(Q1 = truth_Q1, Q1r = truth_Q1r, Q2 = truth_Q2, Q3 = truth_Q3, Q4 = truth_Q4, Q5 = truth_Q5,
+truth <- list(Q1 = truth_Q1, Q1r = truth_Q1r, Q2 = truth_Q2, Q3 = truth_Q3, Q4 = truth_Q4, Q5 = truth_Q5,
                 params = list(taus = taus, taus_fine = taus_fine, seed = seed,
                               Q1 = P1, Q2 = P2, Q3 = P3, Q4 = P4, Q5 = P5, Q5f = P5f))
-saveRDS(truth13, "truth13.rds")
-cat("Saved marigold_Q1 ... Q5f and truth13.rds\n")
+saveRDS(truth, "truth.rds")
+cat("Saved marigold_Q1 ... Q5f and truth.rds\n")
 cat(sprintf("Q1 QTE: %s\nQ1r individual-effect quantiles: %s\nQ2 UQPE: %s (uqe %.4f)\nQ3 LQTE: %s\nQ4 beta(0.9) = %.4f\nQ5 QTT: %s; LQTE_sw(0.5) = %.4f\n",
             paste(round(truth_Q1$qte, 3), collapse = " "), paste(round(truth_Q1r$ind_effect_quantiles, 3), collapse = " "),
             paste(round(truth_Q2$uqpe, 3), collapse = " "), truth_Q2$uqe, paste(round(truth_Q3$lqte, 4), collapse = " "),

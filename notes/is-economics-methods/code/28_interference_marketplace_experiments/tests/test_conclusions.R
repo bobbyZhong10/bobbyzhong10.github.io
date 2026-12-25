@@ -1,34 +1,37 @@
 # tests/test_conclusions.R
-# The teaching conclusions of chapter 28 that rest on the three new Vela blocks (analysis level,
-# exposure mapping, switchback carryover), checked against the files written by 04 to 06.
+# The teaching conclusions of chapter 28 that rest on the three Vela blocks of 04 to 06 (analysis level,
+# exposure mapping, switchback carryover), checked against the files the three scripts write.
 # Run from the code directory:  Rscript tests/test_conclusions.R
 #
-# Every threshold below was fixed before the first run on the registered seeds and is derived in
-# sdd_causal/task-42-evidence/thresholds.md (G21). Directions never change with the results.
+# Every threshold below was fixed before the first run on the registered seeds; its derivation is
+# stated where the threshold is used. Directions never change with the results.
 #
-# Part 1 is the brief's test, with one change made before any registered run, on the controller's
-# instruction in the dispatch: where the brief asks that ONE interval cover a truth (firm level,
-# market level, switchback with washout), the design does not guarantee it (a 95% interval misses
-# in one sample in twenty), so the assertion is placed on the Monte Carlo coverage over 1,000
-# redrawn assignments of the same population; whether the registered interval covers is
-# registered (lvl_firm_covers, lvl_mkt_covers, sw_washout_covers) and not asserted. Assertions
-# that an interval does NOT cover stay on the registered sample where the design makes a cover
-# practically impossible (switchback without washout: bias about 9 standard errors).
+# Part 1 tests the main conclusions. That ONE interval covers a truth (firm level, market level,
+# switchback with washout) is not guaranteed by the design (a 95% interval misses in one sample in
+# twenty), so the assertion is placed on the Monte Carlo coverage over 1,000 redrawn assignments of
+# the same population; whether the registered interval covers is registered (lvl_firm_covers,
+# lvl_mkt_covers, sw_washout_covers) and not asserted. The assertion that an interval does NOT cover
+# stays on the registered sample, where the design makes a cover practically impossible
+# (switchback without washout: bias about 9 standard errors).
 # Part 2 adds guards: identities, truths recomputed from the potential outcomes, the structural
 # source of business stealing, positivity, and the unbiasedness and conservativeness checks.
 source("../../tools/R/chapter_kit.R")    # covers()
 
-D_MIN <- 280          # USD per restaurant-week: smallest gap tau_firm - tau_mkt that counts (thresholds.md 1)
-COVER_MIN <- 0.91     # Monte Carlo coverage floor of a nominal 95% interval, R = 1,000 (thresholds.md 2)
+# D_MIN, USD per restaurant-week: smallest gap tau_firm - tau_mkt that counts, 4 standard errors of the
+# estimated gap (about 70 in pilot runs on other seeds); the design value of the gap is 461.5
+D_MIN <- 280
+# COVER_MIN: Monte Carlo coverage floor of a nominal 95% interval, 0.95 minus 4 Monte Carlo standard
+# errors at R = 1,000 minus 0.01 for the normal critical value with 50 market means per arm
+COVER_MIN <- 0.91
 z <- qnorm(0.975)
 mcse <- function(x) sd(x) / sqrt(length(x))
 mc_cov <- function(est, se, truth) mean(abs(est - truth) <= z * se)
 
-tr <- readRDS("truth26.rds"); lv <- readRDS("res_level.rds"); ex <- readRDS("res_exposure.rds"); sw <- readRDS("res_switchback.rds")
+tr <- readRDS("truth.rds"); lv <- readRDS("res_level.rds"); ex <- readRDS("res_exposure.rds"); sw <- readRDS("res_switchback.rds")
 
-## ---- Part 1: the brief ------------------------------------------------------------
-# analysis level: the firm-level estimator covers truth26$firm and the market-level estimator covers
-# truth26$mkt (Monte Carlo coverage over 1,000 redrawn two-stage assignments), and the two truths
+## ---- Part 1: main conclusions -----------------------------------------------------
+# analysis level: the firm-level estimator covers truth$firm and the market-level estimator covers
+# truth$mkt (Monte Carlo coverage over 1,000 redrawn two-stage assignments), and the two truths
 # differ by more than d_min (business stealing built into the DGP)
 L <- lv$mc$draws
 stopifnot(nrow(L) == 1000L, mc_cov(L[, "firm"], L[, "firm_se"], tr$firm) >= COVER_MIN,
@@ -78,7 +81,7 @@ stopifnot(length(ms) == vl$par$n_markets_sat, rel(e$firm$est, mean(Tc[as.charact
 stopifnot(lv$market_total_check < 1e-10)
 # exposure probabilities of the two-stage design are the same for every restaurant
 stopifnot(isTRUE(lv$pi_rows_equal), abs(sum(lv$pi) - 1) < 1e-12)
-# Monte Carlo: both estimators unbiased for their own truths (3.5 mcse, thresholds.md 3)
+# Monte Carlo: both estimators unbiased for their own truths (3.5 mcse: false alarm 4.7e-4 per check)
 stopifnot(abs(mean(L[, "firm"]) - tr$firm) < 3.5 * mcse(L[, "firm"]), abs(mean(L[, "mkt"]) - tr$mkt) < 3.5 * mcse(L[, "mkt"]))
 
 # (b) exposure mapping -------------------------------------------------------------------------------
@@ -92,20 +95,21 @@ stopifnot(ex$prob$n_zero == sum(V$cell_size == 1), abs(ex$prob$share_zero - mean
 stopifnot(rel(t_sp, mean(V$y_d0g1[V$cell_size >= 2] - V$y_d0g0[V$cell_size >= 2])) < 1e-12,
           rel(di$truth, mean(V$y_d1g0 - V$y_d0g0)) < 1e-12, rel(tr$exposure$spill, t_sp) < 1e-12)
 # the naive bias has the sign the DGP builds in: exposed untreated restaurants sit in larger cells,
-# whose restaurants sell more (thresholds.md 4)
+# whose restaurants sell more (sales rise with cell size, elasticity 0.4)
 stopifnot(mean(X[, "sp_nv"]) - t_sp > 0)
 # HT on the change from the pre-period week is also unbiased (same design argument), and so are the
-# direct-effect HT estimators (3.5 mcse each, thresholds.md 3 and 4)
+# direct-effect HT estimators (3.5 mcse each)
 stopifnot(abs(mean(X[, "sp_htc"]) - t_sp) < 3.5 * mcse(X[, "sp_htc"]),
           abs(mean(X[, "di_ht"]) - di$truth) < 3.5 * mcse(X[, "di_ht"]), abs(mean(X[, "di_htc"]) - di$truth) < 3.5 * mcse(X[, "di_htc"]))
 # the conservative variance is conservative for this population (exact expectations from the
 # potential outcomes and the joint exposure probabilities), and the Monte Carlo SD of the HT
-# estimator on the change matches the exact design SD (4 mcse of the SD, thresholds.md 4)
+# estimator on the change matches the exact design SD (4 mcse of the SD, delta method)
 for (k in c("ht", "ht_change")) stopifnot(sp$design[[paste0(k, "_se_expected")]] >= sp$design[[paste0(k, "_sd")]] - 1e-9,
                                           di$design[[paste0(k, "_se_expected")]] >= di$design[[paste0(k, "_sd")]] - 1e-9)
 xs <- X[, "sp_htc"]; sd_mc <- sd(xs); sd_mcse <- sd((xs - mean(xs))^2) / sqrt(length(xs)) / (2 * sd_mc)
 stopifnot(abs(sd_mc - sp$design[["ht_change_sd"]]) < 4 * sd_mcse)
-# analytic exposure probabilities agree with the shares over the 1,000 redraws (thresholds.md 4)
+# analytic exposure probabilities agree with the shares over the 1,000 redraws: the largest of about
+# 4,500 standardized differences stays below 6
 stopifnot(num1(ex$prob$max_z), ex$prob$max_z < 6)
 
 # (c) switchback ------------------------------------------------------------------------------------
@@ -117,11 +121,12 @@ stopifnot(rel(t_sw, mean(C2$y_l1d1 - C2$y_l0d0)) < 1e-12, all(C$y_min == C[cbind
 # carryover of exactly one period: Y depends on (d_{t-1}, d_t) only, and the carryover term is the
 # same whatever the current assignment (additive), as the header of 06 states
 stopifnot(max(abs((C$y_l1d1 - C$y_l0d1) - (C$y_l1d0 - C$y_l0d0))) < 1e-12, all(abs(C$y_l1d0 - C$y_l0d0 - vs$par$carryover) < 1e-12))
-# the naive bias is large in Monte Carlo units and the naive interval almost never covers (thresholds.md 5)
+# the naive bias is large in Monte Carlo units and the naive interval almost never covers (by design the
+# bias is about 1.2 x 9/19 = 0.57 minutes, 8 to 9 standard errors)
 stopifnot(abs(mean(S[, "naive"]) - t_sw) > 5 * mcse(S[, "naive"]), mc_cov(S[, "naive"], S[, "naive_se"], t_sw) < 0.05)
 # washout, lag regression and HT unbiased (3.5 mcse)
 for (k in c("washout", "lag", "ht")) stopifnot(abs(mean(S[, k]) - t_sw) < 3.5 * mcse(S[, k]))
-# the washout drops the first period after each switch: about 9/38 of the cells (thresholds.md 5),
+# the washout drops the first period after each switch: about 9/38 of the cells (band: 0.05 each side),
 # and it costs precision (larger Monte Carlo SD than the biased regression on all cells)
 stopifnot(sw$drop$share > 0.187, sw$drop$share < 0.287, sw$drop$n_dropped == sum(C2$d != C2$d_lag), sd(S[, "washout"]) > sd(S[, "naive"]))
 

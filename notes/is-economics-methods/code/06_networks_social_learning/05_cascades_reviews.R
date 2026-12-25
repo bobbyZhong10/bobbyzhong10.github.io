@@ -19,7 +19,7 @@
 #     / sqrt(4,000)); the selection-aware reader's estimate (the Q that makes the closed-form posted mean equal the
 #     replication's average, found by uniroot) and its variance, against the delta-method variance
 #     sigma^2 / (k var_ratio); ratings and buyers needed for a standard error of 0.1 stars with and without selection.
-# Parameters are the executor's choices, illustrative; none is a published estimate.
+# Parameters are illustrative; none is a published estimate.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))

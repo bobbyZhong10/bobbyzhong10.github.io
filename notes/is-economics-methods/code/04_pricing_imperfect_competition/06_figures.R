@@ -1,7 +1,6 @@
 # ------------------------------------------------------------------
 # 06_figures.R -- chapter 4 figures (SVG), same style as 01_consumer_producer_welfare/05_figures.R.
-# Ruling P2: written to figures/ in this directory only (the text tasks copy them into assets/fig/).
-# Ruling P24: they replace the hand-drawn legacy fig_04_monopoly.svg and fig_04_cournot.svg.
+# Written to figures/ in this directory; the chapter page shows the copies in assets/fig/.
 #   fig_04_monopoly.svg       block C0: demand p = 12 - q, MR, MC = 2; consumer surplus, profit and deadweight loss
 #   fig_04_cournot.svg        block C0: Cirrus's and Garnet's best responses, the Cournot equilibrium, the
 #                             collusive and competitive outputs

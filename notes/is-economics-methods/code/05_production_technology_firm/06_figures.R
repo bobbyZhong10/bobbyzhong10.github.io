@@ -1,15 +1,15 @@
 # ------------------------------------------------------------------
-# 06_figures.R -- chapter 5 figures (SVG, English labels), written to figures/ in this directory only (the text
-# tasks copy them into assets/fig/), same style as chapter 1's 05_figures.R.
+# 06_figures.R -- chapter 5 figures (SVG, English labels), written to figures/ in this directory (the chapter
+# page shows fig_05_long_differences.svg from assets/fig/), same style as chapter 1's 05_figures.R.
 #   fig_05_long_differences.svg  block F1: the IT coefficient by length of difference (registered estimate and
 #                                simulation range), the levels OLS, the factor share, the direct and the long-run
 #                                total elasticity
 #   fig_05_market_value.svg      block F3: the IT coefficient in the market-value regression without and with
-#                                organisation capital (estimate and simulation ranges; fix round 1: no conventional
+#                                organisation capital (estimate and simulation ranges; no conventional
 #                                intervals, which understate the spread)
 #   fig_05_price_index.svg       block F2: hedonic (entrants), hedonic (all models), matched-model, unit-value and true
-#                                quality-adjusted price index of computers (fix round 2)
-# Reads truth36.rds, res_prod.rds, res_hedonic.rds, res_value.rds.
+#                                quality-adjusted price index of computers
+# Reads truth.rds, res_prod.rds, res_hedonic.rds, res_value.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -19,7 +19,7 @@ suppressPackageStartupMessages(library(ggplot2))
 fig_dir <- "figures"
 dir.create(fig_dir, showWarnings = FALSE)
 
-tr <- readRDS("truth36.rds"); pr <- readRDS("res_prod.rds"); hd <- readRDS("res_hedonic.rds"); mv <- readRDS("res_value.rds")
+tr <- readRDS("truth.rds"); pr <- readRDS("res_prod.rds"); hd <- readRDS("res_hedonic.rds"); mv <- readRDS("res_value.rds")
 
 col_true <- "grey25"; col_blue <- "#0072B2"; col_orange <- "#D55E00"; col_green <- "#009E73"
 base_theme <- theme_minimal(base_size = 11) +
@@ -51,12 +51,12 @@ p1 <- ggplot() +
   scale_x_continuous(breaks = c(1, 3, 5, 7)) +
   labs(x = "Length of the difference (years)", y = "Coefficient on log IT capital",
        title = "IT coefficient rises with the length of the difference",
-       subtitle = sprintf("Points: one Heron panel; bars: 2.5%% to 97.5%% of %d simulated panels", pr$diff$reps)) +
+       subtitle = sprintf("Points: one Heron panel; bars: 2.5%% to 97.5%% of %s simulated panels", format(pr$diff$reps, big.mark = ","))) +
   base_theme + guides(colour = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2))
 save_fig(p1, "fig_05_long_differences.svg")
 
 ## ---- Figure (b): block F3, market-value coefficient on IT capital ------------------------------
-# Uncertainty band = simulation range (fix round 1): dark band, 2.5% to 97.5% over valuations of the registered
+# Uncertainty band = simulation range: dark band, 2.5% to 97.5% over valuations of the registered
 # stocks; light band, the same over fresh panels too. No conventional error bars (they understate the spread).
 lv_m <- c("Recorded assets only", "Organisation capital added")
 mvd <- data.frame(
@@ -82,7 +82,7 @@ p2 <- ggplot(mvd, aes(x = model)) +
   base_theme
 save_fig(p2, "fig_05_market_value.svg")
 
-## ---- Figure (c): block F2, price indexes (fix round 2: four indexes and the truth) ---------------------
+## ---- Figure (c): block F2, price indexes (four indexes and the truth) ---------------------
 yrs <- seq_along(hd$hedonic$index)
 idx <- rbind(data.frame(year = yrs, index = unname(hd$hedonic$index), series = "Hedonic, new models in their entry year"),
              data.frame(year = yrs, index = unname(hd$all$index), series = "Hedonic, all models (no vintage control)"),

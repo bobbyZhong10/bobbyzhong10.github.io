@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 05_interference.R -- SUTVA violation in a marketplace and how cluster
-#                      / switchback designs fix it, Module 14.
+#                      / switchback designs fix it, chapter 27.
 #
 # Mechanism: each market-slot has a courier capacity C and N users.
 # The feature raises a user's order propensity (p0 -> p1). Orders share

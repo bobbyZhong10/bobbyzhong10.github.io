@@ -1,7 +1,7 @@
 # ============================================================================
 # 07_summary.R  --  master reconciliation of the numbers chapter 10 cites, then
 # numbers.json and sessionInfo.txt.
-# Run LAST, after 01 to 06: numbers.json = collect_numbers08() (numbers_def.R),
+# Run LAST, after 01 to 06: numbers.json = collect_numbers() (numbers_def.R),
 # written by chapter_kit.R's write_numbers_json (full precision, keys sorted);
 # sessionInfo.txt lists every package the chapter's scripts and tests use.
 # ============================================================================
@@ -57,7 +57,7 @@ cat("\n================================================================\n")
 ## ---- numbers.json and sessionInfo.txt --------------------------------------
 source("../../tools/R/chapter_kit.R")
 source("numbers_def.R")
-nums <- collect_numbers08(".")
+nums <- collect_numbers(".")
 write_numbers_json(nums, ".")
 cat(sprintf("Saved numbers.json (%d numbers)\n", length(nums)))
 

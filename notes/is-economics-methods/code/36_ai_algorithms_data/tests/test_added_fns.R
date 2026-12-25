@@ -4,7 +4,7 @@
 #   real option   ro_root against the characteristic quadratic and uniroot; ro_threshold against value matching,
 #                 smooth pasting and a numerical maximisation; ro_option_value against a binomial lattice
 #   judgment      pj_value against a brute-force enumeration of the four signal-contingent rules
-#   Q-learning    ql_env against the stored environment of 02_algo_collusion.R (res26_collusion.rds);
+#   Q-learning    ql_env against the stored environment of 02_algo_collusion.R (res_collusion.rds);
 #                 ql_session(update = "async") against a verbatim copy of 02's run_session loop and
 #                 ql_session(update = "sync") against a naive element-by-element implementation, on short runs
 #                 (seeds 1 and 2, at most 5,000 steps; these short runs give no registered number)
@@ -71,7 +71,7 @@ stopifnot(identical(dim(pt$value), c(2L, 2L)),
           abs(pt$cutoff - 80 / 180) < 1e-15)
 
 ## ---- Q-learning: the environment is that of 02_algo_collusion.R ----------------------------------------------------
-env <- ql_env(); old <- readRDS("res26_collusion.rds")
+env <- ql_env(); old <- readRDS("res_collusion.rds")
 stopifnot(identical(env$pNash, old$pNash), identical(env$pMon, old$pMon), identical(env$grid, old$grid),
           identical(env$m, old$m), identical(env$Tmax, old$Tmax), identical(env$params, old$params))
 stopifnot(identical(dim(env$PI), c(11L, 11L)), abs(env$PI[3, 5] - env$prof(c(env$grid[3], env$grid[5]))[1]) < 1e-15)

@@ -99,12 +99,12 @@ cat(sprintf("(4) regression-calibration      beta = %.3f\n", b_rc))
 cat(sprintf("Naive SE (%.3f) vs corrected SE (%.3f): SEs of two different estimators\n",
             se_naive, se_eiv))
 
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
 saveRDS(list(b1 = b1, reliab_true = reliab_true, reliab_hat = reliab_hat,
              b_naive = b_naive, se_naive = se_naive,
              b_gold = b_gold, se_gold = se_gold,
              b_eiv = b_eiv, se_eiv = se_eiv, b_rc = b_rc,
              N = N, n_L = n_L, B = B),
-        file.path(dirname(normalizePath(sub("--file=", "",
-          grep("--file=", commandArgs(FALSE), value = TRUE)))),
-          "res26_genreg.rds"))
-cat("Saved res26_genreg.rds\n")
+        file.path(dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE))),
+          "res_genreg.rds"))
+cat("Saved res_genreg.rds\n")

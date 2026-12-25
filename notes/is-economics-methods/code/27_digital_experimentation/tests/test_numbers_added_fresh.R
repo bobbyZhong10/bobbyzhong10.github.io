@@ -1,10 +1,10 @@
 # tests/test_numbers_added_fresh.R
-# numbers_added.json must not be older than the .rds files: recompute the registry with collect_numbers25_added()
+# numbers_added.json must not be older than the .rds files: recompute the registry with collect_numbers_added()
 # (numbers_def_added.R) and compare it with the file 12_summary_added.R wrote. Run from the code directory:
 #   Rscript tests/test_numbers_added_fresh.R
 
 ## ---- Part 1: recomputed registry equals the file -------------------------------------------------------------
-source("numbers_def_added.R"); j <- jsonlite::read_json("numbers_added.json"); n <- collect_numbers25_added()
+source("numbers_def_added.R"); j <- jsonlite::read_json("numbers_added.json"); n <- collect_numbers_added()
 stopifnot(setequal(names(j), names(n)), all(abs(unlist(j[names(n)]) - unlist(n)) < 1e-12))
 
 ## ---- Part 2: guards -------------------------------------------------------------------------------------------
@@ -21,7 +21,7 @@ vr <- vr[!grepl("_(theory|mcse)$", vr)]                                   # the 
 stopifnot(length(vr) >= 10, all(paste0(vr, "_mcse") %in% names(n)))
 # the registered seeds of the four blocks
 stopifnot(n$rr_seed_sample == 253001, n$st_seed_run == 253011, n$nc_seed_run == 253021, n$ri_seed_run == 253031)
-# the legacy keys equal the stored old results
+# the legacy_ keys equal the stored results of scripts 03 and 05
 cu <- readRDS("res_cuped.rds"); it <- readRDS("res_interf.rds")
 stopifnot(n$legacy_plain_est == unname(cu$plain["est"]), n$legacy_cuped_est == unname(cu$cuped["est"]),
           n$legacy_cuped_theta == unname(cu$cuped["theta"]), n$legacy_vr_emp == cu$vr_emp,

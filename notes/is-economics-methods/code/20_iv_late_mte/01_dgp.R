@@ -139,7 +139,8 @@ params <- list(
 truth <- list(ATE = TRUE_ATE, ATT = TRUE_ATT, LATE = TRUE_LATE,
               mte_intercept = t0, mte_slope = -t1)
 
-out_dir <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+# Rscript writes spaces in --file= as "~+~"; decode them so paths with spaces work.
+out_dir <- dirname(normalizePath(gsub("~+~", " ", sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)))
 if (length(out_dir) == 0) out_dir <- getwd()  # sourced interactively: run from this directory
 saveRDS(list(dat = dat, params = params, truth = truth),
         file.path(out_dir, "meridian_data.rds"))

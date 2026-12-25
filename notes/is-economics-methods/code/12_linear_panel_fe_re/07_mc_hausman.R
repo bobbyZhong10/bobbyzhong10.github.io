@@ -4,7 +4,7 @@
 # p. 333). One sample (nimbus_P7.rds, also checked against plm::phtest) and a Monte Carlo of R_mc = 2000
 # samples (seed P7_mc). Classical: hausman_classic() on the FE and Swamy-Arora RE fits with their
 # non-robust variances (= plm::phtest). Robust: hausman_robust(mundlak_fit()), cluster-robust Wald of xi = 0.
-# Reads nimbus_P7.rds, truth10.rds; writes res_p7.rds.
+# Reads nimbus_P7.rds, truth.rds; writes res_p7.rds.
 # ------------------------------------------------------------------
 local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -12,7 +12,7 @@ local({
 })
 source("panel_fns.R")
 suppressPackageStartupMessages(library(plm))
-tr <- readRDS("truth10.rds"); P7 <- tr$params$P7
+tr <- readRDS("truth.rds"); P7 <- tr$params$P7
 
 both_tests <- function(d) {
   fe <- fe_fit(d$y, d$x, d$id); re <- re_fit(d$y, d$x, d$id)

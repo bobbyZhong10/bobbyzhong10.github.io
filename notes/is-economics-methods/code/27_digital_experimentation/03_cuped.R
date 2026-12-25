@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------
-# 03_cuped.R -- CUPED variance reduction, Module 14.
+# 03_cuped.R -- CUPED variance reduction, chapter 27.
 # Y_cv = Y - theta * (X - mean(X)), theta = Cov(Y,X)/Var(X).
 # Randomization keeps X balanced, so the ATE is unchanged in
 # expectation; variance falls by the factor (1 - rho^2).

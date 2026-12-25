@@ -1,8 +1,8 @@
 # ==================================================================================================
-# 26_causal_ml_dml / added_fns.R  --  helpers of the Task 35 additions (R 4.6.1)
+# 26_causal_ml_dml / added_fns.R  --  helpers of scripts 07 to 11 (R 4.6.1)
 #   Repeated cross-fitting with median aggregation, stacking of nuisance learners, DML for
 #   difference-in-differences. Sourced by 07 to 11 and by the tests; defines functions only and draws
-#   nothing when sourced. The chapter's old scripts (01 to 06, 03b) are neither sourced nor run (G27).
+#   nothing when sourced. Scripts 01 to 06 and 03b are neither sourced nor run.
 #
 # Learners: a learner is function(y, X, newX, seed) returning predictions for the rows of newX (or, for
 #   stack_learner(), a list whose $pred is that vector). X and newX are numeric matrices with the same
@@ -12,8 +12,8 @@
 #   Learner seeds: 20 * seed + k for the first nuisance (l in the PLR, p in the DiD) and 20 * seed + 10 + k
 #   for the second (m), k = 1..K (K <= 10). folds = 1 means no cross-fitting (fit and predict on all rows).
 # PLR: plr_from_preds(), dml_plr(y, d, X, learner, folds, seed) -> list(est, se, l_hat, m_hat, fold, ...).
-#   The estimator and its influence-function SE are those of the chapter's 4.1 and 03_dml.R lines 47-55.
-# Aggregation over S splits: median_agg(est, se) -> list(est, se), the formula of the Task 35 brief:
+#   The estimator and its influence-function SE are those of Section 4.1 and of part (1b) of 03_dml.R.
+# Aggregation over S splits: median_agg(est, se) -> list(est, se), the formula of Section 4.1:
 #   est = median(est_s), se = sqrt(median(se_s^2 + (est_s - est)^2)), se_s the standard error of split s.
 #   (The idea of median aggregation over splits is Chernozhukov et al. 2018's; this formula, on the
 #   standard-error scale, is the chapter's and differs from their equation (3.14), p. C30.)
@@ -27,7 +27,7 @@
 #   (Sant'Anna and Zhao 2020's traditional DR estimator as implemented in DRDID 1.4.1); with cross-fitted
 #   nuisances it is the DML version (orthogonal in p and m; derived in the chapter).
 # Halcyon DGP: halcyon_nuisance(X), halcyon_draw(n, seed), plr_target(e, tau), plr_target_pop(N, seed).
-#   Transcribed from 01_dgp.R lines 21-55 (read, not run); tests/test_added_fns.R checks that
+#   Transcribed from 01_dgp.R (read, not run); tests/test_added_fns.R checks that
 #   halcyon_draw(10000, 1313) reproduces the stored halcyon.rds exactly.
 # Seeds: none drawn at source time; every function that draws takes its seed as an argument.
 # ==================================================================================================
@@ -102,7 +102,7 @@ cross_fit <- function(y, X, fold, learner, seed_base, train = NULL) {
 }
 
 ## ---- PLR ---------------------------------------------------------------------------------------------------
-# theta = sum(Dt Yt) / sum(Dt^2); SE from psi_b = Dt (Yt - theta Dt), J = mean(Dt^2) (03_dml.R lines 47-55)
+# theta = sum(Dt Yt) / sum(Dt^2); SE from psi_b = Dt (Yt - theta Dt), J = mean(Dt^2) (part (1b) of 03_dml.R)
 plr_from_preds <- function(y, d, l_hat, m_hat) {
   yt <- y - l_hat; dt <- d - m_hat; n <- length(y)
   est <- sum(dt * yt) / sum(dt * dt)
@@ -184,7 +184,7 @@ halcyon_draw <- function(n, seed, p = 20L) {
   list(X = X, D = D, Y = Y, e = nu$e, tau = nu$tau, g0 = nu$g0, l0 = nu$l0)
 }
 
-# the PLR target under heterogeneous effects: E[e(1-e) tau] / E[e(1-e)] (chapter section 2; 03_dml.R line 20)
+# the PLR target under heterogeneous effects: E[e(1-e) tau] / E[e(1-e)] (Section 2; theta_plr_true in 03_dml.R)
 plr_target <- function(e, tau) { w <- e * (1 - e); sum(w * tau) / sum(w) }
 
 # its population value from N draws of X (chunks), with the Monte Carlo se of the ratio (delta method)
