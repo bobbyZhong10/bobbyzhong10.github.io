@@ -610,13 +610,15 @@ summary(m)               # coefficients, standard errors, log-likelihood
 
 # Elasticities: type = "rr" gives relative-relative elasticities (the elasticity of choice probability to price)
 #               the diagonal is own-elasticities, the off-diagonal is cross-elasticities
+# effects() evaluates at the sample means of the attributes, whereas the Python version averages over users,
+# so the own-elasticities in the two tabs generally differ somewhat
 elas &lt;- effects(m, covariate = "price", type = "rr")
 print(elas)
 </code></pre>
       </div>
     </div>
 
-    <p>Close this section with three practical points. First, the data must be in long format; wide format (one row per person, options spread across columns) has to be reshaped first, and this is the step where mistakes are most common. The attributes of each platform must also vary across users or periods: if every user sees the attributes in the table of Section 3.3, three share ratios cannot identify four coefficients. Second, when individuals have different sets of available options (some platforms simply do not offer service in certain regions), use an availability column or estimate conditional on the subset, and never treat a platform an individual cannot possibly choose as "not chosen"; the odds ratio does not depend on the excluded options (Section 3.5), so if logit is the correct model, estimating on the chosen option plus a uniform random draw from the other options is still consistent, which is exactly the theoretical backing for the sampling-of-alternatives approach. Third, the ASC baseline must be specified explicitly, and setting the outside option as the baseline is the most common and most interpretable choice; with the full set of $J-1$ ASCs, changing the baseline does not change the model, it only shifts the starting point for reading each ASC.</p>
+    <p>Close this section with three practical points. First, the data must be in long format; wide format (one row per person, options spread across columns) has to be reshaped first, and this is the step where mistakes are most common. The attributes of each platform must also vary across users or periods: if every user sees the attributes in the table of Section 3.3, three share ratios cannot identify four coefficients. Second, when individuals have different sets of available options (some platforms simply do not offer service in certain regions), use an availability column or estimate conditional on the subset, and never treat a platform an individual cannot possibly choose as "not chosen"; the odds ratio does not depend on the excluded options (Section 3.5), so if logit is the correct model, estimating on the chosen option plus a uniform random draw from the other options is still consistent (Train, 2009, §3.7.1), which is exactly the theoretical backing for the sampling-of-alternatives approach. Third, the ASC baseline must be specified explicitly, and setting the outside option as the baseline is the most common and most interpretable choice; with the full set of $J-1$ ASCs, changing the baseline does not change the model, it only shifts the starting point for reading each ASC.</p>
 
     <!-- ============================================ -->
     <h2 id="misconceptions">3.9 Common Pitfalls</h2>
