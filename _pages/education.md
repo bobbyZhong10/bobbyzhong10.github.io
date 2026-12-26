@@ -43,7 +43,7 @@ description: "Academic background and PhD-level coursework of Yunzhou (Bobby) Zh
   <div class="academic-entry">
     <div class="academic-entry__title"><a href="https://drive.google.com/file/d/14keB_wUP6rjoM533anOcogt994UImRMX/view?usp=sharing">STAT 5200 Applied Econometrics I</a></div>
     <div class="academic-entry__context">Instructor: Dr. Yisroel Cahn · The Wharton School</div>
-    <div class="academic-entry__meta">Fall 2026 · In progress</div>
+    <div class="academic-entry__meta">Fall 2026</div>
   </div>
   <div class="academic-entry">
     <div class="academic-entry__title"><a href="https://drive.google.com/file/d/1jC4beF3wvDsmexzU1kNesIrIuLe2BhLl/view?usp=sharing">OIDD 9550 Research Seminar in Information Systems</a></div>

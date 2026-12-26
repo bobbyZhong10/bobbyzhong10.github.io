@@ -60,4 +60,5 @@ description: "Honors, awards, academic service, and professional memberships of 
 - Institute for Operations Research and the Management Sciences (INFORMS)
 - Association for Information Systems (AIS)
 - Academy of Management (AOM)
+- Production and Operations Management Society (POMS)
 </section>
