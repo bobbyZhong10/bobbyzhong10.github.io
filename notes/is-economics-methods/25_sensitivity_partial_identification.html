@@ -1521,12 +1521,12 @@ distribution; the Gaussian copula is the one found in the bivariate
 normal distribution: after each variable is transformed monotonically to
 a standard normal, the joint distribution is bivariate normal.</p>
 <div class="assumption">
-<p><strong>A9 (Gaussian copula; for (a) see Park and Gupta
-2012)</strong> <span class="math inline">Y_i = \tau D_i + X_i&#39;\beta
-+ \varepsilon_i</span>. <span class="math inline">D_i</span> has a
-continuous and strictly increasing distribution function <span
-class="math inline">F_D</span>, and the normal score is <span
-class="math inline">D_i^{\mathrm{ns}} =
+<p><strong>A9 (Gaussian copula; (a) is the assumption of Park and Gupta
+2012, pp. 570-572)</strong> <span class="math inline">Y_i = \tau D_i +
+X_i&#39;\beta + \varepsilon_i</span>. <span
+class="math inline">D_i</span> has a continuous and strictly increasing
+distribution function <span class="math inline">F_D</span>, and the
+normal score is <span class="math inline">D_i^{\mathrm{ns}} =
 \Phi^{-1}\big(F_D(D_i)\big)</span>, where <span
 class="math inline">\Phi</span> is the standard normal distribution
 function. (a) <span class="math inline">(D_i^{\mathrm{ns}},
@@ -1539,7 +1539,8 @@ class="math inline">(D_i, \varepsilon_i)</span>.</p>
 </div>
 <div class="theorem">
 <p><strong>Theorem 9 (the control-function form of the copula
-correction; for the idea see Park and Gupta 2012; derived in this
+correction; (i) is equation (10) of Park and Gupta 2012, p. 572, who
+also state the role of nonnormality in (ii); (iii) is derived in this
 chapter)</strong> Under A9:</p>
 <ol type="i">
 <li><p><span class="math inline">\mathbb{E}[Y_i \mid D_i, X_i] = \tau
@@ -1614,14 +1615,15 @@ linear in <span class="math inline">D_i</span>.</p>
 continuous and clearly nonnormal. For a 0/1 treatment such as adoption,
 the normal score takes only two values and is perfectly collinear with
 the treatment, so this correction cannot be used for Nova’s adoption
-variable. Second, the error is normal and the dependence between
-treatment and error is a Gaussian copula. What the derivation actually
-uses is that <span class="math inline">\mathbb{E}[\varepsilon_i \mid
-D_i]</span> is proportional to <span
-class="math inline">D_i^{\mathrm{ns}}</span>: a nonnormal component of
-the error that is unrelated to the treatment does no harm, while the
-component related to the treatment must have exactly the shape of the
-normal score. The ordinary omitted-variable model <span
+variable. Park and Gupta (2012, p. 574) likewise note that a variable
+with only two outcomes does not carry enough information. Second, the
+error is normal and the dependence between treatment and error is a
+Gaussian copula. What the derivation actually uses is that <span
+class="math inline">\mathbb{E}[\varepsilon_i \mid D_i]</span> is
+proportional to <span class="math inline">D_i^{\mathrm{ns}}</span>: a
+nonnormal component of the error that is unrelated to the treatment does
+no harm, while the component related to the treatment must have exactly
+the shape of the normal score. The ordinary omitted-variable model <span
 class="math inline">v_i = \lambda_DU_i + e_{Di}</span> generally fails
 this condition even when <span class="math inline">U_i</span> and <span
 class="math inline">\varepsilon_i</span> are both normal: when <span
@@ -2092,8 +2094,10 @@ observations no larger than <span class="math inline">d</span> divided
 by <span class="math inline">n + 1</span>. With division by <span
 class="math inline">n</span>, the estimate at the largest observation is
 1 and its normal score is infinite; with division by <span
-class="math inline">n + 1</span>, every score is finite. Second, compute
-the scores <span class="math inline">\Phi^{-1}\big(\hat
+class="math inline">n + 1</span>, every score is finite. Park and Gupta
+(2012, p. 572) integrate a kernel density estimate instead and report
+that the empirical distribution function gives comparable results.
+Second, compute the scores <span class="math inline">\Phi^{-1}\big(\hat
 F_D(D_i)\big)</span>. Third, regress <span
 class="math inline">Y_i</span> on <span class="math inline">D_i</span>,
 the score, and <span class="math inline">X_i</span> by OLS; the
@@ -2101,15 +2105,15 @@ coefficient on <span class="math inline">D_i</span> is the corrected
 estimate. The conventional standard error of this last regression treats
 the score as known and leaves out the sampling error of <span
 class="math inline">\hat F_D</span>. Use the bootstrap for the standard
-error: resample merchants with replacement, and recompute <span
-class="math inline">\hat F_D</span>, the scores, and the regression in
-every draw. Testing only whether the coefficient on the score is zero
-does not need this correction: when the treatment is exogenous the true
-coefficient on the score is zero, the error of <span
-class="math inline">\hat F_D</span> is multiplied by zero, and it has no
-first-order effect, as for the control function of Section 4.5 of
-Chapter 20. The test is a test of endogeneity given that A9 holds; it
-does not test A9.</p>
+error, as Park and Gupta (2012, pp. 572-573) propose: resample merchants
+with replacement, and recompute <span class="math inline">\hat
+F_D</span>, the scores, and the regression in every draw. Testing only
+whether the coefficient on the score is zero does not need this
+correction: when the treatment is exogenous the true coefficient on the
+score is zero, the error of <span class="math inline">\hat F_D</span> is
+multiplied by zero, and it has no first-order effect, as for the control
+function of Section 4.5 of Chapter 20. The test is a test of endogeneity
+given that A9 holds; it does not test A9.</p>
 <p>A report contains at least four items. First, state which feature of
 the data identifies, and give evidence that the feature is present: the
 residual variances of the two groups and the first-stage F, or a plot of
