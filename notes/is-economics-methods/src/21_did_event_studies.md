@@ -326,6 +326,8 @@ When reading an event-study plot, check the following in order:
 4. Whether the long run reaches a plateau or keeps drifting.
 5. Whether the confidence intervals of the endpoint coefficients widen noticeably, and whether the cohorts identifying them have become too few to be representative.
 
+The event study with stock returns and abnormal returns in finance shares the name but is a different design: its counterfactual comes from the firm's own pre-event window and a market model, with no untreated comparison units (Section 3.9 of Chapter 24).
+
 ### 4.3 How Static TWFE Fails Under Staggered Adoption
 
 Now return to the number that did not add up at the start. With three batches of treatment dates, the static TWFE regression looks harmless, but it actually packages every 2x2 comparison the sample allows into one weighted average. There are three kinds of comparison: early-treated versus never-treated, late-treated versus never-treated, and early- and late-treated groups serving as each other's controls. The last kind hides the most dangerous comparison: the late-treated group's before-after change minus the contemporaneous change of the early-treated group, which is already treated. Here the early-treated group plays the "control group," yet it still carries a treatment effect. If the early group's effect has already settled at a constant, the differencing treats it as a level difference and cancels it, which is harmless. If the effect is still growing with event time (as it is in Kestrel), the growth is subtracted as "the control group's trend," and the late-treated group's estimate is pulled down. This kind of comparison is the so-called **forbidden comparison**: already-treated units mixed into the control group.

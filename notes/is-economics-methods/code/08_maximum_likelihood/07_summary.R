@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------
 # 07_summary.R -- numbers.json and sessionInfo.txt for chapter 8.
-# Run LAST, after 01 to 06: numbers.json = collect_numbers() (numbers_def.R), written by
+# Run LAST, after 01 to 06 and 08 to 10: numbers.json = collect_numbers() (numbers_def.R), written by
 # chapter_kit.R's write_numbers_json (full precision, keys sorted); sessionInfo.txt lists
 # every package the chapter's scripts and tests use.
 # ------------------------------------------------------------------
@@ -18,7 +18,7 @@ cat(sprintf("Saved numbers.json (%d numbers)\n", length(nums)))
 # stats: glm, glm.fit, optim, integrate (tests); survival: survreg, survfit (02, 03, 06, tests);
 # maxLik: maxLik, maxLik::hessian (ml_fns.R fit_weibull, tests); numDeriv: hessian, jacobian, grad
 # (info_hat, trinity, pseudo_true_weibull, tests); sandwich: vcovCL (04), sandwich, vcovHC (tests);
-# lmtest: lrtest (02); ggplot2 + patchwork + svglite: figures (06); jsonlite: numbers.json (chapter_kit, tests)
+# lmtest: lrtest (02); ggplot2 + patchwork + svglite: figures (06, 10); jsonlite: numbers.json (chapter_kit, tests)
 write_session_info(".", c("stats", "survival", "maxLik", "numDeriv", "sandwich", "lmtest", "ggplot2", "patchwork",
                           "svglite", "jsonlite"))
 cat("Saved sessionInfo.txt\n")

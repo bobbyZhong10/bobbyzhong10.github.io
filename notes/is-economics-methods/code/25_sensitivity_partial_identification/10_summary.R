@@ -2,18 +2,19 @@
 # 25_sensitivity_partial_identification / 10_summary.R
 # Write the number registry and the session record of chapter 25, and print a summary:
 #   numbers.json      write_numbers_json(collect_numbers(), ".") (numbers_def.R): every number the
-#                     chapter may print, scripts 01 to 03 (legacy_*) and 04 to 08, full precision
+#                     chapter may print, scripts 01 to 03 (legacy_*), 04 to 08 and 11, full precision
 #   sessionInfo.txt   write_session_info() after attaching every package the scripts and tests use
-# Seeds: none.  Run LAST (after 01 to 09), from this directory:  Rscript 10_summary.R
+# Seeds: none.  Run LAST (after 01 to 09 and 11), from this directory:  Rscript 10_summary.R
 # =====================================================================
 source("../../tools/R/chapter_kit.R")
 source("numbers_def.R")
 
 nums <- collect_numbers(".")
 write_numbers_json(nums, ".")
-# sensemakr: 04, 05 and the tests; AER: tests (ivreg, the check of tsls()); jsonlite: chapter_kit.R and
+# sensemakr: 04, 05 and the tests; AER (which attaches sandwich): tests (ivreg and robust variances,
+# the checks of tsls() and het_iv()); jsonlite: chapter_kit.R and
 # the tests; stats, graphics, grDevices: lm(), glm(), integrate(), contour(), svg(). Everything else
-# is hand-coded in sens_fns.R (rbounds and sensitivitymw are not used).
+# is hand-coded in sens_fns.R and noiv_fns.R (rbounds and sensitivitymw are not used).
 write_session_info(".", c("sensemakr", "AER", "jsonlite", "stats", "graphics", "grDevices"))
 
 n <- nums; f3 <- function(v) sprintf("%.3f", v); f4 <- function(v) sprintf("%.4f", v)
@@ -32,4 +33,6 @@ cat("--- Rosenbaum: pairs", n$ros_n_pairs, "Gamma_bd", f3(n$ros_gamma_bd_0), "(t
     f3(n$ost_r13_delta_bd), "(exact", f3(n$ost_r13_delta_bd_exact), "), oracle R2:", f3(n$ost_oracle_delta_bd), "\n")
 cat("--- IV: 2SLS", f3(n$con_tsls_est), "[", f3(n$con_tsls_lo), ",", f3(n$con_tsls_hi), "] union [0, 0.10] [", f3(n$con_uci_010_lo), ",", f3(n$con_uci_010_hi),
     "] gamma_bd", f4(n$con_gamma_bd), "\n")
+cat("--- no instrument, limits (truth 0.200): OLS c1", f3(n$ifr_lim_c1_ols), "others", f3(n$ifr_lim_c4_ols), "| copula c1", f3(n$ifr_lim_c1_cor), "c3", f3(n$ifr_lim_c3_cor),
+    "c4", f3(n$ifr_lim_c4_cor), "| heteroskedasticity h1", f3(n$ifr_lim_h1_cor), "h2", f3(n$ifr_lim_h2_cor), "\n")
 cat("####################################################################\n")

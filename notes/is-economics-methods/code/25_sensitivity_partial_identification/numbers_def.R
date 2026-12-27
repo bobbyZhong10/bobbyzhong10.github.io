@@ -6,8 +6,9 @@
 #   truth.rds$nova$dgp, which 04_sensemakr.R reads off the lines of 01_dgp.R), and from
 #   res_sensemakr.rds (sm_*), res_benchmarks.rds (bm_*), res_falsification.rds (fal_*),
 #   res_lee_rosenbaum.rds (lee_*: attrition block, Lee and Manski bounds; ros_*: Rosenbaum),
-#   res_oster_conley.rds (ost_*, con_*) and truth.rds; block seeds are read from the set.seed()
-#   lines of 06, 07 and 08 (bootstrap seeds from res_benchmarks.rds and res_lee_rosenbaum.rds).
+#   res_oster_conley.rds (ost_*, con_*), res_instrument_free.rds (ifr_*: corrections without an
+#   instrument) and truth.rds; block seeds are read from the set.seed()
+#   lines of 06, 07, 08 and 11 (bootstrap seeds from res_benchmarks.rds and res_lee_rosenbaum.rds).
 # Nothing is estimated here and no random numbers are drawn: the list is a pure function of those
 # files. 10_summary.R writes it to numbers.json; tests/test_numbers_fresh.R recomputes it.
 #
@@ -28,12 +29,16 @@
 #   ost_r13_* / ost_oracle_* / ost_one_*: Oster's quantities at R2max = 1.3 r1, the simulation's
 #   oracle R2, and 1. con_uci_010_* / con_uci_003_* / con_uci_sym010_*: union intervals over gamma in
 #   [0, 0.10], [0, 0.03], [-0.10, 0.10].
+#   ifr_lim_<world>_*: exact large-sample limits of OLS (ols), of the correction (cor) and of the
+#   coefficient on the added score (add), r = correlation of usage and its normal score, vif =
+#   1 / (1 - r^2); ifr_<world>_*: the stored sample; ifr_mc_<world>_*, ifr_boot_<world>_*: Monte Carlo and
+#   bootstrap study. Worlds c1, c1s, c2, c2n, c3, c4, c0, h1, h2: header of 11_instrument_free.R.
 # ------------------------------------------------------------------
 
 collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop("collect_numbers: ", f, " is missing (run 01 to 08 first)", call. = FALSE)
+    if (!file.exists(p)) stop("collect_numbers: ", f, " is missing (run 01 to 08 and 11 first)", call. = FALSE)
     readRDS(p)
   }
   code <- function(file, pattern) {
@@ -181,5 +186,27 @@ collect_numbers <- function(dir = ".") {
   put("con_gamma_bd", iv$gamma_bd)
   put("con_mc_r", iv$mc$R)
   for (k in setdiff(names(iv$mc), c("R", "seed", "seconds"))) put(paste0("con_mc_", k), iv$mc[[k]])
+
+  ## ---- corrections without an instrument (11) ---------------------------------------------------
+  IF <- rd("res_instrument_free.rds"); PI <- IF$par
+  put("ifr_seed", code("11_instrument_free.R", "^set\\.seed\\(([0-9]+)\\) +# block I$"))
+  put("ifr_seed_boot", code("11_instrument_free.R", "^set\\.seed\\(([0-9]+)\\) +# bootstrap of the c1 sample$"))
+  put("ifr_n", PI$n); put("ifr_n_small", PI$n_small); put("ifr_truth_tau", PI$tau)
+  for (k in setdiff(names(PI), c("n", "n_small", "tau"))) put(paste0("ifr_dgp_", k), PI[[k]])
+  put("ifr_dgp_e_load", sqrt(1 - PI$lambda_d^2)); put("ifr_dgp_cov_v_eps", PI$lambda * PI$lambda_d)
+  put("ifr_dgp_load_ratio", PI$lambda / PI$lambda_d); put("ifr_dgp_share_var", PI$lambda_d^2)
+  for (w in names(IF$limits)) {
+    L <- IF$limits[[w]]; p <- paste0("ifr_lim_", w, "_")
+    put_list(p, L[setdiff(names(L), if (w == "c2n") "r")]); put(paste0(p, "ols_bias"), L$ols - PI$tau)
+    if (!is.null(L$cor)) put(paste0(p, "cor_bias"), L$cor - PI$tau)
+    if (!is.null(L$r) && L$r < 1) put(paste0(p, "vif"), 1 / (1 - L$r^2))
+  }
+  for (w in names(IF$sample)) put_list(paste0("ifr_", w, "_"), IF$sample[[w]])
+  put("ifr_mc_r", IF$mc$c1$R)
+  for (w in names(IF$mc)) {
+    m <- IF$mc[[w]]; put(paste0("ifr_seed_", w, "_mc"), m$seed); stopifnot(m$R == IF$mc$c1$R)
+    for (k in setdiff(names(m), c("R", "n", "seed"))) put(paste0("ifr_mc_", w, "_", k), m[[k]])
+  }
+  for (w in names(IF$boot)) put_list(paste0("ifr_boot_", w, "_"), IF$boot[[w]])
   out
 }

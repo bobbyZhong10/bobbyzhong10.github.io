@@ -640,6 +640,28 @@ reparameterization, so when the parameterization is in doubt use LR
 (Chapter 10 §4.1).</p>
 </div>
 <div class="theorem"
+data-label="Sample selection and the inverse Mills ratio · Chapter 8 §3.10">
+<p><span class="math display">\mathbb{E}[y_i \mid z_i, r_i = 1] =
+x_i&#39;\beta + \rho\,\lambda(z_i&#39;\gamma), \qquad \lambda(a) =
+\frac{\phi(a)}{\Phi(a)}</span></p>
+<p>In words: when the outcome is recorded only for units with <span
+class="math inline">r_i = 1</span>, and the unit’s own choice is
+correlated with the error of the outcome, under SEL.1 the conditional
+mean in the recorded sample contains an extra term <span
+class="math inline">\rho\,\lambda(z_i&#39;\gamma)</span>, where <span
+class="math inline">\lambda</span> is the inverse Mills ratio; when
+<span class="math inline">\rho \neq 0</span>, OLS without this term has
+omitted-variable bias (Theorem 11, see Heckman 1979). The two-step
+method first runs a probit on all units and then OLS of <span
+class="math inline">y_i</span> on <span class="math inline">x_i</span>
+and <span class="math inline">\lambda(z_i&#39;\hat\gamma)</span> on the
+recorded units, with standard errors that account for the first step
+(Theorem 12). Without an excluded variable that enters only the
+selection equation, <span class="math inline">\rho</span> and <span
+class="math inline">\beta</span> are told apart only by the curvature of
+<span class="math inline">\lambda</span>.</p>
+</div>
+<div class="theorem"
 data-label="GMM and efficient weighting · Chapter 9 §3.3">
 <p><span class="math display">\mathrm{Avar}\big(\sqrt n(\hat\theta -
 \theta_0)\big) = (D_0&#39;WD_0)^{-1}D_0&#39;WS_0WD_0(D_0&#39;WD_0)^{-1},
@@ -1467,6 +1489,24 @@ lengthens (Theorem 9). With a short fitting period and many candidates,
 the chosen combination may track history only by chance.</p>
 </div>
 <div class="theorem"
+data-label="Abnormal and cumulative abnormal returns under the market model · Chapter 24 §3.9">
+<p><span class="math display">Y_{it}(0) = \alpha_i + \mu_i f_t + u_{it},
+\qquad \hat\tau_{it} = Y_{it} - \hat Y_{it}(0), \qquad \mathrm{CAR}_i =
+\sum_{e \in \mathcal{E}}\hat\tau_{i,G_i+e}</span></p>
+<p>In words: an event study with stock returns uses no donors; the
+counterfactual comes from the firm’s own loading and the observed market
+return <span class="math inline">f_t</span>. The market model is
+estimated by OLS on the estimation window before the event, the realized
+return in the event window <span class="math inline">\mathcal{E}</span>
+minus its prediction is the abnormal return, and summing over the days
+gives the CAR. Under A13, A14, and A16, the average of the CARs across
+firms identifies the average of the firms’ window effects; this average
+contains only the part that investors had not expected, and it is not a
+realized cash flow (Proposition 3). When many firms announce on the same
+day, tests must account for the correlation across firms (Chapter 24
+§4.4).</p>
+</div>
+<div class="theorem"
 data-label="OVB sensitivity and the robustness value · Chapter 25 §2.2 to §2.4">
 <p><span class="math display">R^2_{D\sim U\mid X},\qquad R^2_{Y\sim
 U\mid D,X},\qquad
@@ -1477,6 +1517,32 @@ treatment and with the outcome; the robustness value gives the minimum
 equal-strength confounding needed to overturn the conclusion, and
 allowing a bias bound <span class="math inline">B</span> expands the
 point estimate into an identified set.</p>
+</div>
+<div class="theorem"
+data-label="Identification without an instrument: heteroskedasticity and the Gaussian copula · Chapter 25 §3.10">
+<p><span class="math display">\tau = \frac{\mathrm{Cov}(H_i, v_i\tilde
+Y_i)}{\mathrm{Cov}(H_i, v_i^2)}, \qquad \mathbb{E}[Y_i \mid D_i, X_i] =
+\tau D_i + X_i&#39;\beta + \rho\sigma_\varepsilon
+D_i^{\mathrm{ns}}</span></p>
+<p>In words: both methods replace the exclusion restriction by an
+assumption on distributions. The left formula uses <span
+class="math inline">(H_i - \mu_H)v_i</span> as the instrument, where
+<span class="math inline">v_i</span> is the error of the treatment
+equation and <span class="math inline">\tilde Y_i</span> the residual of
+<span class="math inline">Y_i</span> after <span
+class="math inline">X_i</span> is partialled out; identification rests
+on A8: the variance of <span class="math inline">v_i</span> changes with
+one of the variables in <span class="math inline">X_i</span>, written
+<span class="math inline">H_i</span>, while <span
+class="math inline">\mathrm{Cov}(H_i, v_i\varepsilon_i) = 0</span>, and
+the second condition cannot be checked (Theorem 8, see Lewbel 2012). The
+right formula uses the normal score of the treatment, <span
+class="math inline">D_i^{\mathrm{ns}} = \Phi^{-1}(F_D(D_i))</span>, as a
+control function; identification rests on A9 (the score and the error
+<span class="math inline">\varepsilon_i</span> are jointly normal, and
+<span class="math inline">X_i</span> is independent of the treatment and
+the error) and on the treatment being continuous and not normally
+distributed (Theorem 9, see Park and Gupta 2012).</p>
 </div>
 <div class="theorem"
 data-label="DML: Neyman orthogonality and cross-fitting · Chapter 26 §3.2">
@@ -1940,6 +2006,11 @@ log(1+y) (Chapter 7 §3.7 to §3.8)</li>
 <li>Censored, truncated, or duration data → MLE that writes the
 observation mechanism into the likelihood, with QMLE and the sandwich
 when the specification is in doubt (Chapter 8 §3.2, §3.6)</li>
+<li>The outcome is recorded only for some units, and the unit’s own
+choice determines whether it is recorded → with an excluded variable,
+the selection model, reporting the two-step method and MLE side by side
+(Chapter 8 §3.10, §4.3); treatment randomly assigned but some outcomes
+missing → Lee bounds (Chapter 25 §3.5)</li>
 <li>Several moment conditions restricting a few parameters → GMM and the
 J test (Chapter 9 §3.3 to §3.4); reduced-form estimates already in hand
 → minimum distance (Chapter 9 §3.7)</li>
@@ -1980,6 +2051,10 @@ timing, exposure, outcome, population, and assignment; when a variable
 comes from platform logs or machine labels, first run the measurement
 audit of Chapter 19 §3.2 to §3.3 (checking the machine variable’s errors
 against a random gold sample)</li>
+<li>The variable is a proxy from an archival database on firms (ROA,
+Tobin’s q, patent counts, and so on) → first check the source, the
+definition, and the coverage, then redo the analysis with another proxy
+for the same construct (Chapter 19 §2.6)</li>
 <li>Treatment is randomly assigned (RCT / online A/B test) → difference
 in means and randomization inference (Chapter 17 §4.1); power, MDE,
 CUPED, sequential testing (Chapter 27 §3.1 to §3.3)
@@ -2012,6 +2087,12 @@ saturated in the covariates, or κ weighting (Chapter 20 §3.8); testing
 the testable implications of the IV assumptions → the sub-density
 inequalities (Chapter 20 §3.9)</li>
 </ul></li>
+<li>The regressor is endogenous and there is no credible instrument →
+first a sensitivity analysis that reports how much confounding the
+conclusion can withstand (Chapter 25 §2.2 to §2.5); to keep a point
+estimate → the instrument built from heteroskedasticity or the Gaussian
+copula correction, at the price of replacing the exclusion restriction
+by an assumption on distributions (Chapter 25 §3.10, §4.9)</li>
 <li>A running variable that triggers treatment only once it crosses a
 cutoff → sharp RD (Chapter 23 §3.1); a threshold that only changes the
 probability of treatment → fuzzy RD (Chapter 23 §3.5); a threshold that
@@ -2067,6 +2148,11 @@ conformal test and <code>scpi</code> prediction intervals (Chapter 24
 built from donor weights or a factor structure → multisynth (Chapter 24
 §3.6) or synthetic DiD (Chapter 24 §3.3); trends driven by a factor
 structure → IFE or matrix completion (Chapter 24 §3.5)</li>
+<li>The outcome is the reaction of a stock price to news with a known
+date → the event study with stock returns, whose counterfactual comes
+from the market model and needs no untreated comparison units (Chapter
+24 §3.9); many firms announce on the same day → the portfolio test or a
+test adjusted for the correlation (Chapter 24 §4.4)</li>
 </ul></li>
 <li>You care about heterogeneous effects (who benefits most) or the
 optimal assignment policy (whom to treat) → causal forest / GATES /
@@ -2158,6 +2244,11 @@ consumer surplus, CV/EV, and market power (Chapter 1 §4.1, Chapter 4
 <td>Chapters 7, 8</td>
 </tr>
 <tr>
+<td>Outcome recorded only for a self-selected part of the units</td>
+<td>selection model (needs an excluded variable); Lee bounds</td>
+<td>Chapters 8, 25</td>
+</tr>
+<tr>
 <td>Several moment conditions; simultaneous equations</td>
 <td>GMM, MD; 2SLS, 3SLS</td>
 <td>Chapters 9, 11</td>
@@ -2184,6 +2275,11 @@ sequential testing</td>
 <td>Chapter 19</td>
 </tr>
 <tr>
+<td>Proxies from archival databases on firms</td>
+<td>check source and definition, redo with another proxy</td>
+<td>Chapter 19</td>
+</tr>
+<tr>
 <td>Observational data, confounders observed</td>
 <td>matching / IPW / AIPW; DML in high dimensions</td>
 <td>Chapters 17, 26</td>
@@ -2192,6 +2288,12 @@ sequential testing</td>
 <td>Endogenous treatment + valid instrument</td>
 <td>IV / LATE / MTE / control function</td>
 <td>Chapter 20</td>
+</tr>
+<tr>
+<td>Endogenous regressor, no credible instrument</td>
+<td>sensitivity; heteroskedasticity-based instrument, copula
+correction</td>
+<td>Chapter 25</td>
 </tr>
 <tr>
 <td>Running variable + cutoff</td>
@@ -2219,6 +2321,11 @@ d)</span>, HAD; <span class="math inline">DID_\ell</span></td>
 <tr>
 <td>Many treated units + factor structure</td>
 <td>multisynth, IFE, matrix completion</td>
+<td>Chapter 24</td>
+</tr>
+<tr>
+<td>Stock-price reaction to news</td>
+<td>event study with stock returns: market model, CAR</td>
 <td>Chapter 24</td>
 </tr>
 <tr>
@@ -2334,6 +2441,13 @@ watts_strogatz_graph, average_shortest_path_length, transitivity</td>
 <td><code>statsmodels</code> GenericLikelihoodModel,
 <code>lifelines</code></td>
 <td><code>ml</code>, <code>tobit</code>, <code>streg</code></td>
+</tr>
+<tr>
+<td>Sample selection model (8)</td>
+<td><code>sampleSelection::selection</code>,
+<code>sampleSelection::heckit</code></td>
+<td></td>
+<td><code>heckman</code></td>
 </tr>
 <tr>
 <td>LR and Wald tests (8, 10)</td>
@@ -2592,10 +2706,22 @@ class="math inline">DID_\ell</span> (21)</td>
 <td></td>
 </tr>
 <tr>
+<td>Event study with stock returns (24)</td>
+<td></td>
+<td></td>
+<td><code>estudy</code>, <code>eventstudy2</code></td>
+</tr>
+<tr>
 <td>OVB sensitivity (25)</td>
 <td><code>sensemakr::sensemakr</code></td>
 <td><code>PySensemakr</code></td>
 <td><code>sensemakr</code></td>
+</tr>
+<tr>
+<td>Corrections without an instrument (25)</td>
+<td></td>
+<td></td>
+<td><code>ivreg2h</code> (instrument built from heteroskedasticity)</td>
 </tr>
 <tr>
 <td>DML (26)</td>
@@ -2706,6 +2832,10 @@ class="math inline">DID_\ell</span> (21)</td>
 </tbody>
 </table>
 </div>
+<p>The R cell for corrections without an instrument is blank: the R
+package REndo (Gui et al. 2023) implements the methods of Chapter 25
+§3.10, but its functions were not checked in R 4.6.1, and the table
+lists only functions that were.</p>
 <h2 id="common-pitfalls-checklist">4 Common Pitfalls Checklist</h2>
 <p>Below we gather the most common errors from each chapter’s “failure
 modes” section, grouped by method, for an item-by-item self-check before
@@ -2781,7 +2911,12 @@ errors wrong, in a direction that depends on the case, so correct them
 with Chapter 7 Theorem 6 or bootstrap the two steps together; censoring
 must be independent of duration given the covariates (CENS.1), and
 sampling only the people still subscribed on a given date creates
-length-biased sampling.</li>
+length-biased sampling. When the outcome is recorded only for some
+units, a selection correction without an excluded variable is identified
+only by the curvature of the inverse Mills ratio <span
+class="math inline">\lambda</span>; name the excluded variable, argue
+why it affects only who is recorded, and report the two-step method and
+MLE side by side.</li>
 <li>Moment conditions (Chapter 9): randomization does not guarantee the
 exclusion restrictions; J only detects contradictions among moments, so
 when it rejects, first ask whether the cause is misspecification or
@@ -2878,7 +3013,13 @@ facts that a correlation matrix verifies automatically.</li>
 guarantee downstream inference; the gold sample must represent the
 target population and carry reliable labels; the bias of a machine
 variable differs depending on whether it is on the left-hand or the
-right-hand side; PPI fixes measurement, not treatment endogeneity.</li>
+right-hand side; PPI fixes measurement, not treatment endogeneity. The
+main trap with archival data is to treat a proxy as the construct and a
+database as the population: check the conclusion with another proxy for
+the same construct, and remember that a sample that contains only
+surviving firms, includes backfilled years, or uses numbers not yet
+published at the time changes the estimand before any regression is
+run.</li>
 <li>IV / LATE (Chapter 20): of the four assumptions only relevance is
 testable, and exclusion is the one most in need of argument and the
 hardest to see; weak instruments are the number-one threat, so report
@@ -2952,13 +3093,24 @@ single treated unit, the resolution of permutation inference is capped
 by the number of donors, but the conformal test and the
 <code>scpi</code> prediction intervals are also available (Chapter 24
 §3.7); the conformal p-value depends on what you assume about the time
-structure of the shocks, so report several versions.</li>
+structure of the shocks, so report several versions. In an event study
+with stock returns, when many firms announce on the same day, tests that
+assume independence declare effects significant that do not exist, so
+report the distribution of event days and use the portfolio test or a
+test adjusted for the correlation; when the market expects the news or
+the news leaks, the effect falls outside the window and the estimate is
+biased toward zero.</li>
 <li>Sensitivity / partial ID (Chapter 25): coefficient stability puts no
 constraint on unobserved confounding; the robustness value has no
 universal size threshold and must be compared against observed
 benchmarks; a negative-control failure must not be buried in the
 appendix; the identified set and the confidence interval express
-assumption uncertainty and sampling uncertainty respectively.</li>
+assumption uncertainty and sampling uncertainty respectively. For
+corrections without an instrument, if the feature that identifies (the
+heteroskedasticity, the skewness, or the groups of the treatment) comes
+entirely from the confounder, the bias is larger than that of OLS while
+every diagnostic that looks only at the treatment passes, so argue where
+the feature comes from before using such a method.</li>
 <li>DML / causal forest (Chapter 26): DML is not a master key: all its
 guarantees rest on the product-rate condition, and when the sample is
 too small or the nuisance too complex, the point estimate is biased and
@@ -3147,6 +3299,11 @@ exogenous shock used as an instrument also needs pretreatment balance
 move different compliers (Section 3.5 of Chapter 20); before using it,
 ask whether the population your policy targets is this group (Section 7
 of Chapter 20).</li>
+<li>When there is no credible instrument and you use a
+heteroskedasticity-based instrument or the copula correction instead,
+state which feature of the data identifies and give evidence for it,
+report the estimate next to OLS, and say what a credible violation would
+do (Section 4.9 of Chapter 25).</li>
 </ul>
 <h3 id="difference-in-differences">5.3 Difference-in-Differences</h3>
 <ul>
@@ -3320,8 +3477,9 @@ benchmarks, and ranges before looking at results (Section 7 of Chapter
 the intervals at 1, 2, and 3 times should count the sampling error in
 that strength, for example with a bootstrap (Section 6.3 of Chapter
 25).</p>
-<p>When variables come from platform logs, machine labels, or a measure
-you built yourself, also report on the measurement itself:</p>
+<p>When variables come from platform logs, machine labels, archival
+databases, or a measure you built yourself, also report on the
+measurement itself:</p>
 <ul>
 <li>whether an outcome metric that the platform defines measures the
 construct: on-platform repeat purchases are contaminated by off-platform
@@ -3332,6 +3490,10 @@ Chapter 19);</li>
 statistics and a firm-by-firm match that shows its coverage, where
 agreement in the totals is only a necessary condition (Section 2.4 of
 Chapter 19);</li>
+<li>for a proxy from archival data, the database and file name, the item
+codes, the extraction date, the version of the link table, and the order
+of the filters, with the number of observations left after each step
+(Section 2.6 of Chapter 19);</li>
 <li>when the same construct has a measure from an independent source,
 its use as an instrument to undo the attenuation from classical error,
 which requires the two measures to err independently (Section 2.3 of
@@ -3401,11 +3563,20 @@ class="uri">https://doi.org/10.1257/aeri.20180150</a></li>
 matter? <em>American Economic Journal: Applied Economics, 8</em>(3),
 1-30. <a href="https://doi.org/10.1257/app.20150076"
 class="uri">https://doi.org/10.1257/app.20150076</a></li>
+<li>Gui, R., Meierer, M., Schilter, P., &amp; Algesheimer, R. (2023).
+REndo: Internal instrumental variables to address endogeneity.
+<em>Journal of Statistical Software, 107</em>(3), 1-43. <a
+href="https://doi.org/10.18637/jss.v107.i03"
+class="uri">https://doi.org/10.18637/jss.v107.i03</a></li>
 <li>Hainmueller, J. (2012). Entropy balancing for causal effects: A
 multivariate reweighting method to produce balanced samples in
 observational studies. <em>Political Analysis, 20</em>(1), 25-46. <a
 href="https://doi.org/10.1093/pan/mpr025"
 class="uri">https://doi.org/10.1093/pan/mpr025</a></li>
+<li>Heckman, J. J. (1979). Sample selection bias as a specification
+error. <em>Econometrica, 47</em>(1), 153-161. <a
+href="https://doi.org/10.2307/1912352"
+class="uri">https://doi.org/10.2307/1912352</a></li>
 <li>Holmström, B., &amp; Milgrom, P. (1991). Multitask principal-agent
 analyses: Incentive contracts, asset ownership, and job design. <em>The
 Journal of Law, Economics, and Organization, 7</em>(special issue),
@@ -3422,6 +3593,11 @@ Conference (ITCS 2017)</em> (LIPIcs, Vol. 67, Article 43,
 pp. 43:1-43:23). Schloss Dagstuhl - Leibniz-Zentrum für Informatik. <a
 href="https://doi.org/10.4230/lipics.itcs.2017.43"
 class="uri">https://doi.org/10.4230/lipics.itcs.2017.43</a></li>
+<li>Lewbel, A. (2012). Using heteroscedasticity to identify and estimate
+mismeasured and endogenous regressor models. <em>Journal of Business
+&amp; Economic Statistics, 30</em>(1), 67-80. <a
+href="https://doi.org/10.1080/07350015.2012.643126"
+class="uri">https://doi.org/10.1080/07350015.2012.643126</a></li>
 <li>Lin, W. (2013). Agnostic notes on regression adjustments to
 experimental data: Reexamining Freedman’s critique. <em>The Annals of
 Applied Statistics, 7</em>(1), 295-318. <a
@@ -3441,6 +3617,10 @@ class="uri">https://doi.org/10.1214/12-aos1008</a></li>
 <li>Morris, S. (2000). Contagion. <em>Review of Economic Studies,
 67</em>(1), 57-78. <a href="https://doi.org/10.1111/1467-937x.00121"
 class="uri">https://doi.org/10.1111/1467-937x.00121</a></li>
+<li>Park, S., &amp; Gupta, S. (2012). Handling endogenous regressors by
+joint estimation using copulas. <em>Marketing Science, 31</em>(4),
+567-586. <a href="https://doi.org/10.1287/mksc.1120.0718"
+class="uri">https://doi.org/10.1287/mksc.1120.0718</a></li>
 <li>Phelps, E. S. (1972). The statistical theory of racism and sexism.
 <em>American Economic Review, 62</em>(4), 659-661.</li>
 <li>Sant’Anna, P. H. C., &amp; Zhao, J. (2020). Doubly robust

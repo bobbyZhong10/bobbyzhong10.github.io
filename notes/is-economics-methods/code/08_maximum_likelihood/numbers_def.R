@@ -3,8 +3,8 @@
 # flat named list of finite numeric scalars (07_summary.R writes it to numbers.json with
 # chapter_kit.R's write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth.rds, the four sorrel_C*.rds data sets and res_cens.rds, res_qmle.rds,
-# res_grouped.rds, res_twostep.rds in `dir`.
+# Reads truth.rds, the sorrel_C1, C2 and C4 data sets and res_cens.rds, res_qmle.rds,
+# res_grouped.rds, res_twostep.rds, res_selection.rds, res_selection_mc.rds in `dir`.
 #
 # Name scheme: <prefix>_<block or object>_<field>. Prefixes: dgp (01_dgp.R: parameters, truth,
 # realised sample facts), cens (02, block C1), qmle (03, block C2), grouped (04, block C3),
@@ -19,6 +19,7 @@
 #   b0, b_fee, b_ref, b_u, log_kappa, kappa   the Weibull PH parameters (beta_0, beta_fee, beta_ref, beta_u,
 #                        log kappa, kappa); fee in USD per month; times in months
 #   m01 ... m24          grouped-duration interval m (block C3)
+#   sel_*                block C5 (08, 09), see the comment above that block in the function
 # Scales of the block C1 naive-regression keys (OLS of log tenure on x, ols_weibull):
 #   cens_ols_*_fee_*     the PH (hazard) scale of truth$C1$beta: beta_fee = -kappa_hat b_fee with
 #                        kappa_hat = pi / sqrt(6 s2) from the same regression; on censored spells this mixes
@@ -249,6 +250,77 @@ collect_numbers <- function(dir = ".") {
   put("twostep_mc_bias", mc4$mean_est - bu); put("twostep_mc_sd_over_mean_se_naive", mc4$sd_est / mc4$mean_se_naive)
   put("twostep_mc_sd_over_mean_se_corrected", mc4$sd_est / mc4$mean_se_corrected)
   put("twostep_mcse_coverage", sqrt(0.95 * 0.05 / mc4$R))
+
+  ## ---- selection: block C5 ----------------------------------------------------------------------------------
+  # sel_dgp_* parameters and seeds; sel_<design>_* with design C5, flat (same reward for all), skew (skewed errors), skew_flat:
+  #   sel_<design>_sample_*   the one sample (C5 and flat only): ols, two (two-step), mle for hh_size (hh) and rho, with the
+  #                           95% interval; se_naive is the OLS standard error, se the corrected one
+  #   sel_<design>_lim_*      exact probability limits; sel_<design>_asd_* exact asymptotic standard deviations at n = 5000
+  #   sel_<design>_mc_*       Monte Carlo of 09_selection_mc.R
+  # rho is the coefficient of the inverse Mills ratio (the covariance of the two errors), corr = rho / sigma.
+  sl <- rd("res_selection.rds"); sm <- rd("res_selection_mc.rds"); P5 <- sl$params; bh <- P5$beta[2]
+  put("sel_dgp_n", P5$n); put("sel_dgp_R_mc", P5$R_mc)
+  for (i in 1:3) put(paste0("sel_dgp_", c("b0", "b_hh", "b_fee")[i]), P5$beta[i])
+  for (i in 1:4) put(paste0("sel_dgp_gamma_", c("0", "hh", "fee", "reward")[i]), P5$gamma[i])
+  put("sel_dgp_rho", P5$rho); put("sel_dgp_sigma", P5$sigma); put("sel_dgp_corr", P5$rho / P5$sigma)
+  for (i in seq_along(P5$rewards)) put(sprintf("sel_dgp_reward%d", i), P5$rewards[i])
+  put("sel_dgp_reward_flat", sl$design$flat$rewards); put("sel_dgp_skewness", 2 / sqrt(sl$design$skew$shape))
+  put("sel_dgp_pct_spend_per_member", exp(bh) - 1)
+  put("sel_dgp_seed_C5", sl$seed$C5); put("sel_dgp_seed_flat_sample", sl$seed$C5_flat)
+  for (k in names(sl$seed$mc)) put(paste0("sel_dgp_seed_mc_", k), sl$seed$mc[[k]])
+  for (nm in names(sl$sample)) {
+    a <- sl$sample[[nm]]; pre <- paste0("sel_", nm, "_sample_")
+    put(paste0(pre, "n_linked"), a$n_sel); put(paste0(pre, "share_linked"), a$share)
+    put(paste0(pre, "mean_linked"), a$mean_sel); put(paste0(pre, "mean_all"), a$mean_all)
+    put_ci(paste0(pre, "ols_hh"), a$ols[2], a$ols_se[2]); put_ci(paste0(pre, "latent_hh"), a$latent[2], a$latent_se[2])
+    put_ci(paste0(pre, "two_hh"), a$two[2], a$two_se[2]); put(paste0(pre, "two_hh_se_naive"), a$two_se_naive[2])
+    put(paste0(pre, "two_hh_se_ratio"), a$two_se[2] / a$two_se_naive[2])
+    put(paste0(pre, "two_hh_naive_lb"), a$two[2] - qnorm(0.975) * a$two_se_naive[2])
+    put(paste0(pre, "two_hh_naive_ub"), a$two[2] + qnorm(0.975) * a$two_se_naive[2])
+    put_ci(paste0(pre, "two_rho"), a$two[4], a$two_se[4]); put(paste0(pre, "two_rho_se_naive"), a$two_se_naive[4])
+    put(paste0(pre, "two_rho_t"), a$t_rho_naive); put(paste0(pre, "two_sigma"), a$two_sigma); put(paste0(pre, "two_corr"), a$two_corr)
+    put(paste0(pre, "two_mean"), a$two_mean); put(paste0(pre, "r2_lambda_x"), a$r2_lambda_x)
+    put_ci(paste0(pre, "mle_hh"), a$mle[2], a$mle_se[2]); put_ci(paste0(pre, "mle_rho"), a$mle_rho, a$mle_rho_se)
+    put(paste0(pre, "mle_sigma"), a$mle_sigma); put(paste0(pre, "mle_corr"), a$mle_corr); put(paste0(pre, "mle_loglik"), a$mle_loglik)
+    put(paste0(pre, "mle_mean"), a$mle_mean)
+    for (i in 1:length(a$gamma)) {
+      gn <- c("0", "hh", "fee", "reward")[i]
+      put(paste0(pre, "gamma_", gn, "_est"), a$gamma[i]); put(paste0(pre, "gamma_", gn, "_se"), a$gamma_se[i])
+    }
+  }
+  for (nm in names(sl$pop)) {
+    p <- sl$pop[[nm]]; pre <- paste0("sel_", nm, "_lim_")
+    put(paste0(pre, "share_linked"), p$share); put(paste0(pre, "share_min"), p$share_range[1]); put(paste0(pre, "share_max"), p$share_range[2])
+    put(paste0(pre, "ols_hh"), p$ols[2]); put(paste0(pre, "ols_hh_over_truth"), p$ols[2] / bh); put(paste0(pre, "ols_hh_bias"), p$ols[2] - bh)
+    put(paste0(pre, "lambda_slope_hh"), p$lambda_slope[2]); put(paste0(pre, "r2_lambda_x"), p$r2_lambda_x)
+    put(paste0(pre, "one_minus_r2"), 1 - p$r2_lambda_x)
+    put(paste0(pre, "two_hh"), p$two[2]); put(paste0(pre, "two_b0"), p$two[1]); put(paste0(pre, "two_rho"), p$two[4])
+    put(paste0(pre, "mle_hh"), p$mle[2]); put(paste0(pre, "mle_b0"), p$mle[1]); put(paste0(pre, "mle_rho"), p$mle_rho)
+    put(paste0(pre, "mle_sigma"), p$mle_sigma); put(paste0(pre, "mle_corr"), p$mle_corr)
+    put(paste0(pre, "mean_all"), p$mean_pop); put(paste0(pre, "mean_linked"), p$mean_sel); put(paste0(pre, "mean_gap"), p$mean_sel - p$mean_pop)
+    put(paste0(pre, "mean_two"), p$mean_two); put(paste0(pre, "mean_mle"), p$mean_mle)
+    if (is.finite(sl$design[[nm]]$shape)) {                              # skewed errors: two-step and MLE miss the truth
+      put(paste0(pre, "two_hh_bias"), p$two[2] - bh); put(paste0(pre, "mle_hh_bias"), p$mle[2] - bh)
+      put(paste0(pre, "mean_two_gap"), p$mean_two - p$mean_pop); put(paste0(pre, "mean_two_pct"), exp(p$mean_two - p$mean_pop) - 1)
+      put(paste0(pre, "mean_mle_gap"), p$mean_mle - p$mean_pop)
+    }
+    pre <- paste0("sel_", nm, "_asd_")
+    put(paste0(pre, "mle_hh"), p$sd_mle[2]); put(paste0(pre, "mle_rho"), p$sd_mle_rho)
+    put(paste0(pre, "ols_hh"), p$sd_ols[2]); put(paste0(pre, "two_hh"), p$sd_two[2]); put(paste0(pre, "two_rho"), p$sd_two[4])
+    put(paste0(pre, "two_over_mle"), p$sd_two[2] / p$sd_mle[2]); put(paste0(pre, "two_over_mle_var"), (p$sd_two[2] / p$sd_mle[2])^2)
+    if (!is.null(p$sd_two_thm12)) {
+      put(paste0(pre, "two_hh_gamma_known"), p$sd_two_known_gamma[2]); put(paste0(pre, "two_hh_naive"), p$se_two_naive[2])
+      put(paste0(pre, "two_hh_ratio"), p$sd_two[2] / p$se_two_naive[2]); put(paste0(pre, "two_hh_naive_cover"), p$cover_two_naive[2])
+    }
+    m <- sm[[nm]]; pre <- paste0("sel_", nm, "_mc_")
+    for (k in setdiff(names(m), "n_converged")) put(paste0(pre, k), m[[k]])
+  }
+  put("sel_flat_over_C5_asd_two", sl$pop$flat$sd_two[2] / sl$pop$C5$sd_two[2])
+  put("sel_flat_over_C5_asd_mle", sl$pop$flat$sd_mle[2] / sl$pop$C5$sd_mle[2])
+  put("sel_lin_r2", sl$lin_r2)
+  put("sel_voucher_direct", sl$voucher_direct); put("sel_voucher_pct_at_max", exp(sl$voucher_direct * max(P5$rewards)) - 1)
+  put("sel_voucher_two_hh", sl$voucher$two[2]); put("sel_voucher_two_rho", sl$voucher$two[4]); put("sel_voucher_mle_hh", sl$voucher$mle[2])
+  put("sel_voucher_two_hh_bias", sl$voucher$two[2] - bh); put("sel_mcse_coverage", sqrt(0.95 * 0.05 / P5$R_mc))
 
   nums
 }

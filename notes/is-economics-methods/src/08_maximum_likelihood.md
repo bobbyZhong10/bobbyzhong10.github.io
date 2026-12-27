@@ -14,7 +14,7 @@ Sorrel is a fictional meal-kit subscription platform: users choose a monthly fee
 
 This chapter is about maximum likelihood. Chapter 7 already placed it in the framework of M-estimation: take $q(w,\theta) = -\ln f(y \mid x;\theta)$, and consistency and asymptotic normality are special cases of Theorems 2 and 3 of Chapter 7, which this chapter does not repeat. Instead, it covers four things that are unique to the likelihood. First, the likelihood knows how the data were observed: observations that are only partly seen, such as censored or grouped ones, can enter the likelihood as they are, provided we can write down the probability of observing them; there is no need to discard them or to pretend they were seen in full. Second, under correct specification the information matrix equality collapses the sandwich of Chapter 7 into the inverse of the information matrix, MLE has the smallest variance in a large class of estimators, and the three tests, Wald, LR, and LM, are asymptotically equivalent. Third, under misspecification the likelihood estimates the model closest to the true distribution in the sense of KL divergence, and then only the sandwich can be trusted. Fourth, the likelihood can be written down only in part (partial MLE) or estimated in two steps (two-step MLE).
 
-The chapter proceeds as follows. Section 2 sets out the hazard model of tenure and the estimands of the four data blocks. Section 3, the most detailed in the chapter, takes up in turn the consistency of conditional MLE, the likelihood under censoring, the information matrix equality and asymptotic normality, efficiency, the trinity of tests, QMLE and the Vuong test, partial MLE and grouped durations, and two-step MLE. Section 4 covers algorithms, variance estimation, and software, Section 5 examines three anchoring papers, Section 6 runs the whole toolkit on Sorrel's data, and Section 7 discusses failure modes. The theory of conditional MLE, partial MLE, and the trinity established in this chapter returns in Chapters 10 and 14.
+The chapter proceeds as follows. Section 2 sets out the hazard model of tenure and the estimands of the four data blocks. Section 3, the most detailed in the chapter, takes up in turn the consistency of conditional MLE, the likelihood under censoring, the information matrix equality and asymptotic normality, efficiency, the trinity of tests, QMLE and the Vuong test, partial MLE and grouped durations, two-step MLE, and sample selection, the case in which outcomes are recorded for only some units (Section 3.10 introduces a fifth data block, C5, for it). Section 4 covers algorithms, variance estimation, and software, Section 5 examines three anchoring papers, Section 6 runs the whole toolkit on Sorrel's data, and Section 7 discusses failure modes. The theory of conditional MLE, partial MLE, and the trinity established in this chapter returns in Chapters 10 and 14.
 
 ## 1 Censoring Shrinks the Fee Effect
 
@@ -64,7 +64,7 @@ The estimands of the four data blocks share one form: each is the minimizer of t
 
 ## 3 Identification and Large-Sample Theory
 
-This section follows the format of Chapter 7: it first uses Sorrel's numbers or figures to show what is to be proved, then states numbered assumptions and theorems, followed by proof sketches of two to six steps; each step names the assumptions it uses, and regularity conditions are only cited to their source. After each theorem, an "In words" paragraph answers four questions: under which assumptions it estimates which quantity, what it estimates when the specification is wrong, who sets the weights, and what Sorrel's numbers say. Assumptions and theorems are numbered within this chapter; the parentheses give the theorem numbers, equation numbers, and page numbers of Wooldridge (2010). Sections 3.1 to 3.4 assume a correctly specified likelihood, Section 3.5 covers testing, Sections 3.6 and 3.7 cover misspecification, and Sections 3.8 and 3.9 cover likelihoods written down only in part and two-step estimation.
+This section follows the format of Chapter 7: it first uses Sorrel's numbers or figures to show what is to be proved, then states numbered assumptions and theorems, followed by proof sketches of two to six steps; each step names the assumptions it uses, and regularity conditions are only cited to their source. After each theorem, an "In words" paragraph answers four questions: under which assumptions it estimates which quantity, what it estimates when the specification is wrong, who sets the weights, and what Sorrel's numbers say. Assumptions and theorems are numbered within this chapter; the parentheses give the theorem numbers, equation numbers, and page numbers of Wooldridge (2010). Sections 3.1 to 3.4 assume a correctly specified likelihood, Section 3.5 covers testing, Sections 3.6 and 3.7 cover misspecification, Sections 3.8 and 3.9 cover likelihoods written down only in part and two-step estimation, and Section 3.10 covers sample selection.
 
 ### 3.1 Conditional MLE: The Likelihood Is a Loss Function Too
 
@@ -314,6 +314,84 @@ The proof sketch has three steps. Step one (the first step is a CMLE): by the in
 
 In words: under the conditions of Theorem 10, the two-step estimator still estimates $\theta_0$, and far from adding noise, the first step removes the part of the noise in $s_i$ that the first-step score can explain. The key is condition (b): it is equivalent to the derivative of $\mathbb{E}_\gamma[s_i(\theta_0,\gamma) \mid w_i, z_i]$ with respect to $\gamma$ being zero at $\gamma_0$, that is, to the effect of $\gamma$ on the second-step score being exactly offset by the change in the distribution of $v$. Condition (a) only guarantees that the first-step score is also the score of the conditional density of $v_i$ given $(w_i, z_i)$; a sufficient condition for the derivative to be zero is that this conditional expectation, taken under the first-step model, does not vary with $\gamma$ at all, which does not hold automatically in a general two-step problem, so this chapter states (b) as a separate condition (see Wooldridge 2010, §13.10.2, equations (13.66) and (13.67), and §13.7, equations (13.39) and (13.40)). Inverse probability weighting is an example: if Sorrel observed durations only for people who completed a survey, with $v_i$ indicating whether the survey was completed, and the second step weighted by the inverse of the estimated response probability, with response depending only on $z_i$, then estimating the response probability would actually be more efficient than using the true probability. C4 does not satisfy (b): the second-step likelihood does not contain $v_i$ at all, and $\gamma$ enters only through the index $z_i'\gamma$, so there is nothing to offset. Under misspecification, the first step converges to $\gamma_*$, the theorem fails, and we are back to the general formula of Theorem 6 of Chapter 7. Who sets the weights: each first-step error $\psi_i$ enters the second step only after being multiplied by $\Gamma_0$; $\Gamma_0$ is proportional to $\beta_{\mathrm{use}}$ and weighted by the cumulative hazard, so people with a large cumulative hazard amplify the first-step error the most. On C4 the corrected standard error is 0.05006 and the naive one 0.04120; across 1,000 Monte Carlo replications the coverage rate of the naive interval is 0.903, that of the corrected interval 0.951, and that of the infeasible estimator using the true index 0.941.
 
+### 3.10 Sample Selection: Outcomes Recorded for Only Some Units
+
+Block C5 asks a different question: how much do the households that subscribe to Sorrel spend on groceries elsewhere each month, and how does that spending vary with household size? The platform cannot see this spending, so it invites 5,000 subscribers to link their grocery-store loyalty account in the app, with a reward for linking of USD 0, 5, 10, or 15 drawn at random. In the end 1,765 households link the account, 35.3% of those invited, and only their spending is recorded. An OLS regression of log monthly spending on household size and the monthly fee among the recorded households gives a coefficient on household size of 0.1638 (robust standard error 0.0089), against a truth of 0.25. More data would not help: the probability limit of OLS is 0.1575, only 0.630 of the truth. The outcomes in C1 are cut off by the export date, which has nothing to do with how long a user wants to stay. The outcomes in C5 are missing because the household itself decides not to link, and that decision is related to spending: among households of the same size and on the same fee, those that buy more groceries elsewhere are more willing to link, because the spending tracker in the app is more useful to them. When a unit's own choice determines whether its outcome is recorded, the problem is called sample selection.
+
+Let $y_i^*$ be the log monthly spending of household $i$, and let $r_i = 1$ indicate that the spending is recorded, in which case $y_i = y_i^*$; $x_i = (1, \mathrm{hh}_i, \mathrm{fee}_i)'$, and $z_i$ contains all elements of $x_i$ plus the reward $\mathrm{rew}_i$. The model consists of an outcome equation and a selection equation:
+
+$$y_i^* = x_i'\beta + \varepsilon_i, \qquad r_i = \mathbf{1}\{z_i'\gamma + v_i > 0\}.$$
+
+The literature also calls this model Tobit type II, and calls outcomes missing in this way incidental truncation. In this section $v_i$ is the error of the selection equation; it plays the role of the first-stage error $v_i$ in Section 3.7 of Chapter 20 and is not the check-in count of Section 3.9. The lowercase $r_i$ has the same meaning as the recording indicator $R_i$ in Section 3.8 of Chapter 18; the letter $R$ already denotes restrictions in this chapter.
+
+::: {.assumption}
+**SEL.1 (the selection model; Heckman 1979)** $(r_i, z_i)$ is observed for every unit in a random sample, and $y_i^*$ is observed only when $r_i = 1$; $(\varepsilon_i, v_i)$ is independent of $z_i$; $v_i \sim \mathcal{N}(0, 1)$, $\mathbb{E}[\varepsilon_i \mid v_i] = \rho\,v_i$, and $\mathrm{Var}(\varepsilon_i) = \sigma^2$.
+
+**SEL.2 (rank condition)** $\mathbb{E}[z_iz_i']$ and $\mathbb{E}[r_i\,\tilde x_i\tilde x_i']$ are positive definite, where $\tilde x_i = (x_i', \lambda(z_i'\gamma))'$ and $\lambda(\cdot)$ is defined below.
+:::
+
+Setting the variance of $v_i$ to one only fixes the scale, because the data show only the sign of $z_i'\gamma + v_i$. The parameter $\rho$ is the coefficient of $v_i$, written the same way as the $\rho$ of the control function in Section 3.7 of Chapter 20; the correlation of the two errors is $\rho/\sigma$. Joint normality is sufficient for the conditional mean to be linear, but not necessary. In C5, $\rho = 0.5$ and $\sigma = 0.6$, so the correlation is 0.833.
+
+Units with a recorded outcome satisfy $v_i > -z_i'\gamma$. The standard normal density satisfies $\phi'(v) = -v\,\phi(v)$, so $\int_{-a}^{\infty} v\,\phi(v)\,dv = \phi(a)$, and dividing by $\Pr(v_i > -a) = \Phi(a)$ gives
+
+$$\begin{aligned}
+\mathbb{E}[v_i \mid v_i > -a] &= \frac{\phi(a)}{\Phi(a)} \equiv \lambda(a), \\
+\lambda'(a) &= -\lambda(a)\{a + \lambda(a)\} \\
+&= \mathrm{Var}(v_i \mid v_i > -a) - 1.
+\end{aligned}$$
+
+The function $\lambda(\cdot)$ is called the inverse Mills ratio. The last equality comes from integration by parts, $\mathbb{E}[v_i^2 \mid v_i > -a] = 1 - a\lambda(a)$. The variance after truncation is positive, so $\lambda'(a) > -1$; and $a + \lambda(a) = \mathbb{E}[v_i + a \mid v_i + a > 0]$ is positive, so $\lambda'(a) < 0$: the lower the probability of being recorded, the larger the average $v_i$ among recorded units.
+
+::: {.theorem}
+**Theorem 11 (selection bias is omitted-variable bias; Heckman 1979)** Under SEL.1: (i) $\mathbb{E}[y_i \mid z_i, r_i = 1] = x_i'\beta + \rho\,\lambda(z_i'\gamma)$; (ii) if $\mathbb{E}[r_ix_ix_i']$ is positive definite, in the sample with $r_i = 1$, the OLS coefficients from regressing $y_i$ on $x_i$ converge in probability to $\beta + \rho\,\pi_\lambda$, where $\pi_\lambda = (\mathbb{E}[r_ix_ix_i'])^{-1}\mathbb{E}[r_ix_i\lambda(z_i'\gamma)]$ is the vector of population coefficients from regressing $\lambda(z_i'\gamma)$ on $x_i$ in the same sample; (iii) with SEL.2 in addition, the distribution of the observed data determines $\beta$ and $\rho$ uniquely.
+:::
+
+The proof sketch has three steps. Step one (SEL.1): given $z_i$, $r_i = 1$ means $v_i > -z_i'\gamma$, and independence together with the linear conditional mean gives $\mathbb{E}[\varepsilon_i \mid z_i, r_i = 1] = \rho\,\mathbb{E}[v_i \mid v_i > -z_i'\gamma] = \rho\,\lambda(z_i'\gamma)$, which is (i). Step two ((i)): the probability limit of OLS is $(\mathbb{E}[r_ix_ix_i'])^{-1}\mathbb{E}[r_ix_iy_i]$, and substituting (i) gives (ii). Step three (SEL.2): $r_i$ given $z_i$ is a probit, and since $\mathbb{E}[z_iz_i']$ is positive definite, $\gamma$ is identified; once $\gamma$ is known, $\tilde x_i$ is a known vector of regressors and (i) is a linear regression, and since $\mathbb{E}[r_i\tilde x_i\tilde x_i']$ is positive definite, $(\beta', \rho)'$ is unique.
+
+In words: under SEL.1, OLS on the recorded sample does not estimate the $\beta$ of all subscribers; the difference is the bias from the omitted variable $\lambda(z_i'\gamma)$. There is no bias when $\rho = 0$: whether an outcome is recorded may depend on $x_i$, as long as it does not depend on $\varepsilon_i$. The sign of the bias is the sign of $\rho\,\pi_\lambda$. Since $\lambda$ is a decreasing function, a variable that raises the probability of being recorded usually has a negative coefficient in $\pi_\lambda$, and the OLS coefficient of this variable is then biased in the direction opposite to $\rho$. In C5 larger households link more often, the coefficient of household size in $\pi_\lambda$ is -0.1850, and the bias is $0.5 \times (-0.1850) = -0.0925$. In terms of what households do: small households tend to link only when they spend unusually much elsewhere, so the average spending of the recorded small households is too high, and the gap between large and small households shrinks. Under misspecification, if $v_i$ is not normal, the added term in (i) is no longer $\lambda$; Section 6.7 shows the consequences. Who sets the weights: $\pi_\lambda$ is weighted by the probability of being recorded, so the number OLS aims at changes with the way units are recruited; if every household were offered USD 7.5, the probability limit of OLS would be 0.1467.
+
+What makes SEL.2 hold? If $z_i$ is the same as $x_i$, then $\lambda(x_i'\gamma)$ is a function of $x_i$, and $\beta$ and $\rho$ can be told apart only because $\lambda$ is not a straight line. Yet $\lambda$ is very close to a straight line: for recording probabilities between 10% and 90%, the best straight line explains 98.7% of the variation in $\lambda(a)$ (with $a$ uniform on the corresponding interval). Change the reward in C5 to the same USD 7.5 for every household and leave everything else as it is, and $x_i$ explains 99.75% of the variation in $\lambda(z_i'\gamma)$ among the recorded households, which leaves 0.25% to separate $\rho$ from $\beta$. The two-step estimator below is still consistent, but the asymptotic standard deviation of the coefficient on household size rises from 0.0143 to 0.1683, 11.7 times its value under the random rewards (on the collinearity problem without an excluded variable, see Leung and Yu 1996; Puhani 2000).
+
+The situation is different when some variable enters the selection equation and not the outcome equation. Hold $x$ fixed, compare two groups of recorded households with rewards $g$ and $g'$, and write $a(x, g)$ for the corresponding index $z'\gamma$. Theorem 11 (i) gives
+
+$$\rho = \frac{\mathbb{E}[y_i \mid x, g, r_i = 1] - \mathbb{E}[y_i \mid x, g', r_i = 1]}{\lambda(a(x, g)) - \lambda(a(x, g'))}.$$
+
+The expression has the same structure as the Wald ratio of Section 3.1 of Chapter 20: the numerator is the effect of the reward on recorded outcomes, and the denominator is the effect of the reward on the selection term. The left panel of the figure below plots the numerator: at a given household size, the higher the reward, the closer the average spending of recorded households comes to the average of all subscribers. This reading rests on an exclusion restriction: the reward changes only who is recorded, not how much a household spends. The exclusion restriction is an assumption of the same kind as the one of that name for an instrument. Unless one trusts the exact shape of $\lambda$, the recorded sample cannot test the exclusion restriction, because a direct effect of the reward on spending would also make the group averages differ. Drawing the reward at random guarantees that the reward is independent of $(\varepsilon_i, v_i)$; it does not guarantee the exclusion restriction, since a reward paid in grocery vouchers would change spending itself.
+
+![The selection term in block C5. Left: average log monthly spending by household size for households on the USD 60 tier; the dark gray dashed line is all subscribers (the truth), and the other four lines are the recorded households under each of the four rewards, all exact conditional means. Right: the inverse Mills ratio $\lambda(a)$ (blue line); the orange points are the 20 combinations of household size and fee when every household is offered USD 7.5, and the gray dashed line is the straight line fitted to these 20 points with weights given by the distribution of the recorded households.](assets/fig/fig_08_selection.svg)
+
+The two-step estimator (Heckman 1979) carries Theorem 11 over to the sample: the first step runs a probit of $r_i$ on all units to obtain $\hat\gamma$; the second step runs OLS of $y_i$ on $x_i$ and $\lambda(z_i'\hat\gamma)$ on the recorded units. The two-step estimator has the structure of Section 3.9: the first step is a CMLE, the parameter of the second step is $\theta = (\beta', \rho)'$, and the second-step objective is $q_i = r_i\{y_i - x_i'\beta - \rho\,\lambda(z_i'\gamma)\}^2/2$.
+
+::: {.theorem}
+**Theorem 12 (asymptotic variance of the two-step estimator; Heckman 1979)** Let SEL.1, SEL.2, and TS.1 through TS.3 of Chapter 7 hold, and let $\mathrm{Var}(\varepsilon_i \mid v_i)$ be constant. Then $\hat\theta = (\hat\beta', \hat\rho)'$ is consistent and $\sqrt n$-asymptotically normal, with asymptotic variance
+
+$$\begin{aligned}
+A_0^{-1}\Big\{&\mathbb{E}\big[r_i\,\{\sigma^2 + \rho^2\lambda'(z_i'\gamma_0)\}\,\tilde x_i\tilde x_i'\big] \\
+&+ \Gamma_0\,I(\gamma_0)^{-1}\,\Gamma_0'\Big\}A_0^{-1},
+\end{aligned}$$
+
+where $A_0 = \mathbb{E}[r_i\tilde x_i\tilde x_i']$, $\Gamma_0 = \rho\,\mathbb{E}[r_i\,\lambda'(z_i'\gamma_0)\,\tilde x_iz_i']$, and $I(\gamma_0)$ is the information matrix of the first-step probit. When $\rho = 0$, the expression in braces equals $\sigma^2A_0$ and the usual OLS variance formula holds.
+:::
+
+The proof sketch has three steps. Step one (SEL.1): write $e_i = \varepsilon_i - \rho v_i$; at the truth the second-step error is $\xi_i = \rho\{v_i - \lambda(z_i'\gamma_0)\} + e_i$, and given $z_i$ and $r_i = 1$, $\xi_i$ has mean zero and variance $\rho^2\{1 + \lambda'(z_i'\gamma_0)\} + \sigma^2 - \rho^2 = \sigma^2 + \rho^2\lambda'(z_i'\gamma_0)$; the score is $s_i = -r_i\,\xi_i\,\tilde x_i$, and $\mathbb{E}[s_is_i']$ is the first term in braces. Step two (TS.3): differentiate $s_i$ with respect to $\gamma$; the terms containing $\xi_i$ have expectation zero, which leaves $\Gamma_0$. Step three (Theorem 3 of this chapter and Theorem 6 of Chapter 7): the first-step score is a function of $(r_i, z_i)$, and given $(r_i, z_i)$ the mean of $s_i$ is zero, so the scores of the two steps are uncorrelated, which is the case of Theorem 6 (ii) of Chapter 7, and the two variances add; the first step is a CMLE, so $\mathrm{Var}(\psi_i) = I(\gamma_0)^{-1}$.
+
+In words: under SEL.1 and SEL.2, the two-step method estimates the $\beta$ of all units, including those without a recorded outcome. On C5 the coefficient on household size is 0.2666 with a corrected standard error of 0.0149, and the interval [0.2375, 0.2958] covers 0.25. The standard error printed by an OLS routine is 0.0130, and it is wrong in two ways: the routine treats $\xi_i$ as homoskedastic, and it treats $\lambda(z_i'\hat\gamma)$ as data. Computed exactly at the true parameters of the DGP, the asymptotic standard deviation of this coefficient at $n = 5{,}000$ is 0.0143; it would be 0.0122 if $\gamma$ were known, and the OLS formula gives 0.0124. So nearly all of the gap comes from the first step, and a 95% interval built with the OLS formula has an asymptotic coverage of only 0.909. The matrix $\Gamma_0$ contains the factor $\rho$, which acts like $\beta_{\mathrm{use}}$ in C4: when the two errors are uncorrelated, the first step's error has no way to propagate. Testing $\hat\rho$ by a $t$ test with the OLS standard error is therefore a valid test of $H_0: \rho = 0$ (Section 4.5 of Chapter 20 states the same result for the control function); when $\rho \neq 0$, intervals must use the corrected standard error. The efficiency result of Theorem 10 does not apply here: the second-step objective does contain the first-step data $r_i$, but given $z_i$, $r_i$ is correlated with $y_i^*$, so condition (a) fails, and this correlation is the selection problem itself. Under misspecification, if $v_i$ is not normal, both $\hat\gamma$ and $\hat\theta$ converge to pseudo-true values. Who sets the weights: $\lambda'(a)$ is close to -1 when the probability of being recorded is low and close to zero when it is high, so among recorded units, those with a low probability amplify the first step's error the most.
+
+Three other situations are often confused with sample selection. They differ in which outcomes are unseen and in the quantity of interest.
+
+| Situation | Which outcomes are unseen | Quantity of interest | What to do |
+|---|---|---|---|
+| Sample selection | $y_i^*$ of the units without a record | $\beta$ of all units | Add $\lambda(z_i'\gamma)$ on the recorded units |
+| Endogenous binary treatment | None, $y_i$ is recorded in both groups | Coefficient of the treatment $D_i$ | A control function on all units, with a different correction term for each group: $\lambda(z_i'\gamma)$ for the treated, $-\lambda(-z_i'\gamma)$ for the controls, where $z_i'\gamma$ is now the index of the treatment equation (the control function of Sections 3.7 and 4.5 of Chapter 20, with a probit for the treatment) |
+| Corner solution | None, zero is the unit's choice | Distribution of $y_i$ given $x_i$ | The Tobit of Section 3.2 |
+| Two-part model | None, zero is the unit's choice | $\Pr(y_i > 0 \mid x_i)$ and $\mathbb{E}[y_i \mid y_i > 0, x_i]$ | A binary response model plus a regression on the positive outcomes, with no selection term |
+
+The correction term for the controls comes from $\mathbb{E}[v_i \mid v_i \le -a] = -\phi(a)/\{1 - \Phi(a)\} = -\lambda(-a)$. To decide what to do, first ask whether the units without a record have a $y_i^*$ worth discussing. Households that do not link their account still buy groceries, so their spending exists and is merely unseen, and the selection model applies. For a user who bought no add-on, add-on spending is zero, and "what this user would have spent had they bought" is usually not the quantity of interest (on the choice between two-part and selection models, see Leung and Yu 1996).
+
+Two misuses are common in applied work, and the derivations above show directly what goes wrong. The first is to add the inverse Mills ratio without an excluded variable. In one sample in which every household is offered USD 7.5, the two-step method gives 0.0678 with a standard error of 0.1740, and $\hat\rho = -0.3913$ with a standard error of 0.8901, so that even the sign is the opposite of the truth. An analyst who concludes from the insignificant $\hat\rho$ that there is no selection bias, and reports the OLS estimate of 0.1439 instead, reports exactly the biased number. The second is to add the selection term $\lambda(z_i'\gamma)$, in the same form for every unit, to "control for" the endogeneity of some regressor. The term $\lambda(z_i'\gamma)$ corrects for missing outcomes; when a regressor is endogenous and all outcomes are recorded, what is needed is a control function or an instrument for that regressor. On how management and accounting research uses and misuses selection models, see Certo et al. (2016) and Lennox, Francis and Wang (2012). The regression of the cumulative abnormal returns of an event study on firm characteristics in Section 4.4 of Chapter 24 uses only firms that chose to make an announcement, so its sample is a selected sample as well.
+
+SEL.1 can be relaxed. Semiparametric versions replace $\rho\,\lambda(z_i'\gamma)$ with an unknown function of the index $z_i'\gamma$; normality is no longer needed, at the price that the slopes are identified entirely by the excluded variable and the intercept cannot be separated from the unknown function (see Vella 1998 for a survey). When treatment is randomly assigned and some outcomes are missing, one can also do without a selection model altogether and use the Lee bounds of Section 3.5 of Chapter 25.
+
 ## 4 Estimation: Algorithms, Variances, and Software
 
 ### 4.1 Numerical Optimization and Parameterization
@@ -336,6 +414,23 @@ Two practical details deserve attention. The first is parameterization: the shap
 | Two-step correction | Second-step Hessian | Outer product after adding $\hat\Gamma\hat\psi_i$ | When the first step matters ($\Gamma_0 \neq 0$) |
 
 In software, `maxLik::maxLik(logLik, grad, hess, start, method = "NR")` is a general-purpose MLE engine, and `method = "BHHH"` requires the log-likelihood to return a vector with one entry per observation; `sandwich::sandwich()` gives equation (13.71) for `maxLik` objects; `numDeriv::hessian` and `jacobian` can be used to check hand-written derivatives, and when both packages are loaded, write `maxLik::hessian`, or it will be masked by the function of the same name in `numDeriv`. `lmtest::lrtest(m0, m1)` computes LR, which is meaningful only under correct specification. For grouped durations use `glm(y ~ 0 + factor(m) + x, family = binomial("cloglog"))`, with `sandwich::vcovCL` for the cluster variance. For Tobit, use `censReg::censReg` or `AER::tobit`.
+
+### 4.3 Estimating the Selection Model: Two Steps and MLE
+
+The two-step method needs only standard commands: a probit on all units, the fitted $\lambda(z_i'\hat\gamma)$, and OLS on the recorded units. What must be computed separately is the variance. Let $\hat\xi_i$ be the second-step residual, and pass $\hat s_i = -r_i\hat\xi_i(x_i', \lambda(z_i'\hat\gamma))'$, $\hat\Gamma = \hat\rho\,n^{-1}\sum_i r_i\lambda'(z_i'\hat\gamma)(x_i', \lambda(z_i'\hat\gamma))'z_i'$, and the probit $\hat\psi_i$ to the `two_step_vcov` used for C4; the result accounts for both the first step's error and the heteroskedasticity of $\xi_i$. A bootstrap of the whole two-step procedure also works (Section 4.4 of Chapter 10). The error variance is estimated by $\hat\sigma^2 = n_1^{-1}\sum_{r_i = 1}\{\hat\xi_i^2 - \hat\rho^2\lambda'(z_i'\hat\gamma)\}$, where $n_1$ is the number of recorded units. Nothing imposes $\lvert\hat\rho\rvert \le \hat\sigma$; when the estimated correlation falls outside $[-1, 1]$, the usual reason is that the data cannot separate $\rho$ from $\beta$ or that normality fails.
+
+MLE needs a stronger assumption: $(\varepsilon_i, v_i)$ is jointly normal. The likelihood keeps its books as in Section 3.2. A unit without a record contributes only the probability of not being recorded, $\Phi(-z_i'\gamma)$; a recorded unit contributes the density of $y_i$ times the probability of being recorded given $y_i$. Under joint normality $v_i \mid \varepsilon_i \sim \mathcal{N}(\rho\varepsilon_i/\sigma^2,\ 1 - \rho^2/\sigma^2)$, so
+
+$$\begin{aligned}
+\ell_i(\theta) = {}& (1 - r_i)\ln\Phi(-z_i'\gamma) + r_i\Big[\ln\phi\Big(\frac{y_i - x_i'\beta}{\sigma}\Big) - \ln\sigma \\
+&+ \ln\Phi\Big(\frac{z_i'\gamma + (\rho/\sigma^2)(y_i - x_i'\beta)}{\sqrt{1 - \rho^2/\sigma^2}}\Big)\Big].
+\end{aligned}$$
+
+When $\rho = 0$, the last term becomes $\ln\Phi(z_i'\gamma)$, and the likelihood splits into a probit and a linear regression. The iterations use $\ln\sigma$ and $\tanh^{-1}(\rho/\sigma)$ as parameters, so the parameter space has no boundary, for the same reason as $\ln\kappa$ in Section 4.1. Without an excluded variable the likelihood is very flat in the direction of $\rho$ and can have several local maxima, so start from several values of the correlation (for example -0.8, 0, and 0.8) and keep the result with the highest likelihood.
+
+Under joint normality, Theorem 4 guarantees that MLE is at least as efficient as the two-step method: on C5 the asymptotic standard deviation of the coefficient on household size is 0.0113 for MLE and 0.0143 for the two-step method, whose variance is 1.60 times that of MLE. The two-step method uses only the conditional mean of the recorded outcomes, whereas MLE uses the shape of their whole distribution: with normal errors, skewness in the recorded outcomes can come only from selection, so the skewness itself carries information about $\rho$. The difference is most visible when every household is offered USD 7.5: the asymptotic standard deviation is 0.1683 for the two-step method and still 0.0126 for MLE. No variable separates selection from $x_i$ here, so the precision of MLE comes entirely from the normality assumption; if the errors are skewed to begin with, MLE takes the skewness of the errors for a trace of selection, and Section 6.7 gives the numbers. Both estimates should therefore be reported, and a gap between them that exceeds sampling error signals a problem with normality or with the exclusion restriction.
+
+In software, `sampleSelection::selection` in R gives the two estimates with `method = "2step"` and `method = "ml"`; the Stata command is `heckman`, with the option `twostep` for the two-step method. By default the R routine starts the likelihood from the two-step estimates; without an excluded variable the iterations can then stop at a lower local maximum, so supply other starting values through `start` and compare the log likelihoods. Watch the notation when reading the output: `rho` in both programs is the correlation $\rho/\sigma$, and the $\rho$ of this section is called `invMillsRatio` in the two-step output of R and `lambda` in Stata.
 
 ## 5 Anchoring Papers
 
@@ -649,6 +744,119 @@ The table has two kinds of misses. The three C1 OLS misses are bias and have not
 
 The reconciliation of this section comes down to one sentence: write the observation mechanism into the likelihood, and the estimator aims at what it should aim at; for inference, either rely on the collapse that correct specification buys, or use the sandwich and the two-step correction honestly.
 
+### 6.7 Block C5: Sample Selection and the Heckman Model
+
+`gen_C5` generates data from the two equations of Section 3.10: household size and the fee are drawn with given shares, the reward is drawn with equal probabilities, and $\varepsilon_i = \rho v_i + e_i$, where $e_i$ is a normal error independent of $v_i$. The variant `P5f` offers every household the same USD 7.5 and leaves all other settings unchanged, so there is no excluded variable.
+
+```r
+P5 <- list(n = 5000, hh_sizes = 1:5, p_hh = c(0.15, 0.35, 0.20, 0.20, 0.10), fees = c(45, 60, 75, 90),
+           p_fee = c(0.30, 0.35, 0.20, 0.15), rewards = c(0, 5, 10, 15), beta = c(5, 0.25, -0.004),
+           gamma = c(-2, 0.3, 0.005, 0.06), rho = 0.5, sigma = 0.6, shape = Inf, direct = 0, R_mc = 50000)
+set.seed(6105); C5 <- gen_C5(P5)                         # linked is r; log_spend is NA for households not linked
+P5f <- modifyList(P5, list(rewards = 7.5))               # variant: the same reward for every household
+set.seed(6115); C5f <- gen_C5(P5f)
+```
+
+`heckit` is the two-step estimator; row $i$ of `S2` is $\hat s_i'$, `F2` is $\hat\Gamma$, and row $i$ of `R1` is $\hat\psi_i'$, and the corrected standard errors again come from the `two_step_vcov` used for C4. `fit_selection` maximizes the likelihood of Section 4.3 with analytic derivatives, and `c5_xz` returns the regressor matrices; both are helper functions, as are `gen_C5` and the `c5_population` used below.
+
+```r
+mills <- function(a) exp(dnorm(a, log = TRUE) - pnorm(a, log.p = TRUE))          # lambda(a) = phi(a) / Phi(a)
+dmills <- function(a) -mills(a) * (a + mills(a))                                 # its derivative
+heckit <- function(y, r, X, Z) {
+  n <- nrow(Z); s <- r == 1; k <- ncol(X) + 1
+  g1 <- glm.fit(Z, r, family = binomial("probit"), control = list(epsilon = 1e-12, maxit = 100))   # step 1: all units
+  a <- drop(Z %*% g1$coefficients); l1 <- mills(a); l0 <- mills(-a)
+  R1 <- (Z * (r * l1 - (1 - r) * l0)) %*% solve(crossprod(Z * l1 * l0, Z) / n)   # row i: psi_i'
+  M <- cbind(X, l1)[s, ]; MMi <- solve(crossprod(M))
+  th <- drop(MMi %*% crossprod(M, y[s])); xi <- y[s] - drop(M %*% th)            # step 2: OLS on the recorded units
+  S2 <- matrix(0, n, k); S2[s, ] <- -M * xi                                      # row i: s_i', zero when r_i = 0
+  F2 <- th[k] * crossprod(M * dmills(a[s]), Z[s, ]) / n                          # Gamma_hat
+  list(est = th, naive = sqrt(diag(MMi) * sum(xi^2) / (sum(s) - k)),             # naive: what an OLS routine prints
+       corrected = sqrt(diag(two_step_vcov(S2, crossprod(M) / n, F2, R1))),
+       R2 = summary(lm(l1[s] ~ X[s, -1]))$r.squared)                             # lambda_hat on x, recorded units
+}
+report <- function(d) {
+  m <- c5_xz(d)                                          # X = (1, hh_size, fee_usd); Z adds the reward if it varies
+  ols <- lm(log_spend ~ hh_size + fee_usd, data = d)     # lm drops the missing outcomes
+  h <- heckit(d$log_spend, d$linked, m$X, m$Z); f <- fit_selection(d$log_spend, d$linked, m$X, m$Z)
+  cat(sprintf("# %d linked; hh_size (truth 0.25): OLS %.4f (%.4f); two-step %.4f (naive %.4f, corrected %.4f); MLE %.4f (%.4f)\n",
+              sum(d$linked), coef(ols)[[2]], sqrt(sandwich::vcovHC(ols, type = "HC0")[2, 2]), h$est[2], h$naive[2],
+              h$corrected[2], f$beta[2], sqrt(f$V_hess[2, 2])))
+  cat(sprintf("# rho (truth 0.5): two-step %.4f (naive %.4f, corrected %.4f); MLE %.4f (%.4f); R2 of lambda on x %.4f\n",
+              h$est[4], h$naive[4], h$corrected[4], f$rho, f$se_rho, h$R2))
+}
+report(C5)
+# 1765 linked; hh_size (truth 0.25): OLS 0.1638 (0.0089); two-step 0.2666 (naive 0.0130, corrected 0.0149); MLE 0.2627 (0.0113)
+# rho (truth 0.5): two-step 0.5323 (naive 0.0513, corrected 0.0580); MLE 0.5168 (0.0280); R2 of lambda on x 0.5842
+report(C5f)
+# 1785 linked; hh_size (truth 0.25): OLS 0.1439 (0.0082); two-step 0.0678 (naive 0.1705, corrected 0.1740); MLE 0.2399 (0.0123)
+# rho (truth 0.5): two-step -0.3913 (naive 0.8748, corrected 0.8901); MLE 0.4897 (0.0382); R2 of lambda on x 0.9978
+```
+
+The first sample has random rewards. The OLS interval [0.1464, 0.1812] lies far from the truth of 0.25, the intervals of the two-step method and of MLE both cover the truth, and $\hat\rho$ has a $t$ value of 10.38, which rejects the null hypothesis of no selection. In the second sample every household is offered the same reward, $x_i$ explains 99.78% of the variation in $\lambda(z_i'\hat\gamma)$, and the 95% interval of the two-step method is [-0.2733, 0.4089], which contains zero, the OLS estimate, and the truth. MLE gives 0.2399 with a small standard error; Section 4.3 explains where this precision comes from.
+
+All covariates in C5 are discrete, so probability limits and asymptotic standard deviations can be computed exactly by summing over the combinations of covariate values, with numerical integration added for MLE; `c5_population` carries out the computation, and the results have no simulation error. In two further variants the errors are not normal: in the code, `flat` is the variant with the same reward for every household, `skew` is the variant with skewed errors, and `skew_flat` has both features. The skewed error is $v_i = (G_i - 2)/\sqrt 2$, where $G_i$ follows a gamma distribution with shape parameter 2, so $v_i$ has mean zero, variance one, and skewness 1.41. The condition $\mathbb{E}[\varepsilon_i \mid v_i] = \rho v_i$ still holds; only normality fails.
+
+```r
+design <- list(C5 = P5, flat = P5f, skew = modifyList(P5, list(shape = 2)), skew_flat = modifyList(P5f, list(shape = 2)))
+for (nm in names(design)) {
+  p <- c5_population(design[[nm]])                       # exact: sums over the covariate cells
+  cat(sprintf("# %-9s limit (asymptotic sd): OLS %.4f (%.4f), two-step %.4f (%.4f), MLE %.4f (%.4f); mean of y*, two-step: %.4f\n",
+              nm, p$ols[2], p$sd_ols[2], p$two[2], p$sd_two[2], p$mle[2], p$sd_mle[2], p$mean_two))
+}
+# C5        limit (asymptotic sd): OLS 0.1575 (0.0088), two-step 0.2500 (0.0143), MLE 0.2500 (0.0113); mean of y*, two-step: 5.4355
+# flat      limit (asymptotic sd): OLS 0.1467 (0.0085), two-step 0.2500 (0.1683), MLE 0.2500 (0.0126); mean of y*, two-step: 5.4355
+# skew      limit (asymptotic sd): OLS 0.1186 (0.0118), two-step 0.2514 (0.0208), MLE 0.2761 (0.0157); mean of y*, two-step: 5.2371
+# skew_flat limit (asymptotic sd): OLS 0.1136 (0.0116), two-step 0.1715 (0.3059), MLE 0.2840 (0.0165); mean of y*, two-step: 5.7258
+```
+
+For each variant, 50,000 Monte Carlo replications then show the coverage of 95% intervals in finite samples.
+
+```r
+mc5 <- function(nm, par, seed) {
+  set.seed(seed)
+  sim <- replicate(par$R_mc, {
+    d <- gen_C5(par); m <- c5_xz(d)
+    ols <- lm(log_spend ~ hh_size + fee_usd, data = d)
+    h <- heckit(d$log_spend, d$linked, m$X, m$Z); f <- fit_selection(d$log_spend, d$linked, m$X, m$Z)
+    c(ols = coef(ols)[[2]], ols_se = sqrt(sandwich::vcovHC(ols, type = "HC0")[2, 2]), two = h$est[[2]], naive = h$naive[[2]],
+      corrected = h$corrected[[2]], t_rho = h$est[[4]] / h$naive[[4]], mle = f$beta[2], mle_se = sqrt(f$V_hess[2, 2]))
+  })
+  cover <- function(e, s, v = 0.25) mean(abs(sim[e, ] - v) <= qnorm(0.975) * sim[s, ])
+  cat(sprintf("# %-9s coverage: OLS %.2f, two-step %.2f, MLE %.2f; two-step interval holds 0: %.2f; rho = 0 rejected: %.1f\n",
+              nm, cover("ols", "ols_se"), cover("two", "corrected"), cover("mle", "mle_se"), cover("two", "corrected", 0),
+              mean(abs(sim["t_rho", ]) > qnorm(0.975))))
+  if (nm == "C5") cat(sprintf("# C5, two-step with the OLS standard error: coverage %.2f\n", cover("two", "naive")))
+}
+for (nm in names(design)) mc5(nm, design[[nm]], c(C5 = 6125, flat = 6135, skew = 6145, skew_flat = 6155)[[nm]])
+# C5        coverage: OLS 0.00, two-step 0.95, MLE 0.95; two-step interval holds 0: 0.00; rho = 0 rejected: 1.0
+# C5, two-step with the OLS standard error: coverage 0.91
+# flat      coverage: OLS 0.00, two-step 0.95, MLE 0.95; two-step interval holds 0: 0.68; rho = 0 rejected: 0.1
+# skew      coverage: OLS 0.00, two-step 0.95, MLE 0.61; two-step interval holds 0: 0.00; rho = 0 rejected: 1.0
+# skew_flat coverage: OLS 0.00, two-step 0.94, MLE 0.46; two-step interval holds 0: 0.92; rho = 0 rejected: 0.1
+```
+
+| Variant | Estimator | Truth | Probability limit | Asymptotic standard deviation | Coverage |
+|---|---|---|---|---|---|
+| C5 | OLS, recorded households | 0.25 | 0.1575 | 0.0088 | 0.00 |
+| C5 | Two-step | 0.25 | 0.2500 | 0.0143 | 0.95 |
+| C5 | MLE | 0.25 | 0.2500 | 0.0113 | 0.95 |
+| Same reward for all | OLS, recorded households | 0.25 | 0.1467 | 0.0085 | 0.00 |
+| Same reward for all | Two-step | 0.25 | 0.2500 | 0.1683 | 0.95 |
+| Same reward for all | MLE | 0.25 | 0.2500 | 0.0126 | 0.95 |
+| Skewed errors | OLS, recorded households | 0.25 | 0.1186 | 0.0118 | 0.00 |
+| Skewed errors | Two-step | 0.25 | 0.2514 | 0.0208 | 0.95 |
+| Skewed errors | MLE | 0.25 | 0.2761 | 0.0157 | 0.61 |
+| Same reward for all, skewed errors | OLS, recorded households | 0.25 | 0.1136 | 0.0116 | 0.00 |
+| Same reward for all, skewed errors | Two-step | 0.25 | 0.1715 | 0.3059 | 0.94 |
+| Same reward for all, skewed errors | MLE | 0.25 | 0.2840 | 0.0165 | 0.46 |
+
+Intervals for the two-step method use the corrected standard error; the standard deviations of the estimators in the Monte Carlo are within 3% of the asymptotic ones. On C5 the three estimators behave as the theory says: the OLS interval never covers the truth; the Monte Carlo standard deviation of the two-step estimates is 0.0144, the corrected standard error averages 0.0144 and the OLS standard error 0.0124, and the coverage rates with the two standard errors are 0.95 and 0.91; MLE is more precise than the two-step method. Without an excluded variable the two-step method still aims at the truth, yet it is almost useless: the 95% interval contains zero in 68% of the samples, and $H_0: \rho = 0$ is rejected in only about one sample in ten, although the true correlation of the two errors is 0.833. An insignificant $\hat\rho$ is no evidence against selection bias in such a design.
+
+When the errors are skewed, what the excluded variable protects is the slope. With random rewards the probability limit of the two-step method is 0.2514, almost unaffected, because the rewards allow households of different sizes to have the same probability of being recorded, and the slope comes from comparisons among such households, which depend less on the exact shape of $\lambda$. The probability limit of MLE is 0.2761 and its coverage falls to 0.61: the gain in efficiency has been traded for bias. The level is not protected. The average log spending of all subscribers is 5.4355 and the probability limit of the two-step method is 5.2371, which understates spending by about 18%. The reason is that going from the recorded households to all households requires the level of the selection term, and that level is supplied entirely by the normality assumption. With no excluded variable and skewed errors together, the probability limit is 0.1715 for the two-step method and 0.2840 for MLE, one on each side of the truth, and nothing in the data says which is closer; the coverage of 0.94 for the two-step method shows only how wide its intervals are.
+
+The conclusion of this subsection is that the credibility of a selection correction comes from the excluded variable and not from the curvature of $\lambda$; the normality assumption can buy precision, and it can also buy a wrong answer that looks very precise.
+
 ## 7 Failure Modes and Robustness
 
 Dependent censoring is the most dangerous failure in duration analysis, because it cannot be seen in the data. CENS.1 requires that, among people with the same covariates, those with a short censoring time and those with a long one would have stayed equally long if nobody had been cut off. Administrative censoring such as an export date usually satisfies it; censoring of the kind "a user moves to a partner platform, the accounts are merged, and the record breaks off" does not, since those cut off may be the very users who were about to leave. There are three practical responses. First, put variables related to censoring (signup month, acquisition channel) among the covariates, so that CENS.1 need hold only given them. Second, separate administrative censoring from exits for other reasons, which often should be modeled as a different outcome (competing risks). Third, run a sensitivity analysis on the censoring mechanism, to see how the conclusions change under different assumptions, such as "censored users leave earlier or later." A closely related trap is a sample of only those still subscribed on some given day: such a sample systematically oversamples long durations, which Kiefer calls length-biased sampling. The fix is to write the likelihood conditional on still being subscribed on the sampling date: the original likelihood contribution of person $i$, subscribed for $b_i$ months by that date, is divided by $S(b_i \mid x_i;\theta)$, that is, $\ln S(b_i \mid x_i;\theta)$ is subtracted from the log-likelihood, which requires knowing when each person started the subscription and following people for some time after the sampling date: a person censored on the sampling date contributes nothing to this likelihood (see Wooldridge 2010, §22.3.3).
@@ -660,6 +868,8 @@ Unobserved heterogeneity makes the shape of the hazard hard to interpret. A popu
 Reporting the wrong standard error is the most common problem. The model's built-in standard error is right only when the likelihood is correctly specified, and the direction in which it errs is not fixed: in C2 the model standard error of the shape parameter is too small, while that of the fee coefficient is, on the contrary, too large. The default choice should be the sandwich, which is asymptotically the same as the model standard error under correct specification and remains valid under misspecification. OPG is likewise right only under correct specification, and on C2 its coverage for the shape parameter is only 0.580; even under correct specification it often performs poorly in finite samples and should not be used on its own. The LR test relies on the information matrix equality; when the specification is in doubt, use the robust Wald or LM test instead. With person-period data, each row can be treated as an independent observation only when dynamic completeness holds; otherwise cluster by individual, all the more so when the same person has several spells.
 
 In two-step estimation, the most common mistake is still to treat the first step as known. On C4 the coverage rate of the naive interval is 0.903, and switching to the second-step sandwich gives only 0.905, because the problem lies in the first step. The remedy is the correction of Theorem 6 of Chapter 7, or a bootstrap of the whole two-step procedure that re-estimates the first step in every resample (Section 4.4 of Chapter 10). The conclusion of Theorem 10 that "the first step actually improves efficiency" holds only when the second-step objective contains the first-step data and both conditional independence and condition (b) hold; it cannot be used to justify ignoring the first step.
+
+A selection correction has three weak points. The first is the lack of an excluded variable. A report should name the excluded variable, give its coefficient in the probit, and state how well a regression of $\lambda(z_i'\hat\gamma)$ on $x_i$ fits, that is, the $R^2$: the $R^2$ is 0.5842 in C5 with random rewards and 0.9978 when every household is offered the same reward, in which case the estimate rests only on the curvature of $\lambda$. The second is a failure of the exclusion restriction. If the reward in C5 were paid in grocery vouchers and each USD 1 raised spending by 0.4%, so that a reward of USD 15 raised it by about 6%, the probability limit of the two-step coefficient on household size would move from 0.25 to 0.2305, while the output would still look normal. The response is the same as for an instrument: argue from the institutional setting why the excluded variable affects only who is recorded, and when there are two excluded variables, use them one at a time and see whether the conclusions agree. The third is a failure of normality, which affects the slopes less when there is an excluded variable but moves the intercept and the overall mean visibly away from the truth. The response is to report the two-step method and MLE side by side and to interpret only slopes that an excluded variable supports. When none of the three points is secure, reporting the OLS estimate as a description of the recorded population, or using the bounds of Section 3.5 of Chapter 25, is better than adding an inverse Mills ratio with no source of identification.
 
 Seen together, these failure modes show that the robustness of likelihood methods rests on two things. The first is the observation mechanism: the likelihood must be written to match the way censoring, grouping, and truncation arise, and writing it correctly rests on an independence assumption that cannot be tested. The second is the distributional specification: get it right and you obtain efficiency and collapsed standard errors; get it wrong and you obtain a pseudo-true value, in which case you must use the sandwich and ask whether this best approximation is the number you want to report.
 
@@ -681,6 +891,10 @@ Further reading:
 - Cox (1972, Journal of the Royal Statistical Society Series B) and Cox (1975, Biometrika). The proportional hazard model and the partial likelihood.
 - Prentice and Gloeckler (1978, Biometrics). Regression for grouped survival data, and the source of the cloglog form.
 - Tobin (1958, Econometrica). The original paper on the Tobit model.
+- Heckman (1979, Econometrica). The original paper on selection bias as omitted-variable bias and on the two-step estimator.
+- Vella (1998, The Journal of Human Resources). A survey of sample selection models, including semiparametric versions.
+- Leung and Yu (1996, Journal of Econometrics) and Puhani (2000, Journal of Economic Surveys). The collinearity problem without an excluded variable, and the choice between selection models and two-part models.
+- Certo et al. (2016, Strategic Management Journal) and Lennox, Francis and Wang (2012, The Accounting Review). How management and accounting research uses and misuses selection models.
 - Schweidel, Fader and Bradlow (2008, Journal of Marketing) and Ascarza and Hardie (2013, Marketing Science). Two extensions of retention models in contractual settings: retention and duration dependence across cohorts, and a joint model of usage and renewal.
 - Hansen (2014) Appendix B.11. A concise statement of the asymptotic theory of MLE and the Cramér-Rao lower bound.
 :::
@@ -688,6 +902,7 @@ Further reading:
 ::: {.apa-refs}
 - Ascarza, E., & Hardie, B. G. S. (2013). A joint model of usage and churn in contractual settings. *Marketing Science, 32*(4), 570-590. https://doi.org/10.1287/mksc.2013.0786
 - Berry, M. J. A., & Linoff, G. S. (2004). *Data mining techniques: For marketing, sales, and customer relationship management* (2nd ed.). Wiley.
+- Certo, S. T., Busenbark, J. R., Woo, H.-S., & Semadeni, M. (2016). Sample selection bias and Heckman models in strategic management research. *Strategic Management Journal, 37*(13), 2639-2657. https://doi.org/10.1002/smj.2475
 - Cox, D. R. (1972). Regression models and life-tables. *Journal of the Royal Statistical Society: Series B (Methodological), 34*(2), 187-202. https://doi.org/10.1111/j.2517-6161.1972.tb00899.x
 - Cox, D. R. (1975). Partial likelihood. *Biometrika, 62*(2), 269-276. https://doi.org/10.1093/biomet/62.2.269
 - Engle, R. F. (1984). Wald, likelihood ratio, and Lagrange multiplier tests in econometrics. In Z. Griliches & M. D. Intriligator (Eds.), *Handbook of econometrics* (Vol. 2, pp. 775-826). North-Holland. https://doi.org/10.1016/S1573-4412(84)02005-5
@@ -695,11 +910,16 @@ Further reading:
 - Gourieroux, C., Monfort, A., & Trognon, A. (1984b). Pseudo maximum likelihood methods: Theory. *Econometrica, 52*(3), 681-700. https://doi.org/10.2307/1913471
 - Hansen, B. E. (2014). *Econometrics* [Unpublished manuscript]. Department of Economics, University of Wisconsin.
 - Heckman, J., & Singer, B. (1984). A method for minimizing the impact of distributional assumptions in econometric models for duration data. *Econometrica, 52*(2), 271-320. https://doi.org/10.2307/1911491
+- Heckman, J. J. (1979). Sample selection bias as a specification error. *Econometrica, 47*(1), 153-161. https://doi.org/10.2307/1912352
 - Kiefer, N. M. (1988). Economic duration data and hazard functions. *Journal of Economic Literature, 26*(2), 646-679.
 - Lancaster, T. (1979). Econometric methods for the duration of unemployment. *Econometrica, 47*(4), 939-956. https://doi.org/10.2307/1914140
+- Lennox, C. S., Francis, J. R., & Wang, Z. (2012). Selection models in accounting research. *The Accounting Review, 87*(2), 589-616. https://doi.org/10.2308/accr-10195
+- Leung, S. F., & Yu, S. (1996). On the choice between sample selection and two-part models. *Journal of Econometrics, 72*(1-2), 197-229. https://doi.org/10.1016/0304-4076(94)01720-4
 - Prentice, R. L., & Gloeckler, L. A. (1978). Regression analysis of grouped survival data with application to breast cancer data. *Biometrics, 34*(1), 57-67. https://doi.org/10.2307/2529588
+- Puhani, P. A. (2000). The Heckman correction for sample selection and its critique. *Journal of Economic Surveys, 14*(1), 53-68. https://doi.org/10.1111/1467-6419.00104
 - Schweidel, D. A., Fader, P. S., & Bradlow, E. T. (2008). Understanding service retention within and across cohorts using limited information. *Journal of Marketing, 72*(1), 82-94. https://doi.org/10.1509/jmkg.72.1.082
 - Tobin, J. (1958). Estimation of relationships for limited dependent variables. *Econometrica, 26*(1), 24-36. https://doi.org/10.2307/1907382
+- Vella, F. (1998). Estimating models with sample selection bias: A survey. *The Journal of Human Resources, 33*(1), 127-169. https://doi.org/10.2307/146317
 - Vuong, Q. H. (1989). Likelihood ratio tests for model selection and non-nested hypotheses. *Econometrica, 57*(2), 307-333. https://doi.org/10.2307/1912557
 - White, H. (1982). Maximum likelihood estimation of misspecified models. *Econometrica, 50*(1), 1-25. https://doi.org/10.2307/1912526
 - Wooldridge, J. M. (2010). *Econometric analysis of cross section and panel data* (2nd ed.). MIT Press.

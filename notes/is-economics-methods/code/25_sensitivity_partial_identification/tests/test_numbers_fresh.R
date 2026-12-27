@@ -13,7 +13,7 @@ stopifnot(setequal(names(j), names(n)), all(abs(unlist(j[names(n)]) - unlist(n))
 # the results of 01 to 03 (legacy_) have their keys, and every Monte Carlo proportion or mean has its _mcse
 stopifnot(length(n) > 150, all(vapply(n, function(v) is.numeric(v) && length(v) == 1L && is.finite(v), logical(1))),
           length(unlist(j[names(n)])) == length(n), sum(startsWith(names(n), "legacy_")) >= 10)
-pre <- c("legacy_", "sm_", "bm_", "fal_", "lee_", "ros_", "ost_", "con_")
+pre <- c("legacy_", "sm_", "bm_", "fal_", "lee_", "ros_", "ost_", "con_", "ifr_")
 for (p in pre) stopifnot(any(startsWith(names(n), p)))
 stopifnot(all(Reduce(`|`, lapply(pre, function(p) startsWith(names(n), p)))))      # no key outside the prefixes
 mc <- grep("_mc_", names(n), value = TRUE); mc <- mc[!grepl("(_mcse|_mc_r)$", mc)]

@@ -1,12 +1,12 @@
 # tests/run_tests.R
 # Run every chapter 25 test, each in its own R process, from the code directory:
 #   Rscript tests/run_tests.R
-# Order: helpers, numbers of 01 and 02, conclusions of 04 to 08, number registry
+# Order: helpers, numbers of 01 and 02, conclusions of 04 to 08 and of 11, number registry
 # freshness. Exits with status 1 when any test fails (all of them are run).
 if (!file.exists("01_dgp.R") || !dir.exists("tests"))
   stop("run_tests.R: run it from the chapter 25 code directory (Rscript tests/run_tests.R)", call. = FALSE)
 
-tests <- c("test_sens_fns.R", "test_reproduce.R", "test_conclusions.R", "test_numbers_fresh.R")
+tests <- c("test_sens_fns.R", "test_noiv_fns.R", "test_reproduce.R", "test_conclusions.R", "test_instrument_free.R", "test_numbers_fresh.R")
 rscript <- file.path(R.home("bin"), "Rscript")
 status <- integer(0)
 for (t in tests) {
