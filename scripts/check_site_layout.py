@@ -170,10 +170,10 @@ RESEARCH_SECTIONS = [
 
 
 PRESENTATION_VENUES = [
-    "POMS Annual Conference",
+    "Production and Operations Management Society Annual Conference (POMS)",
     "Conference on Artificial Intelligence, Machine Learning, and Business Analytics (AIML)",
     "OSU Fisher AI in Business Conference (AIB)",
-    "INFORMS Annual Meeting",
+    "Institute for Operations Research and the Management Sciences Annual Meeting (INFORMS)",
     "Americas Conference on Information Systems (AMCIS)",
     "Academy of Management Annual Meeting (AOM)",
     "Pacific Asia Conference on Information Systems (PACIS)",
@@ -207,8 +207,7 @@ def research(site, baseline):
             errors.append("research: an HTML link lost its ↗")
     if "content-card" in body:
         errors.append("research: still contains content-card")
-    # Presentations name each conference as the CV does, abbreviation in brackets
-    # (_data/talks.yml; the CV is Application Materials/PhD/resume/version2027.tex).
+    # Presentations give each conference's full name, abbreviation in brackets (_data/talks.yml).
     talks = re.search(r'<ul class="research-entry-list research-entry-list--presentations">(.*?)</ul>', body, re.S)
     venues = [squash(m).split(" · ")[0] for m in re.findall(r'<div class="research-entry__meta">(.*?)</div>', talks.group(1))] if talks else []
     if venues != PRESENTATION_VENUES:
