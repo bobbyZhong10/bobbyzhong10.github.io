@@ -269,7 +269,13 @@ class TestGoldenV2Overlay(unittest.TestCase):
     def test_every_normalization_is_needed(self):
         pages = sorted(p for p in self.tree if "/" not in p and p.endswith(".html"))
         texts = [(online(page), (self.out / page).read_text(encoding="utf-8")) for page in pages]
+        # P1 describes what pandoc 3.12.1 did to the line breaks of a multi-line $$ block. A later
+        # pandoc (3.15) leaves them as the golden pages have them, so under it P1 has nothing to absorb.
+        installed = subprocess.run(["pandoc", "--version"], capture_output=True, text=True).stdout.split("\n")[0]
+        recorded = installed == f"pandoc {sync.PANDOC_VERSION}"
         for rule, *_ in NORMALIZATIONS:
+            if rule == "P1" and not recorded:
+                continue
             with self.subTest(rule=rule):
                 self.assertTrue(any(norm(a, skip=rule, online=True) != norm(b, skip=rule) for a, b in texts),
                                 f"{rule} absorbs no difference; drop it from NORMALIZATIONS")
