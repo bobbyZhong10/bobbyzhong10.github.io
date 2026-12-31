@@ -7,7 +7,7 @@
   <title>Regression Discontinuity Designs | Foundations of Information
 Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -150,14 +150,16 @@ kernels and bandwidths of Chapter 16, the potential outcomes of Chapter
 misuses; Section 4.8, at the end of Section 4, covers placebo cutoffs, a
 continuity test on the outcome predicted from covariates, and how to
 draw RD plots; and Section 6.5 runs these three diagnostics on Aster’s
-data.</p>
+data. Names in code type such as <code>rdrobust</code> and
+<code>rddensity</code> are R packages or their functions; the opening of
+Section 6 lists the packages.</p>
 <h2 id="two-numbers-that-do-not-add-up">1 Two Numbers That Do Not Add
 Up</h2>
 <div class="case">
 <p>Aster is a fictional two-sided online marketplace. We use simulated
 data to follow one design line. The payoff is that the data-generating
-process is fully known, so every estimator can be checked against the
-truth.</p>
+process (DGP) is fully known, so every estimator can be checked against
+the truth.</p>
 <p>This design line is the Preferred badge. Aster gives a “Preferred”
 badge, displayed on the storefront page, to sellers whose quality score
 reaches 80. Management wants to know how large the causal effect of this
@@ -184,13 +186,16 @@ rounded to the nearest half star, so an average of 4.25 is enough to
 enter the filter. A researcher follows the defaults of
 <code>rdrobust</code>, reads the Conventional line of the output, and
 estimates the filter’s effect on log GMV at 0.092, with 95% interval
-[0.041, 0.143] (the Robust line of the same output, [0.023, 0.151], only
-just covers the truth). Noting that the average takes only 21 values,
-the researcher then clusters the standard errors by score value, and the
-interval narrows to [0.079, 0.106]. The truth is 0.15, and neither
-interval covers it. This is not the luck of one sample: in the repeated
-simulations of Section 3.4, the conventional interval covers the truth
-only 78.4% of the time, and the clustered interval only 36.9%.</p>
+[0.041, 0.143] (the Robust line of the same output, which corrects for
+the bias of the local fit as Section 4.2 explains, gives [0.023, 0.151]
+and only just covers the truth). Noting that the average takes only 21
+values (3.0 to 5.0 in steps of 0.1; the sample contains no seller below
+3.0), the researcher then clusters the standard errors by score value,
+and the interval narrows to [0.079, 0.106]. The truth is 0.15, and
+neither interval covers it. This is not the luck of one sample: in the
+repeated simulations of Section 3.4, the conventional interval covers
+the truth only 78.4% of the time, and the clustered interval only
+36.9%.</p>
 <p>RDD offers a way around the first trap: do not compare all
 high-scoring sellers with all low-scoring ones; look only at a very
 narrow band around the 80-point line. Sellers at 79 and 81 barely differ
@@ -311,7 +316,7 @@ comparison is absurdly high, while the jump at the discontinuity is far
 smaller than this steep slope.</figcaption>
 </figure>
 <p>This idea is the spine of the chapter. Why it holds and where it
-fails are the questions the next seven sections answer.</p>
+fails are the questions the next six sections answer.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The Economic Model and
 the Estimand</h2>
 <p>Before estimating anything, we state which causal quantity RDD is
@@ -436,7 +441,8 @@ approaching from the left gives <span
 class="math inline">\mathbb{E}[Y_i(0) \mid X_i = c]</span>. Step three
 (subtraction, no new assumption): the difference of the two is <span
 class="math inline">\mathbb{E}[Y_i(1) - Y_i(0) \mid X_i = c]</span>. In
-a sharp design overlap fails at every point, since the treatment
+a sharp design overlap (a treatment probability strictly between 0 and
+1, Section 3.5 of Chapter 17) fails at every point, since the treatment
 probability is 0 below the cutoff and 1 above it; propensity score
 weighting is therefore of no use, and identification rests entirely on
 taking the limit (Wooldridge 2010 §21.5.1).</p>
@@ -573,15 +579,19 @@ two (Assumption 1 holding side by side, with nonoverlapping samples on
 the two sides): the two density estimates are asymptotically
 independent, and their difference divided by the pooled standard error
 is asymptotically standard normal under the null; <code>rddensity</code>
-sets <span class="math inline">p = 2</span> by default and uses <span
-class="math inline">T_3</span> for the bias-corrected robust test.</p>
+sets <span class="math inline">p = 2</span> by default and tests with
+<span class="math inline">T_3</span>, the statistic of one order higher
+computed at the bandwidth chosen for <span class="math inline">p =
+2</span>. At that bandwidth <span class="math inline">T_2</span> would
+still carry its leading bias; raising the order removes the leading
+bias, which is what makes the test bias-corrected and robust.</p>
 <p>In words: the density test targets an implication of A2, not A1
-itself. It is neither necessary nor sufficient: a continuous density
-does not imply continuous potential outcomes, and the density may break
-for reasons unrelated to the outcome, such as integer heaping or
-administrative rules. But bunching on one side of the threshold is
-strong evidence of sorting. Call the badge data of Section 1 block R1
-(the blocks are listed in the table of Section 6.1). There
+itself. A continuous density is neither necessary nor sufficient for A1:
+a continuous density does not imply continuous potential outcomes, and
+the density may break for reasons unrelated to the outcome, such as
+integer heaping or administrative rules. But bunching on one side of the
+threshold is strong evidence of sorting. Call the badge data of Section
+1 block R1 (the blocks are listed in the table of Section 6.1). There
 <code>rddensity</code> gives a p-value of 0.250 (T = 1.151), with no
 sign of manipulation. Block R1h is the same market a year later: the
 rating formula has been made public, scores are reported to one decimal
@@ -593,8 +603,8 @@ the unobserved true scores gives a p-value of 0.460. Alongside the
 density stands covariate balance: in block R1c (a fresh sample from the
 same world, with two predetermined covariates), the jump at 80 in log
 GMV in the year before the badge launched is -0.029 (robust p-value
-0.222), and the jump in tenure on Aster is 0.137 (p-value 0.321), both
-indistinguishable from zero. Although the core assumption cannot be
+0.222), and the jump in tenure on Aster is 0.137 years (p-value 0.321),
+both indistinguishable from zero. Although the core assumption cannot be
 tested directly, it leaves two shadows: no jump in the density and no
 jump in predetermined covariates. The exclusion restriction of Chapter
 20 leaves no such shadow of its own: the data can refute it only
@@ -796,12 +806,16 @@ class="math inline">M</span> in the HonestDiD of Chapter 21, which
 bounds the second differences of the trend difference. Kolesár and Rothe
 (2018) write it as <span class="math inline">K</span>, and the
 corresponding argument of <code>RDHonest</code> (Kolesár 2026) is called
-<code>M</code>. A5 constrains curvature, not levels: it allows the
-conditional mean to jump at the cutoff and to slope arbitrarily on
-either side, and requires only that the slope not change too fast. The
-paper offers a way to read it: under A5, over an interval of length one
-the function deviates from the straight line connecting the endpoints by
-at most <span class="math inline">M/8</span>.</p>
+<code>M</code>. The <span class="math inline">m</span> of A5 is the
+conditional mean of the observed outcome and includes the jump at the
+cutoff, whereas the smooth <span class="math inline">m</span> of Section
+2 is the conditional mean of <span class="math inline">Y_i(0)</span>. A5
+constrains curvature, not levels: it allows the conditional mean to jump
+at the cutoff and to slope arbitrarily on either side, and requires only
+that the slope not change too fast. The paper offers a way to read it:
+under A5, over an interval of length one the function deviates from the
+straight line connecting the endpoints by at most <span
+class="math inline">M/8</span>.</p>
 <div class="theorem">
 <p><strong>Theorem 3 (inference with a discrete running variable;
 Kolesár and Rothe 2018 Theorem 1 and Proposition 1, numbered as in arXiv
@@ -891,7 +905,12 @@ asymptotically when the score is continuous, but pointwise coverage does
 not imply uniform coverage, and honesty requires the latter. The
 coverage guarantee is conditional on the values of the score, the
 bandwidth may be fixed, and discrete and continuous scores are treated
-alike.</p>
+alike. The estimator <span
+class="math inline">\hat\sigma_{\mathrm{NN}}</span> measures the noise
+by the spread of the outcome among sellers with the same score (with a
+continuous score, among those with the nearest scores), so the misfit of
+the fitted line, which inflates the EHW standard error, does not enter
+<span class="math inline">\hat\sigma_{\mathrm{NN}}</span>.</p>
 <p>In words: the honest interval still estimates the jump at the cutoff,
 but its coverage guarantee is conditional on <span
 class="math inline">M</span>. Armstrong and Kolesár (2020) point out in
@@ -900,10 +919,12 @@ remain honest over the whole function class, <span
 class="math inline">M</span> must be chosen in advance and cannot be
 data driven. The abstract of Armstrong and Kolesár (2018) (arXiv version
 v4) gives a more general result: over centrosymmetric convex function
-classes, data-driven tuning cannot yield intervals that are
-substantially narrower while maintaining coverage over the whole class.
-And §5.1 of the arXiv version v4 of Kolesár and Rothe (2018) adds that
-the data can provide only a lower bound on <span
+classes (convex classes that contain, with every <span
+class="math inline">m</span>, also <span class="math inline">-m</span>,
+as the A5 class does), data-driven tuning cannot yield intervals that
+are substantially narrower while maintaining coverage over the whole
+class. And §5.1 of the arXiv version v4 of Kolesár and Rothe (2018) adds
+that the data can provide only a lower bound on <span
 class="math inline">M</span>, never an upper bound.</p>
 <p>Aster’s 1,000 repeated simulations turn this passage into numbers.
 With <span class="math inline">M = 7.79</span>, a bound that is valid in
@@ -912,17 +933,17 @@ effect curve and that of the conditional mean of <span
 class="math inline">Y_i(0)</span>, which occur at different scores), the
 honest interval covers 0.15 with frequency 0.998, at the cost of an
 average length of 0.234, about 2.14 times that of the conventional
-interval; on the frozen sample the interval is [-0.031, 0.202], which
-covers the truth and also covers zero. If each replication instead sets
-the bound to the one-sided lower confidence limit, computed by
+interval; on the R2 sample of Section 1 the interval is [-0.031, 0.202],
+which covers the truth and also covers zero. If each replication instead
+sets the bound to the one-sided lower confidence limit, computed by
 <code>RDSmoothnessBound</code>, for the lower bound on <span
 class="math inline">M</span>, coverage falls to 0.779; using the point
 estimate of this lower bound gives coverage of 0.932, still below the
 nominal level, because it estimates a lower bound and never once reaches
-7.79 (on the frozen sample the two are 0.134 and 1.069). With 1,000
-draws, the simulation error of the coverage rates in this section (1.96
-times the binomial standard error) is at most 0.030; at 0.932 it is
-0.016.</p>
+7.79 (on the R2 sample of Section 1 the one-sided limit is 0.134 and the
+point estimate 1.069). With 1,000 draws, the simulation error of the
+coverage rates in this section (1.96 times the binomial standard error)
+is at most 0.030; at 0.932 it is 0.016.</p>
 <p>For comparison, the coverage is 0.784 for the conventional interval,
 0.832 for the bias-corrected robust interval, and only 0.369 for the
 interval clustered by score. Clustering does worst because there are
@@ -1247,18 +1268,19 @@ fuzzy variant the badge probability jumps from 0.10 to 0.85 at the
 threshold; the first stage is estimated at 0.749, the reduced form at
 0.170, and the Wald ratio is 0.227. In the DGP the effect is 0.20 for
 every seller, and the compliers’ LATE is also 0.20; the
-<code>rdrobust</code> estimate of Section 6.2 is 0.241. The two numbers
-differ because the hand-computed ratio uses a separate MSE-optimal
-bandwidth for its numerator and its denominator (2.04 for the reduced
-form, 4.78 for the first stage), whereas the fuzzy estimate of
-<code>rdrobust</code> uses the same bandwidth, 3.333, for both. A7 is
-most likely to fail when crossing the line changes the terms of the
-badge: if the badge above the line comes with stricter shipping
-obligations while the specially approved badge below the line does not,
-some sellers would rather not activate the badge after crossing the
-line, yet would appeal for special approval when below it; these sellers
-are defiers. Let the shares of compliers and defiers at the cutoff be
-<span class="math inline">s_{\mathrm{c}}</span> and <span
+<code>rdrobust</code> estimate of Section 6.2 is 0.241. The two
+estimates, 0.227 and 0.241, differ because the hand-computed Wald ratio
+uses a separate MSE-optimal bandwidth for its numerator and its
+denominator (2.04 for the reduced form, 4.78 for the first stage),
+whereas the fuzzy estimate of <code>rdrobust</code> uses the same
+bandwidth, 3.333, for both. A7 is most likely to fail when crossing the
+line changes the terms of the badge: if the badge above the line comes
+with stricter shipping obligations while the specially approved badge
+below the line does not, some sellers would rather not activate the
+badge after crossing the line, yet would appeal for special approval
+when below it; these sellers are defiers. Let the shares of compliers
+and defiers at the cutoff be <span
+class="math inline">s_{\mathrm{c}}</span> and <span
 class="math inline">s_{\mathrm{d}}</span> and their average effects
 <span class="math inline">\tau_{\mathrm{c}}</span> and <span
 class="math inline">\tau_{\mathrm{d}}</span>; the ratio then becomes
@@ -1372,9 +1394,9 @@ class="math inline">c</span>, so the jump in the slope of the outcome
 equals the jump in <span class="math inline">b&#39;</span> times the
 weighted average of <span class="math inline">y_1</span>, and A8 (3)
 guarantees a nonzero denominator.</p>
-<p>In words: RKD does not estimate the commission elasticity of any
-single seller but a weighted average of the marginal effects of the
-types of sellers at the cutoff, with weights that equal the relative
+<p>In words: RKD does not estimate the marginal effect of the commission
+for any single seller but a weighted average of the marginal effects of
+the types of sellers at the cutoff, with weights that equal the relative
 density with which each type falls near $1,500 and are determined by the
 market. Aster’s block R3 has 60,000 sellers, and
 <code>rdrobust(deriv = 1, p = 2)</code> estimates that each 1 percentage
@@ -2755,8 +2777,11 @@ may sit at different heights, as long as they are parallel between 70
 and 80. It restricts the control state, not the effect, so the badge
 effects of vintage and home sellers may be completely different. The
 paper stresses that extrapolating the other way, from the high cutoff
-downward, would require parallel treated states, which amounts to
-assuming that the effect does not change between the cutoffs.</p>
+downward, would require parallel treated states. The treated means
+contain the effect, so that condition constrains the effect as well as
+<span class="math inline">Y(0)</span>; the paper regards the condition
+as in effect an assumption that the effect does not change between the
+cutoffs.</p>
 <div class="theorem">
 <p><strong>Theorem 8 (multi-cutoff extrapolation; Cattaneo, Keele,
 Titiunik and Vazquez-Bare 2021 Theorem 1)</strong> Under A11, for any
@@ -2790,21 +2815,23 @@ result.</p>
 of sellers in the interior of the interval, and the entire cost rests on
 a single untestable assumption, constant bias, which can be falsified
 only by checking that the two groups’ <span
-class="math inline">Y(0)</span> are parallel below the cutoff. At Aster
-the true effect for vintage sellers at 75 is 0.325, and the estimator of
-Cattaneo, Keele, Titiunik and Vazquez-Bare (2021) gives 0.349 with 95%
-interval [0.314, 0.384]. It is built from four local linear fits with a
-triangular kernel and a fixed bandwidth <span class="math inline">h =
-4</span>, and it uses the conventional interval rather than the robust
-bias-corrected one; with bandwidths of 3 and 5 it gives 0.345 and 0.347.
-Without the constant-bias correction, subtracting home’s untreated
-outcome directly from vintage’s treated outcome gives only 0.084,
-because at 70 the estimated gap between the two groups’ <span
-class="math inline">Y(0)</span> is already -0.265 (true value -0.25):
-the vintage category sells less to begin with. When constant bias fails,
-the estimator returns <span class="math inline">\tau_{\mathrm{RD}}(\bar
-x, \underline{c})</span> plus the change in the gap between the two
-groups’ <span class="math inline">Y(0)</span> from <span
+class="math inline">Y(0)</span> are parallel below the lower cutoff
+<span class="math inline">\underline{c}</span>, where neither group is
+treated. At Aster the true effect for vintage sellers at 75 is 0.325,
+and the estimator of Cattaneo, Keele, Titiunik and Vazquez-Bare (2021)
+gives 0.349 with 95% interval [0.314, 0.384]. It is built from four
+local linear fits with a triangular kernel and a fixed bandwidth <span
+class="math inline">h = 4</span>, and it uses the conventional interval
+rather than the robust bias-corrected one; with bandwidths of 3 and 5 it
+gives 0.345 and 0.347. Without the constant-bias correction, subtracting
+home’s untreated outcome directly from vintage’s treated outcome gives
+only 0.084, because at 70 the estimated gap between the two groups’
+<span class="math inline">Y(0)</span> is already -0.265 (true value
+-0.25): the vintage category sells less to begin with. When constant
+bias fails, the estimator returns <span
+class="math inline">\tau_{\mathrm{RD}}(\bar x, \underline{c})</span>
+plus the change in the gap between the two groups’ <span
+class="math inline">Y(0)</span> from <span
 class="math inline">\underline{c}</span> to <span
 class="math inline">\bar x</span>, <span
 class="math inline">[m_{0,\underline{c}}(\bar x) - m_{0,\bar c}(\bar x)]
@@ -2933,17 +2960,18 @@ covariates do not jump with the date either. Identification in fact
 rests on two conditions: nothing else happened on the launch day, and
 the pre-launch trend can be extended past the launch. Taken together,
 they are exactly the assumptions of an event study without a control
-group (Chapter 21). To estimate the trend, the window often has to span
-weeks or even months; the longer the window, the more the estimate
-hinges on the functional form of the trend, and seasonality and other
-shocks within the window get mixed into the jump. If the effect
-accumulates day by day, or sales depend on their own lagged values, the
-jump at the cutoff is only the reaction at the moment of launch, and
-what a long window estimates mixes the instantaneous and the cumulative
-parts. If sellers anticipate the launch and bring forward or postpone
-what they do, the two sides of the launch date are not comparable
-either. The functional form of the trend, shocks within the window,
-effects that accumulate, and anticipation are all identification
+group, that is, of the single difference in Section 3.1 of Chapter 21
+with the pre-launch trend extrapolated. To estimate the trend, the
+window often has to span weeks or even months; the longer the window,
+the more the estimate hinges on the functional form of the trend, and
+seasonality and other shocks within the window get mixed into the jump.
+If the effect accumulates day by day, or sales depend on their own
+lagged values, the jump at the cutoff is only the reaction at the moment
+of launch, and what a long window estimates mixes the instantaneous and
+the cumulative parts. If sellers anticipate the launch and bring forward
+or postpone what they do, the two sides of the launch date are not
+comparable either. The functional form of the trend, shocks within the
+window, effects that accumulate, and anticipation are all identification
 problems; in addition, each seller’s daily sales are serially
 correlated, so the standard errors must be computed with time-series
 methods (for further reading, see Hausman and Rapson 2018).</p>
@@ -2998,13 +3026,22 @@ nonlinearity will be mistaken for a discontinuity. The fix is a local,
 flexible fit; the semiparametric way to write it is</p>
 <p><span class="math display">Y_i = m(X_i) + \tau D_i +
 \varepsilon_i,</span></p>
-<p>with <span class="math inline">m</span> fit by a flexible form. The
-workhorse of modern RDD is local linear regression: use only
-observations within a bandwidth <span class="math inline">h</span> of
-the cutoff and fit a weighted straight line on each side, with a kernel
-<span class="math inline">K(\cdot)</span> giving smaller weight to
-points farther from the cutoff (the kernels and bandwidths of Chapter
-16):</p>
+<p>with <span class="math inline">m</span> again the smooth part of
+Section 2, without the jump, fit by a flexible form. The equation has
+the form of the partially linear model of Section 4.3 of Chapter 16, but
+the double residuals of that section cannot be used here: in a sharp
+design <span class="math inline">D_i</span> is a function of <span
+class="math inline">X_i</span>, so <span class="math inline">D_i -
+\mathbb{E}[D_i \mid X_i] = 0</span>, and <span
+class="math inline">\tau</span> is identified only because <span
+class="math inline">D_i</span> jumps at <span
+class="math inline">c</span> while <span class="math inline">m</span> is
+continuous at <span class="math inline">c</span>. The workhorse of
+modern RDD is local linear regression: use only observations within a
+bandwidth <span class="math inline">h</span> of the cutoff and fit a
+weighted straight line on each side, with a kernel <span
+class="math inline">K(\cdot)</span> giving smaller weight to points
+farther from the cutoff (the kernels and bandwidths of Chapter 16):</p>
 <p><span class="math display">\big(\hat\alpha_+, \hat\beta_+\big) =
 \arg\min_{\alpha,\beta}\sum_{i: X_i \geq c}\big(Y_i - \alpha - \beta(X_i
 - c)\big)^2 K\!\Big(\tfrac{X_i - c}{h}\Big),</span></p>
@@ -3040,23 +3077,36 @@ approximately</p>
 \underbrace{C_{\mathrm{B}}\, h^4\, m&#39;&#39;(c)^2}_{\text{bias}^2} +
 \underbrace{\frac{C_{\mathrm{V}}\, \sigma^2}{n\,
 h}}_{\text{variance}},</span></p>
-<p>where <span class="math inline">m&#39;&#39;(c)^2</span> is shorthand
-for a combination of the one-sided second derivatives <span
+<p>where <span class="math inline">C_{\mathrm{B}}</span> depends only on
+the kernel, <span class="math inline">C_{\mathrm{V}}</span> on the
+kernel and the score density at <span class="math inline">c</span>,
+<span class="math inline">\sigma^2</span> stands for the conditional
+variances of the outcome on the two sides of the cutoff, and <span
+class="math inline">m&#39;&#39;(c)^2</span> is shorthand for a
+combination of the one-sided second derivatives <span
 class="math inline">m_+&#39;&#39;(c)</span> and <span
 class="math inline">m_-&#39;&#39;(c)</span> on the two sides of the
 cutoff, which determine the constants in Theorem 10 (i). The MSE is
 minimized at <span class="math inline">h^\ast \propto n^{-1/5}</span>.
-Imbens and Kalyanaraman (2012) estimate the unknown curvature <span
+Cross-validation, the main tool of Section 4.1 of Chapter 16, is not
+used here: cross-validation minimizes the prediction error over the
+whole range of the score, whereas RD needs the conditional mean only at
+<span class="math inline">c</span>, so the bandwidths below target the
+MSE at <span class="math inline">c</span>. Imbens and Kalyanaraman
+(2012) estimate the unknown curvature <span
 class="math inline">m&#39;&#39;(c)</span> and the error variance from
 the data and substitute them back into the optimal formula, obtaining
 the plug-in bandwidth <span class="math inline">h_{\mathrm{IK}}</span>;
-the <code>mserd</code> of Calonico, Cattaneo and Titiunik (2014) follows
-the same optimal formula and adds the same regularization term against
-small denominators, but differs in two ways: estimating the variance
-constant does not require separate estimates of the conditional
-variances on the two sides and of the score density, and the pilot
-bandwidth used to estimate the curvature is itself chosen to be
-MSE-optimal (see Calonico, Cattaneo and Titiunik 2014, Remark 11). In
+the <code>mserd</code> of Calonico, Cattaneo and Titiunik (2014), the
+default bandwidth of <code>rdrobust</code>, follows the same optimal
+formula and adds the same regularization term against small denominators
+(the squared curvature is in the denominator of <span
+class="math inline">h^\ast</span>, so a curvature estimate near zero
+would make the bandwidth extremely large), but differs in two ways:
+estimating the variance constant does not require separate estimates of
+the conditional variances on the two sides and of the score density, and
+the pilot bandwidth used to estimate the curvature is itself chosen to
+be MSE-optimal (see Calonico, Cattaneo and Titiunik 2014, Remark 11). In
 Aster’s block R1 this bandwidth is 1.876, so only sellers between 78.124
 and 81.876 are used. Whether the intervals built with it are correct
 depends on the theorem below.</p>
@@ -3126,16 +3176,16 @@ gives (i). Step two (the rates in (i)): at the MSE-optimal bandwidth
 <span class="math inline">nh^5</span> converges to a positive constant,
 so the leading bias is of the same order as the standard error, the
 conventional <span class="math inline">t</span>-statistic is not
-centered correctly, and the conventional interval undercovers, which is
-exactly the ailment (ii) repairs. Step three (<span
-class="math inline">S \geq 3</span>): after the bias estimated by the
-local quadratic fit is subtracted, the remaining bias is of higher
-order; the bias estimate is random in finite samples, and putting its
-variance and its covariance with the original estimator into the
-standardization removes the need for <span class="math inline">h/\tilde
-h \to 0</span>, so the MSE-optimal bandwidth can be used directly for
-inference. This yields the Robust line in the <code>rdrobust</code>
-output:</p>
+centered correctly, and the conventional interval undercovers (Section
+4.2 of Chapter 16), which is exactly the ailment (ii) repairs. Step
+three (<span class="math inline">S \geq 3</span>): after the bias
+estimated by the local quadratic fit is subtracted, the remaining bias
+is of higher order; the bias estimate is random in finite samples, and
+putting its variance and its covariance with the original estimator into
+the standardization removes the need for <span
+class="math inline">h/\tilde h \to 0</span>, so the MSE-optimal
+bandwidth can be used directly for inference. This yields the Robust
+line in the <code>rdrobust</code> output:</p>
 <p><span class="math display">\text{CI}_{\text{robust}} =
 \big(\hat\tau_{\mathrm{RD}} - \widehat{\mathrm{Bias}}\big) \pm
 z_{1-\alpha/2}\sqrt{\widehat V_{\text{bc}}}, \qquad \widehat
@@ -3150,27 +3200,29 @@ example. In Aster’s block R1 the conventional interval is [0.133,
 0.267], the robust interval is [0.111, 0.261], and the robust p-value is
 <span class="math inline">1.26 \times 10^{-6}</span>. Two related
 choices also come from this theory. One is the coverage-error-optimal
-bandwidth (Calonico, Cattaneo and Farrell 2020), which is smaller than
-the MSE-optimal bandwidth: on R1 it is 1.173, about 0.625 of the latter,
-with estimate 0.186 and robust interval [0.095, 0.266]. The other is to
-set <span class="math inline">\tilde h = h</span>, in which case the
-bias-corrected estimate is numerically equal to the local quadratic
-estimate at the local linear MSE-optimal bandwidth (Remark 7 of
-Calonico, Cattaneo and Titiunik 2014), which provides grounds for
-reporting local quadratic estimates directly. On R1 this chapter runs a
-different variant: local quadratic at its own MSE-optimal bandwidth of
-4.185, with estimate 0.170 and robust interval [0.108, 0.253]. A13
-requires a continuous score, and block R2 of Section 3.4 is exactly
-where it fails; there the robust interval’s coverage is only 0.832.
-Honest inference is another route: the abstract and §1 of the arXiv
-version v6 of Armstrong and Kolesár (2020) point out that over the
-function class with a bounded second derivative, if the local linear
+bandwidth (Calonico, Cattaneo and Farrell 2020), chosen to minimize the
+gap between the actual and the nominal coverage of the robust interval
+rather than the MSE of the point estimate. The coverage-error-optimal
+bandwidth is smaller than the MSE-optimal bandwidth: on R1 it is 1.173,
+about 0.625 of the latter, with estimate 0.186 and robust interval
+[0.095, 0.266]. The other is to set <span class="math inline">\tilde h =
+h</span>, in which case the bias-corrected estimate is numerically equal
+to the local quadratic estimate at the local linear MSE-optimal
+bandwidth (Remark 7 of Calonico, Cattaneo and Titiunik 2014), which
+provides grounds for reporting local quadratic estimates directly. On R1
+this chapter runs a different variant: local quadratic at its own
+MSE-optimal bandwidth of 4.185, with estimate 0.170 and robust interval
+[0.108, 0.253]. A13 requires a continuous score, and block R2 of Section
+3.4 is exactly where it fails; there the robust interval’s coverage is
+only 0.832. Honest inference is another route: the abstract and §1 of
+the arXiv version v6 of Armstrong and Kolesár (2020) point out that over
+the function class with a bounded second derivative, if the local linear
 estimator uses the bandwidth that minimizes worst-case MSE, the 95%
 interval only needs its critical value changed from 1.96 to 2.18.</p>
 <h3 id="do-not-use-high-order-global-polynomials">4.3 Do Not Use
 High-Order Global Polynomials</h3>
 <p>Some researchers, to “control the curvature of <span
-class="math inline">m</span>,” stuff a fourth-, sixth-, or even
+class="math inline">m</span>,” stuff a third-, fourth-, or even
 higher-order global polynomial into the regression. Gelman and Imbens
 (2019) give three reasons against it: a high-order global polynomial
 assigns extreme and erratic weights to observations far from the cutoff,
@@ -3302,7 +3354,15 @@ the cutoff, <span class="math inline">\tilde\tau</span> estimates <span
 class="math inline">\tau_{\mathrm{RD}} -
 \boldsymbol\tau_{\mathbf{W}}&#39;\boldsymbol\gamma</span>, with a bias
 jointly determined by the jump in the covariates and the projection
-coefficients.</p>
+coefficients. The advice on interactions differs from that for a
+randomized experiment, where Section 3.8 of Chapter 27 interacts the
+treatment with covariates centered at their sample mean. In RD, an
+interacted regression with uncentered covariates misses <span
+class="math inline">\tau_{\mathrm{RD}}</span> even when the covariates
+do not jump, by the covariate means at the cutoff times the difference
+between the coefficients on the two sides; centering would require the
+covariate means at the cutoff, which must themselves be estimated
+locally.</p>
 <h3 id="heaping-and-donut-rd">4.6 Heaping and Donut RD</h3>
 <p>Heaping of the running variable at certain integer values is another
 kind of trouble. Barreca, Lindo and Waddell (2016) point out that units
@@ -3603,17 +3663,18 @@ light.</p>
 does not change; the estimates should be close to zero (see Imbens and
 Lemieux 2008). The procedure has three rules. The points must be fixed
 by a rule before any placebo estimate is seen; this chapter takes the
-1/6 to 5/6 quantiles of the score on each side of the cutoff and drops
-the points that lie less than one bandwidth of the main estimate from
-the cutoff. Each placebo uses only the units on its own side, so the
-true jump does not enter the fit. When several points are tested, a
-multiple-testing adjustment is needed (this chapter uses Holm’s method);
-otherwise at least one “significant” result often turns up by pure
-chance (Section 6.5: in about four samples in ten). Placebo cutoffs
-examine only places some distance away from the cutoff; a second
-treatment that switches at 80 together with the badge (the compound
-treatment of Section 7) leaves no trace at any placebo point, so passing
-all of them cannot be taken as evidence that the design is valid.</p>
+five quantiles 1/6, 2/6, …, 5/6 of the score on each side of the cutoff
+and drops the points that lie less than one bandwidth of the main
+estimate from the cutoff. Each placebo uses only the units on its own
+side, so the true jump does not enter the fit. When several points are
+tested, a multiple-testing adjustment is needed (this chapter uses
+Holm’s method, defined in Section 3.4 of Chapter 27); otherwise at least
+one “significant” result often turns up by pure chance (Section 6.5: in
+about four samples in ten). Placebo cutoffs examine only places some
+distance away from the cutoff; a second treatment that switches at 80
+together with the badge (the compound treatment of Section 7) leaves no
+trace at any placebo point, so passing all of them cannot be taken as
+evidence that the design is valid.</p>
 <p>Second, a continuity test on the outcome predicted from covariates.
 Testing the predetermined covariates one at a time has two drawbacks:
 with many covariates it becomes a multiple-testing problem, and the
@@ -3706,8 +3767,8 @@ district’s vote is to land near 50% (p. 680), so safe districts
 dominated by one party carry almost no weight and the estimate does not
 extrapolate to them.</p>
 </div>
-<p>This paper’s defense strategy is the RDD template: not piling control
-variables into a regression, but arguing the claim itself that
+<p>The defense strategy of Lee (2008) is the RDD template: not piling
+control variables into a regression, but arguing the claim itself that
 “assignment at the threshold is nearly random,” with the balance of
 predetermined covariates as corroborating evidence; the density test is
 a further shadow, supplied separately by McCrary (2008).</p>
@@ -3991,8 +4052,8 @@ the warning of Gelman and Imbens comes true here. The manipulation test
 uses <code>rddensity</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rddensity</span>(<span class="at">X =</span> score, <span class="at">c =</span> <span class="dv">80</span>)                        <span class="co"># manipulation test</span></span></code></pre></div>
 <p>The p-value for the density jump is 0.250 (T = 1.151), far from
-significant, so no-manipulation holds up. Last comes fuzzy RD,
-instrumenting the badge as an imperfect treatment:</p>
+significant, so the test shows no sign of manipulation. Last comes fuzzy
+RD, instrumenting the badge as an imperfect treatment:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rd_fz <span class="ot">&lt;-</span> <span class="fu">rdrobust</span>(<span class="at">y =</span> y_fuzzy, <span class="at">x =</span> score, <span class="at">c =</span> <span class="dv">80</span>, <span class="at">fuzzy =</span> D_fuzzy,</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">kernel =</span> <span class="st">&quot;triangular&quot;</span>, <span class="at">p =</span> <span class="dv">1</span>, <span class="at">bwselect =</span> <span class="st">&quot;mserd&quot;</span>)</span></code></pre></div>
 <p>The first-stage jump is estimated at 0.749 (truth 0.750): crossing
@@ -4277,17 +4338,18 @@ farther away.</p>
 <p>On R1c, the two predetermined covariates predict log GMV with an
 <span class="math inline">R^2</span> of 0.937; the jump of the
 prediction at 80 is -0.011, with robust interval [-0.099, 0.047].
-Cross-fitting changes the estimate by only 0.0003, so fitting on the
-same sample does no harm. Under the valid design this test rejects at a
-rate of 4.8%. Draw a fresh sample of the same kind, and let sellers with
-true scores between 78 and 80 and persistently higher demand be pushed
-just above 80 by re-scoring (V3, 1.05% of sellers): without the sorting
-the jump of the prediction is -0.004, with it 0.079, with interval
-[0.007, 0.125], and the density test raises the alarm as well (p-value
-<span class="math inline">4.7 \times 10^{-8}</span>). Across 1,000
-redrawn samples the predicted-outcome test raises the alarm in 75.5% of
-them, and the RD on log GMV overstates the effect by 0.083 on
-average.</p>
+Cross-fitting, which predicts each seller’s outcome from a regression
+fitted on other sellers (Section 3.3 of Chapter 26), changes the
+estimate by only 0.0003, so fitting on the same sample does no harm.
+Under the valid design this test rejects at a rate of 4.8%. Draw a fresh
+sample of the same kind, and let sellers with true scores between 78 and
+80 and persistently higher demand be pushed just above 80 by re-scoring
+(V3, 1.05% of sellers): without the sorting the jump of the prediction
+is -0.004, with it 0.079, with interval [0.007, 0.125], and the density
+test raises the alarm as well (p-value <span class="math inline">4.7
+\times 10^{-8}</span>). Across 1,000 redrawn samples the
+predicted-outcome test raises the alarm in 75.5% of them, and the RD on
+log GMV overstates the effect by 0.083 on average.</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>le <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">read_json</span>(<span class="st">&quot;numbers.json&quot;</span>)<span class="sc">$</span>r1_sharp_est    <span class="co"># local linear, 6.2</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>pn <span class="ot">&lt;-</span> <span class="fu">plot_numbers</span>(x, y, <span class="dv">80</span>)                              <span class="co"># 40 and 5 equal-width bins per side</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">poly4_jump =</span> pn<span class="sc">$</span>poly<span class="sc">$</span>jump, <span class="at">local =</span> le, <span class="at">gap_small =</span> pn<span class="sc">$</span>small_gap_adjacent,</span>
@@ -4544,11 +4606,11 @@ precisely control which side of the cutoff they land on, the two sides
 of the threshold are no longer comparable. Diagnose it by using
 <code>rddensity</code> to check whether the density bunches, and at the
 same time check whether predetermined covariates pass smoothly through
-the threshold; R1h shows that once scores can be rounded up, the density
-test sounds a loud alarm and the naive estimate can get even the sign
-wrong. When the heaping sits right at the cutoff, the donut RD is a
-common remedy; report a set of radii, not only the one that looks
-best.</p>
+the threshold; R1h shows that once sellers can push their scores up to
+the line, the density test sounds a loud alarm and the naive estimate
+can get even the sign wrong. When the heaping sits right at the cutoff,
+the donut RD is a common remedy; report a set of radii, not only the one
+that looks best.</p>
 <p>The second class is bandwidth sensitivity and polynomial overfitting.
 Always report how the estimate changes with the bandwidth; do not use
 global polynomials of order three or higher, but local linear or local
@@ -4576,15 +4638,20 @@ tax rates, school districts, and law enforcement at the same time.</p>
 across multiple cutoffs is an average weighted by densities and shares;
 state the weights when reporting it, and report cutoff by cutoff when
 needed. Extrapolating beyond the cutoff relies on untestable assumptions
-such as constant bias, which can only be falsified with the parallelism
-below the cutoff. A last, purely technical but common problem is
-plotting: an RDD plot is a plot of binned means (<code>rdplot</code>
-uses evenly spaced bins by default, and quantile-spaced bins are also
-available), and drawing one casually with covariates gets it wrong; the
-right approach is to treat the binned means as a semiparametric
-regression <span class="math inline">Y_i = m(X_i) +
-\mathbf{W}_i&#39;\boldsymbol\gamma + \varepsilon_i</span>
-(<code>binsreg</code>; Cattaneo, Crump, Farrell and Feng 2025).</p>
+such as constant bias, which can only be falsified by checking that the
+two groups’ <span class="math inline">Y(0)</span> are parallel below the
+lower cutoff. A last, purely technical but common problem is plotting:
+an RDD plot is a plot of binned means (<code>rdplot</code> uses evenly
+spaced bins by default, and quantile-spaced bins are also available),
+and drawing one casually with covariates gets it wrong: if the outcome
+and the score are both regressed on the covariates and the residuals are
+binned, the horizontal axis is no longer the score, so the cutoff no
+longer sits at a single point and a nonlinear <span
+class="math inline">m</span> is distorted; the right approach is to
+treat the binned means as a semiparametric regression <span
+class="math inline">Y_i = m(X_i) + \mathbf{W}_i&#39;\boldsymbol\gamma +
+\varepsilon_i</span> (<code>binsreg</code>; Cattaneo, Crump, Farrell and
+Feng 2025).</p>
 <p>Conversely, a good RD has four marks. The running variable takes
 finely spaced values, with enough support points on each side of the
 cutoff; otherwise inference has to take the route of Section 3.4. The
@@ -4935,6 +5002,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

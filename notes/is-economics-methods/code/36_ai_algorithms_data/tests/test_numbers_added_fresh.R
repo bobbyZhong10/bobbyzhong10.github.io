@@ -30,6 +30,9 @@ stopifnot(abs(n$legacy_compl_ai_without - refit["ai_access", "Estimate"]) < 1e-1
           abs(n$legacy_compl_ai_with - refit["ai_access", "Estimate"] - refit[ia, "Estimate"]) < 1e-12,
           abs(n$legacy_compl_interaction - refit[ia, "Estimate"]) < 1e-12,
           abs(n$legacy_compl_interaction_se - refit[ia, "Std. Error"]) < 1e-12)
+# the DGP's error standard deviation, against the residual standard error of the stored sample
+stopifnot(n$legacy_compl_error_sd == 0.55,
+          abs(sigma(cm$fit) - n$legacy_compl_error_sd) < 3 * n$legacy_compl_error_sd / sqrt(2 * nrow(cm$data)))
 
 ## ---- what the chapter concludes from them ----
 truth <- gr$b1
@@ -78,6 +81,7 @@ legacy_compl_ai_without     3      0.073   6.3
 legacy_compl_ai_with        3      0.237   6.3
 legacy_compl_interaction    3      0.164   6.3
 legacy_compl_interaction_se 3      0.028   6.3
+legacy_compl_error_sd       2      0.55    6.3
 ", header = TRUE, colClasses = c("character", "integer", "character", "character"))
 for (i in seq_len(nrow(printed)))
   stopifnot(sprintf(paste0("%.", printed$digits[i], "f"), n[[printed$key[i]]]) == printed$text[i])

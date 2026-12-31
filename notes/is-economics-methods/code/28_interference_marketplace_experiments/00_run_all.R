@@ -1,7 +1,7 @@
 # =====================================================================
 # 28_interference_marketplace_experiments / 00_run_all.R
 # Run the whole chapter 28 pipeline end to end, each script in its own R process, then every test.
-# Run from this directory:  Rscript 00_run_all.R   (about three minutes; 06 takes most of it)
+# Run from this directory:  Rscript 00_run_all.R   (about four minutes; 06 takes most of it)
 #   01_dgp.R, 02_design_estimators.R, 03_figures_summary.R   the order-subsidy experiment (seed
 #                               1818), run in a temporary copy of the folder layout and compared with
 #                               the stored meridian_marketplace.rds, meridian_results.rds (identical
@@ -15,7 +15,12 @@
 #                               res_switchback.rds; adds $switchback to truth.rds
 #   07_figures.R                ../../assets/fig/fig_28_level.svg, fig_28_exposure.svg, fig_28_carryover.svg
 #   08_summary.R                numbers.json, sessionInfo.txt
-#   tests/run_tests.R           test_int_fns, test_reproduce, test_conclusions, test_numbers_fresh
+#   09_surrogate.R              block surrogate (seeds 263031, 263035, 263040 + case): vela_surrogate.rds, res_surrogate.rds
+#   10_surrogate_page.R         the code printed in Section 6.8
+#   11_figure_surrogate.R       ../../assets/fig/fig_28_surrogate.svg
+#   12_summary_surrogate.R      numbers_surrogate.json (numbers.json is not touched)
+#   tests/run_tests.R           test_int_fns, test_reproduce, test_conclusions, test_numbers_fresh,
+#                               test_surrogate_fns, test_surrogate, test_numbers_surrogate_fresh
 # Stops at the first script that fails; exits with status 1 when a test fails.
 # Paths: the scripts source int_fns.R from this directory, and 08_summary.R and the tests source
 # ../../tools/R/chapter_kit.R, so this directory must stay at code/<chapter>/ inside the book
@@ -53,7 +58,8 @@ unlink(tmp, recursive = TRUE)
 if (!all(same_obj)) stop("00_run_all.R: scripts 01 to 03 do not reproduce the stored .rds objects", call. = FALSE)
 if (!all(same_svg)) cat("00_run_all.R: NOTE the figures of 03 differ in bytes from ../../assets/fig (stored ones kept)\n")
 
-steps <- c("04_analysis_level.R", "05_exposure_ht.R", "06_switchback_carryover.R", "07_figures.R", "08_summary.R")
+steps <- c("04_analysis_level.R", "05_exposure_ht.R", "06_switchback_carryover.R", "07_figures.R", "08_summary.R",
+           "09_surrogate.R", "10_surrogate_page.R", "11_figure_surrogate.R", "12_summary_surrogate.R")
 for (s in steps) {
   cat("\n>>>>>>>>>>>>>>>>>>>>  ", s, "  <<<<<<<<<<<<<<<<<<<<\n")
   t0 <- proc.time()[["elapsed"]]

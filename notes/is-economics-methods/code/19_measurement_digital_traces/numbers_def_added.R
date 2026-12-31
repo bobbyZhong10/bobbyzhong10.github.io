@@ -5,7 +5,7 @@
 # res_two_measures.rds and lyra_two_measures.rds (04_two_measures.R), lyra_results.rds
 # (02_naive_validation_correction.R) and lyra_labels.rds (01_dgp.R). Nothing is estimated here
 # beyond group means of the label error and the logged share, and no random numbers are drawn:
-# the list is a pure function of those files and of two coefficients in the text of 01_dgp.R.
+# the list is a pure function of those files and of three coefficients in the text of 01_dgp.R.
 # 06_summary_added.R writes it to numbers_added.json (the chapter has no numbers.json);
 # tests/test_numbers_added_fresh.R recomputes it and compares.
 #
@@ -14,6 +14,8 @@
 #              instrument for m1, independent errors), ivc (same, errors correlated, rho = tm_rho).
 #              *_est, *_se, *_ci_lo, *_ci_hi  estimate, HC1 standard error, 95% interval
 #              *_bias       estimate minus the true slope (tm_beta)
+#              tm_lambda2   population first-stage slope of m1 on m2 from the DGP variances,
+#                           var_x / (var_x + sd_u2^2) (the attenuation factor of m2)
 #              tm_lambda    attenuation factor from the DGP variances; tm_lamhat_* the same factor
 #                           estimated as the ratio of the OLS slope to the instrumented slope
 #                           (se: delta method on the stacked influence functions of the two
@@ -29,8 +31,9 @@
 #   legacy_*   numbers of scripts 01 and 02: lyra_results.rds (the four estimators of 6.2); the
 #              mean label errors by arm, over all conversations (legacy_llm_err_*, the expression
 #              that 01_dgp.R prints) and over the audited ones (legacy_gold_err_*); the logged
-#              share; the true effect and the differential label error of the DGP, read from
-#              01_dgp.R. Each is asserted to round to the printed value of the chapter.
+#              share; the true effect, the differential label error and the slope of the label
+#              error on x (legacy_llm_err_dgp_x_slope, negative) of the DGP, read from 01_dgp.R.
+#              Each is asserted to round to the printed value of the chapter.
 #   legacy_misclass_*  the binary example of 4.6: true shares and error rates by arm (constants of
 #              the example) and the observed shares that follow from them.
 # Integers (sample sizes, seeds, reps) are registered too; the number checker ignores them.
@@ -61,6 +64,7 @@ collect_numbers_added <- function(dir = ".") {
   put("tm_sd_u2", r$params$sd_u2); put("tm_rho", r$params$rho); put("tm_intercept", r$params$intercept)
   put("tm_var_x", r$var_x)
   put("tm_lambda", r$lambda); put("tm_lambda_corr_dgp", r$lambda_corr_dgp)
+  put("tm_lambda2", r$var_x / (r$var_x + r$params$sd_u2^2))        # first-stage slope of m1 on m2 in the population
   put("tm_plim_ols", r$plim$ols); put("tm_plim_ivc", r$plim$iv_corr)
   put("tm_plim_ivc_bias", r$plim$iv_corr - r$truth); put("tm_plim_ols_bias", r$plim$ols - r$truth)
   put("tm_plim_bias_ratio", (r$plim$iv_corr - r$truth) / (r$plim$ols - r$truth))
@@ -125,6 +129,8 @@ collect_numbers_added <- function(dir = ".") {
   # so is the label error that treatment adds given x (0.30 * treatment)
   ln <- grep("^llm_satisfaction <- true_satisfaction \\+", src, value = TRUE)
   chk("legacy_llm_err_dgp_gap", as.numeric(sub("^.*\\+ ([0-9.]+) \\* treatment.*$", "\\1", ln)), 0.3)
+  # and the slope of the label error on x (- 0.20 * x), on the same line
+  chk("legacy_llm_err_dgp_x_slope", -as.numeric(sub("^.* - ([0-9.]+) \\* x .*$", "\\1", ln)), -0.2)
 
   ## the binary example: P(observed = 1) = P(Y = 1) (1 - FNR) + P(Y = 0) FPR in each arm
   p1 <- c(control = 0.55, treatment = 0.50); fnr <- c(control = 0.10, treatment = 0.10); fpr <- c(control = 0.10, treatment = 0.30)

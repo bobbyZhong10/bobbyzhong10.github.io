@@ -7,7 +7,7 @@
   <title>AI, Algorithms, Technology Adoption &amp; Data
 Economics | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -184,22 +184,22 @@ up</h2>
 <p>Imagine a researcher studying the effect of product-review sentiment
 on sales. The true sentiment <span class="math inline">x^\ast</span> is
 a latent variable that cannot be observed directly, so the researcher
-uses a large language model to score the sentiment of each product’s
-reviews, obtains a measure <span class="math inline">\hat{x}</span>,
-then regresses sales <span class="math inline">y</span> on <span
-class="math inline">\hat{x}</span> and reads off the coefficient. We use
-simulated data to tell this story, and the advantage is that the
-data-generating process is fully known, so every estimator’s performance
-can be reconciled against the truth, a teaching condition that real data
-can never give you. The setup is as follows: 4,000 products, and the
-true model is <span class="math inline">y = 1 + 2\,x^\ast +
-\varepsilon</span>, so the true effect of sentiment on sales is <span
-class="math inline">\beta = 2.0</span>. The LLM’s score is noisy, <span
-class="math inline">\hat{x} = x^\ast + u</span>, where <span
-class="math inline">u</span> is the LLM’s measurement error, whose
-variance makes the reliability of this measure exactly 0.5, meaning that
-half of the variance of <span class="math inline">\hat{x}</span> is true
-signal and half is noise.</p>
+uses a large language model (LLM) to score the sentiment of each
+product’s reviews, obtains a measure <span
+class="math inline">\hat{x}</span>, then regresses sales <span
+class="math inline">y</span> on <span class="math inline">\hat{x}</span>
+and reads off the coefficient. We use simulated data to tell this story,
+and the advantage is that the data-generating process (DGP) is fully
+known, so every estimator’s performance can be reconciled against the
+truth, a teaching condition that real data can never give you. The setup
+is as follows: 4,000 products, and the true model is <span
+class="math inline">y = 1 + 2\,x^\ast + \varepsilon</span>, so the true
+effect of sentiment on sales is <span class="math inline">\beta =
+2.0</span>. The LLM’s score is noisy, <span class="math inline">\hat{x}
+= x^\ast + u</span>, where <span class="math inline">u</span> is the
+LLM’s measurement error, whose variance makes the reliability of this
+measure exactly 0.5, meaning that half of the variance of <span
+class="math inline">\hat{x}</span> is true signal and half is noise.</p>
 <p>Because this is a simulation, we know the answer is <span
 class="math inline">\beta = 2.0</span>.</p>
 </div>
@@ -259,15 +259,26 @@ class="math inline">p_i</span>, and demand is</p>
 p_i)/\mu)}{\sum_{j=1}^{n} \exp((a_j - p_j)/\mu) +
 \exp(a_0/\mu)}</span></p>
 <p>where <span class="math inline">a_i</span> is the product quality
-index, <span class="math inline">a_0</span> is the outside option, and
-<span class="math inline">\mu</span> is the degree of horizontal
+index, <span class="math inline">a_0</span> is the quality index of the
+outside option (buying from none of the <span
+class="math inline">n</span> firms), and <span
+class="math inline">\mu</span> is the degree of horizontal
 differentiation. Per-period profit is <span class="math inline">\pi_i =
 (p_i - c_i)\, q_i</span>, where <span class="math inline">c_i</span> is
 firm <span class="math inline">i</span>’s marginal cost. Given this
 demand, you can numerically compute two benchmarks: the one-shot
 Bertrand-Nash price <span class="math inline">p^N</span> (the
 competitive benchmark), and the joint-profit-maximizing monopoly price
-<span class="math inline">p^M</span> (the full-collusion benchmark).</p>
+<span class="math inline">p^M</span> (the full-collusion benchmark). The
+one-period game is the logit price competition of Theorem 10 in Section
+4.4 of Chapter 4, with price sensitivity <span
+class="math inline">1/\mu</span> and quality <span
+class="math inline">(a_i - a_0)/\mu</span>: at <span
+class="math inline">p^N</span> each markup satisfies <span
+class="math inline">p_i - c_i = \mu/(1 - q_i)</span>, and at <span
+class="math inline">p^M</span> each markup satisfies <span
+class="math inline">p_i - c_i = \mu/q_0</span>, where <span
+class="math inline">q_0</span> is the share of the outside option.</p>
 <p>Each firm is a Q-learning algorithm. It takes the previous period’s
 prices of all firms as its state <span class="math inline">s</span>,
 maintains a Q-table <span class="math inline">Q(s, a)</span> recording
@@ -283,7 +294,10 @@ a&#39;) \Big]</span></p>
 <span class="math inline">\delta</span> is the discount factor, <span
 class="math inline">r_t</span> is the realized profit in the current
 period, and <span class="math inline">\max_{a&#39;} Q(s_{t+1},
-a&#39;)</span> is the bootstrapped estimate of future value. The
+a&#39;)</span> is the value of the best price in the next state, as the
+Q-table currently records it. Each update moves the old Q-value a share
+<span class="math inline">\alpha</span> of the way toward the number in
+brackets, which is current profit plus discounted future value. The
 algorithm explores with epsilon-greedy: with probability <span
 class="math inline">1 - \epsilon_t</span> it picks the price with the
 current highest Q-value, and with probability <span
@@ -314,32 +328,33 @@ result is a reward-punishment strategy the algorithms learn on their
 own: once one side cuts price and deviates, the other enters a
 limited-duration price-war punishment phase, then gradually returns to
 high prices. This is a version, self-emerging from reinforcement
-learning, of the trigger strategy in the repeated-game folk theorem,
-reached with no communication at all, purely through each side’s own
-trial-and-error learning. Section 6 will reproduce the supra-competitive
-prices with a simplified simulation and does not test the response to a
-deviation.</p>
+learning, of the trigger strategy in the repeated-game folk theorem
+(Section 4.1 of Chapter 2), reached with no communication at all, purely
+through each side’s own trial-and-error learning. Section 6 will
+reproduce the supra-competitive prices with a simplified simulation and
+does not test the response to a deviation.</p>
 <p>The policy puzzle raised by algorithmic collusion is profound.
 Antitrust law (the first section of the US Sherman Act, Article 101 in
 the EU) usually requires an “agreement” or “concerted practice,” whereas
 the algorithms reach a collusive outcome without any meeting of the
 minds, so their conduct may fall outside the reach of existing
 prohibitions. Klein (2021) shows in simulations that under sequential
-pricing, algorithms often settle on a fixed collusive price when they
-have few prices to choose from, and increasingly on supra-competitive
-price cycles as the number of prices grows. Assad, Clark, Ershov and Xu
-(2024) find field evidence in the German retail gasoline market: the
-adoption of algorithmic pricing software raised margins only at stations
-with a local rival, and in markets with two or three stations only when
-all of them adopted it, consistent with the interpretation that the
-algorithms soften competition. Others caution against overgeneralizing:
-Miklós-Thal and Tucker (2019) point out that better AI demand
-forecasting may instead unravel collusion, because it strengthens the
-temptation to undercut secretly and grab business in high-demand
-periods. Whether algorithmic pricing helps or harms competition depends
-on whether the algorithms learn collusion sustained by reward and
-punishment or a sharper pursuit of each firm’s own profit, and that is
-itself an empirical question.</p>
+pricing, where firms set their prices in turn and not at the same time,
+algorithms often settle on a fixed collusive price when they have few
+prices to choose from, and increasingly on supra-competitive price
+cycles as the number of prices grows. Assad, Clark, Ershov and Xu (2024)
+find field evidence in the German retail gasoline market: the adoption
+of algorithmic pricing software raised margins only at stations with a
+local rival, and in markets with two or three stations only when all of
+them adopted it, consistent with the interpretation that the algorithms
+soften competition. Others caution against overgeneralizing: Miklós-Thal
+and Tucker (2019) point out that better AI demand forecasting may
+instead unravel collusion, because it strengthens the temptation to
+undercut secretly and grab business in high-demand periods. Whether
+algorithmic pricing helps or harms competition depends on whether the
+algorithms learn collusion sustained by reward and punishment or a
+sharper pursuit of each firm’s own profit, and that is itself an
+empirical question.</p>
 <p>Calvano and coauthors’ result has also drawn direct criticism, and
 the criticism falls on two design details of Q-learning. The first is
 the update rule. The rule above is an asynchronous update: each period
@@ -367,18 +382,22 @@ whereas asynchronous updating leaves the values of untried prices out of
 date for long stretches; this is the logic of the model, not a finding
 of any particular simulation. Section 6.2 runs this comparison in the
 same environment with the same set of seeds: in all six pairs of
-sessions the price-based collusion index is lower under synchronous
-updating, the mean falls from 0.642 to 0.184, and the mean of the paired
-differences is <span class="math inline">-0.458</span> (Monte Carlo
-standard error 0.053); but the six synchronous sessions still have <span
-class="math inline">\Delta</span> between 0.140 and 0.259, above the
-value at the higher of the two symmetric equilibria of the one-shot game
-on the price grid (0.020). The synchronous algorithm also knows, every
-period, the profits of the prices it did not set, so the difference
-comes from the update rule together with the information that rule
-requires. These are only six pairs of sessions under one
-parameterization: they show that the degree of collusion can vary with
-the update rule, not that synchronous updating eliminates collusion.</p>
+sessions (a session is one complete run of the simulation, and the two
+sessions of a pair share a random seed) the price-based collusion index
+is lower under synchronous updating, the mean falls from 0.642 to 0.184,
+and the mean of the paired differences is <span
+class="math inline">-0.458</span> (Monte Carlo standard error 0.053);
+but the six synchronous sessions still have <span
+class="math inline">\Delta</span> between 0.140 and 0.259, above 0.020,
+the value at the higher of the two symmetric equilibria that the
+one-shot game has when prices are restricted to the 11 grid points of
+Section 6.2 (each of the two lowest grid prices is a best response to
+itself). The synchronous algorithm also knows, every period, the profits
+of the prices it did not set, so the difference comes from the update
+rule together with the information that rule requires. These are only
+six pairs of sessions under one parameterization: they show that the
+degree of collusion can vary with the update rule, not that synchronous
+updating eliminates collusion.</p>
 <p>The second is exploration. The epsilon-greedy exploration rate decays
 over time, and the algorithm may stop experimenting before it has
 learned the consequences of every price. High prices left in place this
@@ -409,16 +428,18 @@ has three features that differ from traditional inputs, and together
 they define the economics of data.</p>
 <p>The first is data network effects, which must be distinguished from
 classic network effects. A classic network effect is when a user’s
-utility rises directly with the number of other users (Chapter 34). A
-data network effect runs an indirect loop: more users generate more
-data, more data trains a better product, and a better product in turn
-attracts more users. Value does not come directly from headcount but is
-mediated through product quality. Hagiu and Wright (2023) characterize
-this loop and point out that whether the resulting first-mover data
-advantage is durable depends on the shape of the learning function by
-which quality improves with data, the asymmetry in learning ability
-across firms, the speed of data accumulation and depreciation, and other
-factors, so it is not automatically winner-take-all.</p>
+utility rises with the number of other users, on the same side of the
+platform or on the other side (Chapter 34). A data network effect works
+through data and product quality, and is not the indirect network effect
+of two-sided platforms: more users generate more data, more data trains
+a better product, and a better product in turn attracts more users.
+Value does not come directly from headcount but is mediated through
+product quality. Hagiu and Wright (2023) characterize this loop and
+point out that whether the resulting first-mover data advantage is
+durable depends on the shape of the learning function by which quality
+improves with data, the asymmetry in learning ability across firms, the
+speed of data accumulation and depreciation, and other factors, so it is
+not automatically winner-take-all.</p>
 <p>The second is non-rivalry. Data can be used by countless firms at the
 same time without being used up, which is entirely unlike a machine or a
 plot of land that can only be used in one place. Jones and Tonetti
@@ -578,7 +599,8 @@ t}\delta^{s-t}\Delta\pi_{is}(A,O)-C_{it}^{adopt}-C_{it}^{reorg}\geq0\Big\}.</spa
 managers, more compatible data foundations, and lower reorganization
 costs, or they may be facing a stronger negative shock. A simple
 comparison of adopters and non-adopters mixes the treatment effect,
-selection, anticipation, and dynamic option value.</p>
+selection, anticipation, and the option value of waiting, which the last
+part of this section explains.</p>
 <p>The Productivity J-curve of Brynjolfsson, Rock and Syverson (2021)
 adds the time dimension. Early in adoption, the firm invests heavily in
 unmeasured intangible capital, and measured productivity may first fall;
@@ -632,21 +654,27 @@ present value of adoption is positive, and the implicit choice is “adopt
 now or never.” If the cost of adoption cannot be recovered once it is
 paid and the return is uncertain, adopting a little later lets the firm
 first see which way the return moves; this option is a real option. The
-model card below follows the value-of-waiting problem of McDonald and
-Siegel (1986), written as in Dixit and Pindyck (1994). At any moment the
-firm can pay a one-time, unrecoverable cost <span
+model card below (a model card in these notes is a short applied model:
+setup, optimality condition, comparative statics, a numerical example,
+and a testable prediction) follows the value-of-waiting problem of
+McDonald and Siegel (1986), written as in Dixit and Pindyck (1994). At
+any moment the firm can pay a one-time, unrecoverable cost <span
 class="math inline">I</span> to adopt AI (corresponding to <span
 class="math inline">C_{it}^{adopt}+C_{it}^{reorg}</span> in the
 expression above), after which it receives a stream of returns with
 present value <span class="math inline">V_t</span>; <span
 class="math inline">V_t</span> follows a geometric Brownian motion with
-no drift and volatility <span class="math inline">\sigma_V</span>; the
-firm is risk neutral, discounts at the interest rate <span
-class="math inline">r_{\mathrm{f}} &gt; 0</span>, and the opportunity to
-adopt has no expiry date. The drift must be below the interest rate;
-otherwise waiting is always better. The optimal rule is to wait until
-<span class="math inline">V_t</span> first reaches the threshold <span
-class="math inline">V^\ast</span> and then adopt:</p>
+no drift and volatility <span class="math inline">\sigma_V</span>
+(changes in <span class="math inline">\ln V_t</span> over separate
+periods are independent and normal, with standard deviation <span
+class="math inline">\sigma_V</span> over one year, and the expected
+future value equals today’s value); the firm is risk neutral, discounts
+at the interest rate <span class="math inline">r_{\mathrm{f}} &gt;
+0</span>, and the opportunity to adopt has no expiry date. The drift
+must be below the interest rate; otherwise waiting is always better. The
+optimal rule is to wait until <span class="math inline">V_t</span> first
+reaches the threshold <span class="math inline">V^\ast</span> and then
+adopt:</p>
 <p><span class="math display">V^\ast = \frac{b}{b - 1}\, I,\qquad b =
 \frac{1}{2} + \sqrt{\frac{1}{4} + \frac{2\, r_{\mathrm{f}}}{\sigma_V^2}}
 &gt; 1</span></p>
@@ -656,9 +684,21 @@ class="math inline">V^\ast</span>, the value of holding the option,
 immediately, <span class="math inline">V^\ast - I</span> (value
 matching), and the two slopes are also equal, <span
 class="math inline">W&#39;(V^\ast) = 1</span> (smooth pasting); the
-latter is the first-order condition for the threshold. Comparative
-statics: the larger <span class="math inline">\sigma_V</span> is, the
-closer <span class="math inline">b</span> is to 1, the larger <span
+latter is the first-order condition for the threshold. While the firm
+waits, the expected rise in the value of the option per unit of time
+(from Itô’s lemma) must equal the interest on that value, <span
+class="math inline">\tfrac{1}{2}\sigma_V^2 V^2 W&#39;&#39;(V) =
+r_{\mathrm{f}} W(V)</span>. The solution that goes to zero with <span
+class="math inline">V</span> is proportional to <span
+class="math inline">V^b</span>, where <span class="math inline">b</span>
+is the root above 1 of <span
+class="math inline">\tfrac{1}{2}\sigma_V^2\, b(b - 1) =
+r_{\mathrm{f}}</span>; substituting the solution into the two conditions
+gives the threshold above and <span class="math inline">W(V) = (V^\ast -
+I)(V/V^\ast)^b</span> for <span class="math inline">V \le V^\ast</span>.
+Comparative statics: the larger <span
+class="math inline">\sigma_V</span> is, the closer <span
+class="math inline">b</span> is to 1, the larger <span
 class="math inline">b/(b - 1)</span> is, and the higher the threshold,
 so firms whose returns are more uncertain require a higher ratio of
 return to cost. This does not mean that they wait longer: when today’s
@@ -760,15 +800,16 @@ policies, and job content. For research design, this means that a
 regression that treats exposure as the intensity of treatment estimates,
 even if exposure is exogenous, the intention-to-treat effect of
 “exposure,” not the effect of adoption; converting it into the effect of
-adoption requires a first stage of adoption on exposure, and also that
-exposure affect the outcome only through adoption; moreover, “reporting
-use” is only the coarsest margin, with frequency of use, the tasks
-covered, and process redesign all lying beyond it. This yields a
-testable prediction: among employed people in the same occupation,
-whether employers encourage or restrict use should explain a sizable
-part of the differences in adoption; the test requires exogenous changes
-in employer policy, for example the same firm opening access to the tool
-in batches.</p>
+adoption requires a first stage of adoption on exposure (Section 3.1 of
+Chapter 20 defines the intention-to-treat effect and the first stage),
+and also that exposure affect the outcome only through adoption;
+moreover, “reporting use” is only the coarsest margin, with frequency of
+use, the tasks covered, and process redesign all lying beyond it. This
+yields a testable prediction: among employed people in the same
+occupation, whether employers encourage or restrict use should explain a
+sizable part of the differences in adoption; the test requires exogenous
+changes in employer policy, for example the same firm opening access to
+the tool in batches.</p>
 <h3 id="deskilling-learning-and-dynamic-human-capital">2.5 Deskilling,
 learning, and dynamic human capital</h3>
 <p>The short-run productivity effect and the long-run skill effect of AI
@@ -802,15 +843,17 @@ AI’s most typical scenario is text-as-data, turning unstructured text
 into analyzable variables. Gentzkow, Kelly and Taddy (2019) organize
 this process into a clear pipeline: first represent the documents as a
 document-term matrix, that is, the count of each document on each word
-or phrase (often with tf-idf weighting), an object of extremely high
-dimension whose vocabulary size often exceeds the number of documents;
-then use one of three classes of methods to map the high-dimensional
-text features into the economic variable you want. Dictionary methods
-weight with a preset word list, supervised methods learn a prediction
-model from labeled data, and unsupervised methods (such as topic models)
-extract latent structure from the text. The LLM belongs to a powerful
-version of the supervised class: it directly outputs a prediction of the
-target concept.</p>
+or phrase (often with tf-idf weighting, term frequency times inverse
+document frequency, which gives less weight to words that appear in most
+documents), an object of extremely high dimension whose vocabulary size
+often exceeds the number of documents; then use one of three classes of
+methods to map the high-dimensional text features into the economic
+variable you want. Dictionary methods weight with a preset word list,
+supervised methods learn a prediction model from labeled data, and
+unsupervised methods (such as topic models, which group words that tend
+to appear together) extract latent structure from the text. The LLM
+belongs to a powerful version of the supervised class: it directly
+outputs a prediction of the target concept.</p>
 <p>Whichever class of method you use, the variable <span
 class="math inline">\hat{x}</span> that comes out is a generated
 variable, that is, a noisy quantity produced by a prior estimation or
@@ -895,8 +938,12 @@ launches after a good signal and does not launch after a bad one. A firm
 without judgment knows only that the average return to launching, <span
 class="math inline">0.5 \times 100 - 0.5 \times 80 = 10</span>, is
 positive, so it launches whatever the signal, and the signal is of no
-use to it. The expected returns (in thousands of USD) of the four
-combinations are as follows:</p>
+use to it. With judgment the firm launches only after a good signal, so
+its expected return is <span class="math inline">0.5 \times [\kappa
+\times 100 - (1 - \kappa) \times 80]</span>, which is 14 at <span
+class="math inline">\kappa = 0.6</span> and 41 at <span
+class="math inline">\kappa = 0.9</span>. The expected returns (in
+thousands of USD) of the four combinations are as follows:</p>
 <div class="table-scroll">
 <table>
 <thead>
@@ -973,8 +1020,11 @@ training), and estimate the cross term as with <span
 class="math inline">\tau_{AO}</span> in Section 4.6 of this chapter; the
 cross term is positive when judgment determines whether the signal is
 used, and it can be negative when judgment only corrects a single
-misperceived loss and the AI is accurate enough; Chapter 27 covers the
-assignment and inference of such experiments.</p>
+misperceived loss and the AI is accurate enough; Chapter 27 covers
+random assignment and inference for one treatment at a time, and the
+cross term is the difference between two single-treatment effects, the
+effect of the AI prediction with judgment and its effect without
+judgment.</p>
 <h2
 id="identification-the-two-pitfalls-of-machine-generated-variables">3
 Identification: the two pitfalls of machine-generated variables</h2>
@@ -1010,12 +1060,16 @@ has probability limit</p>
 \beta \cdot \frac{\sigma_{x^\ast}^2}{\sigma_{x^\ast}^2 + \sigma_u^2} =
 \beta \cdot \lambda</span></p>
 <p>where <span class="math inline">\lambda = \sigma_{x^\ast}^2 /
-(\sigma_{x^\ast}^2 + \sigma_u^2) \in (0, 1)</span> is the reliability.
-The coefficient is multiplied by a factor smaller than 1 and so
-attenuates toward zero; this factor is exactly the share of the
-measure’s variance that is true signal. The noisier the measure, the
-smaller <span class="math inline">\lambda</span>, and the more severe
-the attenuation.</p>
+(\sigma_{x^\ast}^2 + \sigma_u^2) \in (0, 1)</span> is the reliability,
+written <span class="math inline">\varrho_1</span> in Section 2.3 of
+Chapter 19, which derives the same attenuation and uses a second measure
+as an instrument (in Section 3.3 of Chapter 19, <span
+class="math inline">\lambda</span> is the tuning coefficient of PPI++, a
+different quantity). The OLS coefficient is multiplied by a factor
+smaller than 1 and so attenuates toward zero; this factor is exactly the
+share of the measure’s variance that is true signal. The noisier the
+measure, the smaller <span class="math inline">\lambda</span>, and the
+more severe the attenuation.</p>
 <div class="intuition">
 <p>Why is the direction always toward zero? The intuition is this: the
 noise <span class="math inline">u</span> mixed into <span
@@ -1037,7 +1091,8 @@ zero.</p>
 0.998 is, up to sampling error, half of the truth 2.0. Within the above
 setting of a single regression, classical additive error, and positive
 reliability, the naive coefficient is attenuated in absolute value; once
-you add other mismeasured covariates, or the error is differential, or
+you add other mismeasured covariates, or the error is differential
+(related to the outcome even among units with the same true value), or
 the prediction error is correlated with the truth and the structural
 error, this directional conclusion no longer holds. Therefore, do not
 treat “an AI measure pushes the coefficient toward zero” as a general
@@ -1050,12 +1105,13 @@ different: if <span class="math inline">\hat{y} = y^\ast + v</span> and
 <span class="math inline">v</span> is classical error, the OLS slope is
 actually consistent, only the residual variance grows larger and the
 standard error widens. But the error of a machine prediction is often
-not classical; it is correlated with the features (the prediction is
-systematically off at certain values), and then even on the left-hand
-side it brings bias. So a practical discipline is: first ask which side
-of the regression this machine-generated variable is on; on the
-right-hand side, attenuation is the default; on the left-hand side, look
-at whether the error is correlated with the covariates.</p>
+not classical; it is correlated with the regressors (the prediction is
+systematically off at certain values of the regressors), and then even
+on the left-hand side it brings bias. So a practical discipline is:
+first ask which side of the regression this machine-generated variable
+is on; on the right-hand side, attenuation is the default; on the
+left-hand side, look at whether the error is correlated with the
+regressors.</p>
 <h3 id="overconfidence-inference-failure-as-a-generated-variable">3.2
 Overconfidence: inference failure as a generated variable</h3>
 <p>The second pitfall is inference. The naive standard error 0.023 is
@@ -1065,13 +1121,17 @@ naive interval fails because it is centered on <span
 class="math inline">\beta\lambda</span> rather than <span
 class="math inline">\beta</span>; that is bias, not a standard error
 that is too small (Section 3.6 of Chapter 7). The inference problem
-arises after the correction: the correction uses <span
-class="math inline">\hat\lambda</span> or a calibration equation
-estimated on the gold sample, so the corrected regressor becomes a
-generated regressor in the sense of Pagan (1984). The conventional
-standard error of the second-step regression pretends that the
-first-step estimate is exact, leaves out its sampling error, and is
-therefore generally invalid.</p>
+arises after the correction: the correction of Section 4.3 divides the
+naive slope by <span class="math inline">\hat\lambda</span>, the
+reliability estimated on the gold sample, or equivalently replaces <span
+class="math inline">\hat{x}</span> with the prediction of <span
+class="math inline">x^\ast</span> from the gold-sample regression of
+<span class="math inline">x^\ast</span> on <span
+class="math inline">\hat{x}</span> (the calibration equation), so the
+corrected regressor becomes a generated regressor in the sense of Pagan
+(1984). The conventional standard error of the second-step regression
+pretends that the first-step estimate is exact, leaves out its sampling
+error, and is therefore generally invalid.</p>
 <p>In this case the corrected estimator’s standard error is 0.108,
 nearly five times the naive 0.023. The increase has two sources:
 dividing by <span class="math inline">\hat\lambda</span> (0.482) roughly
@@ -1149,12 +1209,15 @@ treated cohort would have evolved had it not yet received access,” and
 insignificant coefficients in the few periods before adoption are no
 substitute for that argument.</p>
 <p>The second threat is confounding among access, use, and redesign.
-Randomized access identifies the ITT; actual use is selected by skills,
-workload, and beliefs, so directly comparing users with non-users is no
-longer random. If access shifts use significantly, you can use access as
-an instrument to identify the use effect for compliers, but exclusion
-requires that access not directly affect the outcome through
-experimentation, manager attention, or coworker spillover.</p>
+Randomized access identifies the intention-to-treat (ITT) effect, the
+effect of being given access whether or not the tool is used; actual use
+is selected by skills, workload, and beliefs, so directly comparing
+users with non-users is no longer random. If access shifts use
+significantly, you can use access as an instrument to identify the use
+effect for compliers (workers who use the tool if and only if they are
+given access; Section 3.3 of Chapter 20), but exclusion requires that
+access not directly affect the outcome through experimentation, manager
+attention, or coworker spillover.</p>
 <p>The third threat is the interaction interpretation of
 complementarity. In the outcome model</p>
 <p><span class="math display">Y=\tau_0+\tau_A A+\tau_O
@@ -1232,13 +1295,13 @@ then divide the full-sample naive coefficient by it:</p>
 class="math inline">\hat\lambda = 0.482</span> (truth 0.500), and the
 corrected coefficient is about 2.068 (computed from the unrounded
 value), within one standard error of the truth of 2.0. The standard
-error requires a bootstrap that also captures the uncertainty of the
-generating step; it comes to 0.108, honestly wider than the naive 0.023.
-But it is also wider than the gold-only 0.080: <span
-class="math inline">\hat\lambda</span> is estimated from only 400
-labels, its error passes through the division into the coefficient, and
-the ratio estimator does not use the pairing of <span
-class="math inline">y</span> with <span
+error requires a bootstrap that also captures the sampling error of
+<span class="math inline">\hat\lambda</span>; it comes to 0.108,
+honestly wider than the naive 0.023. But it is also wider than the
+gold-only 0.080: <span class="math inline">\hat\lambda</span> is
+estimated from only 400 labels, its error passes through the division
+into the coefficient, and the ratio estimator does not use the pairing
+of <span class="math inline">y</span> with <span
 class="math inline">x^\ast</span> in the gold sample. So in this design
 the reliability correction is not more precise than the gold sample
 alone; its usefulness lies in settings where the gold sample verifies
@@ -1267,8 +1330,11 @@ estimated.</p>
 prediction-powered inference. They do not require the machine model to
 be correctly specified or unbiased, but they still impose requirements
 on the target population, the sampling mechanism of the gold sample,
-label quality, and the relevant moment conditions. The data structure is
-a small batch of gold annotations plus a large batch of machine
+label quality, and the relevant moment conditions. The prediction for
+each gold observation must also come from a model that was not trained
+on the gold label of that observation; otherwise the measured errors are
+generally too small (Section 3.4 of Chapter 19). The data structure is a
+small batch of gold annotations plus a large batch of machine
 predictions. The PPI of Angelopoulos, Bates, Fannjiang, Jordan and Zrnic
 (2023) is the leading example, and Section 3.3 of Chapter 19 has already
 set out its construction and variance from the side of the outcome
@@ -1281,7 +1347,10 @@ sample <span class="math inline">(X_i, Y_i)</span> of size <span
 class="math inline">n</span> in which <span
 class="math inline">Y_i</span> is the truth, and a sample <span
 class="math inline">\tilde{X}_j</span> of size <span
-class="math inline">N</span> that has machine predictions only,</p>
+class="math inline">N</span> that has machine predictions only (in
+Chapter 19 the large sample contains the gold sample; here the two
+samples do not overlap, so the variances of the two terms below
+add),</p>
 <p><span class="math display">\widehat\theta_{PPI} =
 \underbrace{\frac{1}{N}\sum_{j} f(\tilde{X}_j)}_{\text{estimate on
 predictions}} - \underbrace{\frac{1}{n}\sum_{i} \big( f(X_i) - Y_i
@@ -1291,21 +1360,40 @@ predictions, where the large sample provides efficiency. The second term
 is the rectifier: it uses the small gold sample to estimate the
 systematic bias of the machine predictions and subtracts it, which
 yields an unbiased estimate and a valid confidence interval without
-trusting the machine model. The same logic underlies the post-prediction
-inference of Wang, McCormick and Leek (2020) for machine-predicted
-outcome variables and the design-based supervised learning (DSL) of
-Egami, Hinck, Stewart and Wei (2023) for LLM annotation; both use a
-small batch of expert labels to correct the bias of a large batch of
-machine labels. Battaglia, Christensen, Hansen and Sacher (2024) go
-further and combine the upstream variable generation and the downstream
-regression into one joint estimation step, handling this two-step
-problem at its root. These methods share one structure: the large
-prediction set gives efficiency, and the small gold set gives validity.
-The reliability correction of Section 4.3 borrows only this idea and is
-not a special case of PPI: it builds no rectifier, uses the gold sample
-only to estimate <span class="math inline">\lambda</span>, needs the
-classical-error assumption for validity, and need not be more precise
-than the gold sample alone.</p>
+trusting the machine model (Section 2.3 of Chapter 19 treats the machine
+variable as a regressor, and Section 3.3 of Chapter 19 gives the
+rectifier for the coefficients of a linear regression with a
+machine-labeled outcome). For a machine-made regressor, as in this
+chapter, the same additive form applies when the gold sample also
+records the outcome: take the slope of <span
+class="math inline">y</span> on <span class="math inline">\hat{x}</span>
+in the large sample, add the gold-sample slope of <span
+class="math inline">y</span> on <span class="math inline">x^\ast</span>,
+and subtract the gold-sample slope of <span class="math inline">y</span>
+on <span class="math inline">\hat{x}</span>. When the gold sample is a
+random draw from the population of the large sample and one machine
+model, not trained on the gold labels, scores both samples, the two
+slopes on <span class="math inline">\hat{x}</span> have the same limit
+and cancel, so, whatever the structure of the error in <span
+class="math inline">\hat{x}</span>, the corrected slope converges to the
+limit of the slope on <span class="math inline">x^\ast</span>, which is
+<span class="math inline">\beta</span> when <span
+class="math inline">x^\ast</span> is uncorrelated with <span
+class="math inline">\varepsilon</span>. The same logic underlies the
+post-prediction inference of Wang, McCormick and Leek (2020) for
+machine-predicted outcome variables and the design-based supervised
+learning (DSL) of Egami, Hinck, Stewart and Wei (2023) for LLM
+annotation; both use a small batch of expert labels to correct the bias
+of a large batch of machine labels. Battaglia, Christensen, Hansen and
+Sacher (2024) go further and combine the upstream variable generation
+and the downstream regression into one joint estimation step, handling
+this two-step problem at its root. These methods share one structure:
+the large prediction set gives efficiency, and the small gold set gives
+validity. The reliability correction of Section 4.3 borrows only this
+idea and is not a special case of PPI: it builds no rectifier, uses the
+gold sample only to estimate <span class="math inline">\lambda</span>,
+needs the classical-error assumption for validity, and need not be more
+precise than the gold sample alone.</p>
 <h3 id="estimating-algorithmic-collusion">4.5 Estimating algorithmic
 collusion</h3>
 <p>The algorithmic-collusion thread has two forms of “estimation.” One
@@ -1362,18 +1450,23 @@ algorithms and serves as further reading.</p>
 <h3
 id="estimating-adoption-diffusion-and-organizational-complementarity">4.6
 Estimating adoption, diffusion, and organizational complementarity</h3>
-<p>The estimator for the adoption effect depends on the assignment.
-Randomized access first reports the ITT, and retains the assignment
-probability and the rollout strata. If actual use is of interest, report
-the first stage, the complier population, and IV/LATE, rather than
+<p>The estimator for the adoption effect depends on the assignment. When
+access is randomized, first report the ITT, and keep the assignment
+probability and the rollout strata (the groups within which access was
+randomized) in the analysis. If actual use is of interest, report the
+first stage, the complier population, and the IV estimate of the local
+average treatment effect (LATE; Section 3.4 of Chapter 20), rather than
 plugging the fitted use probability straight into a nonlinear outcome
-model.</p>
+model, which is in general inconsistent (the forbidden regression of
+Section 3.7 of Chapter 20).</p>
 <p>Diffusion reports at least two margins. The extensive margin is the
-first-adoption hazard, which can use a duration model or an
-event-history design; the intensive margin is active users, tasks
-covered, API calls, or workflow share. Binary adoption treats a firm
-that trials once and a firm that fully restructures its process as the
-same, systematically flattening heterogeneity.</p>
+first-adoption hazard, the rate at which firms that have not yet adopted
+do so in each period, estimated with a duration model (Section 2.1 of
+Chapter 8; the approach is also called event-history analysis); the
+intensive margin is active users, tasks covered, API calls, or workflow
+share. Binary adoption treats a firm that trials once and a firm that
+fully restructures its process as the same, systematically flattening
+heterogeneity.</p>
 <p>Organizational complementarity is best suited to a <span
 class="math inline">2\times2</span> factorial design: randomize AI
 access <span class="math inline">A</span> and workflow training <span
@@ -1437,13 +1530,15 @@ error must be classical</td>
 <td>Assumption on the machine model</td>
 <td>treated as truth</td>
 <td>classical additive error</td>
-<td>no assumption</td>
+<td>none on its accuracy; not trained on the gold labels it
+predicts</td>
 </tr>
 <tr>
 <td>Result in this case</td>
 <td>0.998 (SE 0.023)</td>
 <td>2.068 (SE 0.108)</td>
-<td>same class of idea, see text</td>
+<td>not computed here; Section 6.2 of Chapter 19 runs PPI on a
+machine-labeled outcome</td>
 </tr>
 </tbody>
 </table>
@@ -1456,11 +1551,12 @@ standard error; SIMEX corrects the attenuation by simulation and
 extrapolation without an analytic inverse, but still needs the error
 variance to be known or estimated; the PPI class of methods makes no
 assumption about the error structure and secures validity from the small
-gold set, but basic PPI is more precise than the gold sample alone only
-when the predictions are accurate enough, and guaranteeing that it does
-no worse than the gold sample alone requires PPI++ (Section 3.3 of
-Chapter 19); and algorithmic collusion is studied in two estimation
-forms, simulation and field identification.</p>
+gold set (Section 4.4 gives the form for a machine-made regressor), but
+basic PPI is more precise than the gold sample alone only when the
+predictions are accurate enough, and guaranteeing that it does no worse
+than the gold sample alone requires PPI++ (Section 3.3 of Chapter 19);
+and algorithmic collusion is studied in two estimation forms, simulation
+and field identification.</p>
 <h2 id="anchor-papers">5 Anchor papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in four papers: one that is the simulation benchmark for
@@ -1483,13 +1579,14 @@ a conjecture into reproducible computational evidence, and is the
 benchmark of the algorithmic-pricing literature.</p>
 <p>Method: let two (or more) independent Q-learning pricing algorithms
 interact repeatedly in a repeated Bertrand-logit game, each algorithm
-knowing only its own profit, updating by the Q-learning rule, exploring
-with epsilon-greedy, not communicating, not sharing a goal, and
-containing no collusion instruction whatsoever. After the algorithms
-converge, the collusion index <span class="math inline">\Delta =
-(\bar\pi - \pi^N)/(\pi^M - \pi^N)</span> measures where the outcome
-lands between competition and monopoly, and the response pattern of the
-algorithms upon deviation is examined.</p>
+observing last period’s prices of all firms but only its own profit,
+updating by the Q-learning rule, exploring with epsilon-greedy, not
+communicating, not sharing a goal, and containing no collusion
+instruction whatsoever. After the algorithms converge, the collusion
+index <span class="math inline">\Delta = (\bar\pi - \pi^N)/(\pi^M -
+\pi^N)</span> measures where the outcome lands between competition and
+monopoly, and the response pattern of the algorithms upon deviation is
+examined.</p>
 <p>Data: not real market data, but large-scale simulation. The authors
 run repeatedly over a grid of learning rates and exploration rates,
 recording the converged prices, the collusion index, and the dynamic
@@ -1507,13 +1604,16 @@ spontaneously, with no one designing it. Collusion weakens as the number
 of firms grows but remains significant.</p>
 <p>Limitation: the conclusions come from a specific algorithm (tabular
 Q-learning) and a specific game setup, the Q-table expands exponentially
-with the state space, and real-world pricing algorithms are not
-necessarily this kind. Convergence requires an extremely long learning
-period, and real markets do not necessarily give algorithms so much room
-for trial and error. Most fundamental is external validity: the
-simulation proves collusion can arise in algorithmic interaction, but
-this does not mean algorithmic pricing in real markets is definitely
-colluding, which field evidence must answer.</p>
+with the number of firms (with <span class="math inline">m</span>
+prices, <span class="math inline">n</span> firms, and last period’s
+prices as the state, it has <span class="math inline">m^{n+1}</span>
+entries), and real-world pricing algorithms are not necessarily this
+kind. Convergence requires an extremely long learning period, and real
+markets do not necessarily give algorithms so much room for trial and
+error. Most fundamental is external validity: the simulation proves
+collusion can arise in algorithmic interaction, but this does not mean
+algorithmic pricing in real markets is definitely colluding, which field
+evidence must answer.</p>
 </div>
 <p>This paper’s defense strategy is to place a phenomenon hard to
 observe cleanly in reality into a fully controllable simulation, use a
@@ -1538,9 +1638,10 @@ machine predictions only. The core is correction with a rectifier: first
 compute the statistic you want (mean, quantile, regression coefficient)
 on the vast set of predictions, then subtract the average bias,
 “prediction minus truth,” measured on the gold sample, and finally
-construct the confidence interval from the sum of two independent
-variances. The whole method makes no assumption about the machine
-model.</p>
+construct the confidence interval from the sum of the variances of the
+two terms, which are independent. The method makes no assumption about
+how accurate the machine model is, but the model must not have been
+trained on the gold labels that it predicts.</p>
 <p>Data: the method itself is general, and the paper demonstrates it in
 several fields, including scenarios where machine-predicted protein
 structures, galaxy properties, and gene expression serve as data,
@@ -1621,8 +1722,9 @@ productivity being understated; later, when these complements are
 harvested, productivity may be overstated. The J-curve explains the
 timing mismatch between adoption and measured returns. After the paper’s
 adjustment for intangibles related to computer hardware and software,
-the level of U.S. TFP at the end of 2017 is 15.9% higher than the
-official measure (abstract).</p>
+the level of U.S. total factor productivity (TFP; Section 3.2 of Chapter
+5) at the end of 2017 is 15.9% higher than the official measure
+(abstract).</p>
 <p>Limitation: the J-curve is one structural explanation, not uniquely
 identified simply from seeing a fall-then-rise. Demand recovery,
 selection, survivorship, and concurrent reorganization can all produce a
@@ -1679,7 +1781,8 @@ within one standard error of the truth. The standard error comes from a
 bootstrap with 200,000 draws, each of which resamples the products
 together with their label status and recomputes both the naive slope and
 <span class="math inline">\hat\lambda</span>; the bootstrap folds in the
-uncertainty of the generating step and gives 0.108.</p>
+sampling error of <span class="math inline">\hat\lambda</span> and gives
+0.108.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 532.80 237.60' role="img" aria-label="The three estimates of the sentiment effect \beta against the truth (dashed line, 2.0). Naive OLS takes the LLM measure as the truth, so the coefficient attenuates to about half, with an extremely narrow standard error; the gold-sample-only estimate is unbiased, with a wider interval than the naive one; the reliability correction lies within one standard error of the truth and has the widest interval, because it also accounts for the estimation error in \hat\lambda." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -1763,7 +1866,7 @@ error of the truth and has the widest interval, because it also accounts
 for the estimation error in <span
 class="math inline">\hat\lambda</span>.</figcaption>
 </figure>
-<p>The figure above plots the three estimates together with their
+<p>The figure above plots the three estimates together with their 95%
 confidence intervals. The naive estimate’s point is far to the left of
 the truth with a suspiciously narrow interval, the gold-sample estimate
 is on target with a wider interval, and the corrected estimate is on
@@ -1788,7 +1891,11 @@ learning rate <span class="math inline">\alpha = 0.125</span>
 class="math inline">\delta = 0.95</span>, explores in period <span
 class="math inline">t</span> with the epsilon-greedy probability <span
 class="math inline">\epsilon_t = \exp(-6\times 10^{-6}\, t)</span>, and
-runs for one million periods:</p>
+runs for one million periods. The code shows the update of firm 1:
+<code>s1</code> and <code>s2</code> are the grid positions of the two
+firms’ prices in the previous period, <code>a1</code> and
+<code>a2</code> are those of the current prices, which form the next
+state, and <code>r1</code> is the current profit of firm 1:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Q1[s1, s2, a1] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> lr) <span class="sc">*</span> Q1[s1, s2, a1] <span class="sc">+</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                  lr <span class="sc">*</span> (r1 <span class="sc">+</span> delta <span class="sc">*</span> <span class="fu">max</span>(Q1[a1, a2, ]))   <span class="co"># Q-learning update</span></span></code></pre></div>
 <p>To rule out a single stroke of luck, six sessions are run
@@ -1936,8 +2043,8 @@ standalone effect is <span class="math inline">0.12</span>, and the
 interaction of the two is <span class="math inline">0.18</span>; each of
 the two treatments is assigned independently by a fair coin flip,
 baseline skill is standard normal, and the error is normal with mean
-zero (the script <code>04_adoption_complements.R</code> sets the sample
-size and the standard deviation of the error):</p>
+zero and standard deviation 0.55; the sample has 6,000 workers (script
+<code>04_adoption_complements.R</code>):</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>log_productivity <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.05</span><span class="sc">*</span>ai_access <span class="sc">+</span> <span class="fl">0.12</span><span class="sc">*</span>workflow_training <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.18</span><span class="sc">*</span>ai_access<span class="sc">*</span>workflow_training <span class="sc">+</span> <span class="fl">0.25</span><span class="sc">*</span>baseline_skill <span class="sc">+</span> error</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(log_productivity <span class="sc">~</span> ai_access<span class="sc">*</span>workflow_training <span class="sc">+</span> baseline_skill)</span></code></pre></div>
@@ -2236,21 +2343,21 @@ independently randomized.</p>
 <h3 id="where-the-three-threads-converge">6.4 Where the three threads
 converge</h3>
 <p>Putting the three walkthroughs together, the theme of this chapter
-becomes clear. In the generated-regressor thread, AI is the researcher’s
-tool, and its output carries measurement error; in the
+becomes clear. In the machine-generated-variable thread, AI is the
+researcher’s tool, and its output carries measurement error; in the
 algorithmic-collusion thread, AI is a market agent, and its pricing
 carries learned strategy; in the factorial-adoption thread, AI is a
 production technology, and its return depends on organizational
 complements. Ignore any one layer, and you will mis-write a conditional
 result as a stable “AI effect.”</p>
 <p>The reconciliation of this section can be summarized as follows: in
-the generated-regressor walkthrough, naive OLS attenuates the truth 2.0
-to 0.998, and the reliability correction pulls it back to 2.068; in the
-algorithmic-collusion walkthrough, two non-communicating Q-learners end
-the learning period at supra-competitive prices in all six sessions,
-with a collusion index averaging 0.64 on prices and 0.80 on profits; in
-the adoption walkthrough, workflow training raises the AI effect from
-<span class="math inline">0.073</span> to <span
+the machine-generated-variable walkthrough, naive OLS attenuates the
+truth 2.0 to 0.998, and the reliability correction pulls it back to
+2.068; in the algorithmic-collusion walkthrough, two non-communicating
+Q-learners end the learning period at supra-competitive prices in all
+six sessions, with a collusion index averaging 0.64 on prices and 0.80
+on profits; in the adoption walkthrough, workflow training raises the AI
+effect from <span class="math inline">0.073</span> to <span
 class="math inline">0.237</span>, with an interaction of <span
 class="math inline">0.164</span>.</p>
 <h2 id="failure-modes-and-robustness">7 Failure modes and
@@ -2269,10 +2376,10 @@ the bias is no longer guaranteed to be toward zero. The operational
 response is to prefer methods that make no assumption about the error
 structure, that is, the class of tools like PPI and DSL that correct
 directly using the gold sample, which are robust to the form of the
-prediction error; and at the same time, check on the gold sample
-directly the relationship of the prediction error with the truth and
-with the covariates, to judge whether the classical assumption is wildly
-off.</p>
+prediction error (Section 4.4 gives the additive form for a machine-made
+regressor); and at the same time, check on the gold sample directly the
+relationship of the prediction error with the truth and with the
+covariates, to judge whether the classical assumption is wildly off.</p>
 <p>The representativeness of the gold sample cannot be taken for
 granted. The validity of all corrections rests on the one thing that
 “the gold sample is randomly drawn from the same population, with
@@ -2309,11 +2416,12 @@ theoretical possibility that regulators should take seriously.</p>
 algorithms reaching a collusive outcome with no meeting of the minds
 constitutes an “agreement” under antitrust law is currently undecided.
 Whether multiple firms sharing the same third-party pricing software
-constitute a hub-and-spoke collusion is also under debate. This is not a
-question econometrics can answer, but an empirical researcher, when
-interpreting evidence on algorithmic pricing, should be clear that what
-they measure is a market consequence, and that the assignment of legal
-liability is a separate layer of judgment.</p>
+constitute a hub-and-spoke collusion (rivals coordinate through a common
+third party, without dealing with one another directly) is also under
+debate. This is not a question econometrics can answer, but an empirical
+researcher, when interpreting evidence on algorithmic pricing, should be
+clear that what they measure is a market consequence, and that the
+assignment of legal liability is a separate layer of judgment.</p>
 <p>The externalities of data will distort data-based measurement and
 policy. The privacy externality discussed in Section 2.2 means that
 individuals’ data-sharing decisions are not independent, and one
@@ -2357,8 +2465,9 @@ narrow due to hoarding.</li>
 <li>Brynjolfsson, Li and Raymond (2025, Quarterly Journal of Economics).
 Productivity, heterogeneity, and knowledge diffusion of generative AI in
 real customer-support work.</li>
-<li>Brynjolfsson, Rock and Syverson (2021, AEJ: Macroeconomics). GPTs,
-organizational complements, and the Productivity J-curve.</li>
+<li>Brynjolfsson, Rock and Syverson (2021, AEJ: Macroeconomics). General
+purpose technologies, organizational complements, and the Productivity
+J-curve.</li>
 </ul>
 <p>Further reading:</p>
 <ul>
@@ -2642,6 +2751,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

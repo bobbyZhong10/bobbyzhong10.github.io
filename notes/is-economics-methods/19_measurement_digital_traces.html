@@ -7,7 +7,7 @@
   <title>Measurement, Digital Traces &amp; Algorithm-Generated
 Data | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -124,10 +124,11 @@ Valid Inference</div>
 Chapter 19</div>
     </header>
 <h2 id="introduction">Introduction</h2>
-<p>Lyra wants to know whether its customer-service AI raises customer
-satisfaction. Human review is too expensive, so the platform lets an LLM
-score twenty thousand conversations and draws only a random sample of
-1,200 for human re-checking. The labeler looks rather good: the
+<p>Lyra, the simulated online platform of this chapter, wants to know
+whether its customer-service AI raises customer satisfaction. Human
+review is too expensive, so the platform lets a large language model
+(LLM) score twenty thousand conversations and draws only a random sample
+of 1,200 for human re-checking. The labeler looks rather good: the
 predicted scores are highly correlated with the human scores. The
 regression also comes out unusually “precise,” with an estimated AI
 effect of <span class="math inline">0.72</span>. Unfortunately, the
@@ -163,14 +164,16 @@ obtain a human satisfaction score for every conversation, regressing
 true satisfaction on treatment and baseline complexity would give a
 treatment coefficient of <span class="math inline">0.419</span> with an
 SE of <span class="math inline">0.012</span>. This is close to the <span
-class="math inline">0.400</span> set in the DGP.</p>
+class="math inline">0.400</span> set in the data-generating process
+(DGP) of the simulation, given in Section 6.1.</p>
 <p>Human review is expensive, so the platform uses an LLM to generate a
 satisfaction score for every conversation. The scatter of model
-predictions against gold scores lines up roughly along the 45-degree
-line, which makes it look like a decent labeler. But if we put the LLM
-score directly on the left-hand side of the regression, the treatment
-coefficient becomes <span class="math inline">0.724</span>, almost
-three-quarters larger.</p>
+predictions against gold scores (the human scores of the 1,200 audited
+conversations, taken as the standard) lines up roughly along the
+45-degree line, which makes it look like a decent labeler. But if we put
+the LLM score directly on the left-hand side of the regression, the
+treatment coefficient becomes <span class="math inline">0.724</span>,
+almost three-quarters larger.</p>
 <p>The error comes from asymmetry across groups. The LLM’s average label
 error is <span class="math inline">0.038</span> on control conversations
 and <span class="math inline">0.251</span> on treatment conversations.
@@ -182,8 +185,10 @@ contrast.</p>
 <div class="warning">
 <p>High predictive accuracy does not guarantee valid downstream
 inference. Causal research cares about whether the error is correlated
-with treatment, covariates, and the score of the target parameter, not
-just about average prediction loss.</p>
+with treatment and covariates and whether the error shifts the mean of
+the score of the target parameter (the function whose sample average the
+estimator sets to zero, Section 3.4 of Chapter 7; not a satisfaction
+score), not just about average prediction loss.</p>
 </div>
 <h2 id="a-four-layer-measurement-model-and-the-estimand">2 A Four-Layer
 Measurement Model and the Estimand</h2>
@@ -203,20 +208,20 @@ the codes a person or model assigns to the log, a human rating scale or
 an LLM score. Every step between the four layers can go astray, and
 treating them as one thing is to assume by default that none of these
 distortions exist.</p>
-<p>Each of these four layers corresponds to a question that must be
-asked separately. Construct validity asks whether the label at the
-bottom truly represents the theoretical concept at the top: a model that
-measures “polite tone” very accurately need not be measuring
-satisfaction. Logging completeness asks whether the step from events to
-logs treats all events alike, or whether some class of event is
-systematically dropped. Label validity asks how large the coding error
-is in the step from logs to labels, in which direction it leans, and
-whether it is correlated with treatment. Statistical correction can only
-reach the part of the error in the bottom two layers that the model
-writes out explicitly: it can correct a ruler that is off, but it cannot
-make a construct that is measuring the wrong object correct, and the
-latter is a design problem, not something a correction formula can
-fix.</p>
+<p>Three questions about these four layers must be asked separately.
+Construct validity asks whether the label at the bottom truly represents
+the theoretical concept at the top: a model that measures “polite tone”
+very accurately need not be measuring satisfaction. Logging completeness
+asks whether the step from events to logs treats all events alike, or
+whether some class of event is systematically dropped. Label validity
+asks how large the coding error is in the step from logs to labels, in
+which direction it leans, and whether it is correlated with treatment.
+Statistical correction can only reach the part of the error in the
+bottom two layers that a statistical model of the error, such as the one
+in Section 2.2, writes out explicitly: it can correct a ruler that is
+off, but it cannot make a construct that is measuring the wrong object
+correct, and the latter is a design problem, not something a correction
+formula can fix.</p>
 <p>Outcome metrics that the platform defines for itself must pass the
 same test of construct validity. The repeat-purchase rate and the rate
 at which the same buyer and the same seller transact again (the rematch
@@ -284,12 +289,16 @@ class="math inline">0.305</span>), and this conditional gap is somewhat
 larger than the raw group difference of roughly <span
 class="math inline">0.21</span> between <span
 class="math inline">0.038</span> and <span
-class="math inline">0.251</span>. This also shows, in passing, which
-number to watch: <span class="math inline">0.038</span> and <span
-class="math inline">0.251</span> each look like small, harmless
-measurement errors, and their average looks even more benign, but what
-is truly fatal is the differential error that stretches with treatment,
-and it is invisible in any overall metric that pools the two groups.</p>
+class="math inline">0.251</span>, because the error of the LLM falls as
+complexity rises (the term <span class="math inline">-0.20x</span> in
+Section 6.1), so comparing the more complex treated conversations with
+the others without controls hides part of the gap. This also shows, in
+passing, which number to watch: <span class="math inline">0.038</span>
+and <span class="math inline">0.251</span> each look like small,
+harmless measurement errors, and their average looks even more benign,
+but what is truly fatal is the differential error that stretches with
+treatment, and it is invisible in any overall metric that pools the two
+groups.</p>
 <h3 id="machine-variables-as-regressor">2.3 Machine Variables as
 Regressor</h3>
 <p>If a machine prediction is used not as the outcome but as a regressor
@@ -305,20 +314,25 @@ conclusion of bias toward zero holds only when the error is classical;
 once the error is correlated with the truth, the outcome, or the
 treatment, the directionality of attenuation is gone, and the bias can
 be positive or negative and hard to size. Chapter 36 will continue this
-discussion of generated regressors from the angle of text-as-data and AI
-research; this chapter first establishes the general logic of
-measurement and validation. As a common IS example, using a sentiment
-score that an LLM extracts from reviews as an explanatory variable to
-predict sales makes that sentiment score a generated regressor: if its
-error is merely random noise, the slope of sales on sentiment will be
-systematically depressed, but once that score is consistently biased
-high for some class of product, attenuation is replaced by a bias of
-uncertain direction.</p>
+discussion of machine-generated regressors from the angle of
+text-as-data and AI research; this chapter first establishes the general
+logic of measurement and validation. As a common IS example, using a
+sentiment score that an LLM extracts from reviews as an explanatory
+variable to predict sales makes that sentiment score a machine-generated
+regressor (the generated regressor of Section 3.6 of Chapter 7 is a
+first-step fitted value, where the standard error is the problem and not
+attenuation): if its error is merely random noise, the slope of sales on
+sentiment will be systematically depressed, but once that score is
+consistently biased high for some class of product, attenuation is
+replaced by a bias of uncertain direction.</p>
 <p>Attenuation under classical error has a ready remedy: if the same
 construct has a second measure from an independent source, the second
-measure can serve as an instrument for the first. Write the true value
-of the regressor as <span class="math inline">A_i</span> (a firm’s true
-IT or AI investment, or a conversation’s true satisfaction) and the
+measure can serve as an instrument for the first. The second measure is
+correlated with the first through the construct and unrelated to the
+error of the first and to the other determinants of the outcome
+(instrumental variables are the subject of Chapter 11). Write the true
+value of the regressor as <span class="math inline">A_i</span> (a firm’s
+true IT or AI investment, or a conversation’s true satisfaction) and the
 outcome equation as <span class="math inline">Y_i = \alpha + \beta_A A_i
 + \varepsilon_i</span>, where <span class="math inline">\beta_A</span>
 is the target slope and <span class="math inline">\mathrm{Cov}(A_i,
@@ -524,19 +538,20 @@ unidentified, because not a single true value is observed there. To
 reach those regions, you need exploration, a random audit, bounds, or
 extra structural assumptions to fill in the never-observed
 counterfactuals (missing outcomes and bounds are treated in Section 3.8
-of Chapter 18 and Section 2.4 of Chapter 25). Whether the missingness of
-the labels counts as what statisticians call missing at random depends
-on what information the decision used. If the historical decision relied
-only on the recorded <span class="math inline">X</span>, the labels are
-missing at random given <span class="math inline">X</span>, weighting or
-imputation still works wherever the decision probability is positive,
-and the remaining difficulty is overlap. If the decision also used
-information that is related to the outcome but was never recorded, as in
-the setting Lakkaraju et al. (2017) address, missingness remains related
-to the outcome even given <span class="math inline">X</span>. This is
-missing not at random, and simple imputation cannot fix it, because the
-part you want to impute is entangled with the mechanism that determines
-its missingness.</p>
+of Chapter 18 and Section 3.5 of Chapter 25). Whether the missingness of
+the labels counts as what statisticians call missing at random (defined
+in Section 3.11 of Chapter 18) depends on what information the decision
+used. If the historical decision relied only on the recorded <span
+class="math inline">X</span>, the labels are missing at random given
+<span class="math inline">X</span>, weighting or imputation still works
+wherever the decision probability is positive, and the remaining
+difficulty is overlap. If the decision also used information that is
+related to the outcome but was never recorded, as in the setting
+Lakkaraju et al. (2017) address, missingness remains related to the
+outcome even given <span class="math inline">X</span>. This is missing
+not at random, and simple imputation cannot fix it, because the part you
+want to impute is entangled with the mechanism that determines its
+missingness.</p>
 <div class="intuition">
 <p>The trap of selective labels is that they make a model look very
 accurate in a world filtered by past decisions, a world that omits
@@ -646,7 +661,8 @@ information of stocks listed in the US; security-day or
 security-month</td>
 <td>Market value; event studies (Section 3.9 of Chapter 24)</td>
 <td>Check whether the last return of a delisted stock includes the
-delisting return; one firm can have several securities</td>
+delisting return (the return from the last trade to the value the holder
+receives after delisting); one firm can have several securities</td>
 </tr>
 <tr>
 <td>Data platform: WRDS (the Wharton School, University of
@@ -912,7 +928,9 @@ definitions</td>
 <tr>
 <td>Risk</td>
 <td>Standard deviation of daily returns within a year; standard
-deviation of the residuals of the market model</td>
+deviation of the residuals of the market model (a regression of the
+return of the stock on the market return, Section 3.9 of Chapter
+24)</td>
 <td>The first mixes market risk with the risk specific to the firm; both
 move with leverage</td>
 </tr>
@@ -963,9 +981,13 @@ after an unusually good year, ROA tends to fall back even when the
 system does nothing. A common practice is to find for each firm a
 control firm that is similar in industry, size, and prior performance,
 and to measure abnormal performance by the difference between the two
-changes in performance (see Barber and Lyon 1996). Matching handles only
-the prior differences that are observed, and a causal reading still
-rests on the identification assumptions of Chapters 17 and 21.</p>
+changes in performance (see Barber and Lyon 1996). If the two groups of
+firms have different long-run levels of performance, matching on prior
+performance creates a difference of its own, because the matched control
+firms regress toward a different mean (Section 3.2 of Chapter 18).
+Matching handles only the prior differences that are observed, and a
+causal reading still rests on the identification assumptions of Chapters
+17 and 21.</p>
 <p>The traps that recur fall into four groups. The first group concerns
 the sample and the timing. Data that keep only the firms alive today
 suffer from survivorship bias; when a provider adds a firm together with
@@ -1104,33 +1126,46 @@ several-fold.</p>
 Rectification</h3>
 <p>The basic structure of PPI is “a large volume of predictions for
 precision, a small number of labels for debiasing.” For a parameter
-defined by an estimating equation, first estimate it on the large sample
-using predictions, then add back the average score difference between
-truth and prediction in the gold sample. For linear regression, with
-<span class="math inline">\theta</span> denoting the full coefficient
-vector of the regression on <span class="math inline">(1,D_i,X_i)</span>
-(whose element on <span class="math inline">D_i</span> is <span
+defined by an estimating equation (the condition that a score function,
+for OLS the regressors times the residual, has mean zero; see Section
+3.4 of Chapter 7), first estimate it on the large sample using
+predictions, then add back the average score difference between truth
+and prediction in the gold sample. For linear regression, with <span
+class="math inline">\theta</span> denoting the full coefficient vector
+of the regression on <span class="math inline">(1,D_i,X_i)</span> (whose
+element on <span class="math inline">D_i</span> is <span
 class="math inline">\tau</span>),</p>
 <p><span
 class="math display">\widehat\theta_{PPI}=\widehat\theta_{pred,all}+\big(\widehat\theta_{gold,labeled}-\widehat\theta_{pred,labeled}\big).</span></p>
-<p>This additive expression is the prediction-powered estimator that
-Angelopoulos et al. (2023) give for linear regression (Algorithm 4 in
-version 4 of the arXiv preprint): it takes three separate OLS fits, and
-the difference in parentheses equals the OLS coefficients from
-regressing <span class="math inline">Y_i-\widetilde Y_i</span> on <span
-class="math inline">(1,D_i,X_i)</span> in the gold sample. The sum
-converges to the target coefficients when the gold sample is a random
-draw from the population of the full sample, as in Lyra; if the audit
-draws records with unequal probabilities, both gold-sample regressions
-must be weighted by the inverse of the inclusion probabilities. For the
-coefficients of a logistic regression, the paper adds the correction to
-the score of the estimating equation and not to the coefficients
-(Algorithm 3 there). If the LLM is perfect, the correction term is near
-zero, and the large-sample predictions provide high precision; if the
-LLM has a systematic bias, the gold sample estimates and corrects it.
-Validity comes from a representative gold sample, a known sampling
-mechanism, and estimating-equation correction, not from trust in the
-model’s accuracy.</p>
+<p>Here <span class="math inline">\widehat\theta_{pred,all}</span> comes
+from the regression of <span class="math inline">\widetilde Y_i</span>
+that uses all conversations, and <span
+class="math inline">\widehat\theta_{gold,labeled}</span> and <span
+class="math inline">\widehat\theta_{pred,labeled}</span> come from the
+regressions of <span class="math inline">Y_i</span> and of <span
+class="math inline">\widetilde Y_i</span> that use the audited
+conversations only. This additive expression is the prediction-powered
+estimator that Angelopoulos et al. (2023) give for linear regression
+(Algorithm 4 in version 4 of the arXiv preprint): it takes three
+separate OLS fits, and the difference in parentheses equals the OLS
+coefficients from regressing <span class="math inline">Y_i-\widetilde
+Y_i</span> on <span class="math inline">(1,D_i,X_i)</span> in the gold
+sample. The sum converges to the target coefficients when the gold
+sample is a random draw from the population of the full sample, as in
+Lyra; if the audit draws records with unequal probabilities, both
+gold-sample regressions must be weighted by the inverse of the inclusion
+probabilities. For the coefficients of a logistic regression, the paper
+adds the correction to the score of the estimating equation and not to
+the coefficients (Algorithm 3 there). If the LLM is perfect, the
+correction term is near zero, and the large-sample predictions provide
+high precision; if the LLM has a systematic bias, the gold sample
+estimates and corrects it. Validity comes from a representative gold
+sample, a known sampling mechanism, and estimating-equation correction,
+not from trust in the model’s accuracy. Theorem 6 in Section 3.10 of
+Chapter 28 applies the same correction to a predicted long-run outcome:
+the long-run outcome of every user is predicted from short-run outcomes,
+and the users drawn at random and followed until the long-run outcome is
+seen serve as the gold sample.</p>
 <div class="intuition">
 <p>Think of the LLM as a cheap ruler whose scale is off. Twenty thousand
 cheap measurements tell you the shape of the population, and a randomly
@@ -1194,9 +1229,10 @@ honesty of “not presupposing the model is unbiased” quietly leaks away.
 The safe practice is to let every observation’s prediction come from a
 model that never used its own gold label: external training, sample
 splitting, or cross-fitting all work. At the same time, the model
-version, prompt, temperature, and post-processing must be fixed and
-recorded, or you cannot even say “which model was tested.” The practice
-of cross-fitting is very concrete: split the data into K folds, and each
+version, prompt, temperature (the setting that controls how random the
+output of an LLM is), and post-processing must be fixed and recorded, or
+you cannot even say “which model was tested.” The practice of
+cross-fitting is very concrete: split the data into K folds, and each
 fold’s prediction comes from a model trained only on the remaining
 folds, so no one scores its own gold label, and only then is the error
 measured in the audit the model’s true performance on unfamiliar data,
@@ -1271,25 +1307,28 @@ outcome itself, and this is exactly what the worst case above lacks.</p>
 Untestable Parts</h3>
 <p>Here a line must be drawn to distinguish what the gold sample can and
 cannot prove. What it can prove is all inside the gold sample: since
-truth and prediction are paired there, you can check calibration,
-group-specific error, residual patterns, and model drift, all questions
-the label pairs can answer on their own. What it cannot prove is all in
-the places the gold sample cannot reach: those events that never entered
-the log have no shadow at all in the gold sample, so a question like
-“does the logging systematically drop a whole class of events” cannot be
+truth and prediction are paired there, you can check calibration
+(whether conversations with the same machine score have a mean true
+score equal to that machine score), group-specific error, residual
+patterns, and model drift (Sections 4.5 and 4.8), all questions the
+label pairs can answer on their own. What it cannot prove is all in the
+places the gold sample cannot reach: those events that never entered the
+log have no shadow at all in the gold sample, so a question like “does
+the logging systematically drop a whole class of events” cannot be
 answered by it; likewise, whether the human labels represent the
 construct, and whether the policy quietly changed the observation
 process after the model was deployed, must rely on institutional
 evidence or extra audits, and expecting a proof to grow automatically
 out of the existing label pairs is unrealistic. As a contrast of what
 can and cannot be checked: whether the model is systematically high on
-the treatment group, a pair in the gold sample tells you, and this is
-checkable; but if there is a whole class of conversations so angry that
-they hang up directly and never leave a transcript, they do not even
-qualify to enter the gold sample, and this kind of dropped record is a
-dark spot the label pairs can never illuminate. Keeping this line firmly
-in mind saves a lot of overreaching inference of the “my calibration is
-very good so the measurement is fine” kind.</p>
+the treatment group can be checked by comparing predictions with true
+scores across the pairs in the gold sample; but if there is a whole
+class of conversations so angry that they hang up directly and never
+leave a transcript, they do not even qualify to enter the gold sample,
+and this kind of dropped record is a dark spot the label pairs can never
+illuminate. Keeping this line firmly in mind saves a lot of overreaching
+inference of the “my calibration is very good so the measurement is
+fine” kind.</p>
 <h3 id="annotator-disagreement-is-information-not-just-noise">3.8
 Annotator Disagreement Is Information, Not Just Noise</h3>
 <p>Annotator disagreement is often treated as noise to be averaged away,
@@ -1314,15 +1353,18 @@ right response; second, systematic subgroup disagreement, where
 annotators from one background systematically differ from those of
 another, which is real construct heterogeneity that averaging hides;
 third, genuinely set-valued labels, where there simply is no unique
-answer. A report therefore cannot stop at a single agreement coefficient
-(Cohen’s kappa for two annotators, Fleiss’ kappa or Krippendorff’s alpha
-for more); it should at least give the annotation protocol, the number
-of annotators per sample, the adjudication rule, the group-specific
-confusion matrix, and whether the downstream estimate changes when the
-aggregation rule is switched. In particular, when treatment changes the
-text style so that annotators disagree to different degrees in the two
-groups, the measurement process again becomes treatment-dependent; this
-is the same issue that Section 3.5 discusses.</p>
+answer. A report therefore cannot stop at a single agreement
+coefficient, which measures agreement beyond what chance alone would
+produce (Cohen’s kappa for two annotators, Fleiss’ kappa or
+Krippendorff’s alpha for more); it should at least give the annotation
+protocol, the number of annotators per sample, the adjudication rule,
+the group-specific confusion matrix (the shares of each true class that
+receive each label, by treatment group; Section 4.6), and whether the
+downstream estimate changes when the aggregation rule is switched. In
+particular, when treatment changes the text style so that annotators
+disagree to different degrees in the two groups, the measurement process
+again becomes treatment-dependent; this is the same issue that Section
+3.5 discusses.</p>
 <div class="intuition">
 <p>Treating disagreement as noise is like forcibly reporting a bimodal
 distribution as its mean: the number is computed, but the most important
@@ -1371,30 +1413,31 @@ can both be covered by a moderate small RMSE, while what is fatal is
 exactly that averaged-away across-group gap. More precisely, for naive
 plug-in to hold, what is needed is not “small error” but that the
 error’s weighted mean under the target estimating equation is zero; an
-error with a very small absolute value that happens to point in the same
-direction as treatment or the score can still bias the coefficient,
-whereas a very large but completely random error is harmless. Moving
-attention from “how large the error is” to “what the error is correlated
-with” is the first step in using machine labels well.</p>
+error with a very small absolute value that varies with treatment can
+still bias the coefficient, whereas a very large but completely random
+error is harmless. Moving attention from “how large the error is” to
+“what the error is correlated with” is the first step in using machine
+labels well.</p>
 <h3 id="gold-only-estimation">4.2 Gold-Only Estimation</h3>
 <p>Using only human labels is the most transparent practice, because it
 does not touch that biased machine ruler at all. Lyra’s gold-only
 treatment coefficient is <span class="math inline">0.422</span> with an
 SE of <span class="math inline">0.047</span>, essentially unbiased,
-landing right by the oracle’s <span class="math inline">0.419</span>.
-The cost is that it throws away all 18,800 observations that have a
-prediction but no gold label, and the precision is discounted
-accordingly: the SE of <span class="math inline">0.047</span> is about
-four times the oracle’s <span class="math inline">0.012</span>. In other
-words, gold-only trades away precision for correctness, and the entire
-point of PPI’s existence is to want to pick back up this large handful
-of cheap information that was thrown away, without paying with
-correctness. It is worth appreciating what this fourfold means: the SE
-shrinks with the square root of the sample size, and to catch gold-only
-up to the oracle’s precision by piling on human labels alone, you would
-have to expand the 1,200 records more than tenfold, an absurdly high
-cost, which is exactly the value of PPI taking the shortcut with cheap
-predictions.</p>
+landing right by the <span class="math inline">0.419</span> of the
+oracle (the regression of Section 1 on the true scores of all twenty
+thousand conversations, which only a simulation allows). The cost is
+that it throws away all 18,800 observations that have a prediction but
+no gold label, and the precision is discounted accordingly: the SE of
+<span class="math inline">0.047</span> is about four times the oracle’s
+<span class="math inline">0.012</span>. In other words, gold-only trades
+away precision for correctness, and the entire point of PPI’s existence
+is to want to pick back up this large handful of cheap information that
+was thrown away, without paying with correctness. It is worth
+appreciating what this fourfold means: the SE shrinks with the square
+root of the sample size, and to catch gold-only up to the oracle’s
+precision by piling on human labels alone, you would have to expand the
+1,200 records more than tenfold, an absurdly high cost, which is exactly
+the value of PPI taking the shortcut with cheap predictions.</p>
 <h3 id="ppi-and-uncertainty-propagation">4.3 PPI and Uncertainty
 Propagation</h3>
 <p>Lyra’s PPI estimate is <span class="math inline">0.418</span> with a
@@ -1406,22 +1449,23 @@ class="math inline">0.047</span>. Section 3.3 has already explained, in
 terms of variance, why it can be more precise; here we add the point
 where practice most often goes wrong, namely uncertainty propagation.
 Those twenty thousand LLM predictions are not constants that fell from
-the sky; they come with their own sampling error. If you treat the
-trained labels as error-free fixed values and compute robust SEs only
-for the second-stage regression, the reported interval will be falsely
-precise. The correct practice is to bootstrap by resampling the large
-prediction sample and the small gold sample together, so that the
-variability from both sources enters the final SE. The gold sample is
-itself part of the twenty thousand. In each replication, this chapter’s
-script therefore resamples the 1,200 audited and the 18,800 unaudited
-conversations separately, with replacement, and joins them into the full
-sample, so that a resampled audited conversation enters both the full
-sample and the gold sample, as in the data. The script uses 50,000
-replications and seed 1112. Setting the three SEs side by side is the
-most intuitive comparison: the oracle has all the true labels, and its
-<span class="math inline">0.012</span> is the ceiling of precision;
-gold-only has only 1,200 true labels and an SE of <span
-class="math inline">0.047</span>; PPI borrows twenty thousand
+the sky; they come with their own sampling error. If you treat the LLM
+labels as error-free fixed values and compute robust SEs only for the
+regression that uses the labels, without the sampling error of the
+correction estimated from the gold sample, the reported interval will be
+falsely precise. The correct practice is to bootstrap (Section 3.3 of
+Chapter 10) by resampling the large prediction sample and the small gold
+sample together, so that the variability from both sources enters the
+final SE. The gold sample is itself part of the twenty thousand. In each
+replication, this chapter’s script therefore resamples the 1,200 audited
+and the 18,800 unaudited conversations separately, with replacement, and
+joins them into the full sample, so that a resampled audited
+conversation enters both the full sample and the gold sample, as in the
+data. The script uses 50,000 replications and seed 1112. Setting the
+three SEs side by side is the most intuitive comparison: the oracle has
+all the true labels, and its <span class="math inline">0.012</span> is
+the ceiling of precision; gold-only has only 1,200 true labels and an SE
+of <span class="math inline">0.047</span>; PPI borrows twenty thousand
 predictions to supply more information and brings the SE down to <span
 class="math inline">0.033</span>, between gold-only and the oracle. It
 is clearly tighter than relying on true labels alone, and it does not
@@ -1430,11 +1474,13 @@ mislead anyone with false precision as the naive estimate does.</p>
 Weighting</h3>
 <p>If the platform does not sample uniformly but stratifies by
 treatment, language, merchant size, or model confidence, the correction
-follows the stratification too: estimate a correction within each
-stratum, then aggregate the corrections using each stratum’s weight in
-the target population. The benefit is that you can oversample rare
-failures, concentrating the audit effort where problems are most likely
-and diagnostic value is highest. But one rule must not be broken: the
+follows the stratification too: for a population mean, estimate a
+correction within each stratum, then aggregate the corrections using
+each stratum’s weight in the target population; for a regression
+coefficient, weight the gold sample by the inverse of the inclusion
+probabilities. The benefit is that you can oversample rare failures,
+concentrating the audit effort where problems are most likely and
+diagnostic value is highest. But one rule must not be broken: the
 analysis must keep track of each record’s inclusion probability
 throughout, or the oversampled rare cases will quietly swap your
 estimand for another one. Stratified sampling turns “where to spend the
@@ -1443,18 +1489,19 @@ is the subject of Section 4.7. As a concrete example of stratification:
 if Lyra is worried about differential error in the treatment group, it
 can draw the audit in two strata defined by treatment, weight the gold
 sample by the inverse of each stratum’s inclusion probability, and
-estimate the rectifier in a single weighted estimating equation. The
-correction to the treatment coefficient is then the difference between
-the two strata’s errors after controlling for <span
-class="math inline">X</span>; it is not, as it would be for a population
-mean, an average of the two strata’s corrections weighted by their
-population shares. How many records to draw in each stratum depends not
-on the size of the stratum’s mean error but on how dispersed the
-rectifier is within it. In Lyra, the errors of the two groups are about
-equally dispersed, so the two strata should receive roughly equal
-numbers of audits, with no tilt toward the treatment group; only when
-one group’s errors are clearly more dispersed is it worth sampling more
-heavily in that group.</p>
+estimate the rectifier (the correction term of Section 3.3, built from
+<span class="math inline">Y_i-\widetilde Y_i</span>) in a single
+weighted estimating equation. The correction to the treatment
+coefficient is then the difference between the two strata’s errors after
+controlling for <span class="math inline">X</span>; it is not, as it
+would be for a population mean, an average of the two strata’s
+corrections weighted by their population shares. How many records to
+draw in each stratum depends not on the size of the stratum’s mean error
+but on how dispersed the rectifier is within it. In Lyra, the errors of
+the two groups are about equally dispersed, so the two strata should
+receive roughly equal numbers of audits, with no tilt toward the
+treatment group; only when one group’s errors are clearly more dispersed
+is it worth sampling more heavily in that group.</p>
 <p>IT or AI measures that researchers build themselves are also handled
 with this section’s logic of stratification and weighting. A new data
 source is often skewed toward certain kinds of firm: large firms and
@@ -1501,7 +1548,10 @@ false-negative rate are, respectively,</p>
 Y=0,D=d),\qquad
 \mathrm{FNR}_d=P(\widetilde Y=0\mid Y=1,D=d).</span></p>
 <p>If the misclassification rates do not change with treatment, the
-observed group difference is usually compressed; but as long as <span
+observed group difference equals the true one times <span
+class="math inline">1-\mathrm{FPR}-\mathrm{FNR}</span>, so the
+difference is compressed when the sum of the two rates is positive and
+less than one; but as long as <span
 class="math inline">\mathrm{FPR}_1\neq\mathrm{FPR}_0</span> or <span
 class="math inline">\mathrm{FNR}_1\neq\mathrm{FNR}_0</span>, the
 direction of the bias can be arbitrary.</p>
@@ -1525,19 +1575,26 @@ class="math inline">0.50\times0.9+0.50\times0.3=0.60</span>. So the
 observed group difference is <span class="math inline">+6</span>
 percentage points while the truth is <span
 class="math inline">-5</span>: a feature that lowers satisfaction is
-reported as significantly raising it, and the sign is entirely flipped.
-What makes this deadly is that pooled accuracy or F1 (the harmonic mean
-of precision and recall) reveals none of it, because it pools the two
+reported as raising it, and the sign is entirely flipped. What makes
+this deadly is that pooled accuracy or F1 (the harmonic mean of
+precision and recall) reveals none of it, because it pools the two
 groups’ errors and averages them away. This is exactly why the confusion
 matrix must be reported by treatment group, rather than giving only an
 overall accuracy or F1 score.</p>
-<p>When the validation sample can identify each group’s
-misclassification matrix, you can do a matrix inversion on group
-prevalence; but if sensitivity and specificity are close to the
-indistinguishable boundary, the inversion is extremely unstable. Here
-the honest practice is to report the effect bounds induced by the
-confidence region of the misclassification rates, rather than giving a
-seemingly precise corrected point estimate.</p>
+<p>When the validation sample identifies <span
+class="math inline">\mathrm{FPR}_d</span> and <span
+class="math inline">\mathrm{FNR}_d</span>, the formula above can be
+solved for the true share, <span class="math inline">P(Y=1\mid
+D=d)=\{P(\widetilde Y=1\mid
+D=d)-\mathrm{FPR}_d\}/(1-\mathrm{FPR}_d-\mathrm{FNR}_d)</span>, which
+returns <span class="math inline">(0.60-0.30)/(1-0.30-0.10)=0.50</span>
+for the treatment group of the example. If <span
+class="math inline">\mathrm{FPR}_d+\mathrm{FNR}_d</span> is close to
+one, the label hardly separates the two states, the denominator is close
+to zero, and the solution is extremely unstable. Here the honest
+practice is to report the effect bounds induced by the confidence region
+of the misclassification rates, rather than giving a seemingly precise
+corrected point estimate.</p>
 <h3 id="audit-allocation-is-a-statistical-design-problem">4.7 Audit
 Allocation Is a Statistical Design Problem</h3>
 <p>With a human-annotation budget held fixed, a simple random audit need
@@ -1554,34 +1611,48 @@ class="math inline">c_h</span>; the cost-adjusted optimal allocation
 satisfies</p>
 <p><span class="math display">n_h\propto
 \frac{W_hS_h}{\sqrt{c_h}}.</span></p>
-<p>This formula is actually a very understandable little account. The
-<span class="math inline">W_h</span> in the numerator says: the more
-heavily this stratum weighs in the population, the greater its bias’s
-effect on the final number, and the more it should be audited. The <span
-class="math inline">S_h</span> in the numerator says: the more uneven
-this stratum’s target score, the more a few audits fail to pin down its
-uncertainty, and the more it should be audited; conversely, a stratum
-highly consistent inside is understood after a few audits, and more
-investment is a waste. The <span class="math inline">\sqrt{c_h}</span>
-in the denominator says: the more expensive each audit in this stratum,
-the fewer samples the same money buys, and the less it should be
-audited, and since cost enters through a square root, the penalty on
-expensive strata is decreasing. Putting the three together, the
-conclusion is to invest the audit in the stratum that is “large in
-share, messy inside, and cheap.” As a contrast: with a large and noisy
-treatment group and a small and tidy never-treated group before you, the
-budget clearly should be pressed onto the former. There is one more
-meaning to make explicit: if your goal is the treatment effect rather
-than overall prediction accuracy, the <span
+<p>Here <span class="math inline">n_h</span> is the number of audits in
+stratum <span class="math inline">h</span>, the target score is the
+quantity whose population mean is estimated (for a mean corrected as in
+Section 3.3, <span class="math inline">Y_i-\widetilde Y_i</span>), and
+the allocation is optimal in that, for a given budget <span
+class="math inline">\sum_h c_hn_h</span>, it minimizes the variance of
+the stratified mean, <span class="math inline">\sum_h
+W_h^2S_h^2/n_h</span>. This formula is actually a very understandable
+little account. The <span class="math inline">W_h</span> in the
+numerator says: the more heavily this stratum weighs in the population,
+the greater its bias’s effect on the final number, and the more it
+should be audited. The <span class="math inline">S_h</span> in the
+numerator says: the more uneven this stratum’s target score, the more a
+few audits fail to pin down its uncertainty, and the more it should be
+audited; conversely, a stratum highly consistent inside is understood
+after a few audits, and more investment is a waste. The <span
+class="math inline">\sqrt{c_h}</span> in the denominator says: the more
+expensive each audit in this stratum, the fewer samples the same money
+buys, and the less it should be audited, and since cost enters through a
+square root, the number of audits falls less than in proportion to the
+cost: relative to the other strata, doubling the cost of a stratum
+divides its audits by <span class="math inline">\sqrt{2}</span>, not by
+2. Putting the three together, the conclusion is to invest the audit in
+the stratum that is “large in share, messy inside, and cheap.” As a
+contrast: with a large and noisy treatment group and a small and tidy
+control group before you, the budget clearly should be pressed onto the
+former. There is one more meaning to make explicit: if your goal is the
+treatment effect rather than overall prediction accuracy, the <span
 class="math inline">S_h</span> in the formula should not be computed by
 prediction precision but defined by the rectifier’s contribution to the
 treatment score, and whoever contributes more to the variance of the
-causal contrast should get more audits. Finally, a reminder: active
-learning that samples by model uncertainty can feed the model itself
-better, but it does not automatically improve the precision of the
-causal estimand; and once it fails to record inclusion probabilities, it
-will also casually destroy the representativeness of the validation
-sample, bending the standard ruler of Section 2.4.</p>
+causal contrast should get more audits. With treatment and control as
+the two strata and no covariates, the contribution of each record to the
+treatment score is its error divided by the population share of its
+group, so the share cancels in <span class="math inline">W_hS_h</span>,
+and equally dispersed errors call for equal numbers of audits at equal
+cost, as in Section 4.4. Finally, a reminder: active learning that
+samples by model uncertainty can feed the model itself better, but it
+does not automatically improve the precision of the causal estimand; and
+once it fails to record inclusion probabilities, it will also casually
+destroy the representativeness of the validation sample, bending the
+standard ruler of Section 2.4.</p>
 <div class="intuition">
 <p>Think of it as assigning quality inspectors. A high-output line needs
 more people because its defects directly drag down the overall pass
@@ -1638,7 +1709,9 @@ imputing any unobserved outcome. The comparison reaches only approval
 rates up to that of the most lenient decision-maker.</p>
 <p>Data: uses high-stakes settings such as judicial decisions to
 illustrate the selective-label problem, where outcomes are observed only
-for those permitted to act.</p>
+for the cases that the decision lets through: in a bail decision, for
+example, a judge sees whether a defendant fails to appear in court only
+if the defendant is released.</p>
 <p>Result: in regions where the historical policy never took a certain
 action, prediction quality cannot be evaluated with ordinary held-out
 labels.</p>
@@ -1683,8 +1756,8 @@ is well designed, rectification still guarantees inferential
 validity.</p>
 <p>Limitation: the sampling and quality of the gold labels are still the
 foundation. If the validation set enters selectively or comes from a
-different population, the PPI formula will not automatically fix
-transportability.</p>
+different population, the PPI formula does not by itself make the result
+hold for the target population.</p>
 </div>
 <h2 id="a-full-walkthrough-on-the-lyra-data">6 A Full Walkthrough on the
 Lyra Data</h2>
@@ -1692,7 +1765,12 @@ Lyra Data</h2>
 <p>Lyra has 20,000 conversations, 1,200 of which obtain gold labels via
 a random audit. The LLM’s average error is <span
 class="math inline">0.038</span> for control and <span
-class="math inline">0.251</span> for treatment.</p>
+class="math inline">0.251</span> for treatment. In the code,
+<code>N</code> is 20,000 and <code>x</code> is baseline complexity,
+drawn from a standard normal; treatment is drawn with a probability that
+rises with <code>x</code>. In this simulation true satisfaction also
+rises with <code>x</code>, which makes <code>x</code> a confounder that
+the regression must control for.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>true_satisfaction <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">+</span> <span class="fl">0.40</span><span class="sc">*</span>treatment <span class="sc">+</span> <span class="fl">0.55</span><span class="sc">*</span>x <span class="sc">+</span> <span class="fu">rnorm</span>(N, <span class="at">sd=</span><span class="fl">0.80</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>llm_satisfaction <span class="ot">&lt;-</span> true_satisfaction <span class="sc">+</span> <span class="fl">0.30</span><span class="sc">*</span>treatment <span class="sc">-</span> <span class="fl">0.20</span><span class="sc">*</span>x <span class="sc">+</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rnorm</span>(N, <span class="at">sd=</span><span class="fl">0.55</span>)</span>
@@ -1706,6 +1784,10 @@ the line; this differential error enters the across-group causal
 contrast directly.</figcaption>
 </figure>
 <h3 id="four-estimates">6.2 Four Estimates</h3>
+<p>The four estimates use the same regression on a constant, treatment,
+and <code>x</code> (the matrix <code>X</code>); <code>coef_ols</code>
+returns the OLS coefficients, and <code>g</code> marks the 1,200 audited
+conversations.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>b_naive <span class="ot">&lt;-</span> <span class="fu">coef_ols</span>(dat<span class="sc">$</span>llm_satisfaction, X)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>b_gold <span class="ot">&lt;-</span> <span class="fu">coef_ols</span>(dat<span class="sc">$</span>true_satisfaction[g], X[g,])</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>b_pred_gold <span class="ot">&lt;-</span> <span class="fu">coef_ols</span>(dat<span class="sc">$</span>llm_satisfaction[g], X[g,])</span>
@@ -2158,6 +2240,12 @@ errors</td>
 </tbody>
 </table>
 </div>
+<p>The SEs in the table are heteroskedasticity-robust (HC1), and the SE
+of a ratio of two slopes comes from the delta method (Section 3.2 of
+Chapter 10). In the code, <code>lambda</code> is <span
+class="math inline">\varrho_1</span> and <code>lambda_hat</code> is the
+ratio of the OLS slope to the IV slope, not the tuning coefficient <span
+class="math inline">\lambda</span> of Section 3.3.</p>
 <p>OLS gives 8.22, right next to the attenuated limit <span
 class="math inline">\varrho_1 \beta_A</span> = 8.19; computed from the
 DGP variances, <span class="math inline">\varrho_1</span> is 0.683.
@@ -2170,11 +2258,13 @@ the 1,000 replications does its interval cover 12. The first-stage slope
 is 0.788, the F statistic is about 23,011, and the correlation between
 <span class="math inline">M_{1i}</span> and <span
 class="math inline">M_{2i}</span> is 0.731, so no weak-instrument
-problem arises; by Theorem 1, the first-stage slope estimates <span
-class="math inline">\varrho_2</span>, not 0.683. The ratio of the OLS
-slope to the IV slope gives a data-based estimate of the attenuation
-factor, 0.674 (SE 0.009), which is less than one standard error from
-0.683; in the Monte Carlo the mean of this ratio is 0.683.</p>
+problem (Section 3.5 of Chapter 11) arises; by Theorem 1, the
+first-stage slope estimates <span class="math inline">\varrho_2 = 1.054
+/ (1.054 + 0.55^2)</span> = 0.777, not <span
+class="math inline">\varrho_1</span> = 0.683. The ratio of the OLS slope
+to the IV slope gives a data-based estimate of the attenuation factor,
+0.674 (SE 0.009), which is less than one standard error from 0.683; in
+the Monte Carlo the mean of this ratio is 0.683.</p>
 <p>With correlated errors, the IV slope is 9.93, which is 12.8 standard
 errors below the true value of 12, and the interval excludes the truth;
 9.93 sits right next to the limit of 9.84 given by the formula in
@@ -2207,15 +2297,18 @@ stratified design is used, the sampling weights must be saved.</p>
 <p>Third, label leakage. If the prompt or the model input contains
 treatment-specific metadata, the label mechanically encodes treatment
 and produces a differential error like Lyra’s. You should do blinded
-labeling and input ablation.</p>
+labeling (whoever or whatever assigns the label does not see the
+treatment status) and input ablation (remove one input at a time and
+check whether the labels change).</p>
 <p>Fourth, model drift. Model upgrades, prompt changes, and shifts in
 the platform’s user mix all invalidate the old validation. The version
 number and the audit date should enter the reproduction record like the
 data date.</p>
 <p>Fifth, selective logging. Events that never entered the log cannot be
-corrected from recorded data alone. Random instrumentation audits and
-system-level reconciliation are more fundamental than statistical
-imputation.</p>
+corrected from recorded data alone. Random audits of the tracking code
+(trigger or observe known events and check whether each one enters the
+log) and reconciliation of the log with the totals of another system,
+such as payments, are more fundamental than statistical imputation.</p>
 <p>Sixth, neglected error propagation. The first-stage uncertainty of
 generated outcomes, regressors, or treatments must enter the final SE;
 robust SEs for the second-stage regression alone are not enough. How
@@ -2385,6 +2478,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

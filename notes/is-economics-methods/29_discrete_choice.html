@@ -7,7 +7,7 @@
   <title>Discrete Choice: From RUM to Mixed Logit | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -143,16 +143,22 @@ utility need to be normalized, price is often correlated with unobserved
 quality, and the distributional assumption on the error term directly
 dictates who substitutes for whom.</p>
 <p>This chapter starts from the most computationally convenient model,
-the logit. Its closed form is a pleasure to work with, but the IIA
-restriction may force a similar restaurant and a completely different
-outside option to absorb the lost demand in the same proportion. Nested
-logit uses within-group correlation to admit that “close neighbors are
-more alike,” and mixed logit lets consumers have different tastes. Price
-endogeneity is handled separately by instrumental variables or a control
-function. The Selva delivery-platform case that runs through the whole
-chapter is deliberately built so the truth is known, so that each model
-must not only fit the data but also account for exactly how far off it
-got the elasticities and diversion ratios.</p>
+the logit. Its closed form is a pleasure to work with, but the
+restriction called independence of irrelevant alternatives (IIA, Section
+3.3) may force a similar restaurant and a completely different outside
+option (ordering nothing) to absorb the lost demand in the same
+proportion. Nested logit uses within-group correlation to admit that
+“close neighbors are more alike,” and mixed logit lets consumers have
+different tastes. Price endogeneity is handled separately by
+instrumental variables or a control function. The Selva
+delivery-platform case that runs through the whole chapter is
+deliberately built so the truth is known, so that each model must not
+only fit the data but also account for exactly how far off it got the
+elasticities and the diversion ratios (the shares of the lost orders
+that go to each other option). Choices that the market has never offered
+can be designed by the researcher: Section 3.6 covers choice experiments
+and conjoint analysis, Section 4.6 covers their estimation, and Section
+6.7 runs one on a new block of data.</p>
 <p>What we really need to deliver, then, is not just a likelihood
 function that converges, but a substitution logic we can articulate:
 which normalizations the parameters depend on, whether IIA is credible
@@ -183,10 +189,11 @@ users to price, and if a brand raises its price by one dollar, how many
 orders does it lose, and to whom?</p>
 </div>
 <p>Start with the most direct approach. Treat each choice as the
-dependent variable and run a standard conditional logit with brand fixed
-effects, star ratings, and price in utility. Estimate the price
-coefficient by maximum likelihood, and then convert it into a demand
-elasticity. Brand A’s own-price elasticity comes out to <span
+dependent variable and run a standard conditional logit (a logit whose
+regressors are the characteristics of the options, Section 3.1) with
+brand fixed effects, star ratings, and price in utility. Estimate the
+price coefficient by maximum likelihood, and then convert it into a
+demand elasticity. Brand A’s own-price elasticity comes out to <span
 class="math inline">-1.78</span>: a one-dollar price increase (6.17% of
 A’s mean price) cuts A’s order volume by 11.0%. The elasticity is less
 than 2 in absolute value, so demand does not look especially sensitive.
@@ -298,10 +305,16 @@ of price, and <span class="math inline">\xi_j</span> is a product
 quality that the researcher cannot observe but that both the decision
 maker and the platform know full well (rating, price, and <span
 class="math inline">\xi_j</span> all vary by market; the market
-subscript is suppressed here). <span class="math inline">\xi_j</span> is
-the source of the endogeneity problem that runs through the whole
-chapter: it enters utility and is also correlated with price. Section 3
-treats it in detail. For now, just remember that the <span
+subscript is suppressed here). Although the researcher does not observe
+<span class="math inline">\xi_j</span>, <span
+class="math inline">\xi_j</span> is placed in <span
+class="math inline">V_{ij}</span> because all orders in a market face
+the same <span class="math inline">\xi_j</span>; <span
+class="math inline">\varepsilon_{ij}</span> keeps only what differs from
+one choice to the next. <span class="math inline">\xi_j</span> is the
+source of the endogeneity problem that runs through the whole chapter:
+it enters utility and is also correlated with price. Section 3 treats it
+in detail. For now, just remember that the <span
 class="math inline">\xi_j</span> in <span
 class="math inline">V_{ij}</span> is precisely what the naive logit
 omits, and hence what biases its price coefficient.</p>
@@ -411,10 +424,11 @@ class="math inline">\gamma</span>). It is a smooth approximation to the
 max: <span class="math inline">\max(10, 20) = 20</span>, while <span
 class="math inline">\log(e^{10}+e^{20}) \approx 20.00005</span>, almost
 identical, but differentiable everywhere. When we get to nested logit,
-this log-sum will reappear as “the attractiveness of a nest”; when we
-discuss welfare, it is the handle on the change in consumer surplus.
-Remember that in the logit world, “the total value of a set of options”
-is the log-sum-exp of their utilities.</p>
+this log-sum will reappear as “the attractiveness of a nest”; in the
+welfare calculation of Section 4.4 of Chapter 31, the change in the
+log-sum divided by the price coefficient is the change in consumer
+surplus. Remember that in the logit world, “the total value of a set of
+options” is the log-sum-exp of their utilities.</p>
 </div>
 <h3
 id="only-differences-and-scale-are-identified-two-normalizations">3.2
@@ -438,8 +452,11 @@ instance income <span class="math inline">Y_i</span> entering utility on
 its own) appears in the same amount across all options and cancels in
 the difference, and is uniformly not identified, unless it interacts
 with an option characteristic (for instance <span
-class="math inline">\mathrm{price}_j / Y_i</span>), in which case the
-interaction does bring cross-option variation.</p>
+class="math inline">\mathrm{price}_j / Y_i</span>) or has a separate
+coefficient for each option, as the firm characteristics do in the MNL
+of Section 3.9 of Chapter 14. Both specifications bring cross-option
+variation, and the second identifies only the coefficients relative to
+the base option.</p>
 <p>The second is scale. Multiply all utilities by the same positive
 number <span class="math inline">\kappa</span>, and the ranking still
 does not change, but <span
@@ -538,13 +555,17 @@ proportional part, but the logit merely apportions the lost orders by
 share across B, C, D, and the outside option, siphoning away the part
 that should have gone to B. The numbers in Section 6 will nail this
 down.</p>
-<p>IIA does have one historically useful corollary: the <span
-class="math inline">\beta</span> estimated from any subset of options is
-consistent (Theorem 11 of Chapter 14), and researchers once used this to
-subsample options and save computation when the options were very
-numerous. But for modern demand estimation, IIA is a restriction that
-must be relaxed, because the substitution pattern is exactly the product
-we need to deliver.</p>
+<p>IIA does have one historically useful corollary: under IIA, the <span
+class="math inline">\beta</span> estimated from the choices that fall in
+a subset of the options is consistent when the subset does not depend on
+the realized utilities (Theorem 11 (iv) of Chapter 14 is the case of
+dropping one category), and researchers once used this to subsample
+options and save computation when the options were very numerous. The
+set of products that a consumer has inspected does depend on the
+realized utilities, and a logit on the inspected set is biased (Section
+3.4 of Chapter 35). But for modern demand estimation, IIA is a
+restriction that must be relaxed, because the substitution pattern is
+exactly the product we need to deliver.</p>
 <h3 id="price-endogeneity-another-threat-to-identification">3.4 Price
 endogeneity: another threat to identification</h3>
 <p>IIA is an ailment of the substitution structure, while price
@@ -584,13 +605,14 @@ preference for a given order, satisfying the exclusion restriction. With
 an instrument in hand, there are two routes to correcting <span
 class="math inline">\alpha</span>. One is the control function, which is
 especially convenient with individual data and is detailed in Section 4.
-The other is to invert shares into a product-level <span
-class="math inline">\delta_j</span> and then run IV-GMM; this is the
-main approach for market-level data and is taken up in Chapter 30. Here
-we only set up the identification logic: the root of price endogeneity
-is that <span class="math inline">\xi</span> enters both utility and
-pricing, and the cure is to find exogenous variation that enters pricing
-only, not utility.</p>
+The other is to invert shares into the mean utility of each product (the
+whole of <span class="math inline">V_{ij}</span> in Section 2, price and
+<span class="math inline">\xi_j</span> included) and then run IV-GMM;
+this is the main approach for market-level data and is taken up in
+Chapter 30. Here we only set up the identification logic: the root of
+price endogeneity is that <span class="math inline">\xi</span> enters
+both utility and pricing, and the cure is to find exogenous variation
+that enters pricing only, not utility.</p>
 <h3
 id="relaxing-iia-what-nested-logit-and-random-coefficients-change">3.5
 Relaxing IIA: what nested logit and random coefficients change</h3>
@@ -701,12 +723,21 @@ class="math inline">g</span>), and <span class="math inline">\lambda_g
 class="math inline">\lambda_g = 1</span> falls back to the ordinary
 logit (no extra within-nest correlation); <span
 class="math inline">\lambda_g \to 0</span> means same-nest products are
-nearly perfect substitutes (correlation tending to 1). IIA still holds
-within a nest but no longer holds across nests, so a flow from A to B
-that exceeds B’s proportional part can now be accommodated. What
-identifies <span class="math inline">\lambda_g</span>? Variation of the
-kind “how changing the characteristic of some product in a nest affects
-the whole nest’s share relative to other nests”: how strong within-nest
+nearly perfect substitutes (correlation tending to 1). The joint
+distribution function of the <span
+class="math inline">\varepsilon</span> behind the formula is <span
+class="math inline">\exp\big\{-\sum_h\big(\sum_{k \in h}
+e^{-\varepsilon_{ik}/\lambda_h}\big)^{\lambda_h}\big\}</span>; when all
+<span class="math inline">\lambda_h = 1</span>, the joint distribution
+function is the product of the Gumbel distribution functions of Section
+3.1. Differentiating the joint distribution function in <span
+class="math inline">\varepsilon_{ij}</span> and integrating as in
+Section 3.1 gives the formula above. IIA still holds within a nest but
+no longer holds across nests, so a flow from A to B that exceeds B’s
+proportional part can now be accommodated. What identifies <span
+class="math inline">\lambda_g</span>? Variation of the kind “how
+changing the characteristic of some product in a nest affects the whole
+nest’s share relative to other nests”: how strong within-nest
 substitution is leaves an imprint in the response of the nest’s total
 share to characteristics. In the log-sum notation of Section 3.1, you
 can read it as a two-level choice: first pick a nest by the nests’
@@ -728,41 +759,437 @@ class="math inline">b_i = \sigma_b \eta_i</span> (the random coefficient
 parameter <span class="math inline">\lambda_g</span> of the nested
 logit, and is denoted separately to avoid confusion), where <span
 class="math inline">\nu_i, \eta_i</span> are the individual’s taste
-draws. Given <span class="math inline">\beta_i</span>, each person’s
-choice is still a logit; integrating the individual logit over the taste
-distribution gives the aggregate choice probability</p>
+draws (independent standard normal in Sections 4.4 and 6.1, so that
+<span class="math inline">\sigma_\alpha</span> and <span
+class="math inline">\sigma_b</span> are standard deviations). Given
+<span class="math inline">\beta_i</span>, each person’s choice is still
+a logit; integrating the individual logit over the taste distribution
+gives the aggregate choice probability</p>
 <p><span class="math display">s_{ij}(\theta) = \int \frac{e^{\,\beta\,
 x_{ij}}}{\sum_k e^{\,\beta\, x_{ik}}}\, dF(\beta \mid \theta)</span></p>
-<p>This integral generally has no closed form and must be computed by
-simulation. Why does it relax IIA? Because substitution is no longer
-determined by shares but by “who is like whom in characteristics”: two
-products that are both cheap are favored simultaneously by the same
-group of price-sensitive people, so when one raises its price, demand
-flows more toward the other cheap one, rather than being scattered by
-share. McFadden and Train (2000) proved that as long as the
-characteristics are chosen richly enough, mixed logit can approximate
-any random utility model, including probit, making it the most general
-tool in discrete choice.</p>
+<p>Here <span class="math inline">x_{ij}</span> collects everything that
+enters the utility of option <span class="math inline">j</span> (brand
+dummies, rating, price with a minus sign, and the dummy for the Western
+nest), and <span class="math inline">\beta</span> collects the matching
+coefficients. This integral generally has no closed form and must be
+computed by simulation. Why does it relax IIA? Because substitution is
+no longer determined by shares but by “who is like whom in
+characteristics”: two products that are both cheap are favored
+simultaneously by the same group of price-sensitive people, so when one
+raises its price, demand flows more toward the other cheap one, rather
+than being scattered by share. McFadden and Train (2000) proved that as
+long as the characteristics are chosen richly enough, mixed logit can
+approximate any random utility model, including probit, making it the
+most general tool in discrete choice.</p>
 <p>One point about the identification of mixed logit must be spelled
 out, and it also explains a deliberate feature of this chapter’s Selva
 data. In principle, the distribution of random coefficients does not
 require a panel: if the choice sets and product characteristics that
-different decision makers face vary richly enough, in ways that satisfy
-the exclusion restriction, a cross section of single choices can
-identify the taste distribution too. The extra value of a panel is that
-the correlation among the same person’s choices across situations
-directly reveals persistent tastes, and helps separate this
-heterogeneity from utility shocks that are independent from one choice
-to the next. Having each Selva user place 8 orders exploits precisely
-the internal consistency of these 8 choices (always picking the cheap
-option, always picking Western) to strengthen the identification of
-<span class="math inline">\sigma_\alpha</span> and <span
+different decision makers face vary richly enough and independently of
+tastes, a cross section of single choices can identify the taste
+distribution too. The extra value of a panel is that the correlation
+among the same person’s choices across situations directly reveals
+persistent tastes, and helps separate this heterogeneity from utility
+shocks that are independent from one choice to the next. Having each
+Selva user place 8 orders exploits precisely the internal consistency of
+these 8 choices (always picking the cheap option, always picking
+Western) to strengthen the identification of <span
+class="math inline">\sigma_\alpha</span> and <span
 class="math inline">\sigma_b</span>. Under this chapter’s particular DGP
 and limited cross-sectional variation, cutting each person’s choices to
 1 makes the estimates of the variance terms very unstable. That is a
 symptom of insufficient information in this example, and it cannot be
 extrapolated into the general claim that “a pure cross section cannot
 identify mixed logit.”</p>
+<h3
+id="choices-designed-by-the-researcher-choice-experiments-and-conjoint-analysis">3.6
+Choices designed by the researcher: choice experiments and conjoint
+analysis</h3>
+<p>All the choices of the previous subsections take place in a market.
+In three situations market data do not help: the product does not exist
+yet, the price has never varied, or the product is free, as many digital
+products are. Selva wants to introduce a 30-minute delivery guarantee.
+No past order carried this service, so no number of orders can reveal
+what the guarantee is worth. Stated-preference methods let the
+researcher create the choices: respondents answer about several
+hypothetical profiles whose attributes the researcher sets. Conjoint
+analysis is the general name for methods that have respondents evaluate
+profiles made of several attributes and then decompose the evaluations
+into the contribution of each attribute (Green and Srinivasan 1978,
+1990). The form in which respondents choose among profiles is called a
+choice experiment (Louviere and Woodworth 1983). The likelihood is still
+the logit of Section 3.1. Two things change: the researcher controls the
+regressors, and the choice need not have consequences.</p>
+<p>Four things define a choice experiment. The first is the attributes
+and their levels, for example a cuisine (Asian, Western), a delivery
+guarantee (yes, no), a rating (3.8, 4.2, 4.6 stars), and a price (10,
+13, 16, 19 dollars). The second is the profile, which assigns one level
+to every attribute. The third is the choice task, which shows <span
+class="math inline">J</span> profiles side by side. The fourth is the
+option “neither” (the opt-out), which corresponds to the outside option
+of Section 2. Let <span class="math inline">x_{ijt}</span> denote, for
+respondent <span class="math inline">i</span> in task <span
+class="math inline">t</span>, the non-price attributes of profile <span
+class="math inline">j</span>, and write the representative utility
+as</p>
+<p><span class="math display">V_{ijt} = \delta + x_{ijt}&#39;\beta -
+\alpha\,\mathrm{price}_{ijt}, \qquad V_{i0t} = 0,</span></p>
+<p>where the elements of <span class="math inline">\beta</span> are
+called part-worths and <span class="math inline">\delta</span> is the
+constant of any profile relative to the opt-out. If a task shows two
+profiles and has no opt-out, the respondent must pick one of the two,
+and the probability of picking profile 1 depends only on <span
+class="math inline">V_{i1t} - V_{i2t}</span>; <span
+class="math inline">\delta</span> cancels in the difference, as in the
+first normalization of Section 3.2. The trade-offs among attributes are
+still identified, but the level of demand is not: the researcher cannot
+say how many people would order nothing, and so cannot compute a share;
+the price that makes <span class="math inline">V_{ijt} = 0</span>, <span
+class="math inline">(\delta + x_{ijt}&#39;\beta)/\alpha</span>, is the
+willingness-to-pay for the product as a whole, and it cannot be computed
+either.</p>
+<p>Turning every combination of levels into a profile is called a full
+factorial design. The example of Section 6.7 has 48 profiles, which form
+1,128 pairs. Nobody can answer them all, and each respondent sees only a
+few pairs. There are two ways to choose the pairs. A random design draws
+the level of every attribute of every profile independently. An
+efficient design picks the combinations of profiles that make the
+information matrix of the logit as large as possible (Huber and Zwerina
+1996). The price is that the part-worths must be guessed beforehand and
+that the levels of the attributes are no longer independent, so the
+difference in means below cannot be used directly. Both ways must watch
+for dominated pairs: when one profile is at least as good as the other
+on every attribute, the choice says almost nothing about how respondents
+trade attributes off.</p>
+<p>A randomly drawn price is unrelated to everything that is not written
+in the profile. The endogeneity problem of Section 3.4 is removed by
+design, and no instrument is needed. Randomization cannot control what
+respondents infer. If the profile does not state the quality of the
+food, respondents may believe that the more expensive one is better, and
+<span class="math inline">\alpha</span> then mixes in the role of price
+as a signal of quality. The questionnaire should therefore state that
+the profiles are the same in every respect that is not listed.</p>
+<div class="assumption">
+<p><strong>A1 (randomized choice tasks)</strong> Respondents are drawn
+independently from the study population. For every respondent, every
+task, every profile, and every attribute, the researcher draws the level
+independently from a distribution fixed in advance, every level has
+positive probability, and the draws are independent of the tastes of the
+respondent and of <span class="math inline">\varepsilon</span>.</p>
+</div>
+<div class="assumption">
+<p><strong>A2 (no influence between tasks)</strong> How a respondent
+chooses in a task depends only on the profiles shown in that task, and
+the rule of choice does not change with the order of the tasks.</p>
+</div>
+<p>The same choices can answer two different questions. The first
+question is about preferences: how much respondents would pay for an
+attribute. Let <span class="math inline">\omega_q =
+\beta_q/\alpha</span>, that is, when attribute <span
+class="math inline">q</span> rises by one unit, the number of dollars by
+which the price must rise to leave <span
+class="math inline">V_{ijt}</span> unchanged. Section 3.2 showed that
+the coefficients carry the scale: multiply all utilities by a positive
+number <span class="math inline">\kappa</span>, and choices do not
+change, <span class="math inline">\beta_q</span> and <span
+class="math inline">\alpha</span> are both multiplied by <span
+class="math inline">\kappa</span>, and <span
+class="math inline">(\kappa\beta_q)/(\kappa\alpha) =
+\beta_q/\alpha</span>. When two groups of respondents answer with
+different degrees of randomness, their coefficients are not comparable
+and <span class="math inline">\omega_q</span> is.</p>
+<p>When price sensitivity differs across people, <span
+class="math inline">\omega_{iq} = \beta_q/\alpha_i</span> is a random
+variable (here <span class="math inline">\beta_q &gt; 0</span> is taken
+to be common to all), and the “average willingness-to-pay” can be
+computed in two ways. Since <span class="math inline">1/\alpha_i</span>
+is a convex function of <span class="math inline">\alpha_i &gt;
+0</span>, Jensen’s inequality makes the mean of the individual ratios,
+<span class="math inline">\mathbb{E}[\beta_q/\alpha_i]</span>, larger
+than the ratio of the means, <span
+class="math inline">\beta_q/\mathbb{E}[\alpha_i]</span>; the two are
+equal only if <span class="math inline">\alpha_i</span> is constant. Let
+<span class="math inline">\ln\alpha_i</span> be normal with mean <span
+class="math inline">m</span> and variance <span
+class="math inline">s^2</span>. Then <span
+class="math inline">\mathbb{E}[\alpha_i] = e^{m + s^2/2}</span> and
+<span class="math inline">\mathbb{E}[1/\alpha_i] = e^{-m +
+s^2/2}</span>, and their product is <span
+class="math inline">e^{s^2}</span>, which is exactly 1 plus the square
+of the coefficient of variation of <span
+class="math inline">\alpha_i</span> (its standard deviation divided by
+its mean). The mean of the individual ratios is therefore larger than
+the ratio of the means by the factor <span
+class="math inline">e^{s^2}</span>. When the density of <span
+class="math inline">\alpha_i</span> near zero is no lower than some
+positive number <span class="math inline">c</span>, the mean of <span
+class="math inline">\omega_{iq}</span> does not exist at all: for a
+sufficiently small <span class="math inline">a_0 &gt; 0</span>,</p>
+<p><span class="math display">\mathbb{E}\,|\omega_{iq}| \;\geq\;
+\int_0^{a_0} \frac{\beta_q}{a}\, c\; da = \infty.</span></p>
+<p>The normal distribution that Section 6.1 gives to <span
+class="math inline">\alpha_i</span> is of this kind, and a few people
+with <span class="math inline">\alpha_i</span> close to zero can
+dominate the sample mean. One remedy is a distribution with no mass near
+zero, such as the lognormal. Another is to give the ratio itself a
+distribution: write utility as <span class="math inline">\delta_i +
+\alpha_i(x_{ijt}&#39;\omega_i - \mathrm{price}_{ijt})</span> with <span
+class="math inline">\alpha_i &gt; 0</span>, and specify the distribution
+of <span class="math inline">\omega_i</span> instead of that of the
+coefficients, so that the mean becomes a parameter to estimate. The
+median always exists and should be reported as well. If the researcher
+also wants the part-worths of each respondent, a few choices by one
+person cannot pin them down. The idea of hierarchical Bayes is to treat
+the distribution of tastes in the population as the prior and the
+choices of that person as the data, and to use the posterior
+distribution to borrow information from the other respondents (Lenk et
+al. 1996). Section 4.6 gives the formula.</p>
+<p>The second question is descriptive: in this design, by how much does
+moving one attribute from one level to another change, on average, the
+probability that a profile is chosen. Answering it requires no utility
+model. Let <span class="math inline">d_{ijt} = 1</span> if respondent
+<span class="math inline">i</span> in task <span
+class="math inline">t</span> chooses profile <span
+class="math inline">j</span>, and let <span
+class="math inline">x_{ijtq}</span> denote, for profile <span
+class="math inline">j</span>, the level of attribute <span
+class="math inline">q</span> (price also counts as an attribute).</p>
+<div class="theorem">
+<p><strong>Theorem 1 (average marginal component effect: identification,
+and its form under the logit)</strong> Let <span
+class="math inline">\mathbf{r}_{ijt}</span> be all levels in task <span
+class="math inline">t</span> other than <span
+class="math inline">x_{ijtq}</span>, that is, the other attributes of
+profile <span class="math inline">j</span> and all attributes of the
+other profiles, and let <span class="math inline">d_{ijt}(v,
+\mathbf{r})</span> indicate, when attribute <span
+class="math inline">q</span> is at level <span
+class="math inline">v</span> and the rest are at <span
+class="math inline">\mathbf{r}</span>, whether respondent <span
+class="math inline">i</span> chooses profile <span
+class="math inline">j</span>. The average marginal component effect
+(AMCE; Hainmueller, Hopkins and Yamamoto 2014) of moving attribute <span
+class="math inline">q</span> from <span class="math inline">v_0</span>
+to <span class="math inline">v_1</span> is defined as</p>
+<p><span class="math display">\mathrm{AMCE}_q(v_1, v_0) =
+\mathbb{E}\big[d_{ijt}(v_1, \mathbf{r}_{ijt}) - d_{ijt}(v_0,
+\mathbf{r}_{ijt})\big],</span></p>
+<p>where the expectation is over respondents, over <span
+class="math inline">\varepsilon</span>, and over the distribution of
+<span class="math inline">\mathbf{r}_{ijt}</span> in the design. Under
+A1 and A2, (i)</p>
+<p><span class="math display">\mathrm{AMCE}_q(v_1, v_0) =
+\mathbb{E}\big[d_{ijt} \mid x_{ijtq} = v_1\big] - \mathbb{E}\big[d_{ijt}
+\mid x_{ijtq} = v_0\big].</span></p>
+<p>Moreover, (ii) if choices given the tastes of the respondent follow
+the logit of Section 3.1, and <span
+class="math inline">\Delta_{iq}</span> is the difference in
+representative utility between the two levels with the other attributes
+held fixed, then</p>
+<p><span class="math display">\begin{aligned}
+\mathrm{AMCE}_q(v_1, v_0) &amp;= \mathbb{E}\big[\Lambda(Z_{ijt} +
+\Delta_{iq}) - \Lambda(Z_{ijt})\big],\\
+Z_{ijt} &amp;= V_{ijt}(v_0) - \ln\Big(1 + \sum_{k \neq j,\, k \geq 1}
+e^{V_{ikt}}\Big),
+\end{aligned}</span></p>
+<p>where <span class="math inline">\Lambda(z) = e^z/(1 + e^z)</span> and
+<span class="math inline">V_{ijt}(v_0)</span> is, with attribute <span
+class="math inline">q</span> at <span class="math inline">v_0</span>,
+the representative utility of profile <span
+class="math inline">j</span>.</p>
+</div>
+<p>Proof sketch, in two steps. Step one: by A2, the choice depends only
+on the profiles shown in task <span class="math inline">t</span>, so the
+observed <span class="math inline">d_{ijt}</span> is <span
+class="math inline">d_{ijt}(x_{ijtq}, \mathbf{r}_{ijt})</span>. By A1,
+<span class="math inline">x_{ijtq}</span> is independent of tastes, of
+<span class="math inline">\varepsilon</span>, and of <span
+class="math inline">\mathbf{r}_{ijt}</span>, so <span
+class="math inline">\mathbb{E}[d_{ijt} \mid x_{ijtq} = v] =
+\mathbb{E}[d_{ijt}(v, \mathbf{r}_{ijt})]</span>; writing this for <span
+class="math inline">v_1</span> and for <span
+class="math inline">v_0</span> and subtracting gives (i). Step two:
+divide the numerator and the denominator of the logit probability by the
+sum of <span class="math inline">e^{V}</span> over the other options,
+<span class="math inline">1 + \sum_{k \neq j,\, k \geq 1}
+e^{V_{ikt}}</span>. The probability becomes <span
+class="math inline">\Lambda(\cdot)</span> evaluated at <span
+class="math inline">V_{ijt}</span> minus the logarithm of that sum;
+moving attribute <span class="math inline">q</span> from <span
+class="math inline">v_0</span> to <span class="math inline">v_1</span>
+only adds <span class="math inline">\Delta_{iq}</span> to the argument,
+and taking expectations gives (ii).</p>
+<p>In words: randomization alone identifies the AMCE, and a difference
+in means or a linear regression estimates it without any belief in the
+logit. But the AMCE is not the part-worth. By the mean value theorem,
+<span class="math inline">\Lambda(Z + \Delta) - \Lambda(Z) =
+\Delta\,\Lambda(z^*)\{1 - \Lambda(z^*)\}</span> with <span
+class="math inline">z^*</span> between <span
+class="math inline">Z</span> and <span class="math inline">Z +
+\Delta</span>. With common tastes the AMCE has the sign of <span
+class="math inline">\Delta_q</span> and is at most <span
+class="math inline">|\Delta_q|/4</span> in absolute value, and the rate
+of conversion is set by the distribution of <span
+class="math inline">Z_{ijt}</span>, that is, by the distribution of the
+levels of the other attributes. If the experiment shows only expensive
+profiles, most profiles would not be chosen anyway, <span
+class="math inline">Z_{ijt}</span> is low, and the same <span
+class="math inline">\Delta_q</span> buys a smaller change in
+probability, although preferences have not changed. The AMCEs of two
+studies with different price ranges are therefore not directly
+comparable. When tastes differ across people, the AMCE averages
+individual effects, and the strong preference of a few can outweigh the
+mild aversion of many, so a positive AMCE does not mean that a majority
+likes the attribute. Pricing a new product and computing its share
+require the part-worths and the demand model behind them; describing
+which attributes move choices more on average within this set of
+profiles is the job of the AMCE.</p>
+<p>Comparing two groups of respondents has a trap of its own. Let <span
+class="math inline">\mathrm{MM}_G(v) = \mathbb{E}[d_{ijt} \mid x_{ijtq}
+= v,\ i \in G]</span> be the marginal mean of group <span
+class="math inline">G</span>. By Theorem 1 (i), the difference between
+the AMCEs of the two groups is</p>
+<p><span class="math display">\big[\mathrm{MM}_1(v_1) -
+\mathrm{MM}_2(v_1)\big] - \big[\mathrm{MM}_1(v_0) -
+\mathrm{MM}_2(v_0)\big].</span></p>
+<p>The second bracket is the gap between the groups at the reference
+level <span class="math inline">v_0</span>. A different reference level
+shifts the group differences at all levels by the same number, and their
+sign can flip. Let cuisine have three levels, Western, Asian, and
+Mexican, with marginal means of 0.5, 0.4, and 0.3 in group 1 and of 0.4
+throughout in group 2. With Western as the reference, the AMCE of Asian
+is <span class="math inline">-0.1</span> in group 1 and 0 in group 2,
+and group 1 seems to dislike Asian food; with Mexican as the reference,
+it is <span class="math inline">0.1</span> in group 1 and still 0 in
+group 2, and group 1 seems to like Asian food more. The two groups in
+fact choose Asian profiles equally often. Comparisons between groups
+should therefore report marginal means, which do not depend on the
+reference level (Leeper, Hobolt and Tilley 2020), although they still
+change with the distribution of the levels of the other attributes. The
+effect of one attribute may also change with the level of another, and
+interactions of this kind have definitions and estimators of their own
+(Egami and Imai 2019); by Theorem 1 (ii), effects on the probability
+scale change with the other attributes even when utility has no
+interaction term.</p>
+<p>Everything above assumes that respondents answer according to their
+true preferences, and a stated choice costs the respondent nothing. The
+gap between stated choices and the choices that the same people would
+make with real consequences is called hypothetical bias, and the gap can
+enter in three places. Answers may be more or less random than orders,
+which changes the scale; saying “I would buy” is easy in a
+questionnaire, which makes the constant <span
+class="math inline">\delta</span> too high; and the money spent is not
+the respondent’s own, which makes <span
+class="math inline">\alpha</span> too low. The first leaves <span
+class="math inline">\omega_q</span> unaffected, the second affects only
+the level of demand, and the third raises <span
+class="math inline">\omega_q</span> directly. Incentive alignment gives
+answers real consequences. The simplest example is the mechanism of
+Becker, DeGroot and Marschak (1964), BDM below.</p>
+<div class="theorem">
+<p><strong>Theorem 2 (truthful reports are dominant under BDM)</strong>
+A respondent values a good at <span class="math inline">\omega</span>
+dollars: trading at price <span class="math inline">p</span> gives a net
+gain of <span class="math inline">\omega - p</span>, not trading gives
+0, and a higher net gain is better. The respondent reports <span
+class="math inline">\tilde\omega</span>, and the researcher then draws
+<span class="math inline">p</span> from a distribution that is fixed in
+advance and does not depend on the report; if <span
+class="math inline">p \leq \tilde\omega</span> the good is traded at
+price <span class="math inline">p</span>, and otherwise there is no
+trade. Then for every <span class="math inline">p</span> that may be
+drawn, the truthful report <span class="math inline">\tilde\omega =
+\omega</span> is at least as good as any other report; if <span
+class="math inline">p</span> falls in every price interval with positive
+probability, any other report is strictly worse with positive
+probability.</p>
+</div>
+<p>Proof: let <span class="math inline">\tilde\omega &gt; \omega</span>.
+The two reports give different outcomes only when <span
+class="math inline">\omega &lt; p \leq \tilde\omega</span>; the
+overstated report then trades at a net gain of <span
+class="math inline">\omega - p &lt; 0</span>, and the truthful one gets
+0. Let <span class="math inline">\tilde\omega &lt; \omega</span>. The
+two reports give different outcomes only when <span
+class="math inline">\tilde\omega &lt; p \leq \omega</span>; the
+understated report then gets 0, and the truthful one gets <span
+class="math inline">\omega - p \geq 0</span>, which is strictly positive
+when <span class="math inline">p &lt; \omega</span>.</p>
+<p>In words: the report decides only whether there is a trade, not how
+much is paid, so there is no reason to shade it down or up. The drawn
+<span class="math inline">p</span> plays the part of the highest rival
+bid in a second-price auction (Section 3.6 of Chapter 3). The comparison
+holds for every <span class="math inline">p</span>, so risk neutrality
+is not needed. The proof does use the following conditions: the draw
+does not depend on the report, and the respondent believes so; the trade
+is always carried out; the respondent knows the valuation and infers
+nothing about quality from <span class="math inline">p</span>.</p>
+<p>A choice experiment can be treated in the same way. After all tasks
+are answered, one task is drawn at random and carried out: the profile
+chosen in it is delivered and its price is taken from a budget handed
+out beforehand, and if the respondent chose neither there is no trade.
+The draw does not depend on the answers, so changing the answer to task
+<span class="math inline">t</span> matters only when task <span
+class="math inline">t</span> is drawn, and then it brings an option that
+the respondent considers worse. As long as the preferences of the
+respondent in one task are not affected by the other tasks, answering
+every task truthfully is optimal (on incentive-aligned conjoint
+analysis, see Ding, Grewal and Liechty 2005; Ding 2007). A product that
+cannot be made yet cannot be delivered. The fallback is to give the
+answers a chance of influencing a real decision that respondents care
+about, which is called consequentiality. What consequences are enough to
+obtain truthful answers is still a question under study (Cummings et
+al. 1997; Vossler, Doyon and Rondeau 2012). Whether stated valuations
+can be used at all is also a standing debate: for the skeptical side see
+Diamond and Hausman (1994) and Hausman (2012), and for the supportive
+side Carson (2012).</p>
+<p>Whether to ask “how much would you pay at most” or “how much would
+you need at least” must also be settled first. For obtaining a good, the
+most a person would pay is the compensating variation (CV), and the
+least compensation required to give up obtaining the good is the
+equivalent variation (EV; both are defined in Section 2 of Chapter 1 and
+compared in Section 4.1 of Chapter 1). The difference between the two
+comes from the income effect; if respondents take ownership as their
+reference point, loss aversion raises the required compensation further
+(Section 4.5 of Chapter 1). Utility in the present chapter is linear in
+price, so the two questions have the same answer. The choice experiments
+in Section 5.3 of Chapter 1 ask about compensation: a free digital
+product has no price to pay, and users can only be asked how much money
+they would need to give it up (Brynjolfsson, Collis and Eggers 2019);
+there is similar research on the value of social media (Allcott et
+al. 2020). Other uses include online privacy (Hann et al. 2007) and
+comparisons of methods for measuring willingness-to-pay (Wertenbroch and
+Skiera 2002; Miller et al. 2011).</p>
+<p>Market choices and stated choices can be used together: market
+choices have real consequences, and stated choices have attributes that
+the market lacks and an exogenous price (Ben-Akiva et al. 1994; Hensher,
+Louviere and Swait 1998). Suppose that the part-worths behind the two
+kinds of choices are the same and that the scales of <span
+class="math inline">\varepsilon</span> differ, so that the coefficients
+are <span class="math inline">\mu_R\beta</span> and <span
+class="math inline">\mu_R\alpha</span> in the market and <span
+class="math inline">\mu_S\beta</span> and <span
+class="math inline">\mu_S\alpha</span> in the survey, with <span
+class="math inline">\mu_R</span> and <span
+class="math inline">\mu_S</span> both positive. The data reveal only
+these four products. Multiply <span class="math inline">(\beta,
+\alpha)</span> by any positive number and divide <span
+class="math inline">\mu_R</span> and <span
+class="math inline">\mu_S</span> by the same number, and all four
+products stay the same, so the two scales are not identified separately.
+As long as one shared coefficient is not zero, for instance <span
+class="math inline">\alpha \neq 0</span>, the relative scale</p>
+<p><span class="math display">\kappa = \frac{\mu_S}{\mu_R} =
+\frac{\mu_S\,\alpha}{\mu_R\,\alpha}</span></p>
+<p>is identified. With <span class="math inline">\mu_R = 1</span>, <span
+class="math inline">\kappa</span> is the utility multiplier of Section
+3.2; it equals the standard deviation of <span
+class="math inline">\varepsilon</span> in the market divided by the
+standard deviation of <span class="math inline">\varepsilon</span> in
+the survey, and <span class="math inline">\kappa &lt; 1</span> means
+that answers in the survey are more random. Each source keeps constants
+of its own, because the <span class="math inline">\delta</span> of the
+survey may carry hypothetical bias.</p>
 <p>The key points of this section can be summarized as follows: the
 logit’s choice probability identifies only differences and ratios of
 utility, with the absolute level and scale supplied by normalizations;
@@ -774,8 +1201,12 @@ relaxing IIA has two roads, nested logit (build a structure for the
 correlation, identify the nest parameter) and mixed logit (let tastes
 vary across people, identify their distribution from rich choice-set
 variation, with a panel able to strengthen identification markedly).
-None of this has yet touched “how to estimate,” which is the business of
-the next section.</p>
+When the researcher designs the choices, randomization makes the price
+exogenous, and the data identify ratios of part-worths and average
+marginal component effects; whether stated and market choices have the
+same scale can be judged only with both kinds of data. None of this has
+yet touched “how to estimate,” which is the business of the next
+section.</p>
 <h2 id="estimation-from-plain-logit-to-mixed-logit">4 Estimation: from
 plain logit to mixed logit</h2>
 <p>This section advances along the logic of “where the previous method
@@ -807,11 +1238,13 @@ class="math inline">0.554</span> (SE <span
 class="math inline">0.089</span>). These convert into a
 willingness-to-pay for rating of <span class="math inline">0.554 / 0.141
 \approx \$3.93</span> per star and an own-price elasticity of <span
-class="math inline">-1.78</span> for a one-dollar increase. They are the
-numbers that did not add up in Section 1, and they go wrong in two
-places: the price coefficient is biased by <span
-class="math inline">\xi</span>, and substitution is locked by IIA. We
-treat these problems in turn below.</p>
+class="math inline">-1.78</span> for a one-dollar increase (the
+derivative formula of Section 3.3 gives <span
+class="math inline">-1.87</span>; Section 4.5 explains how the
+elasticities are computed). They are the numbers that did not add up in
+Section 1, and they go wrong in two places: the price coefficient is
+biased by <span class="math inline">\xi</span>, and substitution is
+locked by IIA. We treat these problems in turn below.</p>
 <h3 id="the-control-function-cures-endogeneity">4.2 The control function
 cures endogeneity</h3>
 <p>The idea of the control function is plain: the root of endogeneity is
@@ -829,12 +1262,15 @@ is, the control function) into utility,</p>
 <p><span class="math display">V_{ij} = \delta_j + \beta_r\,
 \mathrm{rating}_j - \alpha\, \mathrm{price}_j + \rho\, \hat
 e_j</span></p>
-<p>and run the logit again. The reasoning is that the component of <span
-class="math inline">\xi_j</span> correlated with price is absorbed by
-<span class="math inline">\hat e_j</span>, so the price coefficient
-<span class="math inline">\alpha</span> is now identified on the
-“purified” variation and is free of the endogeneity bias. In Selva’s
-first step the coefficient on the instrument <span
+<p>and run the logit again. The reasoning is that <span
+class="math inline">w_j</span>, the rating, and the brand are unrelated
+to <span class="math inline">\xi_j</span>, so whatever in price moves
+with <span class="math inline">\xi_j</span> is left in the residual; the
+component of <span class="math inline">\xi_j</span> correlated with
+price is thus absorbed by <span class="math inline">\hat e_j</span>, so
+the price coefficient <span class="math inline">\alpha</span> is now
+identified on the “purified” variation and is free of the endogeneity
+bias. In Selva’s first step the coefficient on the instrument <span
 class="math inline">w</span> is <span class="math inline">1.605</span>,
 with a partial-F as high as <span class="math inline">2{,}351</span>, a
 very strong instrument, so there is no need to worry about weak
@@ -849,7 +1285,12 @@ class="math inline">-1.78</span> to <span
 class="math inline">-3.00</span>. This layer of endogeneity is now
 cured. The estimate still falls short of the true mean of <span
 class="math inline">0.30</span> because plain logit leaves out taste
-heterogeneity, which Section 4.4 takes up.</p>
+heterogeneity, which Section 4.4 takes up. Section 3.5 of Chapter 14
+(Theorem 5) treats the same two steps for a binary probit; the
+first-stage residual there is written <span class="math inline">\hat
+v_i</span> and corresponds to <span class="math inline">\hat e_j</span>
+here, and <span class="math inline">e_i</span> there is the part of the
+error that the residual does not absorb.</p>
 <div class="warning">
 <p>The control function removes the endogeneity bias, but it comes with
 two requirements. First, the first-step price equation must be
@@ -902,12 +1343,16 @@ reparameterization <span class="math inline">\lambda =
 <span class="math inline">0.063</span>), two standard errors below 1,
 which suggests extra within-nest correlation. The nest parameter can be
 translated into the correlation of same-nest unobservable utilities,
-about <span class="math inline">1 - \lambda^2 = 0.235</span>. The price
-coefficient is <span class="math inline">0.227</span>, and the rating
-coefficient is <span class="math inline">0.644</span>. The most
-important change is in the substitution pattern: when A raises its
-price, the diversion to B climbs from the logit’s <span
-class="math inline">0.25</span> to <span
+about <span class="math inline">1 - \lambda^2 = 0.235</span>. The
+estimate <span class="math inline">\hat\lambda</span> has no true value
+to be compared with, because in the Selva data the correlation within
+the Western nest comes from the shared taste <span
+class="math inline">b_i</span> (Section 6.1) and not from a nest
+parameter. The price coefficient is <span
+class="math inline">0.227</span>, and the rating coefficient is <span
+class="math inline">0.644</span>. The most important change is in the
+substitution pattern: when A raises its price, the diversion to B climbs
+from the logit’s <span class="math inline">0.25</span> to <span
 class="math inline">0.32</span>, moving clearly toward the truth of
 <span class="math inline">0.35</span>, because the model now recognizes
 that B is A’s same-nest neighbor. The cost of nested logit is that the
@@ -969,24 +1414,27 @@ models to the true values <span class="math inline">0.349</span> and
 <span class="math inline">-2.8</span>, almost exactly the true <span
 class="math inline">-2.78</span>.</p>
 <div class="warning">
-<p>SML has a property that one must know. With the usual biased
-simulated log likelihood, a fixed number of simulation draws <span
-class="math inline">R</span> leaves a simulation bias that does not
-vanish as the sample grows, so the estimator is generally inconsistent,
-and the problem is especially severe when the choice probability is
-small. In practice, let <span class="math inline">R</span> grow together
-with the sample size, or switch to the method of simulated moments
-(there the simulation error enters the moment conditions linearly rather
-than through the <span class="math inline">\log</span>, so it averages
-out across observations and the estimator is consistent even with <span
+<p>SML has a property that one must know. The simulated probability
+<span class="math inline">\hat P_i</span> is unbiased, but the logarithm
+of the simulated probability is not, so a fixed number of simulation
+draws <span class="math inline">R</span> leaves a simulation bias that
+does not vanish as the sample grows, so the estimator is generally
+inconsistent, and the problem is especially severe when the choice
+probability is small. In practice, let <span
+class="math inline">R</span> grow together with the sample size, or
+switch to the method of simulated moments (there the simulation error
+enters the moment conditions linearly rather than through the <span
+class="math inline">\log</span>, so it averages out across observations
+and the estimator is consistent even with <span
 class="math inline">R</span> fixed, at the cost of a larger variance).
 In addition, the mixed logit log likelihood is not concave, so one
 should supply an analytic gradient, use multiple starting values, and,
-when necessary, use quasi-Monte Carlo (such as Halton sequences) to
-reduce the simulation variance. In this simulated sample, the chapter’s
-<span class="math inline">R = 5{,}000</span> recovers the parameters
-stably: a change of the simulation seed moves each estimate by far less
-than its standard error.</p>
+when necessary, use quasi-Monte Carlo, which replaces the random draws
+by points that cover the unit interval more evenly (such as Halton
+sequences), to reduce the simulation variance. In this simulated sample,
+the chapter’s <span class="math inline">R = 5{,}000</span> recovers the
+parameters stably: a change of the simulation seed moves each estimate
+by far less than its standard error.</p>
 </div>
 <h3
 id="elasticities-and-diversion-what-demand-estimation-truly-needs-to-deliver">4.5
@@ -1047,7 +1495,113 @@ logit standard errors in this chapter are not clustered, and no standard
 error in this chapter accounts for the first step. This completes the
 route of this section: plain logit exposes the ailments, the control
 function cures endogeneity, nested logit and mixed logit cure IIA, and
-elasticities and diversion ratios are the final products.</p>
+elasticities and diversion ratios are the final products. Section 4.6
+covers estimation when the choices come from an experiment designed by
+the researcher.</p>
+<h3 id="estimating-a-choice-experiment-and-practice">4.6 Estimating a
+choice experiment, and practice</h3>
+<p>The part-worths are estimated by the maximum likelihood of Section
+4.1, with each task as one choice and the utility of the opt-out set to
+zero. The standard error of <span class="math inline">\hat\omega_q =
+\hat\beta_q/\hat\alpha</span> comes from the Delta method (Section 3.2
+of Chapter 10): <span
+class="math inline">\partial\omega_q/\partial\beta_q = 1/\alpha</span>
+and <span class="math inline">\partial\omega_q/\partial\alpha =
+-\omega_q/\alpha</span>, so</p>
+<p><span class="math display">\widehat{\mathrm{Var}}(\hat\omega_q) =
+\frac{1}{\hat\alpha^2}\Big(\hat V_{\beta\beta} - 2\,\hat\omega_q\,\hat
+V_{\beta\alpha} + \hat\omega_q^2\,\hat V_{\alpha\alpha}\Big),</span></p>
+<p>where <span class="math inline">\hat V_{\beta\beta}</span>, <span
+class="math inline">\hat V_{\alpha\alpha}</span>, and <span
+class="math inline">\hat V_{\beta\alpha}</span> are the variances and
+the covariance of <span class="math inline">\hat\beta_q</span> and <span
+class="math inline">\hat\alpha</span>. When <span
+class="math inline">\hat\alpha</span> is not far enough from zero, use
+the Fieller interval of the same section instead.</p>
+<p>The AMCE is estimated by a difference in means: list the profiles
+shown one per row, and compare how often the profiles with attribute
+<span class="math inline">q</span> at <span
+class="math inline">v_1</span> and those with it at <span
+class="math inline">v_0</span> are chosen. An alternative is a single
+OLS regression of <span class="math inline">d_{ijt}</span> on dummies
+for the levels of all attributes. The attributes are drawn
+independently, so the dummies of different attributes are uncorrelated
+in the population, and the limit of each coefficient is the
+corresponding difference in means. If the design rules out some
+combinations, the attributes are no longer independent, and the
+difference in means must be computed separately within the allowed
+combinations and then averaged. Standard errors are clustered by
+respondent (Section 3.4 of Chapter 10), because the taste for attribute
+<span class="math inline">q</span> itself differs across respondents and
+runs through all the tasks of the same respondent.</p>
+<p>When tastes differ across people, use the panel likelihood of Section
+4.4 with a lognormal price coefficient, and report the ratio of the
+means, the mean of the individual ratios, and the median separately. Let
+<span class="math inline">L_i(\beta_i)</span> be the probability of all
+the choices of respondent <span class="math inline">i</span> under
+tastes <span class="math inline">\beta_i</span> (as in Section 3.5,
+<span class="math inline">\beta_i</span> stands for all tastes,
+including the price coefficient). The posterior mean of the tastes of
+respondent <span class="math inline">i</span> is</p>
+<p><span class="math display">\mathbb{E}[\beta_i \mid \text{choices of }
+i] = \frac{\int \beta\, L_i(\beta)\, dF(\beta \mid \theta)}{\int
+L_i(\beta)\, dF(\beta \mid \theta)},</span></p>
+<p>where <span class="math inline">\theta</span> can be replaced by the
+estimate of Section 4.4; hierarchical Bayes puts a prior on <span
+class="math inline">\theta</span> as well and so carries the uncertainty
+about <span class="math inline">\theta</span> along. Posterior means
+shrink toward the population mean, so differences between people look
+smaller than they are, and the posterior means must not be used as if
+they were the true tastes.</p>
+<p>To pool market choices and stated choices, let <span
+class="math inline">\theta_R</span> be the constants on the market side
+(the <span class="math inline">\delta_j</span> of the brands), and add
+the two parts of the log-likelihood:</p>
+<p><span class="math display">\begin{aligned}
+\ell(\beta, \alpha, \theta_R, \delta_S, \kappa) &amp;=
+\sum_{\text{market}} \ln s^R_{i c_{it} t} + \sum_{\text{survey}} \ln
+s^S_{i c_{it} t},\\
+V^R_{ijt} &amp;= \delta_j + x_{ijt}&#39;\beta -
+\alpha\,\mathrm{price}_{ijt},\\
+V^S_{ijt} &amp;= \delta_S + \kappa\big(x_{ijt}&#39;\beta -
+\alpha\,\mathrm{price}_{ijt}\big),
+\end{aligned}</span></p>
+<p>where <span class="math inline">s^R</span> and <span
+class="math inline">s^S</span> are the logit probabilities computed from
+<span class="math inline">V^R</span> and <span
+class="math inline">V^S</span>, and <span
+class="math inline">c_{it}</span> is the option chosen. The part-worth
+of an attribute that appears only in the survey is identified by the
+survey and converted to the scale of the market by <span
+class="math inline">\kappa</span>. Let the two sources share <span
+class="math inline">K</span> coefficients. Separate estimation has <span
+class="math inline">2K</span> free coefficients, and pooling has <span
+class="math inline">K</span> coefficients plus <span
+class="math inline">\kappa</span>, so twice the difference between the
+two log-likelihoods is asymptotically <span
+class="math inline">\chi^2_{K-1}</span> under the null hypothesis that
+the shared coefficients are proportional. What the test examines is
+whether all ratios of coefficients are equal in the two sources. A
+rejection does not say that the survey is at fault: an endogenous price
+on the market side (Section 3.4) also breaks the proportionality. Nor
+does a failure to reject say that the two kinds of choices agree, since
+the scale and the constants were allowed to differ all along.</p>
+<p>Several practical matters must be settled before the questionnaire
+goes live. The number of tasks: one more task brings more information
+and more fatigue, and how many tasks are appropriate is an empirical
+question (Bansak et al. 2018); under A2 the estimates from the first and
+the second half of the tasks differ only by sampling error and should be
+compared. Attention checks: include a dominated pair or repeat a task,
+and write down beforehand how the check will be used; dropping people by
+how they answered changes the study population (Section 3.8 of Chapter
+18). The order of the attributes: randomize it across respondents and
+keep it fixed over the tasks of one respondent. The range of the levels:
+cover the prices that may occur in the market, and report the
+distribution of the levels together with the AMCE. Last, who is
+answering: the members of an online panel need not be users of the
+platform; randomization guarantees results for the respondents only, and
+Section 3.9 of Chapter 18 gives the conditions for carrying them over to
+the target population.</p>
 <h2 id="anchoring-papers">5 Anchoring papers</h2>
 <p>Methods prove themselves only in real research. This section anchors
 the chapter in three papers: one that is the methodological origin of
@@ -1200,8 +1754,10 @@ text’s notation. It uses R 4.6.1 with fixed seeds for reproducibility:
 15 for the data, 16 for the simulation draws of the mixed logit, and 202
 for the draws that evaluate the elasticities and diversion ratios. The
 simulation draws of the mixed logit have a seed of their own because
-they must be independent of the data. Every number quoted in the text
-comes from the actual output of the scripts.</p>
+they must be independent of the data. The choice experiment of Section
+6.7 is a separate block of data, and its seeds are given there. Every
+number quoted in the text comes from the actual output of the
+scripts.</p>
 <h3 id="dgp">6.1 DGP</h3>
 <p>The design parameters are as follows: 300 city-week markets, four
 brands A, B, C, D belonging to the Western nest <span
@@ -1212,7 +1768,13 @@ model is a random-coefficients logit in which price sensitivity <span
 class="math inline">\alpha_i</span> and Western preference <span
 class="math inline">b_i</span> vary across people, and price is
 positively correlated with unobservable quality <span
-class="math inline">\xi</span>.</p>
+class="math inline">\xi</span>. In each market, the ratings of A to D
+are <code>c(4.4, 4.0, 4.2, 3.8)</code> plus the noise
+<code>rnorm(.N, 0, 0.15)</code>, truncated to lie between 3 and 5; the
+local cost <code>w</code> is <code>rnorm(.N, 0, 1)</code>, the quality
+<code>xi</code> is <code>rnorm(.N, 0, sigma_xi)</code>, and the base
+prices <code>price_base</code> are <code>c(16, 13, 15, 12)</code>
+dollars.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">15</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>delta_true <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.80</span>, <span class="fl">0.50</span>, <span class="fl">0.60</span>, <span class="fl">0.30</span>)   <span class="co"># brand fixed effects, outside = 0</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>beta_r     <span class="ot">&lt;-</span> <span class="fl">0.90</span>                          <span class="co"># rating taste (per star)</span></span>
@@ -1297,13 +1859,16 @@ logit: recovering within-nest substitution</h3>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  den <span class="ot">&lt;-</span> Dout <span class="sc">+</span> D1<span class="sc">^</span>lam <span class="sc">+</span> D2<span class="sc">^</span>lam</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... within-nest GEV probability, see the formula in Section 3.5</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<p>The estimate is <span class="math inline">\hat\lambda = 0.875</span>
-(SE <span class="math inline">0.063</span>), two standard errors below
-1, and the implied correlation of same-nest unobservable utilities is
-about <span class="math inline">1 - \lambda^2 = 0.235</span>. The price
-coefficient is <span class="math inline">0.227</span>, and the rating
-coefficient is <span class="math inline">0.644</span>. When A raises its
-price, the diversion to B climbs from the logit’s <span
+<p>In the code, <code>baseV</code> is the sum of the brand fixed
+effects, the rating term, and the control-function residual term, and
+<code>par[6]</code> is the coefficient of price. The estimate is <span
+class="math inline">\hat\lambda = 0.875</span> (SE <span
+class="math inline">0.063</span>), two standard errors below 1, and the
+implied correlation of same-nest unobservable utilities is about <span
+class="math inline">1 - \lambda^2 = 0.235</span>. The price coefficient
+is <span class="math inline">0.227</span>, and the rating coefficient is
+<span class="math inline">0.644</span>. When A raises its price, the
+diversion to B climbs from the logit’s <span
 class="math inline">0.25</span> to <span
 class="math inline">0.32</span>, moving toward the truth of <span
 class="math inline">0.35</span>.</p>
@@ -1537,7 +2102,15 @@ class="math inline">\alpha = 0.141</span> is a severe underestimate, the
 control function raises it to <span class="math inline">0.245</span>,
 and mixed logit raises it further to <span
 class="math inline">0.29</span>, close to the truth of <span
-class="math inline">0.30</span>. The second table looks at the
+class="math inline">0.30</span>. The coefficient and the elasticity need
+not move together across rows: when <span
+class="math inline">\alpha_i</span> varies, users with a high <span
+class="math inline">\alpha_i</span> order less often and carry less
+weight in the elasticity of A (Section 4.5), so a mean of <span
+class="math inline">0.30</span> goes with an elasticity of <span
+class="math inline">-2.78</span>, while a coefficient of <span
+class="math inline">0.245</span> common to all gives <span
+class="math inline">-3.00</span>. The second table looks at the
 substitution pattern, which is the deeper teaching point. The diversions
 of the naive and control-function versions of the logit are almost
 identical: both send only around <span class="math inline">0.25</span>
@@ -1552,7 +2125,7 @@ two, mixed logit also comes closest on the outside option, with <span
 class="math inline">0.25</span> against the truth of <span
 class="math inline">0.236</span>.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 590.40 316.80' role="img" aria-label="Mixed logit recovers the price-sensitivity heterogeneity that plain logit flattened out. The true distribution (navy solid line) N(0.30, 0.12) and the mixed logit estimated distribution (olive dashed line) nearly coincide; plain logit gives only a single point, pushed down by endogeneity (gray), and the control function pushes this single point to the right (red), but it is still a single point, blind to the spread within the population." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 590.40 316.80' role="img" aria-label="Mixed logit recovers the price-sensitivity heterogeneity that plain logit flattened out. The true distribution (navy solid line) N(0.30, 0.12), where 0.12 is the standard deviation, and the mixed logit estimated distribution (olive dashed line) nearly coincide; plain logit gives only a single point, pushed down by endogeneity (gray), and the control function pushes this single point to the right (red), but it is still a single point, blind to the spread within the population." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1647,12 +2220,12 @@ class="math inline">0.236</span>.</p>
 </svg>
 <figcaption aria-hidden="true">Mixed logit recovers the
 price-sensitivity heterogeneity that plain logit flattened out. The true
-distribution (navy solid line) N(0.30, 0.12) and the mixed logit
-estimated distribution (olive dashed line) nearly coincide; plain logit
-gives only a single point, pushed down by endogeneity (gray), and the
-control function pushes this single point to the right (red), but it is
-still a single point, blind to the spread within the
-population.</figcaption>
+distribution (navy solid line) N(0.30, 0.12), where 0.12 is the standard
+deviation, and the mixed logit estimated distribution (olive dashed
+line) nearly coincide; plain logit gives only a single point, pushed
+down by endogeneity (gray), and the control function pushes this single
+point to the right (red), but it is still a single point, blind to the
+spread within the population.</figcaption>
 </figure>
 <p>The reconciliation of this section can be summarized as follows: on
 the same data, plain logit is off by more than half on the price
@@ -1669,6 +2242,337 @@ class="math inline">0.8</span> against <span
 class="math inline">0.90</span> and a WTP of <span
 class="math inline">\$2.6</span> against <span
 class="math inline">\$3.00</span>, are mostly sampling error.</p>
+<h3 id="running-a-choice-experiment">6.7 Running a choice
+experiment</h3>
+<p>This subsection applies Sections 3.6 and 4.6 to a new block of data.
+The block stands apart from the reconciliation of Section 6.6, and every
+truth is again known. <code>05_choice_experiment.R</code> does all the
+computing; the seeds are 296701 to 296705 for the single samples and
+296711 to 296717 for the simulations. Selva asks 500 respondents to
+answer 8 tasks each. Every task shows two profiles, and the respondent
+may also choose neither. A profile has four attributes, drawn
+independently and with equal probabilities: cuisine (Asian, Western),
+rating (3.8, 4.2, 4.6 stars), a 30-minute delivery guarantee (no, yes),
+and price. There are two sets of prices: 10, 13, 16, and 19 dollars in
+design I, and 16, 19, 22, and 25 dollars in design II. The
+representative utility is</p>
+<p><span class="math display">V_{ijt} = 0.45 +
+0.20\,\mathrm{western}_{ijt} + 0.90\,\mathrm{rating}_{ijt} +
+0.60\,\mathrm{guarantee}_{ijt} - 0.30\,\mathrm{price}_{ijt}.</span></p>
+<p>The coefficients of rating and price come from Section 6.1; 0.45 is
+the average fixed effect of the two Asian brands in Section 6.1, and
+0.20 is the amount by which the average of the two Western brands is
+higher. The true willingness-to-pay is $2.00 for the guarantee and $3.00
+per star for the rating. The difference in means for the AMCE and its
+standard error clustered by respondent take only a few lines of code,
+where <code>x</code> is a 0/1 attribute of the profile, <code>y</code>
+is whether the profile was chosen, and <code>id</code> is the
+respondent:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(x); n0 <span class="ot">&lt;-</span> <span class="fu">length</span>(x) <span class="sc">-</span> n1</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(y <span class="sc">*</span> x) <span class="sc">/</span> n1; m0 <span class="ot">&lt;-</span> <span class="fu">sum</span>(y <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x)) <span class="sc">/</span> n0</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>psi <span class="ot">&lt;-</span> x <span class="sc">*</span> (y <span class="sc">-</span> m1) <span class="sc">/</span> n1 <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> x) <span class="sc">*</span> (y <span class="sc">-</span> m0) <span class="sc">/</span> n0                 <span class="co"># contribution of each row to the estimate</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">rowsum</span>(psi, id); g <span class="ot">&lt;-</span> <span class="fu">length</span>(s)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">est =</span> m1 <span class="sc">-</span> m0, <span class="at">se =</span> <span class="fu">sqrt</span>(g <span class="sc">/</span> (g <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span>(s<span class="sc">^</span><span class="dv">2</span>)), <span class="at">se_iid =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(psi<span class="sc">^</span><span class="dv">2</span>)))</span></code></pre></div>
+<p>First let tastes be the same for everyone, and draw one sample in
+each design, with standard errors in parentheses. The true AMCEs come
+from enumerating the <span class="math inline">48 \times 48</span> pairs
+of profiles and are exact.</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Truth</th>
+<th>Estimate, design I</th>
+<th>Estimate, design II</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Price coefficient <span class="math inline">\alpha</span></td>
+<td>0.300</td>
+<td>0.310 (0.009)</td>
+<td>0.303 (0.011)</td>
+</tr>
+<tr>
+<td>Part-worth of the guarantee</td>
+<td>0.600</td>
+<td>0.636 (0.055)</td>
+<td>0.545 (0.063)</td>
+</tr>
+<tr>
+<td>WTP for the guarantee</td>
+<td>$2.00</td>
+<td>$2.05 (0.18)</td>
+<td>$1.80 (0.22)</td>
+</tr>
+<tr>
+<td>WTP for the rating (per star)</td>
+<td>$3.00</td>
+<td>$3.05 (0.27)</td>
+<td>$3.12 (0.33)</td>
+</tr>
+<tr>
+<td>AMCE of the guarantee, design I</td>
+<td>0.107</td>
+<td>0.109 (0.010)</td>
+<td></td>
+</tr>
+<tr>
+<td>AMCE of the guarantee, design II</td>
+<td>0.078</td>
+<td></td>
+<td>0.077 (0.008)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Over 100,000 replications of each design, the Delta interval for the
+WTP and the clustered interval for the AMCE both have a coverage of 0.95
+at the nominal 95% level. Tastes are exactly the same in the two
+designs. When all prices are 6 dollars higher, the average probability
+that a profile is chosen falls from 0.373 to 0.190 and the AMCE of the
+guarantee is 27% lower with it, while the part-worth and the WTP being
+estimated are the same numbers in both designs. A reader who sees only
+the AMCE would conclude that the respondents of design II care less
+about the guarantee.</p>
+<p>Next let tastes differ across people, with the prices of design I:
+the part-worth of Western is normal with mean 0.20 and standard
+deviation 0.90, and <span class="math inline">\alpha_i</span> is
+lognormal with mean 0.30 and standard deviation 0.12; both standard
+deviations come from Section 6.1. The coefficient of variation of <span
+class="math inline">\alpha_i</span> is 0.4, so by the formula of Section
+3.6 the ratio of the means for the guarantee is $2.00 and the mean of
+the individual ratios is <span class="math inline">2.00 \times (1 +
+0.4^2) = 2.32</span> dollars. The two-dimensional integral of the mixed
+logit is computed by Gauss-Hermite quadrature and has no simulation
+error; the limit of the plain logit is a sum over all pairs of profiles
+and the distribution of tastes and is exact as well.</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>WTP for the guarantee (dollars)</th>
+<th>Truth</th>
+<th>Limit</th>
+<th>Estimate, one sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>plain logit, design I</td>
+<td>2.00 or 2.32</td>
+<td>2.24</td>
+<td>1.98 (0.23)</td>
+</tr>
+<tr>
+<td>plain logit, design II</td>
+<td>2.00 or 2.32</td>
+<td>2.52</td>
+<td></td>
+</tr>
+<tr>
+<td>mixed logit, ratio of the means</td>
+<td>2.00</td>
+<td>2.00</td>
+<td>1.74 (0.20)</td>
+</tr>
+<tr>
+<td>mixed logit, mean of the ratios</td>
+<td>2.32</td>
+<td>2.32</td>
+<td>1.98 (0.23)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The limit of the plain logit equals neither truth, and it changes
+with the design although tastes have not changed. The cause is the
+variation in price sensitivity: with only the variation in the taste for
+Western kept, the limit returns to 2.00 in both designs; with only the
+variation in <span class="math inline">\alpha_i</span> kept, the limits
+are 2.25 and 2.55. The ratio of part-worths is therefore free of the
+design provided that tastes are specified correctly. The two estimates
+of the mixed logit in this sample are both low but within 1.5 standard
+errors of the truth, and their averages over 1,000 samples are 2.0 and
+2.3. The standard deviation of the posterior means of the individual
+<span class="math inline">\alpha_i</span> across respondents, averaged
+over the same 1,000 samples, is 0.10, against a true 0.12, which is the
+shrinkage of Section 4.6.</p>
+<p>If <span class="math inline">\alpha_i</span> is normal, as in Section
+6.1, the mean of the individual ratios does not exist. Let <span
+class="math inline">f(0)</span> be the density of <span
+class="math inline">\alpha_i</span> at zero. Far out, the density of the
+ratio decays as <span class="math inline">\beta_q f(0)/t^2</span>, like
+that of a Cauchy distribution with scale <span
+class="math inline">\pi\beta_q f(0)</span>. Averaging independent Cauchy
+variables does not reduce their scale, so the average of many ratios is
+in large samples still approximately Cauchy with this scale; for the
+guarantee (<span class="math inline">\beta_q = 0.60</span>), the
+interquartile range is <span class="math inline">2\pi\beta_q f(0) =
+0.55</span> dollars and does not shrink however many people are
+averaged.</p>
+<p>Variation in tastes also changes the standard error of the AMCE. The
+true AMCE of Western is 0.035. Over 100,000 replications, the 95%
+interval without clustering covers only 0.91 of the time, and the
+interval clustered by respondent covers 0.95. When tastes are the same
+for everyone, the interval without clustering for the AMCE of Western
+also covers 0.95; when only the price coefficient differs across people,
+the coverage is still 0.95. The undercoverage therefore comes from the
+variation in the taste for Western itself: a respondent whose part-worth
+of Western is above the average is above the average in all eight
+tasks.</p>
+<p>All respondents so far answer truthfully. The next table lets the
+choices in the survey depart from the market in three places in turn,
+with tastes the same for everyone, and its columns are exact values for
+an infinitely large sample; the order probability is the probability
+that a Western restaurant with 4.2 stars, a guarantee, and a price of 16
+dollars is chosen over not ordering.</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Choices in the survey</th>
+<th>WTP for the guarantee</th>
+<th>Order probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same as the market (truth)</td>
+<td>$2.00</td>
+<td>0.557</td>
+</tr>
+<tr>
+<td>Scale 0.7 times that of the market</td>
+<td>$2.00</td>
+<td>0.540</td>
+</tr>
+<tr>
+<td>Constant higher by 1</td>
+<td>$2.00</td>
+<td>0.774</td>
+</tr>
+<tr>
+<td>Price coefficient only 0.18</td>
+<td>$3.33</td>
+<td>0.896</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Departures in the scale and in the constant leave the WTP alone and
+affect only shares; a departure in the price coefficient ruins both, and
+nothing in the survey itself looks unusual.</p>
+<p>Last, pool the survey with market choices. The market sample has
+9,600 orders and uses the ratings and prices of the 300 markets of
+Section 6.1; the brand fixed effects also come from Section 6.1, tastes
+are the same for everyone (the coefficient of the rating is 0.90, and
+<span class="math inline">\alpha = 0.30</span>), and <span
+class="math inline">\xi_j</span> is left out of utility, so the price is
+exogenous. The survey uses design I, with a scale 0.7 times that of the
+market and a constant higher by 1. The two sources share the two
+coefficients of rating and price, the test has 1 degree of freedom, and
+what the test examines is that the WTP for the rating is the same in the
+two sources. The gain in the share of brand A is the rise in its share
+when A, at the mean rating and mean price of Section 4.5, adds the
+guarantee without raising its price.</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Truth</th>
+<th>Market only</th>
+<th>Survey only</th>
+<th>Pooled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WTP for the rating (per star)</td>
+<td>$3.00</td>
+<td>$2.78 (0.30)</td>
+<td>$3.06 (0.37)</td>
+<td>$2.89 (0.23)</td>
+</tr>
+<tr>
+<td>WTP for the guarantee</td>
+<td>$2.00</td>
+<td>not identified</td>
+<td>$2.08 (0.24)</td>
+<td>$2.08 (0.24)</td>
+</tr>
+<tr>
+<td>Relative scale <span class="math inline">\kappa</span></td>
+<td>0.7</td>
+<td></td>
+<td></td>
+<td>0.706 (0.031)</td>
+</tr>
+<tr>
+<td>Gain in the share of A</td>
+<td>0.104</td>
+<td>not identified</td>
+<td>not identified</td>
+<td>0.110 (0.015)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Pooling makes the WTP for the rating more precise. The WTP for the
+guarantee does not become more precise, because all the information on
+the guarantee is in the survey. What pooling really buys is the share:
+the market gives the level of the shares, the survey gives the
+part-worth of the guarantee, and <span class="math inline">\kappa</span>
+converts the latter to the scale of the market. If the coefficient of
+the survey is put into the market model without conversion, the limit of
+the gain in share is 0.069, only two thirds of the truth.</p>
+<p>The test does not reject in this sample (statistic 0.34, <span
+class="math inline">p = 0.56</span>), and its rejection rate over 50,000
+replications is 0.05. If the price coefficient of the survey is only
+0.18 before the change of scale, the rejection rate rises to more than
+eight in ten; if the survey departs from the market only in the scale
+and the constant, as in the table above, but the utility in the market
+contains <span class="math inline">\xi_j</span>, so that the price is
+endogenous (Section 6.1), the rejection rate is about three in ten. A
+rejection therefore does not say that the survey is at fault, and a
+failure to reject does not guarantee that the market side is sound: with
+an endogenous price, the pooled estimate of the gain in share is only
+0.063 on average, and yet the test fails to reject seven times out of
+ten.</p>
+<p>When the problem is known to lie in the price coefficient of the
+survey, the two sources can keep price coefficients of their own and
+share only the rating, which then identifies <span
+class="math inline">\kappa</span>. The WTP for the guarantee becomes the
+ratio of the coefficients of guarantee and rating in the survey times
+the WTP for the rating in the market. In one sample with a distorted
+price coefficient, the survey alone gives $3.10 (0.42), pooling with
+both coefficients shared gives $3.00 (0.40) and the test rejects (<span
+class="math inline">p = 0.003</span>), and sharing only the rating gives
+$1.80 (0.37), against a truth of $2.00. The cost is that blaming the
+price coefficient becomes an assumption: with a single shared
+coefficient left, the data have no spare information with which to test
+it.</p>
 <h2 id="failure-modes-of-identification-and-robustness">7 Failure modes
 of identification and robustness</h2>
 <p>In the simulation the identification assumptions are constructed, but
@@ -1681,12 +2585,14 @@ delisting, mergers, and new-product introduction all depend on the
 substitution pattern. One diagnostic is the Hausman-McFadden test:
 re-estimate on a subset of the options, and if <span
 class="math inline">\hat\beta</span> differs significantly from the
-full-set estimate, IIA is rejected. The test’s finite-sample behavior is
-poor, however (Section 7 of Chapter 14). A more practical attitude is to
-treat IIA as a restriction to be relaxed by default: unless there is
-strong reason to believe the options are genuinely independent of one
-another, move to nested or mixed logit and plot the substitution pattern
-for the reader, rather than reporting only the average effect.</p>
+full-set estimate, IIA is rejected. The classical statistic rejects too
+often in finite samples, however; Section 7 of Chapter 14 gives a
+version with stacked scores whose rejection rates are close to nominal.
+A more practical attitude is to treat IIA as a restriction to be relaxed
+by default: unless there is strong reason to believe the options are
+genuinely independent of one another, move to nested or mixed logit and
+plot the substitution pattern for the reader, rather than reporting only
+the price coefficient.</p>
 <p>The nest structure of nested logit is a specification choice by the
 researcher, and drawing the nests wrong will bias the substitution
 pattern. There is no uniform answer to the question of which dimension
@@ -1751,6 +2657,30 @@ is the way income or budget enters, for if price enters utility through
 class="math inline">\log(Y_i - \mathrm{price})</span>, the implied
 substitution and welfare meaning are very different from linear entry,
 and choosing which requires a mechanistic reason.</p>
+<p>Choice experiments (Section 3.6) keep price endogeneity out by
+design, but they bring failure modes of their own, and four are common.
+The first is to read the AMCE as a preference or as demand. The AMCE
+changes with the distribution of the levels of the other attributes, so
+different AMCEs in two studies, two groups, or two markets need not mean
+different preferences. The response is to publish the distribution of
+the levels, to compare groups by marginal means, and to estimate
+part-worths when the question is willingness-to-pay or shares. The
+second is to trust the price coefficient of stated choices. Hypothetical
+bias in the scale and in the constant can be corrected with market
+choices, whereas a bias in the price coefficient goes straight into the
+willingness-to-pay, and the standard error gives no warning. The
+response is to give the choices consequences, or to pool them with
+market choices and test proportionality. The third is to report a single
+willingness-to-pay when price sensitivity is dispersed without saying
+whether it is the ratio of the means, the mean of the ratios, or the
+median; when the distribution of the price coefficient has mass near
+zero, the mean of the ratios has no meaning. The fourth is to let the
+questionnaire stand in for the market. A questionnaire puts the product
+in front of every respondent, whereas users in the market may not know
+that the product exists or may never come across it. A share computed
+from part-worths is therefore the share when everyone knows the product
+and can always get it, and it needs a separate adjustment before it is
+used to predict sales.</p>
 <p>Stringing these failure modes together, the credibility of discrete
 choice comes down, in the end, to two things: whether the substitution
 structure is specified right, and whether exogenous variation in price
@@ -1797,10 +2727,51 @@ surplus.</li>
 <li>Conlon and Mortimer (2021, RAND Journal of Economics). A modern
 treatment and aggregation of diversion ratios, a systematic exposition
 of the diversion ratio as a core product of demand.</li>
+<li>Green and Srinivasan (1978, Journal of Consumer Research; 1990,
+Journal of Marketing) and Louviere and Woodworth (1983, Journal of
+Marketing Research). Two reviews of conjoint analysis, and conjoint
+analysis based on choices.</li>
+<li>Hainmueller, Hopkins and Yamamoto (2014, Political Analysis). The
+definition and identification of the average marginal component effect,
+the source for Section 3.6; Leeper, Hobolt and Tilley (2020) on
+comparisons between groups and marginal means, Egami and Imai (2019) on
+interactions between attributes, Bansak et al. (2018) on the number of
+tasks.</li>
+<li>Huber and Zwerina (1996) and Lenk et al. (1996). The former on
+efficient designs, the latter on estimating individual part-worths by
+hierarchical Bayes.</li>
+<li>Becker, DeGroot and Marschak (1964), Ding, Grewal and Liechty
+(2005), and Ding (2007). From the BDM mechanism to incentive-aligned
+conjoint analysis; on consequentiality, see Cummings et al. (1997) and
+Vossler, Doyon and Rondeau (2012).</li>
+<li>Diamond and Hausman (1994), Hausman (2012), and Carson (2012). The
+debate on whether stated valuations can be used; read the two sides
+against each other.</li>
+<li>Ben-Akiva et al. (1994) and Hensher, Louviere and Swait (1998).
+Pooled estimation from market choices and stated choices.</li>
 </ul>
 </div>
 <div class="apa-refs">
 <ul>
+<li>Allcott, H., Braghieri, L., Eichmeyer, S., &amp; Gentzkow, M.
+(2020). The welfare effects of social media. <em>American Economic
+Review, 110</em>(3), 629-676. <a
+href="https://doi.org/10.1257/aer.20190658"
+class="uri">https://doi.org/10.1257/aer.20190658</a></li>
+<li>Bansak, K., Hainmueller, J., Hopkins, D. J., &amp; Yamamoto, T.
+(2018). The number of choice tasks and survey satisficing in conjoint
+experiments. <em>Political Analysis, 26</em>(1), 112-119. <a
+href="https://doi.org/10.1017/pan.2017.40"
+class="uri">https://doi.org/10.1017/pan.2017.40</a></li>
+<li>Becker, G. M., DeGroot, M. H., &amp; Marschak, J. (1964). Measuring
+utility by a single-response sequential method. <em>Behavioral Science,
+9</em>(3), 226-232. <a href="https://doi.org/10.1002/bs.3830090304"
+class="uri">https://doi.org/10.1002/bs.3830090304</a></li>
+<li>Ben-Akiva, M., Bradley, M., Morikawa, T., Benjamin, J., Novak, T.,
+Oppewal, H., &amp; Rao, V. (1994). Combining revealed and stated
+preferences data. <em>Marketing Letters, 5</em>(4), 335-349. <a
+href="https://doi.org/10.1007/BF00999209"
+class="uri">https://doi.org/10.1007/BF00999209</a></li>
 <li>Berry, S. T. (1994). Estimating discrete-choice models of product
 differentiation. <em>The RAND Journal of Economics, 25</em>(2), 242-262.
 <a href="https://doi.org/10.2307/2555829"
@@ -1810,14 +2781,93 @@ estimation of the mixed multinomial logit model. <em>Transportation
 Research Part B: Methodological, 35</em>(7), 677-693. <a
 href="https://doi.org/10.1016/S0191-2615(00)00014-X"
 class="uri">https://doi.org/10.1016/S0191-2615(00)00014-X</a></li>
+<li>Brynjolfsson, E., Collis, A., &amp; Eggers, F. (2019). Using massive
+online choice experiments to measure changes in well-being.
+<em>Proceedings of the National Academy of Sciences, 116</em>(15),
+7250-7255. <a href="https://doi.org/10.1073/pnas.1815663116"
+class="uri">https://doi.org/10.1073/pnas.1815663116</a></li>
+<li>Carson, R. T. (2012). Contingent valuation: A practical alternative
+when prices aren’t available. <em>Journal of Economic Perspectives,
+26</em>(4), 27-42. <a href="https://doi.org/10.1257/jep.26.4.27"
+class="uri">https://doi.org/10.1257/jep.26.4.27</a></li>
 <li>Conlon, C., &amp; Mortimer, J. H. (2021). Empirical properties of
 diversion ratios. <em>The RAND Journal of Economics, 52</em>(4),
 693-726. <a href="https://doi.org/10.1111/1756-2171.12388"
 class="uri">https://doi.org/10.1111/1756-2171.12388</a></li>
+<li>Cummings, R. G., Elliott, S., Harrison, G. W., &amp; Murphy, J.
+(1997). Are hypothetical referenda incentive compatible? <em>Journal of
+Political Economy, 105</em>(3), 609-621. <a
+href="https://doi.org/10.1086/262084"
+class="uri">https://doi.org/10.1086/262084</a></li>
+<li>Diamond, P. A., &amp; Hausman, J. A. (1994). Contingent valuation:
+Is some number better than no number? <em>Journal of Economic
+Perspectives, 8</em>(4), 45-64. <a
+href="https://doi.org/10.1257/jep.8.4.45"
+class="uri">https://doi.org/10.1257/jep.8.4.45</a></li>
+<li>Ding, M. (2007). An incentive-aligned mechanism for conjoint
+analysis. <em>Journal of Marketing Research, 44</em>(2), 214-223. <a
+href="https://doi.org/10.1509/jmkr.44.2.214"
+class="uri">https://doi.org/10.1509/jmkr.44.2.214</a></li>
+<li>Ding, M., Grewal, R., &amp; Liechty, J. (2005). Incentive-aligned
+conjoint analysis. <em>Journal of Marketing Research, 42</em>(1), 67-82.
+<a href="https://doi.org/10.1509/jmkr.42.1.67.56890"
+class="uri">https://doi.org/10.1509/jmkr.42.1.67.56890</a></li>
+<li>Egami, N., &amp; Imai, K. (2019). Causal interaction in factorial
+experiments: Application to conjoint analysis. <em>Journal of the
+American Statistical Association, 114</em>(526), 529-540. <a
+href="https://doi.org/10.1080/01621459.2018.1476246"
+class="uri">https://doi.org/10.1080/01621459.2018.1476246</a></li>
 <li>Gentzkow, M. (2007). Valuing new goods in a model with
 complementarity: Online newspapers. <em>American Economic Review,
 97</em>(3), 713-744. <a href="https://doi.org/10.1257/aer.97.3.713"
 class="uri">https://doi.org/10.1257/aer.97.3.713</a></li>
+<li>Green, P. E., &amp; Srinivasan, V. (1978). Conjoint analysis in
+consumer research: Issues and outlook. <em>Journal of Consumer Research,
+5</em>(2), 103-123. <a href="https://doi.org/10.1086/208721"
+class="uri">https://doi.org/10.1086/208721</a></li>
+<li>Green, P. E., &amp; Srinivasan, V. (1990). Conjoint analysis in
+marketing: New developments with implications for research and practice.
+<em>Journal of Marketing, 54</em>(4), 3-19. <a
+href="https://doi.org/10.1177/002224299005400402"
+class="uri">https://doi.org/10.1177/002224299005400402</a></li>
+<li>Hainmueller, J., Hopkins, D. J., &amp; Yamamoto, T. (2014). Causal
+inference in conjoint analysis: Understanding multidimensional choices
+via stated preference experiments. <em>Political Analysis, 22</em>(1),
+1-30. <a href="https://doi.org/10.1093/pan/mpt024"
+class="uri">https://doi.org/10.1093/pan/mpt024</a></li>
+<li>Hann, I.-H., Hui, K.-L., Lee, S.-Y. T., &amp; Png, I. P. L. (2007).
+Overcoming online information privacy concerns: An
+information-processing theory approach. <em>Journal of Management
+Information Systems, 24</em>(2), 13-42. <a
+href="https://doi.org/10.2753/MIS0742-1222240202"
+class="uri">https://doi.org/10.2753/MIS0742-1222240202</a></li>
+<li>Hausman, J. (2012). Contingent valuation: From dubious to hopeless.
+<em>Journal of Economic Perspectives, 26</em>(4), 43-56. <a
+href="https://doi.org/10.1257/jep.26.4.43"
+class="uri">https://doi.org/10.1257/jep.26.4.43</a></li>
+<li>Hensher, D., Louviere, J., &amp; Swait, J. (1998). Combining sources
+of preference data. <em>Journal of Econometrics, 89</em>(1-2), 197-221.
+<a href="https://doi.org/10.1016/S0304-4076(98)00061-X"
+class="uri">https://doi.org/10.1016/S0304-4076(98)00061-X</a></li>
+<li>Huber, J., &amp; Zwerina, K. (1996). The importance of utility
+balance in efficient choice designs. <em>Journal of Marketing Research,
+33</em>(3), 307-317. <a
+href="https://doi.org/10.1177/002224379603300305"
+class="uri">https://doi.org/10.1177/002224379603300305</a></li>
+<li>Leeper, T. J., Hobolt, S. B., &amp; Tilley, J. (2020). Measuring
+subgroup preferences in conjoint experiments. <em>Political Analysis,
+28</em>(2), 207-221. <a href="https://doi.org/10.1017/pan.2019.30"
+class="uri">https://doi.org/10.1017/pan.2019.30</a></li>
+<li>Lenk, P. J., DeSarbo, W. S., Green, P. E., &amp; Young, M. R.
+(1996). Hierarchical Bayes conjoint analysis: Recovery of partworth
+heterogeneity from reduced experimental designs. <em>Marketing Science,
+15</em>(2), 173-191. <a href="https://doi.org/10.1287/mksc.15.2.173"
+class="uri">https://doi.org/10.1287/mksc.15.2.173</a></li>
+<li>Louviere, J. J., &amp; Woodworth, G. (1983). Design and analysis of
+simulated consumer choice or allocation experiments: An approach based
+on aggregate data. <em>Journal of Marketing Research, 20</em>(4),
+350-367. <a href="https://doi.org/10.1177/002224378302000403"
+class="uri">https://doi.org/10.1177/002224378302000403</a></li>
 <li>McFadden, D. (1974). Conditional logit analysis of qualitative
 choice behavior. In P. Zarembka (Ed.), <em>Frontiers in
 econometrics</em> (pp. 105-142). Academic Press.</li>
@@ -1828,6 +2878,12 @@ class="uri">https://doi.org/10.1257/aer.91.3.351</a></li>
 response. <em>Journal of Applied Econometrics, 15</em>(5), 447-470. <a
 href="https://doi.org/10.1002/1099-1255(200009/10)15:5%3C447::AID-JAE570%3E3.0.CO;2-1"
 class="uri">https://doi.org/10.1002/1099-1255(200009/10)15:5%3C447::AID-JAE570%3E3.0.CO;2-1</a></li>
+<li>Miller, K. M., Hofstetter, R., Krohmer, H., &amp; Zhang, Z. J.
+(2011). How should consumers’ willingness to pay be measured? An
+empirical comparison of state-of-the-art approaches. <em>Journal of
+Marketing Research, 48</em>(1), 172-184. <a
+href="https://doi.org/10.1509/jmkr.48.1.172"
+class="uri">https://doi.org/10.1509/jmkr.48.1.172</a></li>
 <li>Nevo, A. (2001). Measuring market power in the ready-to-eat cereal
 industry. <em>Econometrica, 69</em>(2), 307-342. <a
 href="https://doi.org/10.1111/1468-0262.00194"
@@ -1845,6 +2901,16 @@ class="uri">https://doi.org/10.2307/1911129</a></li>
 simulation</em> (2nd ed.). Cambridge University Press. <a
 href="https://doi.org/10.1017/CBO9780511805271"
 class="uri">https://doi.org/10.1017/CBO9780511805271</a></li>
+<li>Vossler, C. A., Doyon, M., &amp; Rondeau, D. (2012). Truth in
+consequentiality: Theory and field evidence on discrete choice
+experiments. <em>American Economic Journal: Microeconomics, 4</em>(4),
+145-171. <a href="https://doi.org/10.1257/mic.4.4.145"
+class="uri">https://doi.org/10.1257/mic.4.4.145</a></li>
+<li>Wertenbroch, K., &amp; Skiera, B. (2002). Measuring consumers’
+willingness to pay at the point of purchase. <em>Journal of Marketing
+Research, 39</em>(2), 228-241. <a
+href="https://doi.org/10.1509/jmkr.39.2.228.19086"
+class="uri">https://doi.org/10.1509/jmkr.39.2.228.19086</a></li>
 </ul>
 </div>
     <footer class="page-footer">
@@ -1892,6 +2958,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

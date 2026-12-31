@@ -29,5 +29,8 @@ stopifnot(identical(sha, c("4f9333ccb582950be501566a07f682f496f32d26f57d76697210
                            "aa5086594c22da78dbd430595bca0bba8417be3e4f8b1235cdabdcdc69434d82")))
 # no run-time measurement enters the registry (it must be byte-identical across runs)
 stopifnot(!any(grepl("sec|time|wall", names(n))))
+# Section 1 prints exp(0.517) = 1.68: the exponential of the registered difference in means
+stopifnot(abs(log(n$legacy_dim_ratio) - readRDS("res_naive.rds")$dim[["est"]]) < 1e-12,
+          sprintf("%.2f", n$legacy_dim_ratio) == "1.68", sprintf("%.2f", exp(0.517)) == "1.68")
 
 cat("test_numbers_added_fresh: OK\n")

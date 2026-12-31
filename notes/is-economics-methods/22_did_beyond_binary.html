@@ -7,7 +7,7 @@
   <title>DiD II: Fuzzy, Continuous &amp; Switching
 Treatments | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -1343,14 +1343,17 @@ bias-corrected robust confidence interval of Calonico, Cattaneo and
 Farrell (2018); the rate of convergence is <span
 class="math inline">n^{-2/5}</span>, with <span
 class="math inline">n</span> the number of cities, slower than the
-parametric rate. Whether quasi-untreated cities really exist can be
-tested: the statistic is the smallest dose divided by the gap between
-the smallest and the second smallest doses, and the test rejects when
-the statistic exceeds <span class="math inline">1/\alpha - 1</span>,
-which gives a test of nominal level <span
-class="math inline">\alpha</span> (HAD paper Theorem 2; here <span
-class="math inline">\alpha</span> is the level of the test, not the
-weight in Theorem 1).</p>
+parametric rate. Zero dose is an edge of the data, as the cutoff of a
+regression discontinuity design is for the data on each side, and
+Section 4.2 of Chapter 23 explains why a bias-corrected robust interval
+is centered at the bias-corrected estimate and not at the point
+estimate. Whether quasi-untreated cities really exist can be tested: the
+statistic is the smallest dose divided by the gap between the smallest
+and the second smallest doses, and the test rejects when the statistic
+exceeds <span class="math inline">1/\alpha - 1</span>, which gives a
+test of nominal level <span class="math inline">\alpha</span> (HAD paper
+Theorem 2; here <span class="math inline">\alpha</span> is the level of
+the test, not the weight in Theorem 1).</p>
 <h3 id="negative-weights-in-twfe-dose-regressions">4.3 Negative Weights
 in TWFE Dose Regressions</h3>
 <p>In practice the most common approach is still a TWFE regression of
@@ -1370,13 +1373,18 @@ and period fixed effects, <span
 class="math inline">\varepsilon_{it}</span>; the weights sum to one and
 can be negative. The residual is small or even negative in periods when
 treatment is widespread and for units treated for a long time (its
-Proposition 1). When treatment is ordered and multivalued, Theorem S3 of
-its Web Appendix gives the same structure: the TWFE coefficient is a
-weighted sum of each treated cell’s “effect per unit of dose,” with
-weights proportional to <span class="math inline">\varepsilon_{it}
-D_{it}</span>. The natural benchmark is dose weighting, that is, the sum
-of effects divided by the sum of doses, which is what the true value of
-5.278 in block C measures.</p>
+Proposition 1). In the absorbing design of Chapter 21 the effect may
+also change with the time since adoption: under no anticipation every
+untreated cell is at <span class="math inline">Y_{it}(0)</span>, so the
+weighted sum holds with <span class="math inline">\tau_{it} =
+Y_{it}(G_i) - Y_{it}(0)</span>. When treatment is ordered and
+multivalued, Theorem S3 of the Web Appendix of dCDH (2020) gives the
+same structure: the TWFE coefficient is a weighted sum of each treated
+cell’s “effect per unit of dose,” with weights proportional to <span
+class="math inline">\varepsilon_{it} D_{it}</span>. The natural
+benchmark is dose weighting, that is, the sum of effects divided by the
+sum of doses, which is what the true value of 5.278 in block C
+measures.</p>
 <p>Corollary 1 of the same paper also gives a robustness measure: the
 smallest standard deviation of the treatment effects under which the
 TWFE coefficient could coexist with an ATT of zero, which for a binary
@@ -2896,9 +2904,9 @@ Journal). Documentation of the fuzzydid command.</li>
 Mutual contamination when several treatment variables enter a TWFE
 regression together, and alternative estimators robust to heterogeneous
 effects.</li>
-<li>de Chaisemartin and D’Haultfœuille (2023a), the textbook draft.
-Until the final Princeton University Press version appears, read this
-SSRN draft.</li>
+<li>de Chaisemartin and D’Haultfœuille (2023a), the textbook draft. The
+final version appeared at Princeton University Press in December 2026;
+the entry cited here is the SSRN draft.</li>
 <li>Wooldridge (2010) §21.4.3. The textbook treatment of LATE and the
 Wald estimator, to read against Section 3.8 of this chapter.</li>
 </ul>
@@ -3063,6 +3071,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

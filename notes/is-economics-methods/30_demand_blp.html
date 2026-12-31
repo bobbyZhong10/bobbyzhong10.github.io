@@ -7,7 +7,7 @@
   <title>Demand Estimation: Berry Inversion &amp; BLP | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -205,19 +205,19 @@ researcher cannot see, so <span class="math inline">\xi_{jt}</span>
 raises both a brand’s share and its price. OLS cannot tell “expensive”
 from “good,” swallows the entire disutility of price and then some, and
 forces out an upward-sloping demand curve. This is exactly the price
-endogeneity of the previous chapter, except that in Selva’s data its
-consequences are extreme enough to flip the sign of the demand slope.
-Section 4 will show that once a cost instrument brings price under
-control, <span class="math inline">\alpha</span> returns to a positive
-<span class="math inline">0.51</span> and demand slopes down again. But
-that is not enough. The plain-logit inversion leaves out the random
-coefficients, which pulls <span class="math inline">\alpha</span> down
-and makes the elasticities too small (the own-price elasticity is only
-<span class="math inline">-3.3</span>, against a truth of about <span
-class="math inline">-4.3</span>), and IIA also distorts the substitution
-pattern. To get both elasticities and substitution right you need full
-BLP, which puts <span class="math inline">\alpha</span> at <span
-class="math inline">0.75</span>, very close to the truth of <span
+endogeneity of the previous chapter, except that in this chapter’s data
+its consequences are extreme enough to flip the sign of the demand
+slope. Section 4 will show that once a cost instrument brings price
+under control, <span class="math inline">\alpha</span> returns to a
+positive <span class="math inline">0.51</span> and demand slopes down
+again. But that is not enough. The plain-logit inversion leaves out the
+random coefficients, which pulls <span class="math inline">\alpha</span>
+down and makes the elasticities too small (the own-price elasticity is
+only <span class="math inline">-3.3</span>, against a truth of about
+<span class="math inline">-4.3</span>), and IIA also distorts the
+substitution pattern. To get both elasticities and substitution right
+you need full BLP, which puts <span class="math inline">\alpha</span> at
+<span class="math inline">0.75</span>, very close to the truth of <span
 class="math inline">0.70</span>.</p>
 <h2 id="economic-model-and-estimand">2 Economic model and estimand</h2>
 <p>Before doing any inversion, let us write down the market-level demand
@@ -248,17 +248,21 @@ coef.}} + \varepsilon_{ijt}, \qquad u_{i0t} =
 \varepsilon_{i0t}</span></p>
 <p><span class="math inline">\delta_{jt}</span> is the mean utility of
 product <span class="math inline">j</span> in market <span
-class="math inline">t</span>, common to all consumers. It contains the
-observable characteristics <span class="math inline">x_{jt}</span>,
-price <span class="math inline">p_{jt}</span>, and the quality <span
+class="math inline">t</span>, common to all consumers, and not the brand
+fixed effect <span class="math inline">\delta_j</span> of the previous
+chapter. It contains the observable characteristics <span
+class="math inline">x_{jt}</span>, price <span
+class="math inline">p_{jt}</span>, and the quality <span
 class="math inline">\xi_{jt}</span> that the researcher cannot observe
 but the platform and consumers both know. <span
 class="math inline">\mu_{ijt}</span> is the part of preferences that
 varies across consumers, that is, the random coefficients from the
-previous chapter: <span class="math inline">\mu_{ijt} = -\sigma_p
-\nu_{ip} p_{jt} + \sum_m \sigma_m \nu_{im} x_{jt}^{(m)}</span>, where
-<span class="math inline">\nu_i</span> is the individual’s taste draw
-and <span class="math inline">\sigma_p</span> and <span
+previous chapter: <span class="math inline">\mu_{ijt} = \sigma_p
+\nu_{ip} p_{jt} + \sum_m \sigma_m \nu_{im} x_{jt}^{(m)}</span>, so that
+the price coefficient of consumer <span class="math inline">i</span> is
+<span class="math inline">\alpha_i = \alpha - \sigma_p \nu_{ip}</span>,
+where <span class="math inline">\nu_i</span> is the individual’s taste
+draw and <span class="math inline">\sigma_p</span> and <span
 class="math inline">\sigma_m</span> describe how dispersed tastes are
 over price and over the <span class="math inline">m</span>-th
 characteristic, respectively (price also counts as a characteristic with
@@ -407,11 +411,12 @@ price on <span class="math inline">x_1</span> and <span
 class="math inline">x_2</span>. OLS on the true <span
 class="math inline">\delta</span> has a bias of <span
 class="math inline">\mathrm{Cov}(\tilde p, \xi)/\mathrm{Var}(\tilde
-p)</span>, which in Selva is <span class="math inline">0.74</span>, just
-above <span class="math inline">\alpha = 0.70</span>, so the slope
-flips, and the plain-logit inversion pushes the estimate further, to
-<span class="math inline">-0.18</span>. In the previous chapter, the
-naive estimate falls short by only about <span
+p)</span>, which in this chapter’s data is <span
+class="math inline">0.74</span>, just above <span
+class="math inline">\alpha = 0.70</span>, so the slope flips, and the
+plain-logit inversion pushes the estimate further, to <span
+class="math inline">-0.18</span>. In the previous chapter, the naive
+estimate falls short by only about <span
 class="math inline">0.16</span>, less than <span
 class="math inline">\alpha = 0.30</span>, so the bias merely attenuates
 it. Do not underestimate the damage endogeneity can do in one data set
@@ -699,10 +704,16 @@ formula gives <span class="math inline">-4.6</span>) but <span
 class="math inline">\alpha</span>: the plain-logit inversion leaves out
 the random coefficients, and 2SLS pulls <span
 class="math inline">\alpha</span> down to <span
-class="math inline">0.51</span>. The substitution pattern is worse
-still: IIA forces diversion to follow shares, and Section 6 will show
-that IV logit clearly underestimates near-neighbor substitution. Because
-<span class="math inline">\alpha</span> is too small, markups are also
+class="math inline">0.51</span>. The net direction depends on the data:
+the control-function logit in Section 4.2 of Chapter 29 also has an
+<span class="math inline">\alpha</span> below the truth, yet its
+own-price elasticity is larger in absolute value than the true one,
+because there the logit formula overstates the elasticity by more than
+the low <span class="math inline">\alpha</span> reduces it. The
+substitution pattern is worse still: IIA forces diversion to follow
+shares, and Section 6 will show that IV logit clearly underestimates
+near-neighbor substitution. Because <span
+class="math inline">\alpha</span> is too small, markups are also
 overstated and the backed-out marginal costs are too low. To get both
 elasticities and substitution right, you must relax IIA.</p>
 <h3 id="nested-logit-one-step-away">4.2 Nested logit: one step away</h3>
@@ -1082,7 +1093,7 @@ excluded instruments is <span class="math inline">538</span>, so the
 instruments are strong. The price coefficient returns to <span
 class="math inline">0.51</span>, demand slopes down, the median
 own-price elasticity is <span class="math inline">-3.3</span>, and the
-backed-out median marginal cost rises to <span
+backed-out median marginal cost falls to <span
 class="math inline">5.3</span> dollars. The sign is now right, but
 because the inversion omits the random coefficients, <span
 class="math inline">\alpha</span> and the elasticities are still too
@@ -1515,13 +1526,19 @@ assumed kind, the backed-out cost is wrong. This ties demand estimation
 to the behavioral assumptions of the supply side.</p>
 <p>Durable and storable goods add one more hurdle: consumers time their
 purchases, stocking up early when prices are cut or waiting for a better
-and cheaper next generation, and static demand reads this intertemporal
-substitution as price sensitivity. Hendel and Nevo (2006) find in data
-on liquid detergent that static estimates, which neglect dynamics,
-overestimate own-price elasticities; Gowrisankaran and Rysman (2012)
-build a dynamic demand model for new durable goods in which consumers
-look ahead. Section 5.3 of Chapter 33 takes up the estimation of dynamic
-demand.</p>
+and cheaper next generation, and static demand, which ignores the
+timing, misstates price sensitivity. For storable goods, static demand
+reads stocking up as price sensitivity: Hendel and Nevo (2006) find in
+data on liquid detergent that static estimates, which neglect dynamics,
+overestimate own-price elasticities. For new durable goods the bias can
+go the other way: consumers who have bought leave the market, so when
+the price falls over time, sales rise by less than a fixed pool of
+buyers would imply, and static demand reads the weak response as low
+price sensitivity. Gowrisankaran and Rysman (2012) build a dynamic
+demand model for new durable goods in which consumers look ahead;
+Section 5.3 of Chapter 33 takes up the estimation of dynamic demand and
+reports their static price coefficient, which is close to zero and very
+imprecise.</p>
 <p>Stringing these failure modes together, BLP’s credibility comes down
 to two things: whether exogenous variation in price can be found, and
 whether the way substitution varies with characteristics can be
@@ -1679,6 +1696,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

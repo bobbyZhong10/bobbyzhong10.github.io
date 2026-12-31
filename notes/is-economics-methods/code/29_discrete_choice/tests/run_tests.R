@@ -14,7 +14,8 @@ local({
   if (length(f) == 1L) setwd(dirname(dirname(normalizePath(gsub("~+~", " ", f, fixed = TRUE)))))
 })
 
-known <- c("test_estimates.R", "test_conclusions.R", "test_numbers_fresh.R")
+known <- c("test_estimates.R", "test_conclusions.R", "test_numbers_fresh.R",
+           "test_experiment_fns.R", "test_experiment.R", "test_numbers_experiment.R")
 found <- sort(list.files("tests", pattern = "^test_.*\\.R$"))
 files <- c(intersect(known, found), setdiff(found, known))
 missing <- setdiff(known, found)

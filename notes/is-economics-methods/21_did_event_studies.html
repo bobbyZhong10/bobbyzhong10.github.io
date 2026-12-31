@@ -7,7 +7,7 @@
   <title>Difference-in-Differences &amp; Event Studies | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -123,14 +123,15 @@ Chapter 21</div>
     </header>
 <h2 id="introduction">Introduction</h2>
 <p>Kestrel Marketplace rolls out a new policy city by city, in batches.
-Cities grow faster once the policy is live, and the event-study plot
-shows the familiar rise after treatment. The policy seems to have
-worked. But the cities did not go live on the same day. The
-early-treated cities end up serving as the control group for the
-late-treated ones, while the policy effect keeps accumulating with time
-since launch. Here a standard two-way fixed effects (TWFE) regression
-can blend several local comparisons, each with a different meaning, into
-one number whose sign is not even reliable.</p>
+Cities grow faster once the policy is live, and the event-study plot,
+which shows the estimated effect by time since launch, has the familiar
+rise after treatment. The policy seems to have worked. But the cities
+did not go live on the same day. The early-treated cities end up serving
+as the control group for the late-treated ones, while the policy effect
+keeps accumulating with time since launch. Here a standard two-way fixed
+effects (TWFE) regression can blend several local comparisons, each with
+a different meaning, into one number whose sign is not even
+reliable.</p>
 <p>The original appeal of DiD comes from a table with two rows and two
 columns: the before-after change for the treated group, minus the
 contemporaneous change for the control group. This difference of
@@ -167,12 +168,12 @@ tell its story with simulated data. The payoff is a fully known DGP:
 every estimator can be checked against the truth, a teaching luxury that
 real data never provide. Here is the setup. The platform operates in 60
 cities over a 36-month observation window, and the outcome is the
-average log GMV of sellers in each city and month. The platform cuts the
-seller commission rate from 12% to 8% in three batches: 17 cities in
-month 13, another 17 in month 19, and 18 more in month 25, while the
-remaining 8 cities keep the 12% rate throughout the window. Management’s
-question is direct: how large is the effect of the commission cut on
-seller GMV?</p>
+average log GMV (gross merchandise value) of sellers in each city and
+month. The platform cuts the seller commission rate from 12% to 8% in
+three batches: 17 cities in month 13, another 17 in month 19, and 18
+more in month 25, while the remaining 8 cities keep the 12% rate
+throughout the window. Management’s question is direct: how large is the
+effect of the commission cut on seller GMV?</p>
 <p>Because this is a simulation, we know the answer. The true effect is
 positive and grows with event time: about 0.02 (log points) in the month
 of the cut, climbing to around 0.14 a year later, and drifting to about
@@ -542,15 +543,15 @@ have to borrow a counterfactual from somewhere. A before-after
 comparison borrows your own past. Matching borrows other units that
 resemble you on observable characteristics. DiD borrows other units’
 change as the counterfactual for your own change. Synthetic control
-borrows the change of a weighted combination of other units. DiD and
-matching are mirror images. Matching makes almost no functional-form
-assumption but requires selection on observables, and unobserved
-selection kills it. DiD makes a strong additive functional-form
-assumption and in exchange tolerates arbitrary unobserved heterogeneity
-in levels. Conditional parallel trends (Section 3) then applies the
-matching logic to the growth of the outcome rather than its level.
-Choosing a design means choosing which assumption you are willing to pay
-for your counterfactual.</p>
+borrows the whole path of a weighted combination of other units, level
+included. DiD and matching are mirror images. Matching makes almost no
+functional-form assumption but requires selection on observables, and
+unobserved selection kills it. DiD makes a strong additive
+functional-form assumption and in exchange tolerates arbitrary
+unobserved heterogeneity in levels. Conditional parallel trends (Section
+3) then applies the matching logic to the growth of the outcome rather
+than its level. Choosing a design means choosing which assumption you
+are willing to pay for your counterfactual.</p>
 </div>
 <p>To summarize: the implicit model of DiD is an additively separable
 structure for <span class="math inline">Y(0)</span>, the estimand is the
@@ -683,12 +684,13 @@ is in Section 4.1.</p>
 <p>In words: under A1 through A3, the double difference of four means
 estimates the treated group’s own ATT, with every treated unit weighted
 equally; the control group contributes only a ruler, not an effect. The
-closest thing to this 2x2 table in Kestrel is the Goodman-Bacon
-component that compares cohort 13 with the 8 never-treated cities,
-before versus after treatment. It gives 0.095, against a target of
-cohort 13’s average effect over its 24 post-treatment months, whose true
-value is 0.106. Parallel trends holds exactly in the DGP, so this small
-gap is sampling noise from having only 8 control cities, not bias.</p>
+closest thing to this 2x2 table in Kestrel is the comparison of cohort
+13 with the 8 never-treated cities, before versus after treatment, one
+component of the Goodman-Bacon decomposition (Section 4.3). It gives
+0.095, against a target of cohort 13’s average effect over its 24
+post-treatment months, whose true value is 0.106. Parallel trends holds
+exactly in the DGP, so this small gap is sampling noise from having only
+8 control cities, not bias.</p>
 <p>The decomposition <span class="math inline">\Delta_{DD} = ATT +
 (\gamma(1) - \gamma(0))</span> is also the skeleton of the whole
 chapter. The term <span class="math inline">\gamma(1) - \gamma(0)</span>
@@ -880,13 +882,13 @@ class="math inline">\gamma(0)</span> that serves as the counterfactual
 trend in the proof of Theorem 1 has treatment spillover mixed into
 it.</p>
 <p>On platforms the channels of spillover are very concrete, and each
-calls for a different diagnostic. Sellers can move their registration to
-a city that cut commissions, so sellers are pulled straight out of the
-control cities. Buyers can order across cities, so low prices in treated
-cities siphon demand from control cities. The platform’s
-traffic-allocation algorithm may pull impressions away from control
-cities because conversion rates rise in treated cities, a spillover
-mediated purely by the algorithm.</p>
+calls for a different diagnostic (Section 7). Sellers can move their
+registration to a city that cut commissions, so sellers are pulled
+straight out of the control cities. Buyers can order across cities, so
+low prices in treated cities siphon demand from control cities. The
+platform’s traffic-allocation algorithm may pull impressions away from
+control cities because conversion rates rise in treated cities, a
+spillover mediated purely by the algorithm.</p>
 <p>Behind spillovers lies a more fundamental distinction: DiD estimates
 a partial-equilibrium contrast. It takes for granted that the control
 group supplies the counterfactual for the treated group absent
@@ -1005,8 +1007,10 @@ the cities a platform never touches may be marginal markets to begin
 with. A5’ borrows cities that will eventually be selected, just
 scheduled later, and these are more comparable on the selection
 dimension. The price is that with <span class="math inline">\kappa =
-0</span> it also requires the groups’ pre-treatment trends to be
-parallel (Callaway and Sant’Anna 2021 §2.3), and the more the platform
+0</span> A5’ also requires the groups’ pre-treatment trends to be
+parallel (Callaway and Sant’Anna 2021 §2.3): for cohort 13 in months 13
+to 18, for example, A5’ also restricts the trends of cohorts 19 and 25,
+which are still untreated in those months. The more the platform
 schedules by growth potential, the more suspect this condition
 becomes.</p>
 <div class="theorem">
@@ -1057,9 +1061,11 @@ expectation of <span class="math inline">Y(0)</span>. Positive shares
 guarantee that these conditional expectations are defined. Once
 population means are replaced by sample means, asymptotic normality
 under independent sampling of cities and the validity of the multiplier
-bootstrap are established in Callaway and Sant’Anna (2021) Theorem 2 and
-Theorem 3, which also give the regularity conditions for the case with
-covariates.</p>
+bootstrap (which, instead of resampling cities, multiplies the
+contribution of each city to the estimation error by a random draw with
+mean zero and variance one) are established in Callaway and Sant’Anna
+(2021) Theorem 2 and Theorem 3, which also give the regularity
+conditions for the case with covariates.</p>
 <p>In words: <span class="math inline">ATT(g,t)</span> is the average
 effect of cohort <span class="math inline">g</span> in period <span
 class="math inline">t</span>, with equal weight on every unit in the
@@ -1115,13 +1121,15 @@ to cover one more stretch of pre-treatment time, and Remark 1 of
 Callaway and Sant’Anna (2021) notes that the larger <span
 class="math inline">\kappa</span> is, the stronger the parallel trends
 assumption becomes. The Kestrel DGP has no anticipation (<span
-class="math inline">\kappa = 0</span>), and in the CS event study the
-short period-by-period difference at <span class="math inline">e =
--1</span> is -0.010 (SE 0.008), indistinguishable from zero. When this
-term is significantly different from zero in real data, the right
-response is to set <span class="math inline">\kappa</span> based on the
-mechanism and move the base period earlier, not to treat it as
-noise.</p>
+class="math inline">\kappa = 0</span>), and in the Callaway-Sant’Anna
+(CS) event study of Section 6.5 the short period-by-period difference at
+<span class="math inline">e = -1</span> (the change from <span
+class="math inline">e = -2</span> to <span class="math inline">e =
+-1</span>, treated minus control) is -0.010 (SE 0.008),
+indistinguishable from zero. When this term is significantly different
+from zero in real data, the right response is to set <span
+class="math inline">\kappa</span> based on the mechanism and move the
+base period earlier, not to treat it as noise.</p>
 <h3 id="triple-differences">3.7 Triple Differences</h3>
 <p>Sometimes one DiD is not clean enough, but the difference between two
 DiDs is. Suppose Kestrel’s commission cut applies only to small sellers
@@ -1189,25 +1197,27 @@ two terms zero.</p>
 parallel trends requirement has merely moved from trends to differences
 in trends. Ortiz-Villavicencio and Sant’Anna (2025) raise two warnings.
 First, when A6 holds only conditional on covariates, neither
-“subtracting two DiDs” nor a three-way fixed effects regression
-generally identifies this ATT: the DiD in the control cities averages
-over the covariate distribution of its own eligible sellers, whereas the
-ATT needs the trends of all three untreated cells weighted by the
-covariate distribution of the <span
-class="math inline">\mathrm{BE}</span> cell. The correct form is a
-combination of three DiDs, each using one untreated cell, which can be
-estimated by regression adjustment, inverse probability weighting, or
-doubly robust methods (see Section 3.1 and Remark 4.1 of the same
-paper). Second, in a staggered setting, pooling all not-yet-treated
-units into one control group is also biased: the share of eligible
-sellers differs across the cities that open at different times, so the
-pooled eligible and ineligible groups mix the city groups in different
-proportions, and the city-group trends that A6 allows no longer cancel
-in their difference; the remedy is to use one not-yet-opened group of
-cities at a time as the control and combine the resulting estimates with
-GMM weights (see Section 3.2 of the same paper; the R package triplediff
-implements these estimators). The Kestrel simulation has no such
-structure, so no numbers are given here.</p>
+“subtracting two DiDs” nor a three-way fixed effects regression (unit,
+city-type-by-period, and eligibility-by-period effects) generally
+identifies this ATT: the DiD in the control cities averages over the
+covariate distribution of its own eligible sellers, whereas the ATT
+needs the trends of all three untreated cells weighted by the covariate
+distribution of the <span class="math inline">\mathrm{BE}</span> cell.
+The correct form is a combination of three DiDs, each using one
+untreated cell, which can be estimated by regression adjustment, inverse
+probability weighting, or doubly robust methods (see Section 3.1 and
+Remark 4.1 of the same paper). Second, in a staggered setting, pooling
+all not-yet-treated units into one control group is also biased: the
+share of eligible sellers differs across the cities that open at
+different times, so the pooled eligible and ineligible groups mix the
+city groups in different proportions, and the city-group trends that A6
+allows no longer cancel in their difference; the remedy is to use one
+not-yet-opened group of cities at a time as the control and combine the
+resulting estimates with GMM weights, which minimize the variance of the
+combined estimate (Section 3.3 of Chapter 9; see Section 3.2 of the same
+paper; the R package triplediff implements these estimators). The
+Kestrel simulation has no such structure, so no numbers are given
+here.</p>
 <h3 id="testability-and-pre-trends">3.8 Testability and Pre-Trends</h3>
 <p>The next question is testability, where misuse is most common. A1 is
 an assertion about the counterfactual, and the counterfactual is never
@@ -1403,20 +1413,23 @@ It can be written equivalently as a regression:</p>
 <p>The OLS estimate of the interaction coefficient, <span
 class="math inline">\hat\beta</span>, exactly equals the sample DiD,
 <span class="math inline">\hat\beta = \overline{\Delta Y}_T -
-\overline{\Delta Y}_C</span> (Wooldridge 2010 §6.5.2). This is a
-numerical identity that does not depend on any distributional
+\overline{\Delta Y}_C</span>, the mean before-after change of the
+treated group minus that of the control group (Wooldridge 2010 §6.5.2).
+This is a numerical identity that does not depend on any distributional
 assumption, and its population version is Theorem 1. The regression form
 is convenient: adding covariates, computing clustered standard errors,
 and extending to many periods and groups all come easily. Card and
-Krueger (1994) estimate this equation in first differences: they regress
-the change in employment of each restaurant on an indicator for New
-Jersey and on restaurant characteristics (their equation (1a), p. 779).
-They also use a clever variant: the depth to which each restaurant is
-bound by the minimum wage law (the proportional raise needed to bring
-its initial wage up to the new minimum, which is zero in Pennsylvania
-and in restaurants already paying that much) defines a continuous
-treatment intensity, which turns the between-group comparison into a
-dose-response relationship (Section 5.1 has the details).</p>
+Krueger (1994), who compare fast-food restaurants in New Jersey, which
+raised its minimum wage in 1992, with restaurants in Pennsylvania, which
+did not, estimate this equation in first differences: they regress the
+change in employment of each restaurant on an indicator for New Jersey
+and on restaurant characteristics (their equation (1a), p. 779). They
+also use a clever variant: the depth to which each restaurant is bound
+by the minimum wage law (the proportional raise needed to bring its
+initial wage up to the new minimum, which is zero in Pennsylvania and in
+restaurants already paying that much) defines a continuous treatment
+intensity, which turns the between-group comparison into a dose-response
+relationship (Section 5.1 has the details).</p>
 <h3 id="the-event-study-setup">4.2 The Event Study Setup</h3>
 <p>Policy effects rarely arrive in one step. A commission cut first
 changes sellers’ marginal profit, and only then passes through to
@@ -1433,16 +1446,19 @@ original notation of Callaway-Sant’Anna (Sun-Abraham write <span
 class="math inline">\mu</span>) and denotes event-study coefficients and
 aggregated treatment effects; it is unrelated to the <span
 class="math inline">\theta</span> used elsewhere in the book for
-structural parameters. There are three syntactic details, each hiding a
-statistical reason. Base-period normalization: for units that are
-eventually treated, the full set of event-time dummies sums to 1 within
-the sample window and is perfectly collinear with the unit’s fixed
-effect, so one dummy must be dropped. The convention is to drop <span
-class="math inline">e = -1</span> (the last pre-treatment period), so
-each <span class="math inline">\theta_e</span> reads as “the change
-relative to the period just before treatment,” and <span
-class="math inline">\theta_{-1} \equiv 0</span> is a zero by definition,
-not an estimated zero.</p>
+structural parameters. The sum runs from the most distant lead
+(pre-treatment period), <span class="math inline">-K</span>, to the most
+distant lag (post-treatment period), <span class="math inline">L</span>;
+the event-time dummies of never-treated units are all zero. There are
+three syntactic details, each hiding a statistical reason. Base-period
+normalization: for units that are eventually treated, the full set of
+event-time dummies sums to 1 within the sample window and is perfectly
+collinear with the unit’s fixed effect, so one dummy must be dropped.
+The convention is to drop <span class="math inline">e = -1</span> (the
+last pre-treatment period), so each <span
+class="math inline">\theta_e</span> reads as “the change relative to the
+period just before treatment,” and <span class="math inline">\theta_{-1}
+\equiv 0</span> is a zero by definition, not an estimated zero.</p>
 <p>Endpoint handling: leads and lags far from the treatment date are
 identified by fewer and fewer cohorts (only the earliest-treated cohort
 can contribute observations at <span class="math inline">e = 20</span>).
@@ -1812,16 +1828,20 @@ comparison does not exist by construction. The pre-trends test must be
 done separately (re-estimate on the untreated observations with lead
 dummies added and test that their coefficients are zero), because the
 estimation procedure mechanically flattens the pre-period fit, and
-looking directly at a residual plot would fool you. Cell-level effect
-heterogeneity is folded into the error term, so inference is
-conservative for the sample ATT. The R implementation is
-didimputation::did_imputation; the fect package of Liu, Wang and Xu
-(2024) extends the same idea to interactive fixed effects, and the other
-members of the family are in Section 4.8.</p>
-<p>The fourth is the <span class="math inline">DID_\ell</span> of de
-Chaisemartin and D’Haultfœuille (2026) (R package DIDmultiplegtDYN).
-Here <span class="math inline">\ell</span> indexes the horizon of the
-effect in periods; it is not the log-likelihood <span
+looking directly at a residual plot would fool you. Inference is
+conservative for the sample ATT, the average effect over the treated
+cells actually observed: one outcome cannot separate the effect of a
+cell from its error, so the variance estimator removes only average
+effects and counts the remaining differences between cell effects as
+noise. The R implementation is didimputation::did_imputation; the fect
+package of Liu, Wang and Xu (2024) extends the same idea to interactive
+fixed effects (common shocks that affect units with different strength;
+Section 3.5 of Chapter 24), and the other members of the family are in
+Section 4.8.</p>
+<p>The fourth estimator is the <span class="math inline">DID_\ell</span>
+of de Chaisemartin and D’Haultfœuille (2026) (R package
+DIDmultiplegtDYN). Here <span class="math inline">\ell</span> indexes
+the horizon of the effect in periods; it is not the log-likelihood <span
 class="math inline">\ell(\theta)</span> of Part II. For each unit first
 treated in period <span class="math inline">g</span>, the estimator
 takes the change in the outcome from <span class="math inline">g -
@@ -1966,12 +1986,15 @@ number of cities, <span class="math inline">(\sum_i \mathrm{pop}_i)^2 /
 cities, and the population-weighted interval is correspondingly wider
 (Section 6.10).</p>
 <h3 id="estimation-with-covariates">4.6 Estimation with Covariates</h3>
-<p>Under A1’, the three implementation routes differ in which nuisance
-model you trust. The outcome regression route models the control group’s
-outcome growth, <span class="math inline">m_{g,t}(X) = \mathbb{E}[Y_t -
-Y_{g-1} \mid X, C = 1]</span> (here <span class="math inline">\kappa =
-0</span>), and uses it to predict the treated group’s counterfactual
-growth. The IPW route models “being selected into cohort <span
+<p>Under A1’, the three implementation routes, which Sections 4.2, 4.4,
+and 4.5 of Chapter 17 introduce under selection on observables, differ
+in which nuisance model (a model that must be estimated but is not
+itself of interest) you trust. The outcome regression route models the
+control group’s outcome growth, <span class="math inline">m_{g,t}(X) =
+\mathbb{E}[Y_t - Y_{g-1} \mid X, C = 1]</span> (here <span
+class="math inline">\kappa = 0</span>), and uses it to predict the
+treated group’s counterfactual growth. The inverse probability weighting
+(IPW) route models “being selected into cohort <span
 class="math inline">g</span>,” using the generalized propensity score
 <span class="math inline">p_g(X) = P(G_g = 1 \mid X, G_g + C = 1)</span>
 to reweight the control group to the treated group’s <span
@@ -2028,7 +2051,7 @@ the city is the independent unit of the design, and standard errors are
 clustered by city. Clustering at the seller or city-month level would
 severely understate the standard errors, because it pretends that shocks
 in the same city in different months are independent, which the AR(1)
-noise plainly contradicts.</p>
+noise of the simulation (Section 6.1) plainly contradicts.</p>
 <p>Fixed effects can absorb only the time-invariant part of
 within-cluster correlation (city fixed effects absorb the part that is
 constant at the city level). Serial correlation that decays over time,
@@ -2047,7 +2070,8 @@ Mullainathan (2004). They observed that typical DiD data (state-by-year
 wage panels) are strongly serially correlated, that the treatment
 variable is itself serially correlated (once switched on, it stays on),
 and that papers at the time generally did not cluster. Their diagnostic
-was elegant and brutal. In CPS wage data they assigned placebo laws at
+was elegant and brutal. In wage data from the U.S. Current Population
+Survey (CPS; Section 5.2 of Chapter 10) they assigned placebo laws at
 random (random states, random effective years, a true effect of exactly
 zero) and recorded how often the unclustered test rejected the null. The
 answer: at the 5% nominal level, up to 45% of the placebos “found an
@@ -2061,28 +2085,28 @@ the number of panel cells.</p>
 class="math inline">N_{\text{cl}} &lt; 30</span> to 40, and things are
 worse when there are few treated clusters), CR1 with <span
 class="math inline">t_{N_{\text{cl}}-1}</span> critical values
-over-rejects. The remedies escalate with severity: CR2 (the Bell and
-McCaffrey 2002 small-sample correction plus Satterthwaite degrees of
-freedom); the wild cluster bootstrap-t (Cameron, Gelbach and Miller
-2008, R package fwildclusterboot); and when the treated clusters number
-in the single digits, even the wild bootstrap is unreliable, and the
-honest fallback is randomization inference. Conley and Taber (2011) note
-that with few treated groups the DiD estimator equals the true effect
-plus a noise term that does not vanish as the sample grows; if, beyond
-the city and period fixed effects, treatment is assigned as if at
-random, the shocks of treated and control groups share one distribution,
-so the distribution of that noise can be estimated from the residuals of
-the many control clusters and used for tests and, by inversion,
-confidence intervals. MacKinnon and Webb (2020) reassign treatment
-status across clusters, recompute the statistic each time, and see which
-tail of this re-randomization distribution the actual statistic falls
-in; when clusters differ a lot, re-randomizing coefficients can mislead,
-and re-randomizing <span class="math inline">t</span>-statistics is
-usually more reliable (see Conley and Taber 2011, Sections I and II;
-MacKinnon and Webb 2020). Kestrel has 60 cities and three cohorts, so
-the baseline CR1 suffices; if your application has only a dozen or so
-cities, CR2 and the wild bootstrap belong in the main table, not the
-appendix.</p>
+over-rejects. The remedies, explained in Sections 4.2 and 4.3 of Chapter
+10, escalate with severity: CR2 (the Bell and McCaffrey 2002
+small-sample correction plus Satterthwaite degrees of freedom); the wild
+cluster bootstrap-t (Cameron, Gelbach and Miller 2008, R package
+fwildclusterboot); and when the treated clusters number in the single
+digits, even the wild bootstrap is unreliable, and the honest fallback
+is randomization inference. Conley and Taber (2011) note that with few
+treated groups the DiD estimator equals the true effect plus a noise
+term that does not vanish as the sample grows; if, beyond the city and
+period fixed effects, treatment is assigned as if at random, the shocks
+of treated and control groups share one distribution, so the
+distribution of that noise can be estimated from the residuals of the
+many control clusters and used for tests and, by inversion, confidence
+intervals. MacKinnon and Webb (2020) reassign treatment status across
+clusters, recompute the statistic each time, and see which tail of this
+re-randomization distribution the actual statistic falls in; when
+clusters differ a lot, re-randomizing coefficients can mislead, and
+re-randomizing <span class="math inline">t</span>-statistics is usually
+more reliable (see Conley and Taber 2011, Sections I and II; MacKinnon
+and Webb 2020). Kestrel has 60 cities and three cohorts, so the baseline
+CR1 suffices; if your application has only a dozen or so cities, CR2 and
+the wild bootstrap belong in the main table, not the appendix.</p>
 <h3
 id="the-estimator-family-clean-comparisons-plus-explicit-weights">4.8
 The Estimator Family: Clean Comparisons plus Explicit Weights</h3>
@@ -2171,19 +2195,23 @@ class="math inline">9 \times 10^{-17}</span> (Section 6.10)</td>
 <p>What the five share is that the estimand is first broken down to the
 level at which clean comparisons can identify it, and the weights are
 written out in the open; for PanelMatch, the comparisons are clean only
-when the lead is shorter than the gap between two successive adoption
-dates (Section 6.10). Wooldridge (2025) proves that TWFE and the two-way
-Mundlak regression are numerically identical: if the unit mean of each
-regressor <span class="math inline">X_{it}</span>, <span
-class="math inline">\bar X_i = \mathcal{T}^{-1}\sum_{t=1}^{\mathcal{T}}
-X_{it}</span>, and its cross-sectional mean for each period are added to
-pooled OLS, then in a balanced panel the coefficients equal those of
-TWFE (see Theorem 5 (iii) in Section 3.5 of Chapter 12 and Section 4.3
-there; the one-way version is the Mundlak regression of Wooldridge 2010
-§10.7.3). ETWFE, which lets the treatment effect vary freely by cohort
-and period, is in turn equivalent to the imputation estimator. So the
-flaw of static TWFE lies not in the fixed-effects regression itself but
-in forcing the effects of all treated cells into a single <span
+when the post-treatment horizon (which the package calls the lead) is
+shorter than the gap between two successive adoption dates (Section
+6.10). Wooldridge (2025) proves that TWFE and the two-way Mundlak
+regression are numerically identical: if the unit mean of each regressor
+<span class="math inline">X_{it}</span>, <span class="math inline">\bar
+X_i = \mathcal{T}^{-1}\sum_{t=1}^{\mathcal{T}} X_{it}</span>, and its
+cross-sectional mean for each period are added to pooled OLS, then in a
+balanced panel the coefficients equal those of TWFE (see Theorem 5 (iii)
+in Section 3.5 of Chapter 12 and Section 4.3 there; the one-way version
+is the Mundlak regression of Wooldridge 2010 §10.7.3). ETWFE with
+not-yet-treated controls, which lets the treatment effect vary freely by
+cohort and post-treatment period, is in turn equivalent to the
+imputation estimator; the version with never-treated controls also gives
+each cohort its own pre-treatment coefficients, which makes it the
+saturated regression of Sun-Abraham (Section 4.5). So the flaw of static
+TWFE lies not in the fixed-effects regression itself but in forcing the
+effects of all treated cells into a single <span
 class="math inline">\beta</span>. The two-stage method of Gardner (2022)
 and BJS are two ways of writing the same estimator. This chapter does
 not run stacked DiD or LP-DiD; the weighting properties in the table
@@ -2347,24 +2375,24 @@ telephone survey measured employment with a lot of error, re-estimated
 with restaurant payroll data (Card and Krueger 1998 trace the origins of
 that sample), and found the opposite sign, which set off a head-on
 exchange in the AER in 2000. Card and Krueger (2000) answered with
-administrative BLS payroll data: employment changes are about as
-dispersed there as in the survey (p. 1401), and employment grew slightly
-faster in NJ than in PA, a difference that is statistically
-insignificant in most specifications (p. 1397). They kept the conclusion
-that employment did not fall but narrowed the claim. The 1994 article
-says that the increase raised employment (p. 792); the 2000 reply says
-that it “probably had no effect on total employment” in the NJ fast-food
-industry and “possibly had a small positive effect” (p. 1419). Narrowing
-a claim in the face of evidence is worth learning from. Seen with
-today’s eyes, the design-level limitations are clearer. There is
-essentially one treated state and one control state, so inference faces
-the extreme few-cluster problem of <span
-class="math inline">N_{\text{cl}} = 2</span> (the few-cluster methods
-cited in Section 4.7 were all published after 1994). Parallel trends is
-untestable, and differences between the two states’ macro cycles around
-1992 are a real threat. Composition is another hidden risk: cross-border
-flows, such as NJ restaurants closing while PA restaurants open, would
-contaminate both groups at once.</p>
+administrative payroll data from the U.S. Bureau of Labor Statistics
+(BLS): employment changes are about as dispersed there as in the survey
+(p. 1401), and employment grew slightly faster in NJ than in PA, a
+difference that is statistically insignificant in most specifications
+(p. 1397). They kept the conclusion that employment did not fall but
+narrowed the claim. The 1994 article says that the increase raised
+employment (p. 792); the 2000 reply says that it “probably had no effect
+on total employment” in the NJ fast-food industry and “possibly had a
+small positive effect” (p. 1419). Narrowing a claim in the face of
+evidence is worth learning from. Seen with today’s eyes, the
+design-level limitations are clearer. There is essentially one treated
+state and one control state, so inference faces the extreme few-cluster
+problem of <span class="math inline">N_{\text{cl}} = 2</span> (the
+few-cluster methods cited in Section 4.7 were all published after 1994).
+Parallel trends is untestable, and differences between the two states’
+macro cycles around 1992 are a real threat. Composition is another
+hidden risk: cross-border flows, such as NJ restaurants closing while PA
+restaurants open, would contaminate both groups at once.</p>
 </div>
 <p>The paper’s defense strategy is worth emulating: a neighboring state
 and the same industry hold down common shocks, a tight before-after
@@ -2392,13 +2420,12 @@ the statewide accident records system of the California Highway Patrol
 (CHP/SWITRS), matched to the entry timetable of each Uber product
 line.</p>
 <p>Results: after the low-price product UberX enters, alcohol-related
-motor vehicle fatalities fall significantly, with the fatality rate
-declining by 3.6% to 5.6% per quarter; the high-price product Uber Black
-has no robust effect. The split along the price dimension is itself
-evidence on mechanism: if the decline were only an artifact of trends or
-selection, there would be no reason for it to appear only for the
-low-price product, so the product-line contrast doubles as a
-placebo.</p>
+motor vehicle fatalities fall significantly, with the quarterly fatality
+rate lower by 3.6% to 5.6%; the high-price product Uber Black has no
+robust effect. The split along the price dimension is itself evidence on
+mechanism: if the decline were only an artifact of trends or selection,
+there would be no reason for it to appear only for the low-price
+product, so the product-line contrast doubles as a placebo.</p>
 <p>Limitations: Uber’s entry dates are not random. The decision to enter
 a city is related to city size, the regulatory environment, and demand
 growth. The authors control for the local characteristics that drive
@@ -2480,13 +2507,16 @@ depend only on the treatment matrix. With 20 never-treated cities, the
 clean treated-versus-untreated comparisons would take most of the
 weight, <span class="math inline">\hat\beta_{TWFE}</span> would be much
 closer to the truth, and the contrast would be less striking; still, as
-long as some weights are negative, a steep enough effect curve would
-pull it far down anyway. Shrinking the clean control group to 8 cities
-pushes about 61% of the weight onto the timing comparisons, and the
-teaching point becomes obvious at once. The algebraic fact that “the
-never-treated share drives the TWFE bias” deserves attention in itself:
-the same estimator and the same effect structure, with a different
-control-group size, give a very different bias.</p>
+long as some cell weights <span
+class="math inline">w^{\mathrm{fe}}_{it}</span> (Section 4.3) are
+negative, a steep enough effect curve would pull <span
+class="math inline">\hat\beta_{TWFE}</span> far down anyway. Shrinking
+the clean control group to 8 cities pushes about 61% of the weight onto
+the timing comparisons, and the teaching point becomes obvious at once.
+The algebraic fact that “the never-treated share drives the TWFE bias”
+deserves attention in itself: the same estimator and the same effect
+structure, with a different control-group size, give a very different
+bias.</p>
 <h3 id="static-twfe-and-the-naive-event-study">6.2 Static TWFE and the
 Naive Event Study</h3>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m_static <span class="ot">&lt;-</span> <span class="fu">feols</span>(lgmv <span class="sc">~</span> D <span class="sc">|</span> city_id <span class="sc">+</span> month, <span class="at">data =</span> dt, <span class="at">cluster =</span> <span class="sc">~</span>city_id)</span></code></pre></div>
@@ -3095,13 +3125,15 @@ average of the effects of all treated cells in the first 12 months after
 treatment, where each cell’s effect is the cumulative result of having
 been treated for <span class="math inline">\ell</span> periods (de
 Chaisemartin and D’Haultfœuille 2026 §3.3). In Kestrel every <span
-class="math inline">\ell</span> has 52 switchers, so it is exactly the
-simple average of <span class="math inline">DID_1</span> through <span
+class="math inline">\ell</span> has 52 switchers (cities whose treatment
+has changed), so the average total effect is exactly the simple average
+of <span class="math inline">DID_1</span> through <span
 class="math inline">DID_{12}</span>. It is neither the instantaneous
 effect of some month nor the effect after 6.5 months of exposure. The
-6.5 is the average number of periods over which the effect of one
-treatment has accumulated, and dCDH note that only the total effect
-divided by it is the average effect of one period of exposure.</p>
+6.5 is the mean of 1 through 12, the average number of periods over
+which the effect of one treatment has accumulated, and dCDH note that
+only the total effect divided by this average number of periods is the
+average effect of one period of exposure.</p>
 <h3 id="the-grand-reconciliation">6.8 The Grand Reconciliation</h3>
 <div class="table-scroll">
 <table>
@@ -3275,9 +3307,10 @@ not to know that and ask a question that only real research would ask:
 if the post-treatment deviation from parallel trends is not zero, how
 large must it be before the effects at <span class="math inline">e =
 6</span> and <span class="math inline">e = 12</span> stop being
-significant? HonestDiD needs a set of event-study coefficients relative
-to a single base period, together with their covariance matrix, so the
-CS event study here uses <code>base_period = "universal"</code>. The
+significant? HonestDiD, the R package for the method of Rambachan and
+Roth (2023), needs a set of event-study coefficients relative to a
+single base period, together with their covariance matrix, so the CS
+event study here uses <code>base_period = "universal"</code>. The
 pre-treatment coefficients then become level differences relative to
 <span class="math inline">e = -1</span>; for <span class="math inline">e
 = -6</span> through <span class="math inline">-2</span> they are 0.005,
@@ -3292,7 +3325,8 @@ but in this chapter <span class="math inline">\delta</span> is reserved
 for Sun-Abraham), normalized so that <span class="math inline">b_{-1} =
 0</span>. Under no anticipation, the pre-treatment <span
 class="math inline">b_e</span> are the population values of the
-pre-treatment coefficients. Smoothness (SD), for all <span
+pre-treatment coefficients. Smoothness (SD, a bound on second
+differences, not a standard deviation), for all <span
 class="math inline">e</span>, and relative magnitudes (RM), for <span
 class="math inline">e \geq -1</span>, require respectively</p>
 <p><span class="math display">\big|(b_{e+1} - b_e) - (b_e -
@@ -3371,20 +3405,22 @@ this kind is computed exactly. HonestDiD searches for that interval
 numerically and simulates the critical value, so the SD bounds returned
 by the code above can differ from the exact ones by about 0.001, a
 difference that changes whether the interval contains zero only near the
-breakdown value. The two restrictions should be read together. SD
-constrains bends. At <span class="math inline">M = 0</span> it requires
-linear extrapolation of the pre-treatment slope, and the uncertainty of
-that extrapolation grows with the horizon. So the interval at <span
-class="math inline">e = 6</span> is already much wider than the
-conventional one, its lower bound nearly touches zero, and an <span
-class="math inline">M</span> of only about 0.00021 is enough to bring
-zero inside. This number looks alarmingly small, but it should be
-compared with the bends observed before treatment: across the five
-pre-treatment coefficients plus the zero at <span class="math inline">e
-= -1</span>, the largest absolute second difference is about 0.008,
-roughly forty times as large. In other words, once you concede that
-post-treatment bends can be as large as pre-treatment ones, neither
-conclusion survives under SD.</p>
+breakdown value. The RM breakdown values rest on intervals made up of
+the effect values that a conditional least-favorable hybrid test
+(<code>C-LF</code> in the code) does not reject. The two restrictions
+should be read together. SD constrains bends. At <span
+class="math inline">M = 0</span> it requires linear extrapolation of the
+pre-treatment slope, and the uncertainty of that extrapolation grows
+with the horizon. So the interval at <span class="math inline">e =
+6</span> is already much wider than the conventional one, its lower
+bound nearly touches zero, and an <span class="math inline">M</span> of
+only about 0.00021 is enough to bring zero inside. This number looks
+alarmingly small, but it should be compared with the bends observed
+before treatment: across the five pre-treatment coefficients plus the
+zero at <span class="math inline">e = -1</span>, the largest absolute
+second difference is about 0.008, roughly forty times as large. In other
+words, once you concede that post-treatment bends can be as large as
+pre-treatment ones, neither conclusion survives under SD.</p>
 <p>RM uses a different ruler, with the largest pre-treatment
 period-by-period change (0.010) as its unit. The effect at <span
 class="math inline">e = 6</span> flips when <span
@@ -3447,19 +3483,20 @@ stored files.</p>
 <span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">placebo_covers_0 =</span> mc<span class="sc">$</span>pl_cover_valid, <span class="at">mcse =</span> mc<span class="sc">$</span>pl_cover_valid_mcse, <span class="at">trend_excludes_0 =</span> mc<span class="sc">$</span>pl_excl_viol), <span class="dv">3</span>)</span></code></pre></div>
 <p>The DiD for first-party GMV is -0.0116 [-0.0254, 0.0022], which
 covers zero. After each of the three treated cohorts is given a linear
-trend, with a steeper slope the earlier the cohort adopts, the estimate
-becomes 0.0316 [0.0136, 0.0495], which excludes zero, and this number
-estimates the bias caused by the trend (population value 0.0432), not an
-effect. Across 200 redrawn panels, the first interval covers zero in a
-share of 0.92 (Monte Carlo SE 0.019), less than two Monte Carlo SEs from
-the nominal 95%, and the second interval excludes zero in all of them.
-The two control groups give 0.0818 (not-yet-treated) and 0.0806
-(never-treated), a difference of -0.0012 (SE 0.0021), and both lie below
-the truth of 0.0879: the two estimates share the same treated cities,
-and an error on the treated side (here, sampling noise) cannot be seen
-by switching control groups. The bootstrap SE of the not-yet-treated
-estimate varies with the seed between 0.00678 and 0.00796, and only the
-analytic SE of the difference is reported here.</p>
+trend, with a steeper slope the earlier the cohort adopts (0.0057,
+0.0038, and 0.0019 per month), the estimate becomes 0.0316 [0.0136,
+0.0495], which excludes zero, and this number estimates the bias caused
+by the trend (population value 0.0432), not an effect. Across 200
+redrawn panels, the first interval covers zero in a share of 0.92 (Monte
+Carlo SE 0.019), less than two Monte Carlo SEs from the nominal 95%, and
+the second interval excludes zero in all of them. The two control groups
+give 0.0818 (not-yet-treated) and 0.0806 (never-treated), a difference
+of -0.0012 (SE 0.0021), and both lie below the truth of 0.0879: the two
+estimates share the same treated cities, and an error on the treated
+side (here, sampling noise) cannot be seen by switching control groups.
+The bootstrap SE of the not-yet-treated estimate varies with the seed
+between 0.00678 and 0.00796, and only the analytic SE of the difference
+is reported here.</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>kp <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;kestrel_panel.rds&quot;</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>pre13 <span class="ot">&lt;-</span> <span class="cf">function</span>(base) {                              <span class="co"># cohort 13, never-treated controls</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  cs <span class="ot">&lt;-</span> <span class="fu">att_gt</span>(<span class="at">yname =</span> <span class="st">&quot;lgmv&quot;</span>, <span class="at">tname =</span> <span class="st">&quot;month&quot;</span>, <span class="at">idname =</span> <span class="st">&quot;city_id&quot;</span>, <span class="at">gname =</span> <span class="st">&quot;g&quot;</span>, <span class="at">data =</span> kp,</span>
@@ -3550,7 +3587,7 @@ absorbing adoption the pre-treatment history of every treated city is
 all zeros, so matching on treatment history selects exactly the cities
 still untreated in the period of adoption; the three batches of cities
 are 6 months apart, so for <span class="math inline">e \leq 5</span>
-these cities are all still untreated. Once the lead is long enough to
+these cities are all still untreated. Once the horizon is long enough to
 reach the next batch’s adoption date (<span class="math inline">e \geq
 6</span>), the matched sets contain already-treated cities (the
 forbidden comparison of Section 4.3), and PanelMatch and CS no longer
@@ -3602,11 +3639,15 @@ When there is a small real violation, the draws that pass the screen are
 exactly those in which pre-period noise offset the violation; and
 because the pre and post coefficients share a base period, their noise
 is positively correlated, so the post-period bias is amplified rather
-than reduced. The practical response is to replace a binary test with a
-quantitative statement: report the test’s power against a violation of a
-given size, plot confidence intervals rather than just reporting stars,
-and do not drop parallel trends from the discussion of limitations just
-because the pre test passed.</p>
+than reduced. With an upward trend difference, for example, the pre
+coefficients are negative on average and the post-period bias is
+positive; in the draws that pass, the pre-period noise is positive on
+average, hence so is the post-period noise, which adds to the bias. The
+practical response is to replace a binary test with a quantitative
+statement: report the test’s power against a violation of a given size,
+plot confidence intervals rather than just reporting stars, and do not
+drop parallel trends from the discussion of limitations just because the
+pre test passed.</p>
 <p>Rambachan and Roth (2023) push this idea to its logical end: rather
 than test “whether the violation is zero,” ask “how large the violation
 must be to flip the result.” Their framework no longer assumes that
@@ -3677,13 +3718,15 @@ platform-wide reallocation of resources each leave their own observable
 footprint. A practical check is to stratify the control cities by
 geographic or economic proximity to the treated cities. If the estimated
 effect using “near controls” differs systematically from the one using
-“far controls,” spillover is essentially confirmed. You can then use a
-donut design (dropping control cities in the border band), redefine
-market boundaries, or admit that SUTVA fails and make the spillover
-itself an estimand. If the suspicion is a platform-wide equilibrium
-effect (the commission structure changed the seller pricing equilibrium
-of the whole platform), the DiD framework does not apply at all, and a
-structural model or a platform-level experiment is needed.</p>
+“far controls,” the difference points to spillover, provided that the
+near and far control cities would have followed parallel trends without
+the treatment. You can then use a donut design (dropping control cities
+in the border band), redefine market boundaries, or admit that SUTVA
+fails and make the spillover itself an estimand. If the suspicion is a
+platform-wide equilibrium effect (the commission structure changed the
+seller pricing equilibrium of the whole platform), the DiD framework
+does not apply at all, and a structural model or a platform-level
+experiment is needed.</p>
 <p>Section 2 laid the groundwork for functional-form sensitivity:
 parallel trends in logs and parallel trends in levels are two different
 assumptions. The practical rule is to run the main result in both forms
@@ -3702,29 +3745,29 @@ responds to treatment. Controlling for “the platform’s marketing spend
 in the city” seems to make the regression cleaner, but marketing spend
 is itself a downstream result of the commission policy. Controlling for
 it shuts off one channel through which the effect operates, and may also
-introduce collider bias. The same kind of error is stuffing a lagged
-dependent variable into a DiD regression to “absorb the trend.” A lag
-together with fixed effects brings Nickell bias, the estimand changes,
-and it is no diagnostic for parallel trends. To deal with trend
-differences, the right approach is the conditioning of Section 4.6 or
-the Rambachan-Roth sensitivity analysis. If parallel trends holds only
-after controlling for a covariate that is itself affected by treatment,
-Caetano, Callaway, Payne and Sant’Anna (2026) point out that simply
-dropping it is often wrong. You can argue that its pre-treatment value
-alone suffices (which is the CS estimator with covariates). Or you can
-assume unconfoundedness of the covariate: given its pre-treatment value
-and other pre-treatment variables, the distribution the covariate would
-have had in the treated group without treatment equals that in the
-control group. Then you first estimate, in the control group, the
-average outcome change given the covariate’s path, then use the control
-group to recover the counterfactual distribution of the treated group’s
-covariate and average the former over it, which gives the treated
-group’s counterfactual trend; the imputation estimator makes both steps
-linear regressions, while the DML (double/debiased machine learning)
-estimator rests on a doubly robust score and can estimate these
-conditional means and the propensity score by machine learning (see
-Sections 4.2, 6.1 and 6.2 of the same paper; the R package
-badcontrols).</p>
+introduce collider bias (Section 3.3 of Chapter 18). The same kind of
+error is stuffing a lagged dependent variable into a DiD regression to
+“absorb the trend.” A lag together with fixed effects brings Nickell
+bias (Section 3.2 of Chapter 13), the estimand changes, and it is no
+diagnostic for parallel trends. To deal with trend differences, the
+right approach is the conditioning of Section 4.6 or the Rambachan-Roth
+sensitivity analysis. If parallel trends holds only after controlling
+for a covariate that is itself affected by treatment, Caetano, Callaway,
+Payne and Sant’Anna (2026) point out that simply dropping it is often
+wrong. You can argue that its pre-treatment value alone suffices (which
+is the CS estimator with covariates). Or you can assume unconfoundedness
+of the covariate: given its pre-treatment value and other pre-treatment
+variables, the distribution the covariate would have had in the treated
+group without treatment equals that in the control group. Then you first
+estimate, in the control group, the average outcome change given the
+covariate’s path, then use the control group to recover the
+counterfactual distribution of the treated group’s covariate and average
+the former over it, which gives the treated group’s counterfactual
+trend; the imputation estimator makes both steps linear regressions,
+while the DML (double/debiased machine learning, Chapter 26) estimator
+rests on a doubly robust score and can estimate these conditional means
+and the propensity score by machine learning (see Sections 4.2, 6.1 and
+6.2 of the same paper; the R package badcontrols).</p>
 <p>When reporting, put several reasonable estimators side by side: CS
 under both control groups, Sun-Abraham, and BJS. State which version of
 parallel trends each estimator relies on, and explain which
@@ -4065,6 +4108,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

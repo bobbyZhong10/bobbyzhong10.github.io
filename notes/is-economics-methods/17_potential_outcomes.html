@@ -8,7 +8,7 @@
 Selection-on-Observables | Foundations of Information Systems
 Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -148,14 +148,14 @@ both the treated and the control side.</p>
 face to face inside the Northwind data. With the right adjustment we can
 pull 0.575 back to something near the true effect on adopters, 0.254;
 yet the moment unobserved selection enters the adoption decision, the
-same polished machinery reports 0.613. That failure matters more than
-the success: the propensity score can balance the variables you have
-already observed, but it will not go looking for the variables you left
-out. Later causal chapters swap in different data structures and
-different identifying assumptions, but none of them escapes the
-principle we establish here: an estimator can compute a counterfactual,
-but only the identifying assumption decides whether that counterfactual
-is credible.</p>
+same polished machinery reports 0.613, against a true effect on adopters
+of 0.311 in that case. That failure matters more than the success: the
+propensity score can balance the variables you have already observed,
+but it will not go looking for the variables you left out. Later causal
+chapters swap in different data structures and different identifying
+assumptions, but none of them escapes the principle we establish here:
+an estimator can compute a counterfactual, but only the identifying
+assumption decides whether that counterfactual is credible.</p>
 <h2 id="a-suspiciously-large-number">1 A Suspiciously Large Number</h2>
 <div class="case">
 <p>Northwind is a fictional B2B SaaS vendor that markets an AI
@@ -278,7 +278,8 @@ covariate adjustment on Study B pulls the estimate from 0.575 back to
 somewhere between 0.22 and 0.25, hovering around the true ATT of 0.254.
 But we will also see that this repair rests on one very tightly
 stretched premise, and once that premise snaps, the same method returns
-a 0.613 that looks careful but is just as badly wrong as before.</p>
+a 0.613 (the true ATT is then 0.311) that looks careful but is just as
+badly wrong as before.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The Economic Model and
 the Estimand</h2>
 <p>Before doing any estimation, we have to be clear about two things:
@@ -425,9 +426,12 @@ an immediate consequence, namely that adopters are a group of units with
 systematically higher payoffs, so that <span
 class="math inline">\text{ATT} = \mathbb{E}[\tau_i \mid \tau_i &gt;
 c_i]</span> generally exceeds <span class="math inline">\text{ATE} =
-\mathbb{E}[\tau_i]</span> strictly. It is at the same time the economic
-engine of selection bias, and the decomposition in Section 3 will
-translate this intuition into precise algebra.</p>
+\mathbb{E}[\tau_i]</span> strictly. When the firm characteristics that
+raise the gain also raise the untreated outcome <span
+class="math inline">Y_i(0)</span>, as size and digitization do in
+Northwind, the same adoption rule also produces selection bias; the
+decomposition in Section 3 will translate this intuition into precise
+algebra.</p>
 <p>Finally, one premise runs through the whole chapter:
 <strong>SUTVA</strong> (the stable unit treatment value assumption). It
 has two layers. The first is no interference: each unit’s outcome
@@ -442,7 +446,7 @@ assistant’s effectiveness comes from knowledge accumulated across firms,
 early adopters would spill over and help late adopters. All the analysis
 in this chapter is built on SUTVA holding, and once it breaks, even the
 starting point that “there are only two potential outcomes” has to be
-rewritten.</p>
+rewritten, which is the subject of Chapter 28.</p>
 <p>To summarize: the potential-outcomes framework writes a causal effect
 as the difference between two parallel-world outcomes, and the
 fundamental problem is that each unit reveals only one; the switching
@@ -478,9 +482,9 @@ adding and subtracting the same term.</p>
 adopters had not adopted, their average efficiency would have been 3.2;
 after adopting it is 3.5; and non-adopters average 3.0. Then the naive
 comparison gives <span class="math inline">3.5 - 3.0 = 0.5</span>. But
-of that 0.5, only the adopters’ own before-and-after difference, <span
-class="math inline">3.5 - 3.2 = 0.3</span>, is genuinely due to
-treatment; the remaining <span class="math inline">3.2 - 3.0 =
+of that 0.5, only the adopters’ own difference between adopting and not
+adopting, <span class="math inline">3.5 - 3.2 = 0.3</span>, is genuinely
+due to treatment; the remaining <span class="math inline">3.2 - 3.0 =
 0.2</span> is the amount by which adopters would have exceeded
 non-adopters even without adopting, purely because the two groups start
 from different places. The naive comparison counts that 0.2 as effect
@@ -509,7 +513,8 @@ class="math inline">3.2 - 3.0 = 0.2</span>. Put into Northwind’s real
 numbers, the naive comparison 0.575 minus the true ATT 0.254 leaves
 about 0.32, and that entire residual is selection bias. In that
 suspiciously large number from Section 1, more than half (0.322 out of
-0.575) is held up by selection bias.</p>
+0.575, where 0.322 is computed before rounding) is held up by selection
+bias.</p>
 <p>Selection bias has a counterintuitive but extremely important
 property: it can be nonzero even when treatment effects are perfectly
 homogeneous. Suppose every firm’s effect is exactly the same constant
@@ -666,17 +671,18 @@ non-adopter group’s.</p>
 never observe: how adopters would have fared had they not adopted. That
 information simply is not in the data, and no statistical test can touch
 it. This point cannot be stressed too much: if your identification rests
-on the propensity score, you owe a full paragraph arguing why the CIA is
-credible in your setting, spelling out which confounders you observed
-and why nothing important is omitted, rather than tossing out a balance
-table and calling it done. Balance tests, placebo tests, and
-pre-treatment outcome tests are only indirect circumstantial evidence;
-they check the observable shadow, not the object that casts it.</p>
+on the CIA, you owe a full paragraph arguing why the CIA is credible in
+your setting, spelling out which confounders you observed and why
+nothing important is omitted, rather than tossing out a balance table
+and calling it done. Balance tests, placebo tests, and pre-treatment
+outcome tests (Sections 4.6 and 7) are only indirect circumstantial
+evidence; they check the observable shadow, not the object that casts
+it.</p>
 </div>
 <h3 id="overlap-the-other-half-of-the-assumption">3.5 Overlap: The Other
 Half of the Assumption</h3>
-<p>The CIA guarantees “if the two groups are comparable within the same
-<span class="math inline">X</span> cell,” but we still need to guarantee
+<p>The CIA guarantees that the two groups are comparable within the same
+<span class="math inline">X</span> cell, but we still need to guarantee
 “that both groups actually have members in each cell,” or there is
 nothing to compare. That is the second assumption.</p>
 <div class="assumption">
@@ -709,8 +715,8 @@ their supports overlap and whether mass piles up near 0 or 1. Section 6
 will draw this figure for Northwind, where the propensity estimates fall
 in <span class="math inline">[0.018, 0.977]</span> with no pile-up at
 either end, a sample with benign overlap. Section 7 then discusses what
-to do when overlap is inadequate, and what trouble “overcorrecting
-trimming” itself brings.</p>
+to do when overlap is inadequate, and what trouble trimming (dropping
+the units with extreme propensities) itself brings.</p>
 <h3 id="identification-under-the-cia">3.6 Identification Under the
 CIA</h3>
 <p>With these two assumptions in hand, we can write the causal quantity
@@ -755,14 +761,17 @@ it still holds on <span class="math inline">(X, Z)</span> after adding
 one more variable <span class="math inline">Z</span>, and vice versa.
 Worse still, one can construct situations in which within every <span
 class="math inline">(X, Z)</span> cell treatment is correlated with the
-outcome, yet once we average over <span class="math inline">Z</span> the
-correlation disappears from the aggregate. Piling covariates blindly
-into the matching variables can wreck an otherwise clean identification.
-This is the entry point to the bad-controls problem that Section 7
-develops: control variables must be measured pre-treatment and must
-never be downstream variables that respond to treatment, or else
-controlling for one is like blocking a channel through which the effect
-travels, and can even introduce collider bias.</p>
+potential outcomes, yet once we average over <span
+class="math inline">Z</span> the correlation disappears from the
+aggregate. Piling covariates blindly into the matching variables can
+wreck an otherwise clean identification. This is the entry point to the
+bad-controls problem that Section 7 develops: control variables must be
+measured pre-treatment and must never be downstream variables that
+respond to treatment, or else controlling for one is like blocking a
+channel through which the effect travels, and can even introduce
+collider bias (a collider is a variable caused by two others, and
+conditioning on a collider makes its two causes correlated; see Section
+3.3 of Chapter 18).</p>
 </div>
 <h3 id="the-propensity-score-theorem">3.7 The Propensity Score
 Theorem</h3>
@@ -782,8 +791,13 @@ function <span class="math inline">b(X)</span> satisfying <span
 class="math inline">D \perp X \mid b(X)</span> is called a
 <strong>balancing score</strong>: conditioning on it balances the
 distribution of the covariates across the two groups. The propensity
-score is the coarsest balancing score, and any balancing score is finer
-than it.</p>
+score is the coarsest balancing score: for any balancing score <span
+class="math inline">b(X)</span>, <span class="math inline">e(X) = \Pr(D
+= 1 \mid X, b(X)) = \Pr(D = 1 \mid b(X))</span>, so <span
+class="math inline">e(X)</span> is a function of <span
+class="math inline">b(X)</span>, while <span
+class="math inline">b(X)</span> may still separate units with the same
+<span class="math inline">e(X)</span>.</p>
 <div class="theorem">
 <p><strong>(Rosenbaum-Rubin 1983)</strong> If treatment is strongly
 ignorable given <span class="math inline">X</span> (the CIA and overlap
@@ -815,8 +829,12 @@ independent of the potential outcomes given <span
 class="math inline">e(X)</span>. Moreover, because this probability
 equals <span class="math inline">e(X)</span> and <span
 class="math inline">0 &lt; e(X) &lt; 1</span>, overlap also holds given
-<span class="math inline">e(X)</span>. The value of the theorem is that
-it compresses matching from all the dimensions of <span
+<span class="math inline">e(X)</span>. For a general balancing score the
+same steps apply with <span class="math inline">b(X)</span> in place of
+<span class="math inline">e(X)</span> in the conditioning set, because
+<span class="math inline">e(X)</span> is a function of <span
+class="math inline">b(X)</span>. The value of the theorem is that it
+compresses matching from all the dimensions of <span
 class="math inline">X</span> to one: comparing units with equal <span
 class="math inline">e(X)</span> is equivalent to balancing the
 covariates on all of <span class="math inline">X</span>. The
@@ -829,11 +847,11 @@ class="math inline">e(X)</span>:</p>
 <p>The price is that <span class="math inline">e(X)</span> itself must
 be estimated. The theorem assumes <span class="math inline">e(X)</span>
 is known; in practice it is unknown and is usually fit with a logit or
-probit. This optimism, “assume we have a can opener,” deserves an honest
-label: the credibility of propensity-score methods rests both on the
-untestable CIA and on the propensity model being correctly specified.
-The doubly robust estimator of Section 4 exists precisely to ease the
-second fragility.</p>
+probit. Treating <span class="math inline">e(X)</span> as known is
+optimistic, and the optimism deserves an honest label: the credibility
+of propensity-score methods rests both on the untestable CIA and on the
+propensity model being correctly specified. The doubly robust estimator
+of Section 4 exists precisely to ease the second fragility.</p>
 <h3 id="the-roy-selection-model-why-the-att-is-not-the-ate">3.8 The Roy
 Selection Model: Why the ATT Is Not the ATE</h3>
 <p>The economic root of the heterogeneity bias in Section 3.2 is
@@ -864,17 +882,25 @@ class="math inline">\tau_i</span> can be predicted from observable <span
 class="math inline">X_i</span>, then although selection falls on the
 gains, in essence it still falls on <span class="math inline">X</span>;
 conditioning on <span class="math inline">X</span> leaves the CIA
-intact, and matching-type methods can still recover the ATT. What is
-truly fatal is selection falling on unobservable gains or unobservable
-levels: only when adoption also depends on some factor that both
-influences <span class="math inline">Y(0)</span> and lies outside <span
-class="math inline">X</span> does the CIA genuinely break. Northwind’s
-simulation distinguishes these two cases precisely, and Sections 6 and 7
-will show that when selection is on observable gains, adjustment can
-rescue the ATT, but once selection attaches to an unobservable factor,
-the same adjustment leaves a residual bias that cannot be wiped away.
-This crack is exactly the exit toward instrumental variables in Chapter
-20.</p>
+intact, and matching-type methods can still recover the ATT. The CIA
+breaks when selection falls on unobservable gains or unobservable
+levels. What is truly fatal for the ATT is a factor outside <span
+class="math inline">X</span> that drives adoption and also influences
+<span class="math inline">Y(0)</span>: adopters and non-adopters with
+the same <span class="math inline">X</span> then differ in <span
+class="math inline">Y(0)</span>. If the factor outside <span
+class="math inline">X</span> affects only the gain and is unrelated to
+<span class="math inline">Y(0)</span>, then <span
+class="math inline">Y(0)</span> is still independent of <span
+class="math inline">D</span> given <span class="math inline">X</span>,
+so adjustment still recovers the ATT but not the ATE. Northwind’s
+simulation precisely distinguishes selection on <span
+class="math inline">X</span> from selection on such a fatal factor, and
+Sections 6 and 7 will show that when selection is on observable gains,
+adjustment can rescue the ATT, but once selection attaches to such a
+fatal factor, the same adjustment leaves a residual bias that cannot be
+wiped away. This crack is exactly the exit toward instrumental variables
+in Chapter 20.</p>
 <div class="intuition">
 <p>The ATT not equaling the ATE is not a bug that needs fixing; it is
 the setting speaking. “The higher a firm’s payoff, the more it will
@@ -906,19 +932,20 @@ class="math inline">Y(0)</span>, and requires only that the two groups’
 <p>So the two are mirror images. Matching imposes almost no restriction
 on functional form, at the cost of requiring selection on observables,
 and any unobservable selection kills it; the trend-based route makes a
-strong additive-separability assumption, which buys tolerance of
-arbitrary unobservable heterogeneity in levels at the cost of a
-knife-edge requirement on the trend. Which is more credible depends on
-the setting: when you worry that adopters were a different kind of firm
-all along, that this difference shows up in levels, and you have panel
-data that line up the periods before and after, the trend-based route
-often fits better; when the between-group difference looks more like it
-is driven by observable characteristics and you have only a cross
-section, the matching line of thinking is more natural. The full
-mechanics of this route, and how its conditional version transfers the
-conditional-independence idea of matching to the growth of the outcome,
-are left for the discussion of Difference-in-Differences in Chapter
-21.</p>
+strong additive-separability assumption (the untreated outcome is a
+fixed firm-specific level plus a time shock common to all firms, plus
+noise), which buys tolerance of arbitrary unobservable heterogeneity in
+levels at the cost of a knife-edge requirement on the trend. Which is
+more credible depends on the setting: when you worry that adopters were
+a different kind of firm all along, that this difference shows up in
+levels, and you have panel data that line up the periods before and
+after, the trend-based route often fits better; when the between-group
+difference looks more like it is driven by observable characteristics
+and you have only a cross section, the matching line of thinking is more
+natural. The full mechanics of this route, and how its conditional
+version transfers the conditional-independence idea of matching to the
+growth of the outcome, are left for the discussion of
+Difference-in-Differences in Chapter 21.</p>
 <h3 id="cochrans-question-and-subclassification">3.10 Cochran’s Question
 and Subclassification</h3>
 <p>Section 3.7 showed that conditioning on <span
@@ -1061,8 +1088,12 @@ class="math inline">\operatorname{var}(Y_1)</span>, <span
 class="math inline">\operatorname{var}(Y_0)</span> are the sample
 variances of the observed outcomes in the two groups), combined with
 large-sample normal critical values for inference. This inference relies
-on asymptotic normality and may be unreliable when the sample is
-small.</p>
+on asymptotic normality and may be unreliable when the sample is small.
+The formula is called conservative because, for inference about the
+experimental firms themselves, the exact variance also subtracts the
+variance of <span class="math inline">\tau_i</span> divided by the total
+sample size, a term that cannot be estimated (Section 2 of Chapter
+27).</p>
 <p>An alternative that leans on no distributional assumption is
 <strong>randomization inference</strong> (also called permutation
 inference). It is built on Fisher’s sharp null: <span
@@ -1090,13 +1121,17 @@ assumptions, and does not rely on asymptotic normality. Section 6 will
 approximate this sum on Study A with 5,000 random permutations (keeping
 the adopter group at 1,019 firms) and obtain a p-value below 0.001.</p>
 <p>Designing an experiment also requires answering the question “how
-large a sample do we need?” Take a difference in two proportions. The
-Wald statistic is asymptotically standard normal, and given a two-sided
-significance level <span class="math inline">\alpha</span> and power
-<span class="math inline">1 - \beta</span> (here <span
-class="math inline">\beta</span> is the probability of a type II error,
-unrelated to the regression coefficient <span
-class="math inline">\beta</span> in Section 4.2), the sample size
+large a sample do we need?” Take a difference in two proportions, with
+success probabilities <span class="math inline">p_1</span> in the
+treated arm and <span class="math inline">p_0</span> in the control arm,
+and write <span class="math inline">z_q</span> for the <span
+class="math inline">q</span> quantile of the standard normal
+distribution. The Wald statistic is asymptotically standard normal, and
+given a two-sided significance level <span
+class="math inline">\alpha</span> and power <span class="math inline">1
+- \beta</span> (here <span class="math inline">\beta</span> is the
+probability of a type II error, unrelated to the regression coefficient
+<span class="math inline">\beta</span> in Section 4.2), the sample size
 required per arm is</p>
 <p><span class="math display">n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2
 \big(p_1(1 - p_1) + p_0(1 - p_0)\big)}{(p_1 - p_0)^2}.</span></p>
@@ -1110,8 +1145,9 @@ extremely sensitive to the absolute difference, and at low baseline
 rates even a large relative lift can require an enormous sample because
 the absolute difference is so small. This pours cold water on the idea
 that “randomized experiments solve everything”: before asking whether
-you can run an experiment, work out whether the sample size is
-feasible.</p>
+you can run an experiment, work out whether the sample size is feasible.
+Section 3.1 of Chapter 27 derives the formula for a general outcome,
+together with the minimum detectable effect.</p>
 <h3 id="regression-adjustment-and-its-pitfalls">4.2 Regression
 Adjustment and Its Pitfalls</h3>
 <p>In observational data the first idea is usually regression. Run <span
@@ -1124,23 +1160,33 @@ X)</span> or <span class="math inline">e(X)</span> is linear in <span
 class="math inline">X</span>, this <span
 class="math inline">\hat\beta</span> consistently estimates the
 (constant) effect; if both are nonlinear, it is generally inconsistent.
-OLS can be seen as a special case of matching (approximating the
-conditional mean with a linear model).</p>
+A linear <span class="math inline">\mathbb{E}(v \mid X)</span> is
+absorbed by the term <span class="math inline">\gamma&#39; X</span>.
+With a linear <span class="math inline">e(X)</span>, the part of <span
+class="math inline">D</span> that remains after a regression on <span
+class="math inline">X</span> is <span class="math inline">D -
+e(X)</span>, which is uncorrelated with every function of <span
+class="math inline">X</span>, including <span
+class="math inline">\mathbb{E}(v \mid X)</span>. OLS can be seen as a
+special case of matching (approximating the conditional mean with a
+linear model).</p>
 <p>The pitfall is heterogeneous effects. The additive specification
 above implicitly makes the treatment effect a constant. When the effect
 really varies with <span class="math inline">X</span>, the OLS <span
 class="math inline">\hat\beta</span> is no longer a clean ATE or ATT but
-(when <span class="math inline">X</span> is saturated or <span
-class="math inline">e(X)</span> is linear in <span
+(when <span class="math inline">X</span> is saturated, that is, entered
+as one dummy for each cell of <span class="math inline">X</span>, or
+<span class="math inline">e(X)</span> is linear in <span
 class="math inline">X</span>) a weighted average whose weights are the
 conditional variances of treatment status, <span
 class="math inline">e(X)(1 - e(X))</span>, weights that pile onto units
-with propensity near 1/2, with no policy interpretation. In Northwind,
-the <span class="math inline">D</span> coefficient of this additive OLS
-is 0.184, near the ATE of 0.200 and well below the ATT of 0.254. The
-variance weights by themselves would put the coefficient slightly above
-the ATE in this design; that 0.184 falls below 0.200 is sampling
-noise.</p>
+with propensity near 1/2, with no policy interpretation. Section 2 of
+Chapter 26 displays the formula and calls the average with these weights
+the overlap-weighted effect. In Northwind, the <span
+class="math inline">D</span> coefficient of this additive OLS is 0.184,
+near the ATE of 0.200 and well below the ATT of 0.254. The variance
+weights by themselves would put the coefficient slightly above the ATE
+in this design; that 0.184 falls below 0.200 is sampling noise.</p>
 <p>To truly aim at the ATT, you have to let the effect vary with
 covariates, that is, run a regression fully interacting <span
 class="math inline">D</span> with <span class="math inline">X</span>,
@@ -1174,9 +1220,12 @@ the observed value itself. With both arms in hand, one can compute
 various average effects. Nearness is commonly measured by the
 Mahalanobis distance <span class="math inline">d(\mathbf{x}, \mathbf{y})
 = \sqrt{(\mathbf{x} - \mathbf{y}) S^{-1} (\mathbf{x} -
-\mathbf{y})&#39;}</span>, where <span class="math inline">S</span> is
-the sample covariance matrix of the covariates; it standardizes each
-dimension by the covariance and is a generalization of Euclidean
+\mathbf{y})&#39;}</span>, where <span
+class="math inline">\mathbf{x}</span> and <span
+class="math inline">\mathbf{y}</span> are the covariate vectors of two
+units, written as rows, and <span class="math inline">S</span> is the
+sample covariance matrix of the covariates; the distance standardizes
+each dimension by the covariance and is a generalization of Euclidean
 distance.</p>
 <p>Matching has two traps to call out. First, it suffers the curse of
 dimensionality just the same: as the dimension grows, the “nearest”
@@ -1260,20 +1309,25 @@ K\big((e(X_i) - e(X_j))/h\big)}{\sum_{s: D_s = 0} K\big((e(X_i) -
 e(X_s))/h\big)} \right].</span></p>
 <p>Here <span class="math inline">N_1 = \sum_i D_i</span> is the number
 of adopters, <span class="math inline">N</span> is the sample size,
-<span class="math inline">K(\cdot)</span> is a kernel function, and the
+<span class="math inline">K(\cdot)</span> is a kernel function, which
+gives nearer units larger weights (Section 3.1 of Chapter 16), and the
 bandwidth <span class="math inline">h</span> controls the bias-variance
 tradeoff; common support remains a prerequisite.</p>
 <p>Another route that uses the propensity score is <strong>inverse
 probability weighting</strong> (IPW). It does not match; instead it
-weights each unit by the inverse of the probability of being observed,
-reweighting a biased sample into a balanced one. The most basic
-Horvitz-Thompson form targets the ATE:</p>
+weights each unit by the inverse of the probability of its own treatment
+status (<span class="math inline">e(X_i)</span> for an adopter, <span
+class="math inline">1 - e(X_i)</span> for a non-adopter), reweighting a
+biased sample into a balanced one. The most basic Horvitz-Thompson form
+targets the ATE:</p>
 <p><span class="math display">\hat\tau_{HT} = \frac{1}{N} \sum_i
 \frac{D_i Y_i}{\hat e(X_i)} - \frac{1}{N} \sum_i \frac{(1 - D_i) Y_i}{1
 - \hat e(X_i)}.</span></p>
-<p>It is unbiased because <span class="math inline">\mathbb{E}[D Y /
-e(X)] = \mathbb{E}[Y(1)]</span> and <span
-class="math inline">\mathbb{E}[(1-D)Y/(1-e(X))] =
+<p>With the true <span class="math inline">e(X)</span> in place of <span
+class="math inline">\hat e(X)</span> the estimator is unbiased, and with
+a correctly specified propensity model it is consistent, because <span
+class="math inline">\mathbb{E}[D Y / e(X)] = \mathbb{E}[Y(1)]</span> and
+<span class="math inline">\mathbb{E}[(1-D)Y/(1-e(X))] =
 \mathbb{E}[Y(0)]</span> (under the CIA plus overlap): giving the rare
 adopters a magnified weight restores the share of the class of firms
 they represent. The trouble with Horvitz-Thompson is that the weights
@@ -1294,11 +1348,13 @@ in the form of extreme weights. When targeting the ATT, the weights are
 adjusted accordingly: adopters get weight 1 and non-adopters are
 weighted by <span class="math inline">e/(1-e)</span>, which reweights
 the control group to the adopter group’s covariate distribution. In
-Northwind, Horvitz-Thompson gives 0.217 and Hájek gives 0.230; the
+Northwind, these ATT versions give 0.217 for Horvitz-Thompson (the
+weighted control sum is divided by the number of adopters) and 0.230 for
+Hájek (that sum is divided by the sum of the control weights); the
 latter is more stable, and both lie near the ATT.</p>
 <h3 id="aipw-and-double-robustness">4.5 AIPW and Double Robustness</h3>
-<p>Regression adjustment, matching, and IPW each bet on one model.
-Regression adjustment and matching bet that the outcome model <span
+<p>Regression adjustment and IPW each bet on one model. Regression
+adjustment bets that the outcome model <span
 class="math inline">\mu_d(X) = \mathbb{E}[Y \mid D = d, X]</span> is
 right; IPW bets that the propensity model <span
 class="math inline">e(X)</span> is right. Either model may be
@@ -1314,13 +1370,19 @@ then use IPW to apply a bias correction based on the residuals <span
 class="math inline">Y - \hat\mu_d</span>. Its key property is
 <strong>double robustness</strong>: as long as either the outcome model
 or the propensity model is correctly specified, AIPW is consistent; the
-two need not both be right. If both are right, it also attains the
-semiparametric efficiency bound, and it is the cornerstone of modern
-double/debiased machine learning (DML, Chapter 26), which pairs it with
-cross-fitting. It still needs overlap, and extreme propensities can
-still make it unstable. Applied to policies, the same estimator gives
-the value of one policy from the log left by another; see Section 3.10
-of Chapter 27.</p>
+two need not both be right. If the outcome model is right, the residuals
+average to zero at every <span class="math inline">X</span>, so the
+correction term averages to zero whatever the weights. If the propensity
+model is right, the weighted residuals estimate exactly the error of
+<span class="math inline">\hat\mu_1 - \hat\mu_0</span> and remove it. If
+both are right, it also attains the semiparametric efficiency bound (the
+smallest large-sample variance attainable without parametric assumptions
+on the two models), and it is the cornerstone of modern double/debiased
+machine learning (DML, Chapter 26), which pairs it with cross-fitting.
+It still needs overlap, and extreme propensities can still make it
+unstable. Applied to policies (rules that assign treatment), the same
+estimator gives the value of one policy from data recorded under
+another; see Section 3.10 of Chapter 27.</p>
 <p>The expression above is written for the ATE and uses both <span
 class="math inline">\hat\mu_1</span> and <span
 class="math inline">\hat\mu_0</span>. As with IPW, the weights are
@@ -1375,10 +1437,11 @@ clear what each stands on and where each is soft:</p>
 <td>Outcome model</td>
 <td>Low (biased if wrong)</td>
 <td>High but hidden (relies on model extrapolation)</td>
-<td>Conventional / robust</td>
+<td>Robust (conventional only with homoskedastic errors)</td>
 </tr>
 <tr>
-<td>NN matching (incl. NN-on-PS)</td>
+<td>Nearest-neighbor (NN) matching, including on the propensity score
+(PS)</td>
 <td>CIA + overlap</td>
 <td>Distance metric or propensity</td>
 <td>Medium</td>
@@ -1420,6 +1483,10 @@ clear what each stands on and where each is soft:</p>
 </tbody>
 </table>
 </div>
+<p>For the ATE form of AIPW, the influence-function standard error is
+the sample standard deviation of the terms in braces divided by <span
+class="math inline">\sqrt{N}</span>; it is valid when both models are
+correctly specified.</p>
 <h3 id="balance-diagnostics">4.6 Balance Diagnostics</h3>
 <p>Every estimator above tries to make the control group look like the
 adopter group on <span class="math inline">X</span>. How closely it
@@ -1465,15 +1532,16 @@ before and after adjustment for every covariate in one figure gives the
 <strong>Love plot</strong> (a covariate-by-covariate plot of
 standardized differences), and a reference line at 0.1 is common in
 practice. When imbalance remains after matching, a common remedy is a
-<strong>caliper</strong>: a pair whose logit propensities differ by more
-than <span class="math inline">c_{\mathrm{cal}}</span> is rejected, and
-<span class="math inline">c_{\mathrm{cal}}</span> can be set to one
-quarter of the square root of the average of the two groups’ variances
-of the logit propensity (see Rosenbaum and Rubin 1985, p. 37); adopters
-left without a match are dropped, and the estimand becomes the ATT of
-the adopters who remain. A balance diagnostic checks only the observed
-<span class="math inline">X</span>; it cannot detect an unobserved
-confounder <span class="math inline">U</span>.</p>
+<strong>caliper</strong>: a pair whose logit propensities, <span
+class="math inline">\ln\{\hat e(X_i)/(1 - \hat e(X_i))\}</span>, differ
+by more than <span class="math inline">c_{\mathrm{cal}}</span> is
+rejected, and <span class="math inline">c_{\mathrm{cal}}</span> can be
+set to one quarter of the square root of the average of the two groups’
+variances of the logit propensity (see Rosenbaum and Rubin 1985, p. 37);
+adopters left without a match are dropped, and the estimand becomes the
+ATT of the adopters who remain. A balance diagnostic checks only the
+observed <span class="math inline">X</span>; it cannot detect an
+unobserved confounder <span class="math inline">U</span>.</p>
 <h3 id="methods-that-target-balance-directly">4.7 Methods That Target
 Balance Directly</h3>
 <p>Fitting a logit by maximum likelihood aims at predicting <span
@@ -1537,7 +1605,7 @@ class="math inline">N_1</span>. When the number of conditions equals the
 dimension of <span class="math inline">\theta</span>, the model is just
 identified; adding the score conditions of the likelihood makes it
 overidentified, and it is then estimated by the generalized method of
-moments (GMM; see Imai and Ratkovic 2014, pp. 246-247).</p>
+moments (GMM, Chapter 9; see Imai and Ratkovic 2014, pp. 246-247).</p>
 <p>The following theorem states when the two methods give exactly the
 same weights.</p>
 <div class="theorem">
@@ -1657,13 +1725,15 @@ answer.</p>
 <p>Method: LaLonde uses the National Supported Work (NSW) randomized
 training program, whose experiment itself provides a credible benchmark
 for the treatment effect. He then replaces the experimental control
-group with non-experimental comparison groups drawn from the CPS and
-PSID, estimates the same effect with the era’s standard regression and
-selection-correction methods, and checks whether the experimental
-benchmark can be recovered. Dehejia and Wahba (Journal of the American
-Statistical Association 1999; Review of Economics and Statistics 2002)
-switch, on the same data, to propensity-score methods: first estimate
-the propensity to adopt, then match within the region of common
+group with non-experimental comparison groups drawn from two national
+household surveys, the CPS (Current Population Survey) and the PSID
+(Panel Study of Income Dynamics), estimates the same effect with the
+era’s standard regression and selection-correction methods (Section 3.10
+of Chapter 8), and checks whether the experimental benchmark can be
+recovered. Dehejia and Wahba (Journal of the American Statistical
+Association 1999; Review of Economics and Statistics 2002) switch, on
+the same data, to propensity-score methods: first estimate the
+propensity to enter the program, then match within the region of common
 support.</p>
 <p>Data: the NSW experimental sample, plus large non-experimental
 comparison groups drawn from the CPS and PSID, with the outcome being
@@ -1795,7 +1865,10 @@ class="math inline">X</span> and <span
 class="math inline">g_{obs}</span> (<span class="math inline">U</span>
 does not enter selection, so the CIA holds), and one that lets selection
 additionally attach to the unobserved <span class="math inline">U</span>
-(so the CIA fails).</p>
+(so the CIA fails). Below, the first version is called the CIA arm (or
+the CIA-holding arm) and the second the CIA-failure arm; both consist of
+the same 6,000 firms, and neither name refers to a treatment or control
+group.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rct <span class="ot">&lt;-</span> <span class="fu">draw_firms</span>(<span class="dv">2000</span>); rct<span class="sc">$</span>D <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="dv">2000</span>, <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>rct<span class="sc">$</span>Y <span class="ot">&lt;-</span> <span class="fu">observed_Y</span>(rct, rct<span class="sc">$</span>D)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1834,10 +1907,12 @@ A: Difference in Means and Permutation Inference</h3>
 difference in means gives 0.206, the Neyman SE is 0.034, and the 95
 percent confidence interval [0.139, 0.274] covers the RCT sample’s true
 value of 0.205 comfortably. In 5,000 random permutations, the statistic
-was never more extreme than the observed value, so the Monte Carlo
-p-value is at most 1/5,001, which is below 0.001. This is the credible
-benchmark from Section 1, which uses none of the firms’ characteristics
-and rests entirely on the random assignment itself.</p>
+was never as extreme as the observed value, so the code returns 0.
+Counting the actual assignment as one more draw (Section 4.3 of Chapter
+10) gives the valid Monte Carlo p-value of 1/5,001, which is below
+0.001. This is the credible benchmark from Section 1, which uses none of
+the firms’ characteristics and rests entirely on the random assignment
+itself.</p>
 <h3 id="study-b-naive-comparison-and-regression-adjustment">6.3 Study B:
 Naive Comparison and Regression Adjustment</h3>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>obs<span class="sc">$</span>D <span class="ot">&lt;-</span> obs<span class="sc">$</span>D_cia; obs<span class="sc">$</span>Y <span class="ot">&lt;-</span> obs<span class="sc">$</span>Y_cia</span>
@@ -2206,17 +2281,18 @@ becomes 0.311. Run the same procedure once more:</p>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> <span class="fu">predict</span>(<span class="fu">lm</span>(Y <span class="sc">~</span> size<span class="sc">+</span>dig<span class="sc">+</span>eff<span class="sc">+</span>ind, <span class="at">data =</span> dff[dff<span class="sc">$</span>D<span class="sc">==</span><span class="dv">0</span>, ]), <span class="at">newdata =</span> dff)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>aipw_f <span class="ot">&lt;-</span> <span class="fu">mean</span>((dff<span class="sc">$</span>D<span class="sc">*</span>(dff<span class="sc">$</span>Y<span class="sc">-</span>m0) <span class="sc">-</span> (<span class="dv">1</span><span class="sc">-</span>dff<span class="sc">$</span>D)<span class="sc">*</span>w<span class="sc">*</span>(dff<span class="sc">$</span>Y<span class="sc">-</span>m0)) <span class="sc">/</span> <span class="fu">mean</span>(dff<span class="sc">$</span>D))</span></code></pre></div>
 <p>The naive difference is 0.835 (biased by 0.524). This time the same
-exquisite OLS adjustment reaches only 0.611 (residual bias 0.300), and
-the doubly robust AIPW reaches only 0.613 (residual bias 0.302).
-Adjustment shaves off only part of the bias, and the remaining residual
-of about 0.30 cannot be wiped away no matter what. The reason lies not
-in the method but in the assumption: <span class="math inline">U</span>
-both drives adoption and raises <span class="math inline">Y(0)</span>
-yet is not in <span class="math inline">X</span>, so the CIA is broken
-at the root. AIPW’s double robustness can rescue a misspecified model
-but not a wrong identifying assumption. This residual that cannot be
-wiped away is exactly the endogeneity that instrumental variables in
-Chapter 20 will handle.</p>
+exquisite OLS adjustment brings the estimate down only to 0.611
+(residual bias 0.300), and the doubly robust AIPW only to 0.613
+(residual bias 0.302). Adjustment shaves off only part of the bias, and
+the remaining residual of about 0.30 cannot be wiped away no matter
+what. The reason lies not in the method but in the assumption: <span
+class="math inline">U</span> both drives adoption and raises <span
+class="math inline">Y(0)</span> yet is not in <span
+class="math inline">X</span>, so the CIA is broken at the root. AIPW’s
+double robustness can rescue a misspecified model but not a wrong
+identifying assumption. This residual that cannot be wiped away is
+exactly the endogeneity that instrumental variables in Chapter 20 will
+handle.</p>
 <h3
 id="design-stage-diagnostics-balance-subclassification-cem-and-placebo">6.8
 Design-Stage Diagnostics: Balance, Subclassification, CEM, and
@@ -2448,16 +2524,17 @@ variance ratios of size and dig are 0.929 and 0.948. The
 entropy-balancing estimate of the ATT is 0.235 (SE 0.020, with the
 weights re-solved in each bootstrap draw), less than one standard error
 from the truth of 0.254 and nearly identical to the AIPW estimate of
-0.235. The reason lies in the DGP: the mean of <span
-class="math inline">Y(0)</span> is linear in these covariates, so once
-the means are balanced exactly, all the bias due to the covariates is
-gone, and what remains is sampling noise. Exact balance does not
-guarantee a smaller error: the NN matching estimate of 0.249 is closer
-to the truth.</p>
+0.235. The estimate is close to the truth because of the data-generating
+process (DGP): the mean of <span class="math inline">Y(0)</span> is
+linear in these covariates, so once the means are balanced exactly, all
+the bias due to the covariates is gone, and what remains is sampling
+noise. Exact balance does not guarantee a smaller error: the NN matching
+estimate of 0.249 is closer to the truth.</p>
 <p>For genetic matching, the matching variables are the propensity score
 and all the covariates, the loss is the default smallest p-value (see
 Diamond and Sekhon 2013, p. 934), and the matching setup is the same as
-in Section 6.5. GenMatch scales each variable only by its standard
+in Section 6.5. GenMatch, the function of the R package Matching that
+runs the genetic search, scales each variable only by its standard
 deviation, so the matching variables are first transformed by the
 Cholesky factor and then passed to GenMatch; only then do the diagonal
 elements of <span class="math inline">W</span> weight the coordinates
@@ -2486,12 +2563,12 @@ between the estimate and the truth owes almost nothing to residual
 covariate imbalance; it is mainly sampling noise in the <span
 class="math inline">Y(0)</span> of the selected controls.</p>
 <p>Holding the data fixed and changing only the search seed, the four
-registered seeds (including the main run) give estimates whose
-difference from the truth ranges from −0.88 to −1.37 standard errors, a
-largest <span class="math inline">\lvert\mathrm{SMD}_k\rvert</span>
-between 0.008 and 0.025, and a smallest p-value between 0.346 and 0.458.
-Of the four, the main run is the farthest from the truth, so it cannot
-be taken as a typical result. The individual diagonal elements of <span
+searches (the main run and three others) give estimates whose difference
+from the truth ranges from −0.88 to −1.37 standard errors, a largest
+<span class="math inline">\lvert\mathrm{SMD}_k\rvert</span> between
+0.008 and 0.025, and a smallest p-value between 0.346 and 0.458. Of the
+four, the main run is the farthest from the truth, so it cannot be taken
+as a typical result. The individual diagonal elements of <span
 class="math inline">W</span> change greatly with the seed and cannot be
 read as measures of variable importance.</p>
 <p>Subclassification gives 0.282 with five strata and 0.264 with ten,
@@ -2566,17 +2643,18 @@ support.</p>
 head-on. Dropping units with extreme propensity quietly changes the
 estimand: what you estimate is no longer the ATT for all adopters but
 the ATT for “the portion of adopters in the region of good common
-support,” and the units dropped are often exactly the most typical, most
-policy-relevant extreme units. The harder you trim, the further the
-estimand drifts, and while the variance shrinks, the question being
-answered has also changed. The honest practice is to report how the
-estimate changes before and after trimming, how many observations were
-dropped, and to state clearly who the remaining population is. Trimming
-can also be done systematically, but the estimand of the optimal
-trimming rule is the average treatment effect on the subsample, not the
-ATT: when the outcome variance is homogeneous, the subsample on which
-this effect is estimated most precisely is determined by the propensity
-score alone, without looking at outcomes, namely the units with <span
+support,” and the units dropped are often exactly the firms with the
+highest propensity to adopt, the most typical and most policy-relevant
+adopters. The harder you trim, the further the estimand drifts, and
+while the variance shrinks, the question being answered has also
+changed. The honest practice is to report how the estimate changes
+before and after trimming, how many observations were dropped, and to
+state clearly who the remaining population is. Trimming can also be done
+systematically, but the estimand of the optimal trimming rule is the
+average treatment effect on the subsample, not the ATT: when the outcome
+variance is homogeneous, the subsample on which this effect is estimated
+most precisely is determined by the propensity score alone, without
+looking at outcomes, namely the units with <span
 class="math inline">e_{\min} \leq \hat e(X_i) \leq 1 - e_{\min}</span>;
 setting <span class="math inline">e_{\min}</span> to 0.1 is close to
 optimal for many distributions, and the cost is external validity (see
@@ -2653,16 +2731,19 @@ of circumstantial evidence, including a classification of placebo tests,
 are left to Chapter 25.</p>
 <p>Selection on unobservables is exactly the substance of CIA failure.
 As long as a single unobserved factor influences both adoption and the
-outcome, any adjustment based on observable variables leaves a residual
-bias. This is not a problem that a better matching algorithm can solve;
-it is a failure at the level of identification. The way out is either to
-find quasi-exogenous variation in treatment at the design level, using
-instrumental variables to isolate the endogeneity on its own (Chapter
-20), or to use panel structure to difference out the time-invariant
-unobserved heterogeneity (Difference-in-Differences in Chapter 21).
-Being honest about the limits of selection-on-observables methods means
-laying out plainly whether the CIA is credible, rather than papering
-over the question with a pile of estimates.</p>
+untreated outcome <span class="math inline">Y(0)</span>, any adjustment
+based on observable variables leaves a residual bias in the ATT (a
+factor that influences adoption and only the gain spares the ATT and
+biases the ATE, Section 3.8). This is not a problem that a better
+matching algorithm can solve; it is a failure at the level of
+identification. The way out is either to find quasi-exogenous variation
+in treatment at the design level, using instrumental variables to
+isolate the endogeneity on its own (Chapter 20), or to use panel
+structure to difference out the time-invariant unobserved heterogeneity
+(Difference-in-Differences in Chapter 21). Being honest about the limits
+of selection-on-observables methods means laying out plainly whether the
+CIA is credible, rather than papering over the question with a pile of
+estimates.</p>
 <p>Bad controls are a counterintuitive class of error: more control
 variables are not better. You must never control for any downstream
 variable that responds to treatment. In Northwind, if you were to stuff
@@ -2672,11 +2753,14 @@ comparison cleaner, but it in fact blocks a channel through which the
 effect travels, counting part of the real effect as a difference to be
 controlled away; worse still, if this downstream variable is a collider,
 controlling for it artificially manufactures a correlation between
-variables that were unrelated, introducing collider bias. The discipline
-is a single rule: covariates must be measured pre-treatment. To deal
-with trend differences or unobserved heterogeneity, the right road is
-design (IV, panel differencing), not stuffing more controls into the
-regression.</p>
+variables that were unrelated, introducing collider bias. The first rule
+is that covariates must be measured pre-treatment. The rule is necessary
+but not sufficient: a pre-treatment collider should not be controlled
+for either (Section 3.4 of Chapter 18). Theorem 2 of Chapter 18 derives
+what conditioning on a post-treatment variable does to the comparison.
+To deal with trend differences or unobserved heterogeneity, the right
+road is design (IV, panel differencing), not stuffing more controls into
+the regression.</p>
 <p>Stringing these failure modes together, the credibility of selection
 on observables comes down in the end not to the sophistication of the
 estimator but to one judgment: whether the factors influencing adoption
@@ -2917,6 +3001,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

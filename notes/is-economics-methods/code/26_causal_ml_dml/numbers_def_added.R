@@ -48,7 +48,8 @@
 #            both the panel and the Monte Carlo. dd_<s>_identity_diff: own DR without cross-fitting minus DRDID.
 #            dd_mc_<s>_<e>_bias/_bias_mcse/_sd/_mean_se/_rmse/_cover/_cover_mcse/_bias_over_sd (R = 300).
 #   legacy_  the numbers of 01 to 06 and 03b (R 4.5.3), read from the stored .rds, never re-computed:
-#            single split (res_dml.rds), naive estimators and truths (res_naive.rds, truth.rds), the Monte
+#            single split (res_dml.rds), naive estimators and truths (res_naive.rds, truth.rds; legacy_dim_ratio =
+#            exp(legacy_dim_est), the ratio of geometric mean growth factors of Section 1), the Monte
 #            Carlo of 03b (res_mc.rds; 300 draws, n = 4000, coverage against the SATE);
 #            the causal forest (res_cf.rds): legacy_forest_ AIPW ATE, correlation of the estimated with the true
 #            CATE, calibration test; legacy_blp_ best linear projection on size X1 and tenure X2 (_true_: the
@@ -154,6 +155,7 @@ collect_numbers_added <- function() {
   n$legacy_att_true <- tr$ATT
   n$legacy_irm_minus_ate_over_se <- (old$dml_irm[["est"]] - old$ATE_true) / old$dml_irm[["se"]]
   n$legacy_dim_est <- nv$dim[["est"]]; n$legacy_dim_se <- nv$dim[["se"]]
+  n$legacy_dim_ratio <- exp(n$legacy_dim_est)
   n$legacy_ols_est <- nv$ols[["est"]]; n$legacy_ols_se <- nv$ols[["se"]]
   n$legacy_plugin_est <- nv$plugin[["est"]]; n$legacy_naive_fwl_est <- nv$naive_fwl[["est"]]
   ms <- mco$summ

@@ -7,7 +7,7 @@
   <title>M-Estimation &amp; Nonlinear Regression | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -362,9 +362,9 @@ mean has the exponential form</p>
 = \exp(\alpha_c + 0.323\,d + 0.25\,\mathrm{tenure}),</span></p>
 <p>where <span class="math inline">\alpha_c</span> is the intercept of
 category <span class="math inline">c</span>. This is why PPML is
-correctly specified on M1: what it estimates is precisely the
-coefficient of <span class="math inline">D</span> in an exponential
-mean.</p>
+correctly specified on block M1, the data of the Spotlight experiment:
+what it estimates is precisely the coefficient of <span
+class="math inline">D</span> in an exponential mean.</p>
 <h3 id="conditional-means-loss-functions-and-estimands">2.2 Conditional
 Means, Loss Functions, and Estimands</h3>
 <p>Each of Larkspur’s other three data blocks has a conditional mean to
@@ -379,7 +379,9 @@ value is <span class="math inline">\beta = (\log 1.2,\ 0.45,\
 0.20)</span>. The error is multiplicative, and <span
 class="math inline">\mathrm{Var}(y \mid x)</span> is proportional to the
 square of the mean. Block M2m changes the true mean to <span
-class="math inline">\exp(0.2 + 0.55x - 0.10x^2)</span>, with diminishing
+class="math inline">\exp(0.2 + 0.55x - 0.10x^2)</span>, where <span
+class="math inline">x</span>, like <span class="math inline">x_1</span>
+in M2, is the log of listings relative to the median, with diminishing
 returns to listings, while the analyst fits only <span
 class="math inline">\exp(\beta_0 + \beta_1 x)</span>; now there is no
 “true <span class="math inline">\beta_1</span>” to estimate. Block M3
@@ -399,14 +401,15 @@ the rating).</p>
 <p>The estimands of the four data blocks share one form, and that form
 is the core idea of the chapter: an estimand is the minimizer of some
 population loss. The coefficients of M1 and M4 minimize the expected
-Poisson loss, those of M2 minimize the mean squared error, and those of
-M3 minimize the mean squared error given the first step. When the mean
-is correctly specified, all these minimizers are the true parameters of
-the conditional mean, and it does not matter which of these two losses
-is used. When it is misspecified, different losses pick out different
-best approximations: on M2m, the NLS and PPML slopes aim at 0.415 and
-0.473. So “what the estimator estimates” cannot be separated from “what
-it minimizes,” and Section 3 begins by turning this sentence into
+Poisson loss (its formula is in the table of Section 3.1), those of M2
+minimize the mean squared error, and those of M3 minimize the mean
+squared error given the first step. When the mean is correctly
+specified, all these minimizers are the true parameters of the
+conditional mean, and it does not matter which of these two losses is
+used. When it is misspecified, different losses pick out different best
+approximations: on M2m, the NLS and PPML slopes aim at 0.415 and 0.473.
+So “what the estimator estimates” cannot be separated from “what it
+minimizes,” and Section 3 begins by turning this sentence into
 theorems.</p>
 <h2 id="identification-and-large-sample-theory">3 Identification and
 Large-Sample Theory</h2>
@@ -498,6 +501,14 @@ y\,x&#39;\theta</span></td>
 </tbody>
 </table>
 </div>
+<p>The Poisson PML loss is the negative log of the Poisson probability
+<span class="math inline">e^{-\mu}\mu^y/y!</span> with <span
+class="math inline">\mu = \exp(x&#39;\theta)</span>, without the one
+term that does not contain <span class="math inline">\theta</span>,
+<span class="math inline">\ln y!</span>. The estimator is called pseudo
+maximum likelihood because the same loss is used when <span
+class="math inline">y</span> does not follow a Poisson distribution
+(Section 3.7).</p>
 <p>GMM also belongs to the family of extremum estimators, except that
 its objective is not an average of single-observation losses but a
 quadratic form in sample moments:</p>
@@ -682,10 +693,11 @@ class="math inline">\Theta</span> can be taken to be a closed and
 bounded set large enough to be certain to contain <span
 class="math inline">\theta_0</span>; (b) is a technical condition that
 every objective function actually used in econometrics satisfies; (c)
-rules out discontinuous objectives such as maximum score estimation; (d)
-is a dominance condition, requiring <span class="math inline">q</span>
-to be held down everywhere by a single function with finite mean, which
-is stronger than “finite expectation at each <span
+rules out discontinuous objectives such as that of maximum score
+estimation, which counts the binary outcomes predicted correctly; (d) is
+a dominance condition, requiring <span class="math inline">q</span> to
+be held down everywhere by a single function with finite mean, which is
+stronger than “finite expectation at each <span
 class="math inline">\theta</span>.” Upgrading pointwise convergence to
 uniform convergence takes all four together: compactness lets <span
 class="math inline">\Theta</span> be covered by finitely many small
@@ -750,7 +762,9 @@ linear in <span class="math inline">y</span>, so after taking
 expectations given <span class="math inline">x</span> only <span
 class="math inline">\mathbb{E}[y \mid x]</span> remains, and the
 conditional variance has no way in. That is why M4’s point estimate aims
-at 0.45 under every degree of overdispersion.</p>
+at 0.45 under every degree of overdispersion, that is, however far the
+conditional variance exceeds the conditional mean (the two are equal
+under a Poisson distribution).</p>
 <h3 id="asymptotic-normality-and-the-sandwich">3.4 Asymptotic Normality
 and the Sandwich</h3>
 <p>Consistency says only that <span
@@ -2454,17 +2468,25 @@ class="math inline">e</span> of the first step, so the scores of the two
 steps are uncorrelated and the corrected asymptotic variance cannot be
 smaller than the naive one. That 0.0431 exceeds 0.0302 is therefore the
 direction the theory requires here, not an accident. A useful special
-case comes from Wooldridge (2010) p. 412: for weighted NLS with a
-correctly specified mean, <span class="math inline">\Gamma_0 = 0</span>
-whether or not the weight function is right, so estimated weights
-require no correction of the variance.</p>
+case comes from Wooldridge (2010) p. 412: weighted NLS divides each
+squared residual by a variance function <span
+class="math inline">h(x,\hat\gamma)</span> estimated in a first step.
+The derivative of the weighted score with respect to <span
+class="math inline">\gamma</span> is a function of <span
+class="math inline">x</span> times <span class="math inline">y -
+m</span>, so with a correctly specified mean <span
+class="math inline">\Gamma_0 = 0</span> whether or not <span
+class="math inline">h</span> is right, and estimated weights require no
+correction of the variance.</p>
 <h3 id="poisson-pml">3.7 Poisson PML</h3>
 <p>Return to Section 1. It is no coincidence that PPML on M1 gives
 exactly the same coefficient with dollar and with cent accounting. In
 the M4 sample it estimates the rating coefficient at 0.493, with a
 Poisson model standard error of 0.0104 and a sandwich standard error of
-0.0206, 1.97 times as large. The Pearson dispersion is 2.49, so the data
-are clearly overdispersed, yet the point estimate is still usable.</p>
+0.0206, 1.97 times as large. The Pearson dispersion, the average of the
+squared residual divided by the fitted mean, is about 1 for Poisson
+data; here it is 2.49, so the data are clearly overdispersed, yet the
+point estimate is still usable.</p>
 <div class="assumption">
 <p><strong>PML.1 (conditional mean; Wooldridge 2010 equation (18.7),
 Gourieroux, Monfort and Trognon 1984b)</strong> For some <span
@@ -2586,10 +2608,13 @@ so M1’s dollar and cent estimates differ by <span
 class="math inline">4.4 \times 10^{-16}</span>, mere floating-point
 error. Second, the coefficient of a binary treatment is a log ratio:
 PPML on <span class="math inline">D</span> alone is a saturated model,
-and the coefficient of <span class="math inline">D</span> is exactly the
-log of the ratio of the two groups’ sample means: 0.305 on M1, which is
-<span class="math inline">\log(237.82/175.25)</span>. When <span
-class="math inline">D</span> is randomly assigned, it estimates <span
+that is, a model with as many parameters as group means, so the
+first-order conditions make the fitted mean of each group equal its
+sample mean, and the coefficient of <span class="math inline">D</span>
+is exactly the log of the ratio of the two groups’ sample means: 0.305
+on M1, which is <span class="math inline">\log(237.82/175.25)</span>.
+When <span class="math inline">D</span> is randomly assigned, it
+estimates <span
 class="math inline">\log(\mathbb{E}[y_i(1)]/\mathbb{E}[y_i(0)])</span>.
 With category and tenure added, PML.1 still holds because the
 conditional mean of Section 2.1 is exponential, and the estimate 0.302
@@ -2602,9 +2627,13 @@ higher multiplies the average order count by <span
 class="math inline">e^{0.45}</span>. A logged regressor gives an
 elasticity, and for a dummy variable, the exponential of the coefficient
 minus one is the proportional change: M1’s 0.302 corresponds to 35.2%.
-There is also a shortcut to the average partial effect in levels: with
-an intercept, the first-order condition makes the residuals sum to zero,
-so the sample average partial effect of a continuous variable is exactly
+There is also a shortcut to the average partial effect in levels
+(defined in Section 2.2 of Chapter 14), the sample average of the
+derivative of the mean, which for a continuous variable <span
+class="math inline">j</span> is <span
+class="math inline">\hat\theta_j\exp(x_i&#39;\hat\theta)</span>: with an
+intercept, the first-order condition makes the residuals sum to zero, so
+the sample average partial effect of a continuous variable is exactly
 <span class="math inline">\bar y</span> times its coefficient.</p>
 <p>In words: under PML.1 and PML.2, PPML estimates the parameters of an
 exponential mean, which for a randomly assigned binary treatment is the
@@ -2764,10 +2793,11 @@ average of some individual-level effect that is weakly increasing in the
 post-treatment outcome and is not constant when both potential outcomes
 are positive, that is, it responds to changes at the intensive margin;
 (b) it does not depend on the unit; (c) it is identified from the
-marginal distributions of the two potential outcomes. (This
-qualification comes from the corrigendum of Okat, Chen and Roth (2026).
-As the published version stated the trilemma, the extensive-margin
-effect <span class="math inline">\mathbb{E}[1\{y_i(1)&gt;0\} -
+marginal distributions of the two potential outcomes. (The requirement
+in (a) that the effect respond to changes at the intensive margin comes
+from the corrigendum of Okat, Chen and Roth (2026). As the published
+version stated the trilemma, the extensive-margin effect <span
+class="math inline">\mathbb{E}[1\{y_i(1)&gt;0\} -
 1\{y_i(0)&gt;0\}]</span>, which is the LPM (linear probability model)
 row in the table of Section 4.3, satisfies all three. Since it does not
 respond at all to changes at the intensive margin, the corrected
@@ -2829,9 +2859,10 @@ and only the way the variance changes with the mean differs: M5a has the
 quadratic form of M4, the variance in M5b is proportional to the mean,
 and the variance in M5c contains the cube of the mean. In all three
 designs, the rating coefficients of the Poisson and the negative
-binomial regression aim at 0.45. The asymptotic standard deviations of
-the two are 0.0189 and 0.0175 on M5a, and 0.0178 and 0.0192 on M5b. The
-negative binomial regression does not change what is estimated; only the
+binomial regression aim at 0.45. For <span class="math inline">n =
+2{,}000</span>, the asymptotic standard deviations of the two estimates
+are 0.0189 and 0.0175 on M5a, and 0.0178 and 0.0192 on M5b. The negative
+binomial regression does not change what is estimated; only the
 precision changes, and not always for the better. The zeros of M5d come
 from two processes, and the second half of this section takes them
 up.</p>
@@ -2941,18 +2972,19 @@ asymptotic variance <span
 class="math inline">M^{-1}\,\mathbb{E}[\mathrm{Var}(y \mid
 x)\,gg&#39;]\,M&#39;^{-1}</span>, <span class="math inline">M =
 \mathbb{E}[\mu_0\,g\,x&#39;]</span>. Write <span class="math inline">g_*
-= \mu_0x/\mathrm{Var}(y \mid x)</span>, <span class="math inline">J =
+= \mu_0x/\mathrm{Var}(y \mid x)</span>, <span class="math inline">M_* =
+\mathbb{E}[\mu_0\,g_*x&#39;] =
 \mathbb{E}[\mu_0^2\,xx&#39;/\mathrm{Var}(y \mid x)]</span>, and <span
-class="math inline">c = M^{-1}g - J^{-1}g_*</span>; the positive
+class="math inline">c = M^{-1}g - M_*^{-1}g_*</span>; the positive
 semidefinite matrix <span class="math inline">\mathbb{E}[\mathrm{Var}(y
 \mid x)\,cc&#39;]</span> multiplies out to the asymptotic variance of
 the estimator with <span class="math inline">g</span> minus <span
-class="math inline">J^{-1}</span>, so <span
-class="math inline">J^{-1}</span> is a lower bound, attained at <span
+class="math inline">M_*^{-1}</span>, so <span
+class="math inline">M_*^{-1}</span> is a lower bound, attained at <span
 class="math inline">g = g_*</span>. Under the NB2 variance <span
 class="math inline">g_* = x/(1 + \eta_*^2\mu_0)</span>, which is exactly
 the weighting of the negative binomial regression, and <span
-class="math inline">J = A_0</span>, which gives (iii).</p>
+class="math inline">M_* = A_0</span>, which gives (iii).</p>
 <p>In words: under PML.1 and PML.2, the negative binomial regression
 estimates the same <span class="math inline">\theta_0</span> that PPML
 estimates. The common practice of estimating <span
@@ -2974,7 +3006,9 @@ estimators into one framework: PPML uses <span class="math inline">g(x)
 the negative binomial regression uses <span class="math inline">x/(1 +
 \eta_*^2\mu_0)</span> and is optimal under the NB2 variance; NLS with an
 exponential mean uses <span class="math inline">\mu_0x</span> and is
-optimal under homoskedasticity. Part (iii) also requires <span
+optimal under homoskedasticity. The lower bound in step four is the
+efficiency bound under a conditional moment restriction, which Section
+3.3 of Chapter 9 treats in general form. Part (iii) also requires <span
 class="math inline">\eta_*^2</span> to be the <span
 class="math inline">\eta^2</span> of the true variance. Joint estimation
 meets this requirement when the data follow the NB2 distribution; when
@@ -3050,8 +3084,10 @@ without an open shop have zero orders. The hurdle model (Mullahy 1986)
 sets the probability of <span class="math inline">y &gt; 0</span> equal
 to <span class="math inline">\Lambda(x&#39;\kappa)</span>, and positive
 <span class="math inline">y</span> follows a count distribution
-truncated at zero. Let <span class="math inline">f_0(\mu)</span> be the
-probability that the count distribution assigns to zero, <span
+truncated at zero; the hurdle model is the count version of the two-part
+model, which Section 3.10 of Chapter 8 compares with the selection
+model. Let <span class="math inline">f_0(\mu)</span> be the probability
+that the count distribution assigns to zero, <span
 class="math inline">e^{-\mu}</span> for the Poisson and <span
 class="math inline">(1 + \eta^2\mu)^{-1/\eta^2}</span> for NB2; the mean
 after truncation is <span class="math inline">\mu/\{1 -
@@ -3076,8 +3112,11 @@ variable that enters both parts, the effect on the mean equals neither
 coefficient, and it varies with <span class="math inline">x</span>. M5d
 is a zero-inflated NB2: Quick Open raises the probability of opening a
 shop (<span class="math inline">\kappa_D = 0.8</span>) and lowers the
-orders of open shops (<span class="math inline">\beta_D = -0.15</span>).
-For a binary variable, the difference in log means replaces the
+orders of open shops (<span class="math inline">\beta_D = -0.15</span>);
+in <span class="math inline">\kappa</span> the constant and the
+coefficient of the rating are <span class="math inline">-0.4</span> and
+0.5, and in <span class="math inline">\beta</span> they are 1.4 and
+0.45. For a binary variable, the difference in log means replaces the
 derivative: the log mean rises by 0.433 for merchants two standard
 deviations below the average rating, by 0.250 at the average rating, and
 by 0.067 two standard deviations above it. Over all merchants, average
@@ -3196,25 +3235,38 @@ independence.</p>
 <p>Applied papers also often use the Vuong test to choose between the
 Poisson and the zero-inflated Poisson model, and read a rejection as
 “there is zero inflation.” This use of the test is not valid (Wilson
-2015). The Poisson model is the special case of the zero-inflated
-Poisson model in which the probability of an open shop is 1 everywhere,
-where the constant in <span class="math inline">\kappa</span> goes to
-infinity; under the null hypothesis of no zero inflation the two models
-give the same likelihood, <span class="math inline">\Delta\ell_i</span>
-degenerates to zero, assumption VU.1 of Section 3.7 of Chapter 8 fails,
-and the standard normal limit fails with it. Moreover, the comparison is
-about the distribution and not about the mean: overdispersion makes the
+2015). The Vuong test standardizes the sample average of <span
+class="math inline">\Delta\ell_i</span>, the difference between the
+log-likelihoods of the two models for observation <span
+class="math inline">i</span>, and compares it with the standard normal
+distribution; assumption VU.1 of the test requires that the two
+log-likelihoods not be identical. The Poisson model is the special case
+of the zero-inflated Poisson model in which the probability of an open
+shop is 1 everywhere, where the constant in <span
+class="math inline">\kappa</span> goes to infinity; under the null
+hypothesis of no zero inflation the two models give the same likelihood,
+<span class="math inline">\Delta\ell_i</span> degenerates to zero,
+assumption VU.1 of Section 3.7 of Chapter 8 fails, and the standard
+normal limit fails with it. The likelihood ratio (LR) test, the usual
+test for nested models, has no <span class="math inline">\chi^2</span>
+limit here either: under the null the constant in <span
+class="math inline">\kappa</span> is at infinity, whereas assumption
+TR.1 of Section 3.5 of Chapter 8 requires the true parameter to be in
+the interior of the parameter space. Moreover, the comparison is about
+the distribution and not about the mean: overdispersion makes the
 Poisson model lose as well.</p>
 <p>In panel data, the difference between PPML and the negative binomial
 models is larger. Let <span class="math inline">\mathbb{E}[y_{it} \mid
 x_{i1}, \dots, x_{iT}, c_i] = c_i\exp(x_{it}&#39;\theta_0)</span>, where
-<span class="math inline">c_i &gt; 0</span> is the unit effect. With
-<span class="math inline">p_{it}(\theta) =
-\exp(x_{it}&#39;\theta)/\sum_r \exp(x_{ir}&#39;\theta)</span>, the
-Poisson fixed effects estimator solves <span
-class="math inline">\sum_i\sum_t x_{it}\{y_{it} - p_{it}(\theta)\sum_r
-y_{ir}\} = 0</span>. At <span class="math inline">\theta_0</span> the
-conditional expectation of the term in braces is <span
+<span class="math inline">c_i &gt; 0</span> is the unit effect;
+conditioning on the regressors of all periods is the strict exogeneity
+assumption (Section 3.1 of Chapter 12). With <span
+class="math inline">p_{it}(\theta) = \exp(x_{it}&#39;\theta)/\sum_r
+\exp(x_{ir}&#39;\theta)</span>, the Poisson fixed effects estimator
+solves <span class="math inline">\sum_i\sum_t x_{it}\{y_{it} -
+p_{it}(\theta)\sum_r y_{ir}\} = 0</span>. At <span
+class="math inline">\theta_0</span> the conditional expectation of the
+term in braces is <span
 class="math inline">c_i\{\exp(x_{it}&#39;\theta_0) -
 p_{it}(\theta_0)\sum_r \exp(x_{ir}&#39;\theta_0)\} = 0</span>: <span
 class="math inline">c_i</span> need not be estimated, and neither a
@@ -3248,7 +3300,9 @@ effects would absorb such variables completely (Allison and Waterman
 2002). Cohn, Liu and Wardlaw (2022) also list the inability to
 accommodate separable fixed effects as the main limitation of the
 negative binomial and zero-inflated models: unit dummies used in their
-place create an incidental parameters problem.</p>
+place create an incidental parameters problem. With few periods, the
+noise in the estimated unit effects can bias the other coefficients
+(Section 3.8 of Chapter 14).</p>
 <h2 id="estimation-algorithms-variances-and-the-choice-of-estimator">4
 Estimation: Algorithms, Variances, and the Choice of Estimator</h2>
 <h3 id="numerical-optimization">4.1 Numerical Optimization</h3>
@@ -3268,10 +3322,11 @@ you how far: small steps where the curvature is high, large steps where
 it is flat. PPML is the ideal case: the Hessian <span
 class="math inline">\sum_i \exp(x_i&#39;\theta)\,x_ix_i&#39;</span> is
 positive definite everywhere, the objective is globally convex, and
-Newton-Raphson converges fast; with the step halving described after
-equation (12.83), it converges from any starting point. The IRLS
-(iteratively reweighted least squares) that <code>glm</code> performs
-for the Poisson log link is exactly Newton-Raphson.</p>
+Newton-Raphson converges fast; if the step is halved whenever the
+objective does not fall (Wooldridge 2010, after equation (12.83)), it
+converges from any starting point. The IRLS (iteratively reweighted
+least squares) that <code>glm</code> performs for the Poisson log link
+is exactly Newton-Raphson.</p>
 <p>The NLS Hessian contains the term <span
 class="math inline">\nabla^2_\theta m\,(y - m)</span> and need not be
 positive definite far from the truth. Gauss-Newton (Wooldridge 2010
@@ -3640,7 +3695,8 @@ efficiency rests on the variance being proportional to the mean. The
 authors’ test does not reject proportionality at the 5% level, but other
 data need not behave the same way. The constant-elasticity form of the
 mean is itself an assumption; the authors run specification tests of the
-RESET kind, and applications should do the same.</p>
+RESET kind (Section 7 explains how to run one), and applications should
+do the same.</p>
 </div>
 <p>This paper turned “taking logs” from a harmless habit into an
 identifying assumption that has to be defended: log-linear regression
@@ -3899,12 +3955,14 @@ computes the pseudo-true values by numerical integration.</p>
 <span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>pseudo_nls <span class="ot">&lt;-</span> <span class="fu">pseudo_true_exp</span>(m0, <span class="fl">0.9</span>, <span class="st">&quot;nls&quot;</span>); pseudo_ppml <span class="ot">&lt;-</span> <span class="fu">pseudo_true_exp</span>(m0, <span class="fl">0.9</span>, <span class="st">&quot;ppml&quot;</span>)   <span class="co"># quadrature</span></span>
 <span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="co"># M2m: b1 = 0.4406, fully robust SE 0.0163 (semirobust 0.0177), CI [0.4086, 0.4727]; pseudo-true 0.4154; PPML 0.4838 (pseudo-true 0.4733)</span></span></code></pre></div>
 <p>The sandwich standard errors of the three coefficients are 1.083,
-1.679, and 1.451 times the homoskedastic ones; the more the
-multiplicative error “amplifies” large merchants, the bigger the gap.
-The pseudo-true values are obtained by numerical integration on a grid
-of 40,001 points: <span class="math inline">(0.1702, 0.4154)</span> for
-NLS and <span class="math inline">(0.1396, 0.4733)</span> for PPML.
-Running Gauss-Newton directly on a million noise-free points gives <span
+1.679, and 1.451 times the homoskedastic ones. The gap is largest for
+the listings elasticity, because the merchants with the most listings
+weigh more heavily in this coefficient than in the other two; their mean
+sales are large, so their errors in dollars are large as well. The
+pseudo-true values are obtained by numerical integration on a grid of
+40,001 points: <span class="math inline">(0.1702, 0.4154)</span> for NLS
+and <span class="math inline">(0.1396, 0.4733)</span> for PPML. Running
+Gauss-Newton directly on a million noise-free points gives <span
 class="math inline">(0.1700, 0.4159)</span>, in agreement with the
 integration.</p>
 <h3 id="block-m3-correcting-the-variance-of-a-two-step-estimator">6.4
@@ -4368,9 +4426,10 @@ independently with probability 1/2.</p>
 class="math inline">q</span>, and the code is arranged accordingly: each
 model is a function that returns the loss <code>q</code> of every
 observation and the score matrix <code>S</code>. <code>fit_q</code>
-finds the minimizer for any such function, first with BFGS and then with
-Newton-Raphson, where the Hessian is a numerical difference of the
-analytic score; <code>vcov_q</code> is the sandwich of Theorem 3,
+finds the minimizer for any such function, first with BFGS (an optimizer
+that builds up an approximate Hessian from successive gradients) and
+then with Newton-Raphson, where the Hessian is a numerical difference of
+the analytic score; <code>vcov_q</code> is the sandwich of Theorem 3,
 <code>nb2_se</code> gives the default and robust standard errors of the
 negative binomial regression, and <code>hurdle_parts</code> is the loss
 and score of the hurdle model. In <code>zi_parts</code>, the vector
@@ -4618,16 +4677,17 @@ by at most about 0.01.</p>
 </div>
 <p>The first three columns are probability limits; the standard
 deviation and the coverage refer to the effect on the log mean, with
-robust standard errors. The single-index PPML aims at the average
-effect. So does the zero-inflated NB2, the fully correct model, which is
-also more precise, but the advantage is limited: the asymptotic variance
-of PPML is 1.12 times that of the zero-inflated NB2. The zero-inflated
-Poisson model has the wrong count distribution, and the coefficients of
-both parts are biased, yet the implied effect on the mean has almost no
-bias, because the first-order conditions of the zero-inflated Poisson
-model make the average orders of each group equal to the average of
-<span class="math inline">\hat r_i\mu_i</span> and make the group
-averages of <span class="math inline">\hat r_i</span> and <span
+robust standard errors. PPML, with one exponential mean and no second
+process, aims at the average effect. So does the zero-inflated NB2, the
+fully correct model, which is also more precise, but the advantage is
+limited: the asymptotic variance of PPML is 1.12 times that of the
+zero-inflated NB2. The zero-inflated Poisson model has the wrong count
+distribution, and the coefficients of both parts are biased, yet the
+implied effect on the mean has almost no bias, because the first-order
+conditions of the zero-inflated Poisson model make the average orders of
+each group equal to the average of <span class="math inline">\hat
+r_i\mu_i</span> and make the group averages of <span
+class="math inline">\hat r_i</span> and <span
 class="math inline">\Lambda(x_i&#39;\kappa)</span> equal. That the
 errors of the two parts largely cancel in the mean does not make the
 coefficients readable one by one: the default standard error of <span
@@ -4999,6 +5059,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <title>Dynamic Panels | Foundations of Information Systems
 Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -213,18 +213,20 @@ dynamic structure. Pooled OLS fails at the first, FE at the second. It
 is no luck that the truth, 0.70, is straddled by 0.946 and 0.425; it is
 the inevitable consequence of two biases pointing in opposite
 directions. The bracket is useful in itself: an estimator that claims to
-be consistent but lands outside the two has most likely gone wrong
-somewhere. Later in the chapter we will see that Arellano-Bond
-difference GMM uses the model’s own past values as instruments,
-sidesteps both biases at once, and pulls persistence back to around
-0.70.</p>
+be consistent but lands outside the two by more than its sampling error
+has most likely gone wrong somewhere. Later in the chapter we will see
+that Arellano-Bond difference GMM uses the model’s own past values as
+instruments, sidesteps both biases at once, and pulls persistence back
+to around 0.70.</p>
 </div>
 <p>This chapter answers three questions: why FE is biased, by how much,
 and why the bias does not vanish with the number of merchants (Sections
 3.1 and 3.2); whether differencing plus instruments estimates the same
 <span class="math inline">\rho</span>, and at what cost (Sections 3.3 to
-3.5); and when this approach quietly breaks down (Sections 3.5 to
-3.8).</p>
+3.5); and when this approach quietly breaks down (Sections 3.5 to 3.7).
+Section 3.8 takes another route and corrects the bias of FE directly,
+and Section 3.9 extends the model to several variables that affect one
+another.</p>
 <h2 id="the-economic-model-and-the-estimand">2 The Economic Model and
 the Estimand</h2>
 <h3 id="the-dynamic-model-and-state-dependence">2.1 The Dynamic Model
@@ -262,7 +264,10 @@ fast it comes back after a deviation. The estimand of this chapter is
 class="math inline">X_{it}</span> is present, <span
 class="math inline">\beta</span> as well; the latter is the same-month
 effect of promotion, and the long-run effect is <span
-class="math inline">\beta/(1-\rho)</span>.</p>
+class="math inline">\beta/(1-\rho) = \beta(1 + \rho + \rho^2 +
+\cdots)</span>, the sum of the effects of a one-time increase in
+promotion over the current and all later months, and also the eventual
+rise in monthly GMV when the increase is permanent.</p>
 <p>Reading <span class="math inline">\rho</span> as a causal quantity
 rests on what Wooldridge (2010) equation (11.61) calls dynamic
 completeness: given the merchant’s talent and last month’s GMV, earlier
@@ -417,18 +422,18 @@ Large-Sample Theory</h2>
 proved, then states numbered assumptions and theorems, followed by proof
 sketches of two to six steps, each step naming the assumptions it uses.
 Finally, an “In words” paragraph answers four questions: under which
-assumptions it estimates which quantity, what it estimates when the
-specification is wrong, who sets the weights, and what Nimbus’s numbers
-say. Theorem numbers are this chapter’s own, and each theorem box names
-the Wooldridge (2010) equation numbers and pages it rests on (the
-theorem on instrument proliferation in Section 3.6 and the three
-theorems of Section 3.9 are this chapter’s own, in statement and proof);
-the exact Nickell bias, the Windmeijer correction, the bias corrections,
-and the initial conditions of system GMM are not worked out in that
-book, so for these the boxes cite the original papers (see Wooldridge
-2010, §10.7.1, p. 323, and §11.6.2, p. 374: the former gives only the
-order <span class="math inline">O(1/T)</span> and the sign of the
-Nickell bias, and the latter gives the initial conditions a single
+assumptions the estimator estimates which quantity, what the estimator
+estimates when the specification is wrong, who sets the weights, and
+what Nimbus’s numbers say. Theorem numbers are this chapter’s own, and
+each theorem box names the Wooldridge (2010) equation numbers and pages
+it rests on (the theorem on instrument proliferation in Section 3.6 and
+the three theorems of Section 3.9 are this chapter’s own, in statement
+and proof); the exact Nickell bias, the Windmeijer correction, the bias
+corrections, and the initial conditions of system GMM are not worked out
+in that book, so for these the boxes cite the original papers (see
+Wooldridge 2010, §10.7.1, p. 323, and §11.6.2, p. 374: the former gives
+only the order <span class="math inline">O(1/T)</span> and the sign of
+the Nickell bias, and the latter gives the initial conditions a single
 sentence). Except in Section 3.8, the large-sample theory is always
 <span class="math inline">N \to \infty</span> with <span
 class="math inline">T</span> fixed.</p>
@@ -483,7 +488,13 @@ class="math inline">\varepsilon_{i,t-1} = Y_{i,t-1} - \rho\,Y_{i,t-2} -
 \alpha_i</span> lies in the conditioning set. If GMV really needs two
 lags, or if shocks themselves persist (one stockout affecting two
 months), DC.1 fails, and the <span class="math inline">m_2</span> test
-of Section 3.4 watches for this.</p>
+of Section 3.4 watches for this. The dynamic completeness of Section 3.8
+of Chapter 8 (PL.2) is a different condition: PL.2 concerns the whole
+conditional distribution, and its conditioning set contains no
+individual effect. When merchants differ in <span
+class="math inline">\alpha_i</span>, PL.2 generally fails even if DC.1
+holds, because earlier GMV still carries information about <span
+class="math inline">\alpha_i</span>.</p>
 <div class="theorem">
 <p><strong>Theorem 1 (moment conditions under sequential exogeneity;
 Wooldridge 2010 §11.6.1 and §11.6.2, equations (11.56), (11.57), and
@@ -719,7 +730,7 @@ larger <span class="math inline">\rho</span>, the larger the bias; D1T’s
 Monte Carlo means differ from the exact limits 0.080, 0.416, 0.572, and
 0.641 by at most 0.0024 (figure below).</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 612.00 403.20' role="img" aria-label="FE estimates of the persistence \rho (true value 0.70, horizontal dashed line) against the number of months each merchant is observed; the horizontal axis is the number of months, T + 1, and the number of regression periods T is one month fewer. The three curves are the exact expression for the probability limit of FE and two approximations: the solid line is the exact Nickell formula, the long-dashed line keeps only the first factor, \rho - (1+\rho)/(T-1), and the dotted line is \rho - (1+\rho)/T, that is, the bias of order 1/T that the Hahn-Kuersteiner correction removes; the vertical axis is cut off a little below zero. Dots are the Monte Carlo means of FE at 4, 8, 16, and 32 months (40 samples per length, 300 merchants each), and triangles are the means of one-step Arellano-Bond on the same samples (each lag order merged into one column of instruments, lags 2 to 4); squares and diamonds are the Monte Carlo means of the two bias corrections of Section 3.8 at 8, 16, and 32 months (1,000 samples per length, 500 merchants each)." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 612.00 403.20' role="img" aria-label="FE estimates of the persistence \rho (true value 0.70, horizontal dashed line) against the number of months each merchant is observed; the horizontal axis is the number of months, T + 1, and the number of regression periods T is one month fewer. The three curves are the exact expression for the probability limit of FE and two approximations: the solid line is the exact Nickell formula, the long-dashed line keeps only the first factor, \rho - (1+\rho)/(T-1), and the dotted line is \rho - (1+\rho)/T, that is, the bias of order 1/T that the Hahn-Kuersteiner correction removes; the vertical axis is cut off a little below zero. Dots are the Monte Carlo means of FE at 4, 8, 16, and 32 months (40 samples per length, 300 merchants each), and triangles are the means of one-step Arellano-Bond (Section 3.3) on the same samples (each lag order merged into one column of instruments, as in Section 3.6, lags 2 to 4); squares and diamonds are the Monte Carlo means of the two bias corrections of Section 3.8 at 8, 16, and 32 months (1,000 samples per length, 500 merchants each)." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -827,11 +838,11 @@ order <span class="math inline">1/T</span> that the Hahn-Kuersteiner
 correction removes; the vertical axis is cut off a little below zero.
 Dots are the Monte Carlo means of FE at 4, 8, 16, and 32 months (40
 samples per length, 300 merchants each), and triangles are the means of
-one-step Arellano-Bond on the same samples (each lag order merged into
-one column of instruments, lags 2 to 4); squares and diamonds are the
-Monte Carlo means of the two bias corrections of Section 3.8 at 8, 16,
-and 32 months (1,000 samples per length, 500 merchants
-each).</figcaption>
+one-step Arellano-Bond (Section 3.3) on the same samples (each lag order
+merged into one column of instruments, as in Section 3.6, lags 2 to 4);
+squares and diamonds are the Monte Carlo means of the two bias
+corrections of Section 3.8 at 8, 16, and 32 months (1,000 samples per
+length, 500 merchants each).</figcaption>
 </figure>
 <div class="warning">
 <p>The most dangerous thing about Nickell bias is that it is silent. The
@@ -1044,9 +1055,9 @@ distribution is extremely dispersed: the interquartile range is 0.813,
 and the middle 95% of the estimates stretch all the way from 0.091 to
 3.913. An exactly identified IV estimator has no finite mean, so only
 the median and quantiles are reported here. The instrument, then, is
-weak at <span class="math inline">\rho = 0.90</span>: its standard error
-of 0.261 is much larger than the 0.145 at <span class="math inline">\rho
-= 0.70</span>.</p>
+weak at <span class="math inline">\rho = 0.90</span>: the standard error
+of the estimate, 0.261, is much larger than the 0.145 at <span
+class="math inline">\rho = 0.70</span>.</p>
 <h3
 id="inference-for-two-step-gmm-the-windmeijer-correction-m_2-and-hansen-j">3.4
 Inference for Two-Step GMM: The Windmeijer Correction, <span
@@ -1288,43 +1299,54 @@ sample of twenty thousand merchants the one-step estimate is 0.817 and
 the two-step estimate 0.806 (the two-step estimate on this block is
 0.805), so the bias does not vanish with the number of merchants, and
 the one-step and two-step estimators each have their own pseudo-true
-value. One-step difference GMM gives 0.593, with an interval [0.535,
-0.651] that covers 0.6; it is a consistent estimator whose limit is 0.6
-itself, and in the large sample of twenty thousand merchants the
-one-step and two-step estimates are both 0.607, a gap that is only
-sampling error. Here <span class="math inline">r = 34</span>, far fewer
-than the 2,000 merchants, so Hansen J has power, and it rejects the
-moment conditions of system GMM with <span class="math inline">p &lt;
-10^{-4}</span>. With the same random draws but a start at the long-run
-level, system GMM gives 0.618, with an interval [0.575, 0.660] that
-covers 0.6 and a Hansen J <span class="math inline">p</span>-value of
-0.231. One more thing to watch out for: Bun and Windmeijer (2010) prove
-(as stated in their 2009 working-paper version) that in a
-covariance-stationary AR(1) panel where the merchant effect and the
-idiosyncratic error have equal variances, the expected concentration
-parameter in each period’s cross-section is the same for the levels
-equation and the differenced equation, so the levels equation suffers
-from weak instruments as well. D1p happens to be the case in which both
-variances are 1: system GMM’s greater precision does not mean its
-instruments are strong.</p>
+value (the limit of a GMM estimator when its moment conditions cannot
+all hold; Section 3.1 of Chapter 9). One-step difference GMM gives
+0.593, with an interval [0.535, 0.651] that covers 0.6; it is a
+consistent estimator whose limit is 0.6 itself, and in the large sample
+of twenty thousand merchants the one-step and two-step estimates are
+both 0.607, a gap that is only sampling error. Here <span
+class="math inline">r = 34</span> (21 instruments for the differenced
+equation, 6 for the levels equation, and 7 month dummies), far fewer
+than the 2,000 merchants, so Hansen J has power, and both the <span
+class="math inline">J</span> of the one-step fit (defined in Theorem 6
+of Section 3.6) and the two-step <span class="math inline">J</span>
+reject the moment conditions of system GMM with <span
+class="math inline">p &lt; 10^{-4}</span>. With the same random draws
+but a start at the long-run level, system GMM gives 0.618, with an
+interval [0.575, 0.660] that covers 0.6, and the <span
+class="math inline">J</span> of the one-step fit has a <span
+class="math inline">p</span>-value of 0.231 (the two-step <span
+class="math inline">J</span> is never larger, so the two-step <span
+class="math inline">J</span> does not reject either). One more thing to
+watch out for: Bun and Windmeijer (2010) prove (as stated in their 2009
+working-paper version) that in a covariance-stationary AR(1) panel where
+the merchant effect and the idiosyncratic error have equal variances,
+the expected concentration parameter (a measure of the strength of the
+instruments, Section 2.2 of Chapter 11) in each period’s cross-section
+is the same for the levels equation and the differenced equation, so the
+levels equation suffers from weak instruments as well (for the
+consequences of weak instruments, see Section 3.5 of Chapter 11). D1p
+happens to be the case in which both variances are 1: system GMM’s
+greater precision does not mean its instruments are strong.</p>
 <h3
 id="instrument-proliferation-the-more-instruments-the-more-gmm-resembles-the-estimator-it-meant-to-avoid">3.6
 Instrument Proliferation: The More Instruments, the More GMM Resembles
 the Estimator It Meant to Avoid</h3>
 <p>Block D2 has 70 key accounts and 16 months. One-step system GMM with
 month effects, using every available lag in every month, has 134
-instruments, more than there are merchants: the estimate is 0.820, and
-its interval [0.760, 0.879] does not cover 0.70; the <span
-class="math inline">J</span> of this one-step fit is 70.00 with 118
-degrees of freedom, <span class="math inline">p = 0.9999</span>, which
-looks impeccable. Collapse the instruments (each lag order merged into
-one column across months) down to 30, and the estimate becomes 0.629,
-with an interval [0.530, 0.729] that covers the truth, and <span
-class="math inline">J</span> has a <span
-class="math inline">p</span>-value of 0.121. The figure below adds
-instruments step by step, from lag 2 alone to every lag: the uncollapsed
-estimate rises steadily as instruments are added, moving toward the
-0.929 of OLS in levels; FE is 0.549.</p>
+instruments (105 for the differenced equation, 14 for the levels
+equation, and 15 month dummies), more than there are merchants: the
+estimate is 0.820, and its interval [0.760, 0.879] does not cover 0.70;
+the <span class="math inline">J</span> of this one-step fit (defined in
+Theorem 6 below) is 70.00 with 118 degrees of freedom, <span
+class="math inline">p = 0.9999</span>, which looks impeccable. Collapse
+the instruments (each lag order merged into one column across months)
+down to 30, and the estimate becomes 0.629, with an interval [0.530,
+0.729] that covers the truth, and <span class="math inline">J</span> has
+a <span class="math inline">p</span>-value of 0.121. The figure below
+adds instruments step by step, from lag 2 alone to every lag: the
+uncollapsed estimate rises steadily as instruments are added, moving
+toward the 0.929 of OLS in levels; FE is 0.549.</p>
 <div class="intuition">
 <p>Overfitting has an extreme version: in two-stage least squares with
 as many instruments as observations, the first-stage <span
@@ -1669,7 +1691,13 @@ FE’s Nickell bias; system GMM contains both the differenced equation and
 the levels equation, and under the one-step weight used here (the
 default of <code>pgmm</code>, which accounts for the correlation between
 the errors of the two equations) the differenced rows add nothing to the
-levels rows, so the limit is OLS in levels with month dummies, and the
+levels rows (the stacked rows are <span
+class="math inline">\mathbf{K}\mathbf{Y}_i</span> with <span
+class="math inline">\mathbf{K} = (\boldsymbol\Delta&#39;,
+I_T)&#39;</span>, the weight takes the error variance to be <span
+class="math inline">\mathbf{K}\mathbf{K}&#39;</span>, and <span
+class="math inline">\mathbf{K}&#39;(\mathbf{K}\mathbf{K}&#39;)^{+}\mathbf{K}
+= I_T</span>), so the limit is OLS in levels with month dummies, and the
 estimate on block D2 is biased upward. When the specification is wrong,
 cutting instruments cannot rescue the estimate: the twin block’s errors
 are MA(1), so <span class="math inline">Y_{i,t-2}</span> and the
@@ -1833,17 +1861,25 @@ endogenous, <span class="math inline">\beta</span> is 0.472, interval
 the predetermined treatment. Treated as strictly exogenous, <span
 class="math inline">\beta</span> is 0.835, interval [0.780, 0.890], and
 Hansen J rejects with <span class="math inline">p &lt; 10^{-4}</span>;
-here <span class="math inline">r = 54</span>, far fewer than the 4,000
-merchants, so the test has power. The bias of FE can be taken apart with
-its probability limits (<span class="math inline">N \to \infty</span>,
-<span class="math inline">T = 7</span>), computed exactly from the
-second moments of the design: the <span class="math inline">\beta</span>
-of FE converges to 0.365 with feedback and still only to 0.467 with
-feedback switched off, the latter bias due entirely to the lagged
-dependent variable; the two limits of <span
+here <span class="math inline">r = 54</span> (21 lagged levels of GMV
+and 33 levels of promotion: the 27 counted in Section 6.5 plus the
+current month’s level in each of the six equations), far fewer than the
+4,000 merchants, so the test has power. The bias of FE can be taken
+apart with its probability limits (<span class="math inline">N \to
+\infty</span>, <span class="math inline">T = 7</span>), computed exactly
+from the second moments of the design: the <span
+class="math inline">\beta</span> of FE converges to 0.365 with feedback
+and still only to 0.467 with feedback switched off, the latter bias due
+entirely to the lagged dependent variable; the two limits of <span
 class="math inline">\rho</span> are 0.313 and 0.356. So “adding a lagged
 dependent variable to control for dynamics” and then running FE biases
-even a regressor that had no problem to begin with.</p>
+even a regressor that had no problem to begin with. In block P3 of
+Chapter 12 the same feedback pushes FE above 0.5. The direct effect of
+feedback on <span class="math inline">\beta</span> is upward in D3 too,
+but feedback also makes promotion negatively correlated, within
+merchants, with last month’s GMV, and through this correlation the
+downward bias of <span class="math inline">\rho</span> passes into <span
+class="math inline">\beta</span> and outweighs the direct effect.</p>
 <h3
 id="bias-corrected-fe-hahn-kuersteiner-and-the-split-panel-jackknife">3.8
 Bias-Corrected FE: Hahn-Kuersteiner and the Split-Panel Jackknife</h3>
@@ -2028,9 +2064,12 @@ independent, and fourth moments are finite.</p>
 <p>VAR.1(a) is the vector version of DC.1, with the history of all
 variables in the conditioning set. Part (c) plays the role of <span
 class="math inline">|\rho| &lt; 1</span>: the effect of a shock fades
-month by month. The two eigenvalues of D6 are 0.8 and 0.3. Month effects
-are handled by subtracting the mean over all merchants from each
-variable in each month, which removes <span
+month by month. The two eigenvalues of D6 are 0.8 and 0.3 (the rows of
+<span class="math inline">\mathbf{A}_1</span> are <span
+class="math inline">(0.5, 0.2)</span> and <span
+class="math inline">(0.3, 0.6)</span>; Section 6.7 gives the full
+design). Month effects are handled by subtracting the mean over all
+merchants from each variable in each month, which removes <span
 class="math inline">\boldsymbol\lambda_t</span> and leaves the limits
 below unchanged as <span class="math inline">N \to \infty</span>.</p>
 <div class="theorem">
@@ -2133,7 +2172,12 @@ class="math inline">\mathbf{S}_{ZX}&#39;W(\mathbf{S}_{ZY} -
 <span class="math inline">\boldsymbol\Omega^{-1}</span> is invertible
 and drops out, and each column of <span
 class="math inline">\mathbf{C}</span> uses only the dependent variable
-of its own equation.</p>
+of its own equation. The equality of the system estimate and the
+equation-by-equation estimates is the counterpart, with instruments, of
+Theorem 7 (ii) of Chapter 11: when all equations have the same
+regressors and the same instruments, 3SLS equals 2SLS equation by
+equation, even if the equations are overidentified and their errors are
+correlated.</p>
 <p>In words: under VAR.1, GMM equation by equation estimates the
 coefficients of the conditional mean given the history of all variables
 and the merchant effect, and FE estimates the same coefficients plus a
@@ -2273,8 +2317,12 @@ merchants converges to <span
 class="math inline">\mathbb{E}[\mathbf{A}_{1i}\boldsymbol\Gamma_i]\,(\mathbb{E}[\boldsymbol\Gamma_i])^{-1}</span>:
 merchants with strong persistence and large fluctuations get large
 weights, and the limit is in general not the average of the
-coefficients. Using lagged levels as instruments does not solve the
-problem, because <span class="math inline">(\mathbf{A}_{1i} -
+coefficients. Theorem 9 of Chapter 12 gives the same weighting by
+within-unit variation when the regressors are strictly exogenous; for a
+lagged dependent variable the result also needs a large <span
+class="math inline">T</span>. Using lagged levels as instruments does
+not solve the problem, because <span
+class="math inline">(\mathbf{A}_{1i} -
 \mathbb{E}[\mathbf{A}_{1i}])\mathbf{V}_{i,t-1}</span> goes into the
 error, and this term is generally correlated with every lag (see Pesaran
 and Smith 1995). Take the “no effect” variant and let the persistence of
@@ -2324,11 +2372,19 @@ unknowns but only <span class="math inline">M(M+1)/2</span> equations,
 so <span class="math inline">M(M-1)/2</span> restrictions are missing.
 The zeros in (b) fill this gap exactly, and the only <span
 class="math inline">\mathbf{B}</span> that satisfies (b) is the Cholesky
-factor of <span class="math inline">\boldsymbol\Sigma</span>. The
-impulse responses of the variables to structural shock <span
-class="math inline">n</span> are given by <span
-class="math inline">\boldsymbol\Psi_h\mathbf{B}</span>, column <span
-class="math inline">n</span>, as a function of <span
+factor of <span class="math inline">\boldsymbol\Sigma</span>. In the
+terms of Section 3.1 of Chapter 11, the VAR is the reduced form of a
+simultaneous system, the uncorrelated structural shocks of (a) are a
+covariance restriction, and the zeros of (b) are exclusion restrictions.
+The notation differs: in Chapter 11 <span
+class="math inline">\boldsymbol\varepsilon_i</span> is the structural
+error, while here <span
+class="math inline">\boldsymbol\varepsilon_{it}</span> is the
+reduced-form error and the structural shock is <span
+class="math inline">\mathbf{e}_{it}</span>. The impulse responses of the
+variables to structural shock <span class="math inline">n</span> are
+given by <span class="math inline">\boldsymbol\Psi_h\mathbf{B}</span>,
+column <span class="math inline">n</span>, as a function of <span
 class="math inline">h</span>.</p>
 <div class="theorem">
 <p><strong>Theorem 11 (the ordering determines the impulse response; the
@@ -2381,7 +2437,13 @@ as the exclusion restriction of an instrument; the second moments of the
 data cannot test an ordering, and the case for one has to rest on
 institutions (for methods that replace the exclusion restriction with
 heteroskedasticity or higher moments, at the price of assumptions on
-distributions, see Section 3.10 of Chapter 25). In D6 the budget is set
+distributions, see Section 3.10 of Chapter 25). By the <span
+class="math inline">\mathbf{B}</span> of Section 6.7, D6 has <span
+class="math inline">\sigma_X^2 = 1</span>, <span
+class="math inline">\sigma_{XY} = 0.5</span>, and <span
+class="math inline">\sigma_Y^2 = 0.5^2 + 1 = 1.25</span>, and the GMV
+row of <span class="math inline">\boldsymbol\Psi_1 = \mathbf{A}_1</span>
+is <span class="math inline">(0.3, 0.6)</span>. In D6 the budget is set
 at the start of the month, and a shock to this month’s GMV cannot change
 this month’s promotion, so ordering promotion first is right: a
 promotion shock of one standard deviation (USD 100) raises GMV by USD
@@ -2580,8 +2642,9 @@ When <span class="math inline">r</span> is close to or above <span
 class="math inline">N</span>, the <span class="math inline">J</span>
 statistic’s <span class="math inline">p</span>-value carries no
 information.</li>
-<li>For one-step estimates report robust standard errors; for two-step
-estimates report only Windmeijer standard errors.</li>
+<li>For one-step estimates report robust standard errors (clustered by
+merchant, because GMM sums the moments within each merchant first); for
+two-step estimates report only Windmeijer standard errors.</li>
 <li>Report <span class="math inline">m_1</span> and <span
 class="math inline">m_2</span>; <span class="math inline">m_1</span>
 should be significantly negative, a non-rejection by <span
@@ -2640,10 +2703,12 @@ class="math inline">N</span>.</p>
 the GMM estimators of this chapter:
 <code>pgmm(y ~ lag(y, 1) | lag(y, 2:99), data, effect = "individual", model = "onestep", transformation = "d")</code>
 is one-step difference GMM, <code>model = "twosteps"</code> gives
-two-step, <code>transformation = "ld"</code> gives system GMM,
-<code>collapse = TRUE</code> collapses the instruments, and
-<code>lag(y, 2:4)</code> limits the lag depth. Note that the default of
-<code>effect</code> is <code>"twoways"</code>, that is, with time
+two-step, <code>transformation = "ld"</code> gives system GMM, and
+<code>collapse = TRUE</code> collapses the instruments. The part of the
+formula after the vertical bar lists the instruments:
+<code>lag(y, 2:99)</code> means every available lag from the second on,
+and <code>lag(y, 2:4)</code> limits the lag depth. Note that the default
+of <code>effect</code> is <code>"twoways"</code>, that is, with time
 effects; <code>vcovHC(fit)</code> gives the Windmeijer variance for a
 two-step estimate and the robust variance for a one-step estimate;
 <code>sargan(fit)</code> (the name is inherited from Sargan) gives the
@@ -2735,10 +2800,12 @@ class="math inline">p + 2</span> months per merchant, and testing the
 dynamic specification takes more. When <span
 class="math inline">T</span> runs to several dozen periods, FE equation
 by equation can replace GMM, for the reason given in Section 4.1.</p>
-<p>A VAR requires stability. A unit root, or something close to it, has
-two consequences. First, past levels hardly predict the next change, the
-instruments become weak (Section 3.5), and the impulse response no
-longer fades. Second, in data with a long <span
+<p>A VAR requires stability. A unit root (an eigenvalue of <span
+class="math inline">\mathbf{A}</span> equal to 1, which for a single
+AR(1) means <span class="math inline">\rho = 1</span>), or something
+close to it, has two consequences. First, past levels hardly predict the
+next change, the instruments become weak (Section 3.5), and the impulse
+response no longer fades. Second, in data with a long <span
 class="math inline">T</span>, a Wald test on the coefficients of
 variables in levels in general no longer follows a <span
 class="math inline">\chi^2</span> distribution. The usual remedy is to
@@ -2747,14 +2814,15 @@ building the system, at the price of losing the long-run relation
 between the levels. To test Granger causality between variables in
 levels, one can follow Toda and Yamamoto (1995): add extra lags to the
 chosen <span class="math inline">p</span>, as many as the highest order
-of integration, and test only the coefficients of the first <span
-class="math inline">p</span> lags. The latter method is meant for long
-series and does not solve the weak instruments of a short panel. Month
-effects absorb only shocks that affect all merchants equally; if
-merchants respond differently to a common shock, the errors are
-correlated across merchants, and the remedy is the factor structure of
-Section 3.5 of Chapter 24 or clustering at a higher level (Section 3.4
-of Chapter 10).</p>
+of integration among the variables (the number of times a variable must
+be differenced to become stationary), and test only the coefficients of
+the first <span class="math inline">p</span> lags. The latter method is
+meant for long series and does not solve the weak instruments of a short
+panel. Month effects absorb only shocks that affect all merchants
+equally; if merchants respond differently to a common shock, the errors
+are correlated across merchants, and the remedy is the factor structure
+of Section 3.5 of Chapter 24 or clustering at a higher level (Section
+3.4 of Chapter 10).</p>
 <p>Bands for impulse responses come from resampling: draw whole
 merchants with replacement, repeat every step in each sample, from
 removing the month means to GMM, <span
@@ -2767,8 +2835,9 @@ band is centered farther from the truth than the estimate is. Percentile
 bands are therefore more sensitive to many instruments than intervals
 centered on the estimate. In the Monte Carlo of Section 6.7, the 95%
 bands of the response computed with 42 instruments per equation cover
-the truth in fewer than 90% of the samples from month 3 on, and those
-computed with 6 collapsed instruments in about 95%.</p>
+the truth in fewer than 90% of the samples from the second month after
+the shock on, and those computed with 6 collapsed instruments in about
+95%.</p>
 <p>Examples of studies in marketing and information systems that use
 VARs are Trusov, Bucklin and Pauwels (2009), Adomavicius, Bockstedt and
 Gupta (2012), Luo, Zhang and Duan (2013), and Dewan and Ramaprasad
@@ -2813,10 +2882,10 @@ data: the coefficient on lagged employment is 1.045 by pooled OLS and
 should lie between the two or near them; one-step difference GMM (robust
 standard errors) gives 0.686 (0.145), with 41 instruments and 611
 observations, and the second-order serial correlation test has a <span
-class="math inline">p</span>-value of 0.606. He also relays a finding
-from the Monte Carlo of the original paper: on simulated panels of 7
-periods and 100 units, the serial correlation test is better than the
-overidentification test at detecting lagged instruments spoiled by
+class="math inline">p</span>-value of 0.606. Roodman also relays a
+finding from the Monte Carlo of the original paper: on simulated panels
+of 7 periods and 100 units, the serial correlation test is better than
+the overidentification test at detecting lagged instruments spoiled by
 autocorrelation, but when the autocorrelation falls to 0.2 it rejects
 only half the time.</p>
 <p>Limitations: when persistence approaches 1, lagged levels are weak
@@ -4415,12 +4484,12 @@ estimate, have coverage between 0.93 and 0.95. The bias of less than
 half a standard error in the coefficients carries over to the responses,
 also at less than half of their standard deviation, and a percentile
 band counts a bias twice, because every resample is biased once more in
-the same direction; so from month 3 on the 95% bands of the response
-cover the truth in fewer than 90% of the samples. With the set collapsed
-to 6 instruments, the average estimates sit close to the truth and
-coverage is about 95% in every month, at the price of somewhat larger
-standard errors. The impulse responses of this section therefore use 6
-instruments.</p>
+the same direction; so from the second month after the shock on the 95%
+bands of the response cover the truth in fewer than 90% of the samples.
+With the set collapsed to 6 instruments, the average estimates sit close
+to the truth and coverage is about 95% in every month, at the price of
+somewhat larger standard errors. The impulse responses of this section
+therefore use 6 instruments.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>The problems in the simulation are manufactured, and in real panels
@@ -4809,6 +4878,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

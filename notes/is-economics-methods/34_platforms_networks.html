@@ -7,7 +7,7 @@
   <title>Platforms, Network Effects &amp; Switching Costs | Foundations
 of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -134,16 +134,17 @@ isolation, nor judge the strength of competition by looking at the
 profit from a single side.</p>
 <p>The self-reinforcing nature of scale brings a thornier problem.
 Network effects can push a market past a critical size and tip it toward
-a handful of platforms, while multihoming lets users stand on several
-sides at once, turning one side into a competitive bottleneck.
-Compatibility, the installed base, preannouncements of new products, and
-even vaporware all reshape today’s adoption, because what a consumer
-buys is not only the current functionality but also a bet on who else
-will still be in the ecosystem tomorrow. At the same time, the value of
-a platform comes from more than scale: P2P markets need liquidity and
-trust, and public collaborations like open-source communities and
-Wikipedia must additionally solve contribution incentives and
-governance.</p>
+a handful of platforms, while multihoming, joining several platforms at
+once, can turn the side that stays on a single platform into a
+competitive bottleneck. Compatibility, the installed base (the users a
+product already has), preannouncements of new products, and even
+vaporware (products announced but not delivered) all reshape today’s
+adoption, because what a consumer buys is not only the current
+functionality but also a bet on who else will still be in the ecosystem
+tomorrow. At the same time, the value of a platform comes from more than
+scale: peer-to-peer (P2P) markets need liquidity and trust, and public
+collaborations like open-source communities and Wikipedia must
+additionally solve contribution incentives and governance.</p>
 <p>Empirically the thing most easily misjudged is “staying.” A merchant
 that has used the same payment platform for years may be bearing real
 switching costs, or may simply have preferred that platform all along.
@@ -188,7 +189,8 @@ merchants locked in, that is, how large is the switching cost?</p>
 <p>Because this is a simulation, we know the answer. The true switching
 cost corresponds to a state-dependence parameter <span
 class="math inline">\delta = 0.90</span> (in logit utility units), which
-converts to roughly $1.64 per month in migration cost. The true fee
+converts to roughly $1.64 per month in migration cost (one switch costs
+as much as a fee gap of $1.64 that lasts one month). The true fee
 sensitivity is <span class="math inline">\beta = -0.55</span>, and the
 standard deviation of persistent preferences across merchants is <span
 class="math inline">\sigma_\theta = 1.40</span>.</p>
@@ -247,7 +249,7 @@ one-sided market, a monopolist marks up over marginal cost according to
 demand elasticity, and price always lies above cost. A platform is not
 like this. It serves two interdependent groups of users, where the size
 of one side is the source of value for the other, so the optimal pricing
-can set one side’s price below cost, or even at a loss, and recoup
+can set one side’s price below cost, or even below zero, and recoup
 profit from the other side. To understand this we need a model that
 writes the cross-group externality into utility.</p>
 <p>The membership model of Armstrong (2006) is the clearest starting
@@ -264,17 +266,27 @@ external benefit that a group <span class="math inline">i</span> member
 obtains from each member of group <span class="math inline">j</span>
 (local notation for this section), and <span
 class="math inline">p_i</span> is the access price the platform charges
-group <span class="math inline">i</span>. The number joining each group
-depends on that group’s own utility, <span class="math inline">n_i =
-\phi_i(\alpha_i n_j - p_i)</span>, and the two group sizes cause one
+group <span class="math inline">i</span>. A benefit from the other side,
+such as <span class="math inline">\alpha_i n_j</span>, is also called a
+cross-side network effect (Chapters 4 and 11) or an indirect network
+effect (two papers in Section 8); the benefit from the total number of
+users in Section 2.2 is a direct network effect. The number joining each
+group depends on that group’s own utility, <span class="math inline">n_i
+= \phi_i(\alpha_i n_j - p_i)</span>, and the two group sizes cause one
 another, forming a fulfilled-expectations fixed point. The platform
 incurs a connection cost <span class="math inline">f_i</span> for each
 member of group <span class="math inline">i</span>, and monopoly profit
 is</p>
 <p><span class="math display">\Pi = n_1 (p_1 - f_1) + n_2 (p_2 -
 f_2)</span></p>
-<p>Optimizing over <span class="math inline">p_1, p_2</span>, the
-profit-maximizing prices satisfy Armstrong’s pricing formula:</p>
+<p>Choosing the utilities <span class="math inline">u_1, u_2</span> is
+easier than choosing the prices: substitute <span
+class="math inline">p_i = \alpha_i n_j - u_i</span> and <span
+class="math inline">n_i = \phi_i(u_i)</span> into <span
+class="math inline">\Pi</span>, and the first-order condition for <span
+class="math inline">u_i</span> is <span class="math inline">(p_i - f_i +
+\alpha_j n_j)\, \partial n_i / \partial u_i - n_i = 0</span>.
+Rearranging gives Armstrong’s pricing formula:</p>
 <p><span class="math display">p_i = f_i - \alpha_j\, n_j +
 \frac{n_i}{\partial n_i / \partial u_i}</span></p>
 <p>Each of the three terms on the right has a meaning. <span
@@ -362,13 +374,18 @@ that is, how a given total price <span class="math inline">p</span> is
 divided between the two sides. This structure is determined by the two
 sides’ demand elasticities: at the optimum, the ratio of the two prices
 equals the ratio of the two sides’ elasticities evaluated at the optimal
-prices, rather than the inverse ratio that an ordinary monopolist would
-use when pricing two separate markets. This also leads to the seesaw
-principle of the Rochet and Tirole (2006) survey: any factor that raises
-the optimal price on one side generally lowers the price on the other,
-so the two prices move like a seesaw, up on one side and down on the
-other, because the platform must continually reallocate the burden to
-keep both sides on board.</p>
+prices, because the platform earns <span class="math inline">p</span>
+minus its cost per transaction on every transaction, and both
+first-order conditions set this margin equal to that side’s price
+divided by its elasticity. An ordinary monopolist pricing two separate
+markets at unit cost <span class="math inline">c</span> does the
+opposite: the relative markup <span class="math inline">(p - c)/p</span>
+is lower in the more elastic market (Theorem 1 of Chapter 4). The price
+structure also leads to the seesaw principle of the Rochet and Tirole
+(2006) survey: any factor that raises the optimal price on one side
+generally lowers the price on the other, so the two prices move like a
+seesaw, up on one side and down on the other, because the platform must
+continually reallocate the burden to keep both sides on board.</p>
 <p>The distinction between these two models is worth remembering:
 Armstrong is about membership externalities, where you pay to join and
 your utility depends on how many people are on the other side;
@@ -568,18 +585,27 @@ Under this specification, the price line <span class="math inline">p =
 0.22</span> intersects the demand curve at two points: <span
 class="math inline">n \approx 0.063</span> is the unstable critical
 mass, and <span class="math inline">n \approx 0.826</span> is the stable
-high-adoption equilibrium, with a further equilibrium at adoption near
-zero. The meaning is this: if actual adoption exceeds the critical mass
-of 0.063, expectations spiral upward and the market rolls toward the
-high equilibrium; if it falls below, adoption collapses toward zero.
-This is tipping. When network effects are strong enough, only the low
-and the high equilibria are stable, one with essentially no adopters and
-one with high adoption (here 0.826); the critical mass in between is
-merely a watershed, so the market tips toward a single platform or
-standard. The condition for local stability is that the demand curve
-crosses the price line from above at that point, <span
+high-adoption equilibrium, with a further equilibrium at zero adoption,
+where the curve starts below the price line (<span
+class="math inline">P(0) = 0.15 &lt; 0.22</span>), so if no one is
+expected to join, no one joins. The meaning is this: if actual adoption
+exceeds the critical mass of 0.063, expectations spiral upward and the
+market rolls toward the high equilibrium; if it falls below, adoption
+collapses toward zero. This is tipping. When network effects are strong
+enough, only the low and the high equilibria are stable, one with
+essentially no adopters and one with high adoption (here 0.826); the
+critical mass in between is merely a watershed. When several platforms
+or standards compete for the same users, the one that passes its
+critical mass can therefore take the market while the others fall back
+to the low equilibrium. The condition for local stability is that the
+demand curve crosses the price line from above at that point, <span
 class="math inline">P&#39;(q^\ast) = r&#39;(q^\ast) + v&#39;(q^\ast)
-&lt; 0</span>.</p>
+&lt; 0</span>. Which of the two stable equilibria occurs is left to
+expectations here. In the global game of Section 3.11 of Chapter 2, a
+little private information about how good the standard is can leave a
+single equilibrium, and adoption then depends on whether the fundamental
+passes a critical value. The critical value is a level of the
+fundamental, whereas the critical mass is a number of adopters.</p>
 <p>This logic of network effects has two implications for this chapter.
 First, it explains why platforms subsidize at a loss early on: crossing
 the critical mass is a matter of life and death, and a temporary low
@@ -628,8 +654,9 @@ while an open standard priced at cost shows no such low-then-high price
 path; the test requires sponsored and unsponsored technologies to
 coexist within the same product category, and compares how their prices
 evolve as the installed base grows.</p>
-<p>Section 4.2 of Chapter 6 sets this distinction beside the overuse of
-a commons and the Pigouvian tax.</p>
+<p>Section 4.2 of Chapter 6 sets the distinction between a network
+effect and a network externality beside the overuse of a commons and the
+Pigouvian tax.</p>
 <h3
 id="multihoming-the-competitive-bottleneck-and-platform-competition">2.3
 Multihoming, the Competitive Bottleneck, and Platform Competition</h3>
@@ -791,8 +818,9 @@ recovered from the shares:</p>
 &amp;p_2^{\mathrm{A}} = p_2^{\mathrm{B}} + \alpha_2 (n_1^{\mathrm{A}} -
 n_1^{\mathrm{B}}) - t_2 (2 n_2^{\mathrm{A}} - 1)
 \end{aligned}</span></p>
-<p>where B’s number of merchants falls with the cardholders A takes
-away, <span class="math inline">\partial n_1^{\mathrm{B}} / \partial
+<p>where B’s two fees are held fixed, so that B’s number of merchants
+falls with the cardholders A takes away, <span
+class="math inline">\partial n_1^{\mathrm{B}} / \partial
 n_2^{\mathrm{A}} = -\alpha_1 b_1</span>. The first-order condition of
 profit with respect to <span class="math inline">n_1^{\mathrm{A}}</span>
 is <span class="math inline">(p_1 - f_1) - n_1/b_1 + \alpha_2 n_2 =
@@ -1074,8 +1102,10 @@ competitors and delay effective adoption. So preannouncement is neither
 necessarily pro-competitive nor necessarily exclusionary, and its effect
 depends on credibility, the distance to the release date, the installed
 base, and compatibility. Empirically one should observe the adoption
-hazard, delays in purchasing the old product, and developer investment,
-rather than looking only at prices after the preannouncement.</p>
+hazard (the rate at which users who have not yet adopted do so; Section
+2.1 of Chapter 8), delays in purchasing the old product, and developer
+investment, rather than looking only at prices after the
+preannouncement.</p>
 <p>Excess inertia can arise in theory but is hard to establish
 empirically. The commonly cited example is the contest over typewriter
 keyboard layouts; Liebowitz and Margolis (1990) re-examine this history
@@ -1087,40 +1117,43 @@ survival of an old standard as inefficient therefore requires showing
 two things at once: that a better alternative really exists, and that no
 one could price the gains from migration, for example because the new
 standard’s sponsor could have subsidized early migrants but did not.
-This problem is isomorphic to the identification problem of Section 3,
-and the switching cost <span class="math inline">\delta</span> estimated
-on Cadence in Section 6 measures only the part of adoption inertia at
-the individual level that comes from migration costs: users may stay on
-the old standard because migrating is costly, or merely because they
-prefer the old standard to begin with, and persistence by itself cannot
-separate the two. The idea of Section 3.6 applies here too: after a
-temporary migration subsidy ends, the higher the share of users pushed
-onto the new standard by the subsidy who stay there, the more likely it
-is that migration costs or coordination failure, rather than a
-preference for the old standard, were holding back migration. A testable
-prediction is that when a new standard has a sponsor subsidizing
-migration, users leave the old standard faster than in comparable
-standards contests without a sponsor; the test requires several
-standards contests with similar installed bases that differ in whether
-there is a sponsor, together with data on the timing of each user’s
-migration.</p>
+Telling inertia apart from a preference for the old standard is the same
+identification problem as the one in Section 3, and the switching cost
+<span class="math inline">\delta</span> estimated on Cadence in Section
+6 measures only the part of adoption inertia at the individual level
+that comes from migration costs: users may stay on the old standard
+because migrating is costly, or merely because they prefer the old
+standard to begin with, and persistence by itself cannot separate the
+two. The idea of Section 3.6 applies here too: after a temporary
+migration subsidy ends, the higher the share of users pushed onto the
+new standard by the subsidy who stay there, the more likely it is that
+migration costs or coordination failure, rather than a preference for
+the old standard, were holding back migration. A testable prediction is
+that when a new standard has a sponsor subsidizing migration, users
+leave the old standard faster than in comparable standards contests
+without a sponsor; the test requires several standards contests with
+similar installed bases that differ in whether there is a sponsor,
+together with data on the timing of each user’s migration.</p>
 <h3 id="p2p-markets-trust-and-commons-governance">2.5 P2P Markets,
 Trust, and Commons Governance</h3>
-<p>Sharing-economy platforms lower search, price-discovery, and
-settlement costs through digital matching, reputation, payment, and
-dispute resolution, enabling dispersed individuals to supply services.
-Einav, Farronato and Levin (2016) survey the design of such P2P markets.
-But a P2P market must solve liquidity, trust, and scale all at once, and
-these often pull against one another. The hardest part is the cold
-start. A newly launched short-term rental platform cannot attract guests
-without hosts and cannot retain hosts without guests; this is the
-chicken-and-egg problem of liquidity, exactly the problem that Caillaud
-and Jullien (2003) address in their study of competition among
-intermediation platforms: at the same prices, both sides joining and
-neither side joining can both be equilibria (see Weyl 2010, draft
-version, Section I.C), and which one the platform lands in depends on
-what users expect of the other side (Section 2.2). To make strangers
-willing to transact, the platform must also set up identity
+<p>Two kinds of digital platform have a central problem that the pricing
+models above leave out: P2P markets must make strangers willing to
+trade, and public collaborations have no price to set. Neither kind
+enters the estimation that follows. Sharing-economy platforms lower
+search, price-discovery, and settlement costs through digital matching,
+reputation, payment, and dispute resolution, enabling dispersed
+individuals to supply services. Einav, Farronato and Levin (2016) survey
+the design of such P2P markets. But a P2P market must solve liquidity,
+trust, and scale all at once, and these often pull against one another.
+The hardest part is the cold start. A newly launched short-term rental
+platform cannot attract guests without hosts and cannot retain hosts
+without guests; this is the chicken-and-egg problem of liquidity,
+exactly the problem that Caillaud and Jullien (2003) address in their
+study of competition among intermediation platforms: at the same prices,
+both sides joining and neither side joining can both be equilibria (see
+Weyl 2010, draft version, Section I.C), and which one the platform lands
+in depends on what users expect of the other side (Section 2.2). To make
+strangers willing to transact, the platform must also set up identity
 verification, reviews, and dispute handling; this is trust. Yet once the
 verification bar is raised, early supply is blocked at the door and
 scale cannot grow. Supply without demand creates no liquidity, scale
@@ -1135,14 +1168,17 @@ contributor motivation, content bias, and governance. Symbolic
 recognition may raise retention: in the large-scale natural field
 experiment of Gallus (2017) on Wikipedia, randomly assigned symbolic
 awards raised the retention of new contributors. Prefilled content or AI
-seeding, by contrast, may crowd out volunteer contribution. Thus “more
-auto-generated content” can raise quantity in the short run but weaken
-the human capital and community production base in the long run;
-platform governance should jointly evaluate contribution quantity,
-quality, diversity, and contributor retention.</p>
+seeding (starting pages with machine-generated text), by contrast, may
+crowd out volunteer contribution. Thus “more auto-generated content” can
+raise quantity in the short run but weaken the human capital and
+community production base in the long run; platform governance should
+jointly evaluate contribution quantity, quality, diversity, and
+contributor retention.</p>
 <p>Why voluntary contributions fall short, and how warm glow changes
-contributions in large groups, is taken up in Section 4.3 of Chapter
-6.</p>
+contributions in large groups, is taken up in Section 4.3 of Chapter 6.
+Section 4.1 of Chapter 6 shows how a price premium and repeated trade
+keep sellers from cutting corners, and why cheap new identities weaken
+that discipline.</p>
 <h3 id="the-estimand-for-switching-costs">2.6 The Estimand for Switching
 Costs</h3>
 <p>Now write down the object of estimation precisely. Individual <span
@@ -1176,7 +1212,17 @@ period’s choice brings extra utility, equivalently that a switching cost
 is paid whenever <span class="math inline">y_{it} \neq y_{i,t-1}</span>.
 It captures the real forces (learning, integration, accumulated data,
 staff habit) that make “staying put” easier, and is the econometric
-measure of platform lock-in.</p>
+measure of platform lock-in. With two platforms only the difference
+between the two utilities matters. Subtracting the utility of B from
+that of A gives <span class="math inline">\theta_i + \beta\,
+\Delta\mathrm{fee}_t + \delta\, L_{i,t-1}</span> plus a logistic error,
+where <span class="math inline">\theta_i = \alpha_{i\mathrm{A}} -
+\alpha_{i\mathrm{B}}</span> and <span
+class="math inline">L_{i,t-1}</span> is <span
+class="math inline">+1</span> after A and <span
+class="math inline">-1</span> after B. The difference form, with the
+same <span class="math inline">\delta</span>, is used in Sections 3.6, 4
+and 6.</p>
 <p>Converting <span class="math inline">\delta</span> into money is
 direct: <span class="math inline">\delta / |\beta|</span> is how many
 dollars of fee the switching cost is equivalent to, because <span
@@ -1302,7 +1348,7 @@ lock-in.</p>
 <p>The Cadence simulation displays this mechanism cleanly: the truth is
 <span class="math inline">\delta = 0.90</span>, the naive logit
 estimates 1.357, 51% too high. The standard deviation of <span
-class="math inline">\alpha_{ij}</span> in the data-generating process is
+class="math inline">\theta_i</span> in the data-generating process is
 1.40, a sizable amount, and it is precisely this ignored heterogeneity
 that is misread as lock-in.</p>
 <h3 id="the-initial-conditions-problem">3.3 The Initial Conditions
@@ -1312,8 +1358,9 @@ class="math inline">\alpha_{ij}</span> explicitly, there is a subtler
 hurdle, called the initial conditions problem, from Heckman (1981b).
 Section 2.1 of Chapter 13 distinguished state dependence from
 heterogeneity in linear dynamic panels, and Sections 3.7 and 3.8 of
-Chapter 14 covered the RE and CRE probit and the FE logit for binary
-panel models.</p>
+Chapter 14 covered the random-effects (RE) and correlated-random-effects
+(CRE) probit and the fixed-effects (FE) logit for binary panel
+models.</p>
 <p>The problem is this: in a dynamic model, the first-period choice we
 observe, <span class="math inline">y_{i0}</span>, is not exogenous. It
 is itself generated by the same <span
@@ -1323,9 +1370,11 @@ tended to choose <span class="math inline">j</span> before we began
 observing, so its initial choice <span class="math inline">y_{i0}</span>
 is correlated with its <span class="math inline">\alpha_{ij}</span>. If
 we treat <span class="math inline">y_{i0}</span> as exogenously given
-during estimation, or simply condition it out, we are pretending that
-the initial state is independent of the individual effect, and this
-assumption is wrong. The consequence is that <span
+during estimation, or condition on <span
+class="math inline">y_{i0}</span> but keep the unconditional
+distribution of <span class="math inline">\alpha_{ij}</span>, we are
+pretending that the initial state is independent of the individual
+effect, and this assumption is wrong. The consequence is that <span
 class="math inline">\hat\delta</span> remains inconsistent.</p>
 <p>This is clearer in the language of likelihood. The joint likelihood
 of a sequence can be written as</p>
@@ -1343,10 +1392,11 @@ because <span class="math inline">y_{i0}</span> carries information
 about <span class="math inline">\alpha_i</span>. Use the wrong
 distribution and the estimate is biased. In the Cadence data-generating
 process, the first month’s choice is determined precisely by the
-merchant’s <span class="math inline">\theta_i</span> (that is, <span
-class="math inline">\alpha_{ij}</span>) plus noise, and this correlation
-between the initial condition and the individual effect is deliberately
-built in, so that we can see the cost of ignoring it.</p>
+merchant’s <span class="math inline">\theta_i</span> (the difference
+between its two <span class="math inline">\alpha_{ij}</span>) plus
+noise, and this correlation between the initial condition and the
+individual effect is deliberately built in, so that we can see the cost
+of ignoring it.</p>
 <h3 id="the-conditional-independence-assumption">3.4 The Conditional
 Independence Assumption</h3>
 <p>To identify <span class="math inline">\delta</span> in a dynamic
@@ -1384,6 +1434,16 @@ overstatement. This is exactly why many people are reserved about the
 assumption: it is not a testable fact but a modeling decision that
 forces complex reality into two categories. Acknowledging this is more
 honest than pretending it must hold.</p>
+<p>Two other assumptions about panel and dynamic choice models in this
+book share the name conditional independence. PB.3 in Section 3.7 of
+Chapter 14 conditions only on the regressors and <span
+class="math inline">\alpha_i</span> and makes the choices of different
+periods independent, which rules out state dependence; the assumption in
+Section 3.1 of Chapter 33 does not condition on <span
+class="math inline">\alpha_i</span>, and persistent heterogeneity
+violates it. Here the conditioning set contains both <span
+class="math inline">\alpha_i</span> and last period’s choice, so both
+sources of persistence are allowed.</p>
 <h3 id="isomorphism-with-the-reflection-problem">3.5 Isomorphism with
 the Reflection Problem</h3>
 <p>Pulling the lens back, the identification difficulty for switching
@@ -1407,7 +1467,14 @@ model writes in the first two:</p>
 \delta</span> in Manski’s model are local notation for this passage,
 unrelated to the <span class="math inline">\delta</span> denoting state
 dependence and the <span class="math inline">\beta</span> denoting price
-sensitivity earlier in the chapter.</p>
+sensitivity earlier in the chapter. The outcome <span
+class="math inline">y</span> and the characteristics <span
+class="math inline">x</span> are a person’s own, <span
+class="math inline">g</span> is the person’s group, <span
+class="math inline">\bar{x}_g = \mathbb{E}[x \mid g]</span>, and <span
+class="math inline">u</span> has mean zero given <span
+class="math inline">x</span> and <span class="math inline">g</span>, so
+the correlated effect is left out.</p>
 <p>Here <span class="math inline">\beta</span> is the endogenous
 spillover and <span class="math inline">\gamma</span> is the contextual
 effect. Manski’s conclusion is that this model is not identified. Taking
@@ -1444,22 +1511,25 @@ or persistent preference) move in lockstep in the observed data. The way
 out is also shared: break this lockstep. In the network setting,
 Bramoullé, Djebbari and Fortin (2009) point out that as long as
 reference groups do not overlap completely (my neighbors differ from
-yours, so the network has intransitivity), <span
-class="math inline">Gy</span> and <span class="math inline">Gx</span>
-are no longer collinear. Here <span class="math inline">G</span> is the
-row-normalized network adjacency matrix, and <span
-class="math inline">Gy</span> and <span class="math inline">Gx</span>
-are the vectors of each person’s peer averages of outcomes and of
-characteristics. Then <span class="math inline">\beta</span> can be
-identified, and the characteristics of “friends of friends” can serve as
-instruments. In the switching-cost setting, the way out is to find
-temporary exogenous price variation that pushes users off their original
-platform, and then to see whether they stay on the new platform once the
-push is gone. This is the formal version of the analogy in Section 3.1,
-and the next subsection develops it.</p>
-<p>Chapter 6 takes up the distinction between influence and homophily in
-Section 3.3 and shows in Section 3.1 how missing ties scramble
-centrality rankings.</p>
+yours, so the network has intransitivity: some friend of a friend of
+mine is not my own friend), <span class="math inline">Gy</span> and
+<span class="math inline">Gx</span> are no longer collinear. Here <span
+class="math inline">G</span> is the row-normalized network adjacency
+matrix, and <span class="math inline">Gy</span> and <span
+class="math inline">Gx</span> are the vectors of each person’s peer
+averages of outcomes and of characteristics. Then <span
+class="math inline">\beta</span> can be identified, and the
+characteristics of “friends of friends” can serve as instruments. In the
+switching-cost setting, the way out is to find temporary exogenous price
+variation that pushes users off their original platform, and then to see
+whether they stay on the new platform once the push is gone. This is the
+formal version of the analogy in Section 3.1, and the next subsection
+develops it.</p>
+<p>Chapter 6 calls the endogenous effect influence, and the two sources
+of the correlated effect homophily (people who resemble each other are
+connected) and a common shock. Section 3.3 of Chapter 6 takes up the
+distinction between influence and homophily, and its Section 3.1 shows
+how missing ties scramble centrality rankings.</p>
 <h3 id="what-can-pin-down-delta">3.6 What Can Pin Down <span
 class="math inline">\delta</span></h3>
 <p>Since observing where users sit at a given moment cannot separate
@@ -1503,7 +1573,9 @@ controlled for heterogeneity should return a state-dependence estimate
 near zero; a clearly positive estimate means that heterogeneity is
 leaking into <span class="math inline">\delta</span>. The article judges
 the outcome by the fit of the model: it compares log marginal
-likelihoods and not the size of the estimate (pp. 427 to 428). The test
+likelihoods (the log of the probability a model assigns to the data once
+that probability is averaged over the prior distribution of its
+parameters) and not the size of the estimate (pp. 427 to 428). The test
 still re-estimates the same parametric model, and it presupposes the
 conditional independence of Section 3.4, because serially correlated
 shocks also depend on time order.</p>
@@ -1531,15 +1603,19 @@ logit, treating last period’s choice as an ordinary regressor and making
 no distinction between individuals:</p>
 <p><span class="math display">\Pr(y_{it} = 1) = \Lambda\big(\theta_0 +
 \beta\, \Delta\mathrm{fee}_t + \delta\, L_{i,t-1}\big)</span></p>
-<p>Its failure has already been laid out in Section 3: ignoring <span
-class="math inline">\alpha_{ij}</span>, last period’s choice absorbs
-persistent preference, and <span class="math inline">\hat\delta</span>
-is biased upward. In Cadence it delivers 1.357, 51% above the truth.
-This is not a bias that a larger sample can rescue; however large the
-sample, <span class="math inline">\mathrm{plim}\,\hat\delta</span>
-remains above the truth, because it is a specification error rather than
-sampling noise. Its only use is as a reference upper bound, telling you
-“how wrong you would be if you ignored heterogeneity entirely.”</p>
+<p>From here on <span class="math inline">y_{it}</span> is binary, equal
+to 1 when merchant <span class="math inline">i</span> chooses A in month
+<span class="math inline">t</span> and 0 when it chooses B. The failure
+of the naive logit has already been laid out in Section 3: ignoring
+<span class="math inline">\alpha_{ij}</span>, last period’s choice
+absorbs persistent preference, and <span
+class="math inline">\hat\delta</span> is biased upward. In Cadence it
+delivers 1.357, 51% above the truth. This is not a bias that a larger
+sample can rescue; however large the sample, <span
+class="math inline">\mathrm{plim}\,\hat\delta</span> remains above the
+truth, because it is a specification error rather than sampling noise.
+Its only use is as a reference upper bound, telling you “how wrong you
+would be if you ignored heterogeneity entirely.”</p>
 <h3 id="random-effects-logit-a-partial-fix">4.2 Random-Effects Logit: A
 Partial Fix</h3>
 <p>The natural first patch is to add a random intercept for each
@@ -1551,11 +1627,12 @@ L_{i,t-1}\big), \qquad \theta_i \sim \mathcal{N}(0,
 <p>Estimation integrates over <span class="math inline">\theta_i</span>
 according to its normal distribution, which is the standard
 random-effects logit. The integral is computed by adaptive Gauss-Hermite
-quadrature with 25 nodes (nAGQ=25); the Laplace approximation that glmer
-uses by default (nAGQ=1) is too coarse with only 9 binary choices per
-merchant and pushes <span class="math inline">\hat\delta</span> upward
-here. The random intercept gathers most of the persistent heterogeneity
-into <span class="math inline">\theta_i</span>, so <span
+quadrature with 25 nodes (nAGQ=25); the Laplace approximation that
+glmer, the mixed-model function of the R package lme4, uses by default
+(nAGQ=1) is too coarse with only 9 binary choices per merchant and
+pushes <span class="math inline">\hat\delta</span> upward here. The
+random intercept gathers most of the persistent heterogeneity into <span
+class="math inline">\theta_i</span>, so <span
 class="math inline">\hat\delta</span> falls substantially. But the
 random intercept does not handle the initial conditions problem of
 Section 3.3: the model assumes <span class="math inline">\theta_i</span>
@@ -1567,8 +1644,8 @@ class="math inline">\hat\delta</span> still slightly too high. In
 Cadence it estimates 0.950, about 6% above the truth of 0.90, already a
 huge improvement over the naive 1.357 but not yet on target, and <span
 class="math inline">\hat\sigma_\theta = 1.327</span> also understates
-the true 1.40, because part of the heterogeneity is still misassigned
-elsewhere.</p>
+the true 1.40, because part of the heterogeneity is still counted in
+<span class="math inline">\hat\delta</span>.</p>
 <h3 id="the-wooldridge-cre-logit-handling-initial-conditions">4.3 The
 Wooldridge CRE Logit: Handling Initial Conditions</h3>
 <p>Wooldridge (2005b) gives a surprisingly simple solution to the
@@ -1657,20 +1734,28 @@ x_{i3} = x_{i4}, x_i, \alpha_i\big) \\
 class="math inline">\alpha_i</span> drops out of this expression (the
 coefficient is <span class="math inline">2\delta</span> because this
 chapter codes last period’s choice as <span
-class="math inline">L_{i,t-1} = 2y_{i,t-1} - 1</span>). The cost is
-threefold: with continuous covariates, the event must be approximated by
-<span class="math inline">x_{i3} \approx x_{i4}</span> through kernel
-weighting <span class="math inline">K((x_{i3} - x_{i4})/h_n)</span>, the
-convergence rate is slower than parametric methods (<span
-class="math inline">\sqrt{n h_n}</span> rather than <span
-class="math inline">\sqrt{n}</span>), and it fails when the regressors
-contain time dummies or are highly persistent. It forms a trade-off with
-Wooldridge: Wooldridge places a parametric assumption on the
-distribution of <span class="math inline">\alpha_i</span> in exchange
-for fast convergence and simple implementation; Honoré-Kyriazidou makes
-no distributional assumption in exchange for robustness, at the cost of
-precision and range of applicability. Which to choose depends on which
-end you worry more about going wrong.</p>
+class="math inline">L_{i,t-1} = 2y_{i,t-1} - 1</span>). The two
+sequences compared, <span class="math inline">(y_{i2}, y_{i3}) = (1,
+0)</span> and <span class="math inline">(0, 1)</span>, contain <span
+class="math inline">\alpha_i</span> equally often in the numerators of
+their probabilities, and when <span class="math inline">x_{i3} =
+x_{i4}</span> the denominators of periods 3 and 4 are the same two
+factors in opposite order, so <span class="math inline">\alpha_i</span>
+cancels from the ratio. The cost is threefold: with continuous
+covariates, the event must be approximated by <span
+class="math inline">x_{i3} \approx x_{i4}</span> through kernel
+weighting <span class="math inline">K((x_{i3} - x_{i4})/h_n)</span> with
+bandwidth <span class="math inline">h_n</span>, the convergence rate is
+slower than parametric methods (<span class="math inline">\sqrt{n
+h_n}</span> rather than <span class="math inline">\sqrt{n}</span>), and
+it fails when the regressors contain time dummies or are highly
+persistent. It forms a trade-off with Wooldridge: Wooldridge places a
+parametric assumption on the distribution of <span
+class="math inline">\alpha_i</span> in exchange for fast convergence and
+simple implementation; Honoré-Kyriazidou makes no distributional
+assumption in exchange for robustness, at the cost of precision and
+range of applicability. Which to choose depends on which end you worry
+more about going wrong.</p>
 <h3 id="dhrs-mixture-of-normals">4.5 DHR’s Mixture-of-Normals</h3>
 <p>Dubé, Hitsch and Rossi (2010) take the route of modeling
 heterogeneity extremely flexibly. Not content with a single normal
@@ -1687,15 +1772,17 @@ of normals:</p>
 probability <span class="math inline">\pi</span>, then draw <span
 class="math inline">\theta_i</span> from that class’s multivariate
 normal, and four or five normal components can approximate a fairly
-complex heterogeneity distribution. Estimation uses hierarchical Bayes
-plus MCMC. The philosophy of this approach is: rather than worry that an
-underspecified heterogeneity overstates state dependence, build
-heterogeneity rich enough and let the data decide how much persistence
-remains attributable to genuine state dependence. After doing this on
-consumer-goods panels, they find that even after allowing for such rich
-heterogeneity, a substantial part of the inertia is still genuine state
-dependence, and they conclude that lock-in is not a pure artifact of
-heterogeneity.</p>
+complex heterogeneity distribution. Estimation uses hierarchical Bayes,
+which puts a prior distribution on <span class="math inline">(\pi, \mu,
+\Sigma)</span> as well, and MCMC (Markov chain Monte Carlo), which draws
+all the parameters from their distribution given the data. The
+philosophy of this approach is: rather than worry that an underspecified
+heterogeneity overstates state dependence, build heterogeneity rich
+enough and let the data decide how much persistence remains attributable
+to genuine state dependence. After doing this on consumer-goods panels,
+they find that even after allowing for such rich heterogeneity, a
+substantial part of the inertia is still genuine state dependence, and
+they conclude that lock-in is not a pure artifact of heterogeneity.</p>
 <h3 id="the-supply-side-harvesting-or-investment">4.6 The Supply Side:
 Harvesting or Investment</h3>
 <p>Having estimated the switching cost, it is natural to ask how it
@@ -1706,8 +1793,10 @@ surveyed by Farrell and Klemperer (2007), decomposes the dynamic optimal
 price into two opposing forces. Cabral (2011), who studies dynamic price
 competition with network effects, finds the same investment motive
 there: the entry price offered to win new users can fall below cost. The
-first-order condition of the platform’s value function can be rearranged
-as</p>
+platform chooses <span class="math inline">p_i</span> to maximize
+current profit plus the discounted continuation value, <span
+class="math inline">(p_i - c_i)\, q_i + \rho\, \tilde{V}_i(q_i)</span>,
+and the first-order condition can be rearranged as</p>
 <p><span class="math display">p_i - c_i =
 \underbrace{\frac{q_i}{-\,\partial q_i / \partial
 p_i}}_{\text{harvesting}} - \underbrace{\rho\, \frac{\partial
@@ -1792,8 +1881,9 @@ class="math inline">y_{i0}</span></td>
 <td>Overstates lock-in</td>
 <td>Distributional assumption on <span
 class="math inline">\alpha_i</span></td>
-<td>Needs at least four observations per individual and covariate
-overlap</td>
+<td>Needs at least four observations per individual and enough cases
+with <span class="math inline">x_{i3}</span> close to <span
+class="math inline">x_{i4}</span></td>
 </tr>
 <tr>
 <td>Implementation</td>
@@ -1896,9 +1986,10 @@ When Nudging Hurts,” American Economic Review 103(7), 2643-2682. The
 question is how large the inertia in health insurance is, and whether
 reducing that inertia is good or bad for welfare, with a surprising
 answer.</p>
-<p>Method: write switching costs into a CARA expected-utility model of
-insurance choice, in which employees choose among several plans, and
-utility contains a switching-cost parameter <span
+<p>Method: write switching costs into a CARA (constant absolute risk
+aversion, Section 4.3 of Chapter 1) expected-utility model of insurance
+choice, in which employees choose among several plans, and utility
+contains a switching-cost parameter <span
 class="math inline">\eta</span> that is paid only when “not re-enrolling
 in last period’s plan,” estimated by simulated MLE of a
 random-coefficients probit. The key to identification comes from an
@@ -1952,31 +2043,34 @@ platform competition and consumer welfare. The setting is the US market
 for sixth-generation video game consoles: Sony’s PS2 launched in October
 2000 and is the incumbent; Microsoft’s Xbox and Nintendo’s GameCube
 entered in November 2001 (p. 2966).</p>
-<p>Method: both sides of the platform are written as structural demand.
-The consumer side is a dynamic discrete choice: each month a consumer
-decides whether to buy and which console to buy, and may own several
-(multihoming); a console’s value includes a software utility term, equal
-to the sum of the option values of purchasing each game that is already
-available or will be released on that console, and after buying a
-console the consumer solves, for each game, an optimal stopping problem
-of when to buy it (pp. 2969-2972). Consumers’ preferences for games are
-heterogeneous, and beliefs are restricted to a first-order Markov
-process (p. 2973); the model predicts that 15% of households own two
-consoles (p. 2984). The other side is software’s demand for platforms:
-before release, each non-exclusive game chooses which consoles to launch
-on, trading off each console’s installed base against porting costs
-(p. 2975). Demand is estimated by GMM, with moment conditions taken from
-the AR(1) innovations of the products’ unobserved characteristics
-(pp. 2977-2978); prices are instrumented with lagged prices and exchange
-rates, and the coefficient on software utility is identified from the
-variation created by the staggered release of games, on the premise that
-firms fix release dates months in advance and cannot respond to the
-current month’s shocks to console demand (pp. 2978-2981); a nested fixed
-point iterates back and forth between console demand and software demand
-until the distribution of consumer types on each console is consistent,
-to handle the self-selection of heterogeneous consumers onto platforms
-by preference (pp. 2981-2982); the discount factor is identified from
-the effect of future game releases on current console sales, and if
+<p>Method: both sides of the platform are written as structural demand
+(GMM and the nested fixed point are in Section 4.3 of Chapter 30,
+optimal stopping in Section 2 of Chapter 33). The consumer side is a
+dynamic discrete choice: each month a consumer decides whether to buy
+and which console to buy, and may own several (multihoming); a console’s
+value includes a software utility term, equal to the sum of the option
+values of purchasing each game that is already available or will be
+released on that console, and after buying a console the consumer
+solves, for each game, an optimal stopping problem of when to buy it
+(pp. 2969-2972). Consumers’ preferences for games are heterogeneous, and
+beliefs are restricted to a first-order Markov process (p. 2973); the
+model predicts that 15% of households own two consoles (p. 2984). The
+other side is software’s demand for platforms: before release, each
+non-exclusive game chooses which consoles to launch on, trading off each
+console’s installed base against porting costs (p. 2975). Demand is
+estimated by GMM, with moment conditions taken from the AR(1)
+innovations of the products’ unobserved characteristics (pp. 2977-2978);
+prices are instrumented with lagged prices and exchange rates, and the
+coefficient on software utility is identified from the variation created
+by the staggered release of games, on the premise that firms fix release
+dates months in advance and cannot respond to the current month’s shocks
+to console demand (pp. 2978-2981); a nested fixed point iterates back
+and forth between console demand and software demand until the
+distribution of consumer types on each console is consistent, to handle
+the self-selection of heterogeneous consumers onto platforms by
+preference (pp. 2981-2982); the discount factor is identified from the
+effect of future game releases on current console sales (the kind of
+exclusion restriction described in Section 3.3 of Chapter 33), and if
 current sales respond to future games, complete myopia is rejected
 (p. 2978); porting costs are estimated with moment inequalities
 (pp. 2982-2983), the same kind of tool as in Section 3.4 of Chapter 32.
@@ -2029,16 +2123,20 @@ possible explanations (p. 2962, p. 2996).</p>
 Section 2.3, with platform pricing outside the model: both sides have
 demand equations, consumers can multihome, software’s choice of
 platforms is the other side’s demand for platforms, and exclusive
-arrangements change precisely who single-homes and who multihomes. It
-also connects with Sections 3 and 6: heterogeneous consumers self-select
-onto platforms by preference, and without controlling for this
-heterogeneity the quality of early-release games is overestimated
-(p. 2969), for the same reason that ignoring persistent preferences
-overestimates state dependence.</p>
+arrangements change precisely who single-homes and who multihomes. The
+effect runs opposite to the naked exclusion of Section 4.6 of Chapter 4:
+there the incumbent signs the exclusive contracts and keeps the entrant
+out, whereas here the entrants hold the exclusive games that win users
+from the incumbent. Lee (2013) also connects with Sections 3 and 6:
+heterogeneous consumers self-select onto platforms by preference, and
+without controlling for this heterogeneity the quality of early-release
+games is overestimated (p. 2969), for the same reason that ignoring
+persistent preferences overestimates state dependence.</p>
 <h2 id="a-full-walkthrough-on-the-cadence-data">6 A Full Walkthrough on
 the Cadence Data</h2>
-<p>Now run the tools of Section 4 in full on the Cadence panel. The code
-below uses R 4.6.1 and fixes set.seed(20) for reproducibility, and every
+<p>Now run the first three estimators of Section 4 (naive,
+random-effects, and Wooldridge CRE) on the Cadence panel. The code below
+uses R 4.6.1 and fixes set.seed(20) for reproducibility, and every
 number cited in the text comes from the actual run output of this
 code.</p>
 <h3 id="the-dgp">6.1 The DGP</h3>
@@ -2084,6 +2182,13 @@ class="math inline">\delta = 0.90</span>, a monetized switching cost of
 about $1.64 per month; and the overall share of merchants choosing A
 over months 2 through 10 is 0.466.</p>
 <h3 id="the-observed-inertia">6.2 The Observed Inertia</h3>
+<p>The script stores the panel as a data.table <code>dt</code> with one
+row per merchant and month: <code>choiceA</code> (1 for A),
+<code>dfee</code>, <code>lagA</code> (last month’s choice, 0 or 1),
+<code>Lprev</code> (the same choice coded <span
+class="math inline">-1</span> or <span class="math inline">+1</span>),
+and <code>initA</code> (the choice of month 1). The function
+<code>vcovCL</code> in Section 6.3 is from the package sandwich.</p>
 <p>First look at the persistence in the data. Compare each merchant’s
 choice this month with last month’s:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> dt[month <span class="sc">&gt;=</span> <span class="dv">2</span>]</span>
@@ -2111,10 +2216,11 @@ conditions:</p>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">family =</span> binomial, <span class="at">data =</span> est, <span class="at">nAGQ =</span> <span class="dv">25</span>, <span class="at">control =</span> ctrl)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>se_re <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">as.matrix</span>(<span class="fu">vcov</span>(m_re, <span class="at">use.hessian =</span> <span class="cn">TRUE</span>))))</span></code></pre></div>
 <p><span class="math inline">\hat\delta_{\text{RE}} = 0.950</span> (SE
-0.017), <span class="math inline">\hat\sigma_\theta = 1.327</span>,
-monetized $1.79. The standard error comes from the full Hessian, so it
-counts the uncertainty in the standard deviation of the random intercept
-(the standard error of the next model is computed in the same way). The
+0.017), <span class="math inline">\hat\beta = -0.530</span>, <span
+class="math inline">\hat\sigma_\theta = 1.327</span>, monetized $1.79.
+The standard error comes from the full Hessian, so it counts the
+uncertainty in the standard deviation of the random intercept (the
+standard error of the next model is computed in the same way). The
 estimate is a substantial drop from the naive 1.357, but still about 6%
 above the truth of 0.90, because the correlation between the initial
 choice and <span class="math inline">\theta_i</span> is not handled, and
@@ -2270,7 +2376,7 @@ neither directly as lock-in nor directly as preference.</p>
 <td>0.900</td>
 <td></td>
 <td>1.64</td>
-<td>100%</td>
+<td>reference</td>
 </tr>
 <tr>
 <td>Naive pooled logit</td>
@@ -2400,9 +2506,9 @@ constructed, but in real research their separation can fail at any
 moment. This section lays out the most common ways it fails and the
 actionable responses.</p>
 <p>Underspecified heterogeneity is the number-one threat and also the
-most hidden. Section 3 proved that insufficient control of heterogeneity
-biases upward, but there is no hard standard for “enough.” A single
-normal random intercept may not capture the true preference
+most hidden. Section 3.2 explained why insufficient control of
+heterogeneity biases upward, but there is no hard standard for “enough.”
+A single normal random intercept may not capture the true preference
 distribution, and residual heterogeneity keeps seeping into <span
 class="math inline">\hat\delta</span>. There are two actionable
 responses. First, like Dubé-Hitsch-Rossi, model heterogeneity more
@@ -2462,9 +2568,18 @@ correlated effect move in lockstep at the group-mean level and cannot be
 separated. The response is to exploit network structure itself, since
 when reference groups partially overlap (my neighbors differ from yours)
 collinearity can be broken, using the exogenous characteristics of
-“friends of friends” as instruments, or relying on exogenous group
-assignment. Treating this problem as a simple regression usually yields
-spillovers that are artifacts of common shocks.</p>
+“friends of friends” as instruments. Exogenous group assignment does a
+different job: the assignment rules out self-selection into groups, one
+source of the correlated effect, and by itself does not separate the
+effect of peers’ outcomes from the effect of peers’ characteristics.
+Treating this problem as a simple regression usually yields spillovers
+that are artifacts of common shocks. Effects between the two sides of a
+platform have another route: a variable that shifts the participation of
+one side only, such as the fee charged to that side. Chapter 11
+estimates the two participation equations with such shifters, and the
+coefficient on the size of the other side there corresponds to <span
+class="math inline">b_i\alpha_i</span> in the linear membership demand
+of Section 2.1.</p>
 <p>Forward-looking behavior blurs the boundary between switching costs
 and expectations. The state dependence in this chapter is
 backward-looking, with last period’s choice affecting this period. But
@@ -2777,6 +2892,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

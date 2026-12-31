@@ -7,7 +7,7 @@
   <title>Networks, Social Learning &amp; Collective Action | Foundations
 of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -153,11 +153,12 @@ public goods, and contests, and it ends with a table that connects the
 comparative statics to empirical predictions. The core results of
 Sections 3 and 4 are stated as numbered assumptions and theorems, each
 theorem followed by a proof sketch and an “In words” paragraph; applied
-results are written as model cards. Section 5 reads three anchoring
-papers. Section 6 settles the accounts on Linnet’s data blocks: the
-network and the network game N1, diffusion N2, cascades and reviews N3,
-and contributions and contests N4. Section 7 discusses failure modes.
-Estimation uses only OLS and simulation.</p>
+results are written as model cards (the short format of Section 4.5 of
+Chapter 1). Section 5 reads three anchoring papers. Section 6 settles
+the accounts on Linnet’s data blocks: the network and the network game
+N1, diffusion N2, cascades and reviews N3, and contributions and
+contests N4. Section 7 discusses failure modes. Estimation uses only OLS
+and simulation.</p>
 <h2 id="homophily-that-looks-like-contagion">1 Homophily That Looks Like
 Contagion</h2>
 <div class="case">
@@ -197,22 +198,30 @@ peers’ outcomes and one’s own; the other layer of the reflection problem
 (Section 3.5 of Chapter 34), in which the effect of peers’ outcomes
 cannot be separated from that of peers’ characteristics, is left to
 Section 7. The three explanations have sharply different implications:
-influence says that seeding has a multiplier, and homophily says that
-seeding merely picks out people who would have used the feature
-anyway.</p>
+influence says that seeding (choosing who gets the feature first) has a
+multiplier, and homophily says that seeding merely picks out people who
+would have used the feature anyway.</p>
 <p>Linnet is simulated, so the answer can be checked against the truth:
 the DGP contains no influence at all, and the probability of starting in
-a given week depends only on the user’s own interest. The 0.0525 can be
-decomposed exactly: shared interest along local ties contributes 0.0448
-(85%), the correlation of interests across the two ends of a local tie
-being 0.662; across the few random long-range ties the interests are
-almost uncorrelated (<span class="math inline">-0.011</span>), and these
-ties contribute <span class="math inline">-0.0006</span> (<span
+a given week depends only on the user’s own interest. Linnet’s users sit
+on a ring: a local tie joins users at most 5 places apart, and a few
+long-range ties join users farther apart (Section 3.1). Replacing each
+user’s adoption by its probability given her own interest separates the
+part of the coefficient that interests produce, computed for each kind
+of tie, from a remainder due to chance. The 0.0525 can be decomposed
+exactly: shared interest along local ties contributes 0.0448 (85%), the
+correlation of interests across the two ends of a local tie being 0.662;
+across the few random long-range ties the interests are almost
+uncorrelated (<span class="math inline">-0.011</span>), and these ties
+contribute <span class="math inline">-0.0006</span> (<span
 class="math inline">-1\%</span>); the remaining 0.0083 (16%) is the luck
 of this particular draw. Over 500 repeated simulations, which keep the
 network and the interests and redraw only the weekly adoptions, the mean
-is 0.0478 (range 0.0374 to 0.0570): the luck averages out to zero, and
-what is left is entirely homophily. The time trend contributes nothing:
+is 0.0478 (range 0.0374 to 0.0570, the middle 95% of the replications):
+the luck averages out to zero, and what is left is entirely homophily
+(0.0442 in the draw above; the homophily part also varies from draw to
+draw, because who has not yet adopted and how much the share varies
+differ across draws). The time trend does not push the coefficient up:
 without the week dummies the coefficient falls to 0.0168, because the
 later the week, the lower the interest of those who have not yet started
 (on average from 0.499 in week 1 to 0.362 in week 26), while the share
@@ -228,7 +237,7 @@ class="math inline">-0.0004</span> (range <span
 class="math inline">-0.0129</span> to 0.0113), back at the true value of
 0.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="The coefficient on “the share of followees (the people a user follows) who had adopted by last week” on Linnet. Left: homophily only, true value 0; right: true influence of 0.05 plus homophily. Filled points are the registered draw (the simulated data set that this chapter stores and reports); hollow points and lines are the mean and range over 500 replications; grey (“Naive, traits shuffled”) is the naive regression after the interest traits are shuffled at random across users. The naive regression reports “contagion” in both worlds, and adding the unobserved interest (oracle) brings it back to the true value." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="The coefficient on “the share of followees (the people a user follows) who had adopted by last week” on Linnet. Left: homophily only, true value 0; right: true influence of 0.05 plus homophily. Filled points are the registered draw (the simulated data set that this chapter stores and reports); hollow points and lines are the mean and range over 500 replications; grey (“Naive, traits shuffled”) is the naive regression after the interest traits are shuffled at random across users and the weekly adoptions are simulated again (a different exercise from the placebo in the text, which keeps each user’s adoption record). The naive regression reports “contagion” in both worlds, and adding the unobserved interest (oracle) brings it back to the true value." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -370,21 +379,24 @@ Linnet. Left: homophily only, true value 0; right: true influence of
 simulated data set that this chapter stores and reports); hollow points
 and lines are the mean and range over 500 replications; grey (“Naive,
 traits shuffled”) is the naive regression after the interest traits are
-shuffled at random across users. The naive regression reports
-“contagion” in both worlds, and adding the unobserved interest (oracle)
-brings it back to the true value.</figcaption>
+shuffled at random across users and the weekly adoptions are simulated
+again (a different exercise from the placebo in the text, which keeps
+each user’s adoption record). The naive regression reports “contagion”
+in both worlds, and adding the unobserved interest (oracle) brings it
+back to the true value.</figcaption>
 </figure>
-<p>So 0.0525 is not the size of influence but the correlation of
-interests along ties; the 0.048 produced by homophily alone is almost as
-large as the true influence of 0.05 set in the influence panel of
-Section 3.3. Before reporting a peer effect, first say which target
-quantity it corresponds to: influence, homophily, or the sum of the two.
-Reading it takes three tools: network structure and the incentives it
-creates (Sections 3.1 and 3.2), models of diffusion and the place of
-influence in them (Section 3.3), and how people learn from the actions
-and reviews of others (Sections 3.4 and 3.5). The end of Section 3.3
-looks at how far the naive regression is biased when influence is real,
-and Section 6 checks the accounts on Linnet item by item.</p>
+<p>So 0.0525 does not measure the size of influence, and most of it
+comes from the correlation of interests along ties; the 0.048 produced
+by homophily alone is almost as large as the true influence of 0.05 set
+in the influence panel of Section 3.3. Before reporting a peer effect,
+first say which target quantity it corresponds to: influence, homophily,
+or the sum of the two. Reading a peer effect takes three tools: network
+structure and the incentives it creates (Sections 3.1 and 3.2), models
+of diffusion and the place of influence in them (Section 3.3), and how
+people learn from the actions and reviews of others (Sections 3.4 and
+3.5). The end of Section 3.3 looks at how far the naive regression is
+biased when influence is real, and Section 6 checks the accounts on
+Linnet item by item.</p>
 <h2 id="the-model-and-the-target-quantities">2 The Model and the Target
 Quantities</h2>
 <p>A network has <span class="math inline">n</span> users, and its
@@ -509,8 +521,14 @@ class="math inline">k</span>:</p>
 1</span></p>
 <p>The larger <span class="math inline">\zeta</span> is, the more weight
 long paths carry, and the series diverges as <span
-class="math inline">\zeta\rho(\mathbf{G})</span> reaches 1.
-Equivalently, <span class="math inline">b_i = 1 + \zeta\sum_j
+class="math inline">\zeta\rho(\mathbf{G})</span> reaches 1. The element
+of <span class="math inline">\mathbf{G}^k</span> in row <span
+class="math inline">i</span> and column <span
+class="math inline">j</span> adds up all paths from <span
+class="math inline">i</span> to <span class="math inline">j</span> of
+length <span class="math inline">k</span>, each weighted by the product
+of the tie weights along it; a path may pass through the same user more
+than once. Equivalently, <span class="math inline">b_i = 1 + \zeta\sum_j
 g_{ij}b_j</span>: a person’s centrality is 1 plus the discounted sum of
 her neighbors’ centralities, and Section 3.2 shows that this recursion
 is exactly each player’s first-order condition in a network game.
@@ -527,22 +545,24 @@ and 1.397. Both centralities rank user 2 first: user 3 is connected only
 to her, and the strong tie channels the indirect paths onto her; the
 number of ties ranks user 1 first.</p>
 <p>The overall shape of a network also has names. A small world is a
-network in which most ties are local and the clustering coefficient is
-high, yet a few long-range ties make the average path length between any
-two people short (see Watts and Strogatz 1998). Linnet’s network is
-generated in exactly this way: the 2,000 users are arranged on a ring,
-each is connected to the 5 nearest people on each side, and ties are
-then rewired at random with a rewiring probability of 0.05, which the
-generator (<code>sample_smallworld</code> in igraph) applies to each end
-of a tie; 939 of the 10,000 ties end up long-range. Its average path
-length is 5.02 and its average clustering coefficient is 0.501; for a
-random network of the same density the two are 3.56 and 0.0051, and for
-the ring without rewiring 100.45 and 0.667. A few long-range ties cut
-the path length to one twentieth of the ring’s, while the clustering
-coefficient keeps three quarters of its value. Structural holes are the
-individual-level reading of the same phenomenon: a person who connects
-two groups that are not connected to each other has access to the
-information of both sides (see Burt 2004).</p>
+network in which most ties are local and the clustering coefficient (the
+share of pairs of a person’s neighbors who are themselves connected,
+averaged over people) is high, yet a few long-range ties make the
+average path length between any two people short (see Watts and Strogatz
+1998). Linnet’s network is generated in exactly this way: the 2,000
+users are arranged on a ring, each is connected to the 5 nearest people
+on each side, and ties are then rewired at random with a rewiring
+probability of 0.05, which the generator (<code>sample_smallworld</code>
+in igraph) applies to each end of a tie; 939 of the 10,000 ties end up
+long-range. Its average path length is 5.02 and its average clustering
+coefficient is 0.501; for a random network of the same density the two
+are 3.56 and 0.0051, and for the ring without rewiring 100.45 and 0.667.
+A few long-range ties cut the path length to one twentieth of the
+ring’s, while the clustering coefficient keeps three quarters of its
+value. Structural holes are the individual-level reading of the same
+phenomenon: a person who connects two groups that are not connected to
+each other has access to the information of both sides (see Burt
+2004).</p>
 <p>Centrality is fragile to missing ties. The networks researchers have
 are often incomplete: a crawler captures only part of the follow ties,
 and a survey lets people list only five friends. When 30% of Linnet’s
@@ -589,9 +609,12 @@ class="math inline">e_i \geq 0</span>, with payoff</p>
 class="math inline">c &gt; 0</span>, and <span class="math inline">\eta
 &gt; 0</span>.</p>
 </div>
-<p>NW.1 allows only local complementarity between neighbors: <span
-class="math inline">\eta g_{ij}</span> is the increase that one more
-unit of <span class="math inline">j</span>’s effort brings to <span
+<p>In NW.1, <span class="math inline">a</span> is the marginal return to
+effort before any effect of neighbors, and <span
+class="math inline">c</span> is the rate at which the marginal cost of
+effort rises. NW.1 allows only local complementarity between neighbors:
+<span class="math inline">\eta g_{ij}</span> is the increase that one
+more unit of <span class="math inline">j</span>’s effort brings to <span
 class="math inline">i</span>’s marginal return (the <span
 class="math inline">\eta</span> and <span
 class="math inline">\zeta</span> of this chapter serve only as the
@@ -677,10 +700,11 @@ and Zenou 2006, p. 1405, with Example 1 on pp. 1411-1412). In the data,
 (i) gives a linear relation between effort and Bonacich centrality, but
 the network itself is endogenous, and neighbors’ efforts are entangled
 with common shocks; identification relies on network structures in which
-reference groups do not fully overlap, or on exogenous changes in the
-network; the first approach is in Section 3.5 of Chapter 34, and
-experimental design under network interference is in Chapter 28. The N0
-numbers: with <span class="math inline">a = c = 1</span> and <span
+reference groups (the people who may influence a given person, here her
+neighbors) do not fully overlap, or on exogenous changes in the network;
+the first approach is in Section 3.5 of Chapter 34, and experimental
+design under network interference is in Chapter 28. The N0 numbers: with
+<span class="math inline">a = c = 1</span> and <span
 class="math inline">\eta = 0.2</span>, equilibrium efforts are exactly
 the Bonacich centralities of Section 3.1, totaling 8.777. Removing user
 2 lowers total effort by 3.647 (41.5%); removing user 1, who has the
@@ -693,7 +717,8 @@ the maximum of 14 ties; removing each of the three lowers total effort
 of 10,343 by 44.59, 40.71, and 41.47 respectively, so the number of ties
 cannot tell the three apart but intercentrality can; across all users,
 the rank correlation between degree and intercentrality is 0.867. The
-example in which the two differ sharply is N0.</p>
+example in which the key player is not the user with the most ties is
+N0.</p>
 <h3 id="diffusion-and-contagion">3.3 Diffusion and Contagion</h3>
 <p>After a new feature launches, how many new adopters are there each
 week, and when is that number largest? The Bass model (see Bass 1969)
@@ -718,15 +743,16 @@ purchases.</p>
 </div>
 <p>The literature usually writes the two coefficients as <span
 class="math inline">p</span> and <span class="math inline">q</span>; in
-this book <span class="math inline">p</span> is a price and <span
-class="math inline">q</span> a probability, hence the subscripts. The
-hazard in NW.2 is the rate at which users who have not yet adopted do
-so; the adoption rate, from Theorem 2 on, is <span
-class="math inline">f(t)</span>, the share of the market that adopts per
-unit of time. NW.2 is an aggregate model: all users who have not yet
-adopted have the same hazard, and the network enters only through the
-adopted share of the whole population; who is connected to whom and who
-resembles whom in interests are not in the model.</p>
+this book <span class="math inline">p</span> and <span
+class="math inline">q</span> already stand for prices, quantities, and
+probabilities, hence the subscripts. The hazard in NW.2 is the rate at
+which users who have not yet adopted do so; the adoption rate, from
+Theorem 2 on, is <span class="math inline">f(t)</span>, the share of the
+market that adopts per unit of time. NW.2 is an aggregate model: all
+users who have not yet adopted have the same hazard, and the network
+enters only through the adopted share of the whole population; who is
+connected to whom and who resembles whom in interests are not in the
+model.</p>
 <div class="theorem">
 <p><strong>Theorem 2 (closed form and peak of Bass diffusion; Bass 1969,
 the 2004 reprint, pp. 1826-1827)</strong> Let NW.2 hold. (i) The adopted
@@ -805,8 +831,9 @@ network, starting from a random user and all her neighbors, the complex
 contagion “at least two neighbors have adopted” reaches everyone; with
 the same rule on networks whose ties are all rewired at random, the
 behavior reaches at least half the users in only 15.5% of 200
-replications, each with a newly drawn network and one random starting
-user. What kind of structure can stop the spread?</p>
+replications, each with a newly drawn network and a newly drawn random
+user, who again starts together with all her neighbors. What kind of
+structure can stop the spread?</p>
 <div class="assumption">
 <p><strong>NW.3 (threshold adoption; this chapter’s setup, with the
 threshold and the tie-breaking rule written as in Morris 2000,
@@ -1025,25 +1052,26 @@ break it, and no number of followers makes it any sturdier
 signals and not only their actions can be seen, the ignored signals
 still enter public information, and enough contrary signals overturn the
 majority (the same paper, p. 999). When the strength of signals is
-unbounded, a wrong herd does not persist forever; when it is bounded, a
-wrong herd can persist (see Smith and Sørensen 2000). The outcome is
-determined by the signal precision <span class="math inline">q</span>
-and the observation structure: whether the platform displays the number
-of adopters, star ratings, or the full text of reviews determines how
-much information can be aggregated. In the data, testing for cascades
-requires variation in early actions that is unrelated to quality, such
-as randomly raising the displayed popularity of some products; designs
-that randomize the visibility and ordering of reviews are in Section 2.6
-of Chapter 35. The N0 numbers: with <span class="math inline">q =
-0.7</span>, the probabilities that the first two users form a correct
-cascade, a wrong cascade, or no cascade are 0.595, 0.195, and 0.21; the
-probability that a wrong cascade has begun within the first four users
-is 0.236, and with an infinitely long queue it is 0.247, against 0.753
-for a correct cascade. In the queue of 20 users in N3, the closed-form
-probability of a wrong cascade falls from 0.434 at a signal precision of
-55% to 0.028 at 95%, and at every precision the simulated proportion
-over 4,000 simulations differs from the closed form by less than 1.22
-Monte Carlo standard errors.</p>
+unbounded (a private signal can be informative enough to outweigh any
+public belief), a wrong herd does not persist forever; when it is
+bounded, a wrong herd can persist (see Smith and Sørensen 2000). The
+outcome is determined by the signal precision <span
+class="math inline">q</span> and the observation structure: whether the
+platform displays the number of adopters, star ratings, or the full text
+of reviews determines how much information can be aggregated. In the
+data, testing for cascades requires variation in early actions that is
+unrelated to quality, such as randomly raising the displayed popularity
+of some products; designs that randomize the visibility and ordering of
+reviews are in Section 2.6 of Chapter 35. The N0 numbers: with <span
+class="math inline">q = 0.7</span>, the probabilities that the first two
+users form a correct cascade, a wrong cascade, or no cascade are 0.595,
+0.195, and 0.21; the probability that a wrong cascade has begun within
+the first four users is 0.236, and with an infinitely long queue it is
+0.247, against 0.753 for a correct cascade. In the queue of 20 users in
+N3, the closed-form probability of a wrong cascade falls from 0.434 at a
+signal precision of 55% to 0.028 at 95%, and at every precision the
+simulated proportion over 4,000 simulations differs from the closed form
+by less than 1.22 Monte Carlo standard errors.</p>
 <h3 id="learning-from-reviews">3.5 Learning from Reviews</h3>
 <p>Reviews replace actions with a richer signal: later buyers see not
 “bought or did not buy” but a number of stars. Yet ratings are selected
@@ -1071,12 +1099,19 @@ class="math inline">\Phi</span> are the density and the distribution
 function of the standard normal. A reader who understands the selection
 takes the mean of <span class="math inline">N_{\mathrm{rev}}</span>
 ratings, <span class="math inline">\bar r</span>, and inverts it to
-recover quality, with first-order condition <span
-class="math inline">r(\hat Q) = \bar r</span>. Comparative statics:
-<span class="math inline">r&#39;(Q) = \mathrm{Var}(v_k \mid v_k &gt;
-\bar v)/\sigma^2</span>, which lies between 0 and 1, so displayed
-ratings are both inflated and compressed; by the delta method, the
-variance of <span class="math inline">\hat Q</span> is <span
+recover quality; the resulting <span class="math inline">\hat Q</span>
+is the maximum likelihood estimator when <span class="math inline">\bar
+v</span> and <span class="math inline">\sigma</span> are known, with
+first-order condition <span class="math inline">r(\hat Q) = \bar
+r</span>. Comparative statics: <span class="math inline">r&#39;(Q) =
+\mathrm{Var}(v_k \mid v_k &gt; \bar v)/\sigma^2</span>, which lies
+between 0 and 1 (with <span class="math inline">\lambda = \phi(z)/(1 -
+\Phi(z))</span>, a symbol used only here, <span
+class="math inline">r&#39;(Q) = 1 - \lambda(\lambda - z)</span>, and the
+variance of a normal truncated from below is <span
+class="math inline">\sigma^2[1 - \lambda(\lambda - z)]</span>), so
+displayed ratings are both inflated and compressed; by the delta method,
+the variance of <span class="math inline">\hat Q</span> is <span
 class="math inline">\sigma^4/[N_{\mathrm{rev}}\mathrm{Var}(v_k \mid v_k
 &gt; \bar v)]</span>, larger than the <span
 class="math inline">\sigma^2/N_{\mathrm{rev}}</span> without selection,
@@ -1114,19 +1149,20 @@ Action</h2>
 <p>Section 3 showed how networks and information tie individual choices
 together; this section asks whether individual incentives are enough
 when the actions of many people jointly determine one outcome. The four
-subsections correspond to four kinds of incentive problem in a UGC
-community: what makes creators exert effort and sellers maintain quality
-when there are no explicit contracts (Section 4.1); the overuse of
-shared attention (Section 4.2); the undersupply of public content, and
-what can make up for it (Section 4.3); and the use of prizes to organize
-competition (Section 4.4). Each of these problems has a counterpart on
-networks: reputation spreads along ties, congestion and contributions
-arise only among people who share the same slot or the same community,
-and the network game of Section 3.2 is a local version of the
-externality problem of Section 4.2, with a positive effect that reaches
-only a user’s neighbors. Section 4.5 collects the comparative statics of
-Sections 3 and 4 into empirical predictions. Assumptions are numbered
-with the prefix CA.; Sections 4.3 and 4.4 each have a model card.</p>
+subsections correspond to four kinds of incentive problem in a community
+built on user-generated content (UGC): what makes creators exert effort
+and sellers maintain quality when there are no explicit contracts
+(Section 4.1); the overuse of shared attention (Section 4.2); the
+undersupply of public content, and what can make up for it (Section
+4.3); and the use of prizes to organize competition (Section 4.4). Each
+of these problems has a counterpart on networks: reputation spreads
+along ties, congestion and contributions arise only among people who
+share the same slot or the same community, and the network game of
+Section 3.2 is a local version of the externality problem of Section
+4.2, with a positive effect that reaches only a user’s neighbors.
+Section 4.5 collects the comparative statics of Sections 3 and 4 into
+empirical predictions. Assumptions are numbered with the prefix CA.;
+Sections 4.3 and 4.4 each have a model card.</p>
 <h3 id="reputation-and-career-concerns">4.1 Reputation and Career
 Concerns</h3>
 <p>Creators on Linnet have no contract that pays per post; the platform
@@ -1236,9 +1272,14 @@ class="math inline">e_1^* = 0.45</span>, against an efficient level of
 1; when the noise variance rises to 4, <span class="math inline">\alpha
 = 0.2</span> and <span class="math inline">e_1^* = 0.18</span>. With
 fixed ability, five periods, and the noise variance back at 1, effort
-is, in order, 1.033, 0.648, 0.387, 0.18, and 0: the cumulative returns
-to effort in the early periods can push the earliest effort above the
-efficient level, after which effort falls period by period.</p>
+is, in order, 1.033, 0.648, 0.387, 0.18, and 0 (with <span
+class="math inline">c = 1</span>; when the two variances are equal, in
+the pay of period <span class="math inline">s</span> each past output
+has weight <span class="math inline">1/s</span>, so <span
+class="math inline">e_t = \sum_{s=t+1}^{5}\delta^{s-t}/s</span>): the
+cumulative returns to effort in the early periods can push the earliest
+effort above the efficient level, after which effort falls period by
+period.</p>
 <p>Reputation also disciplines sellers. A seller on Linnet sells 100
 items a month; high quality costs 10 USD per item and low quality 6 USD;
 buyers cannot see quality before buying, but after buying they talk
@@ -1316,7 +1357,7 @@ p. 624, footnote 11); if buyers cannot detect corner cutting, or sellers
 can start over under a new identity, the punishment fails. The premium
 is determined by the cost difference, patience, and whether buyers can
 detect corner cutting and spread the word, and the platform’s rating
-system changes exactly the last two: the selection effect of Section 3.5
+system changes exactly the third: the selection effect of Section 3.5
 inflates the ratings of bad sellers too, so corner cutting is detected
 more slowly; when corner cutting is detected only after <span
 class="math inline">k</span> periods, the same computation replaces
@@ -1596,27 +1637,27 @@ class="math inline">\nu = 0.2</span>. Under pure altruism the
 contribution per person is 2.00 (1 user), 1.11 (2 users), 0.476 (5
 users), 0.244 (10 users), 0.0249 (100 users), and 0.0025 (1,000 users);
 the total is at most 2.5 hours, and with 1,000 users it is only 0.00125
-of the Samuelson level; with <span class="math inline">\psi =
-0.05</span> the contribution per person is 2.38 (1 user), 0.805 (10
-users), and 0.590 (1,000 users), with a lower limit of 0.588, and the
-total with 1,000 users is about 590 hours. From 1 user to 1,000 users,
-the contribution per person keeps about a quarter of its value under
-warm glow and only about one eight-hundredth under pure altruism. The
-two models also differ in crowding out: under pure altruism, when others
-give one unit more, one gives <span class="math inline">1 - \nu</span>
-units less, and if that unit comes from a tax levied on her, she gives
-exactly one unit less (Theorem 8); with warm glow one’s own giving has
-value in itself, so even a tax levied on her crowds out less than one
-unit, and crowding out is incomplete. Image motivation makes
-contributions depend on whether others can see them (see Bénabou and
-Tirole 2006), and preferences for fairness and reciprocity make
-contributions depend on how much others give (see Fehr and Schmidt
-1999); both also break neutrality. If contributions benefit only one’s
-neighbors on the network, each person benefits from her neighbors’
-contributions, so contributions are substitutes for one another, and
-this is exactly the specialized equilibrium mentioned in passing in
-Section 3.2: some people contribute, and those connected to them free
-ride.</p>
+of the Samuelson level <span class="math inline">n\nu w = 2{,}000</span>
+hours; with <span class="math inline">\psi = 0.05</span> the
+contribution per person is 2.38 (1 user), 0.805 (10 users), and 0.590
+(1,000 users), with a lower limit of 0.588, and the total with 1,000
+users is about 590 hours. From 1 user to 1,000 users, the contribution
+per person keeps about a quarter of its value under warm glow and only
+about one eight-hundredth under pure altruism. The two models also
+differ in crowding out: under pure altruism, when others give one unit
+more, one gives <span class="math inline">1 - \nu</span> units less, and
+if that unit comes from a tax levied on her, she gives exactly one unit
+less (Theorem 8); with warm glow one’s own giving has value in itself,
+so even a tax levied on her crowds out less than one unit, and crowding
+out is incomplete. Image motivation makes contributions depend on
+whether others can see them (see Bénabou and Tirole 2006), and
+preferences for fairness and reciprocity make contributions depend on
+how much others give (see Fehr and Schmidt 1999); both also break
+neutrality. If contributions benefit only one’s neighbors on the
+network, each person benefits from her neighbors’ contributions, so
+contributions are substitutes for one another, and this is exactly the
+specialized equilibrium mentioned in passing in Section 3.2: some people
+contribute, and those connected to them free ride.</p>
 <p>Testable prediction: when group size grows exogenously, the
 pure-altruism model predicts that the contribution per person falls
 almost to zero, and the warm-glow model predicts that it stays at a
@@ -1665,7 +1706,8 @@ proportion to investment is a formulation that goes back to Tullock
 the theorem below is this chapter’s own derivation. When the probability
 of winning is <span class="math inline">e_i^{r}/\sum_j e_j^{r}</span>
 instead, the larger <span class="math inline">r</span> is, the more the
-contest resembles an all-pay auction (in this section <span
+contest resembles an all-pay auction, in which the highest bidder wins
+and every bidder pays her own bid (in this section <span
 class="math inline">r</span> is only this exponent).</p>
 <div class="theorem">
 <p><strong>Theorem 9 (equilibrium and rent dissipation in the Tullock
@@ -1814,21 +1856,22 @@ labor market a tournament with a well-chosen prize spread is as
 efficient as a piece rate (p. 846); the advantage of a tournament is
 that it requires only ranking, not precise measurement of output, and
 shocks that hit both contestants at once cancel out in the ranking (the
-same paper, p. 848 and p. 856); when contestants are risk averse or
-differ in ability, the relation between the prize spread and effort has
-to be rewritten. Effort is determined by the prize spread and the noise,
-and the platform chooses the prize structure. In the data, effort is
-predicted to rise when the prize spread widens, and to rise less the
-larger the noise; the test requires exogenous changes in the prize
-structure, which on platforms often come from randomized experiments
-(Chapter 27). The N0 numbers: <span class="math inline">\sigma =
-10</span> USD and <span class="math inline">c = 0.05</span>, so
-efficient effort is 20; a prize spread of 20 USD elicits effort of
-11.28, only slightly more than half the efficient level; a prize spread
-of 35.45 USD (<span class="math inline">= 1/g(0)</span>, <span
-class="math inline">g(0) = 0.0282</span>) elicits exactly 20; both prize
-spreads are within the existence condition (an upper limit of about 41
-USD).</p>
+same paper, p. 848 and p. 856), for the same reason that the contract of
+Section 3.4 of Chapter 3 gives a negative weight to a peer’s output that
+shares the noise; when contestants are risk averse or differ in ability,
+the relation between the prize spread and effort has to be rewritten.
+Effort is determined by the prize spread and the noise, and the platform
+chooses the prize structure. In the data, effort is predicted to rise
+when the prize spread widens, and to rise less the larger the noise; the
+test requires exogenous changes in the prize structure, which on
+platforms often come from randomized experiments (Chapter 27). The N0
+numbers: <span class="math inline">\sigma = 10</span> USD and <span
+class="math inline">c = 0.05</span>, so efficient effort is 20; a prize
+spread of 20 USD elicits effort of 11.28, only slightly more than half
+the efficient level; a prize spread of 35.45 USD (<span
+class="math inline">= 1/g(0)</span>, <span class="math inline">g(0) =
+0.0282</span>) elicits exactly 20; both prize spreads are within the
+existence condition (an upper limit of about 41 USD).</p>
 <p>In crowdsourcing contests the number of contestants has two effects:
 with more contestants, each has a smaller chance of winning, and effort
 falls; with more contestants, there are also more draws of good
@@ -1837,10 +1880,10 @@ solutions (see Terwiesch and Xu 2008; Boudreau, Lacetera and Lakhani
 class="math inline">n</span> contestants each choose effort <span
 class="math inline">e_i</span>; the quality of a solution is <span
 class="math inline">e_i</span> plus Gumbel noise with scale <span
-class="math inline">\sigma</span>, and the one with the highest quality
-gets <span class="math inline">V</span>, so the probability of winning
-<span class="math inline">P_i</span> has the logit form, and the payoff
-is</p>
+class="math inline">\sigma</span> (the noise behind the logit in Section
+4.4 of Chapter 4), and the one with the highest quality gets <span
+class="math inline">V</span>, so the probability of winning <span
+class="math inline">P_i</span> has the logit form, and the payoff is</p>
 <p><span class="math display">V\,\frac{\exp(e_i/\sigma)}{\sum_j
 \exp(e_j/\sigma)} - \frac{c}{2}e_i^2</span></p>
 <p>The first-order condition of the symmetric equilibrium is <span
@@ -1849,18 +1892,27 @@ class="math inline">P_i = 1/n</span>, which gives <span
 class="math inline">e^*(n) = V(n - 1)/(n^2\sigma c)</span>; the expected
 quality of the best solution is <span class="math inline">e^*(n) +
 \sigma(\ln n + \gamma_{\mathrm{E}})</span>, where <span
-class="math inline">\gamma_{\mathrm{E}}</span> is Euler’s constant.
-Write <span class="math inline">\kappa = V/(\sigma^2 c)</span>; <span
+class="math inline">\gamma_{\mathrm{E}}</span> is Euler’s constant,
+because the maximum of <span class="math inline">n</span> independent
+Gumbel draws is again Gumbel, shifted up by <span
+class="math inline">\sigma\ln n</span>. Write <span
+class="math inline">\kappa = V/(\sigma^2 c)</span>; <span
 class="math inline">\kappa &lt; 6\sqrt3 = 10.39</span> ensures that each
-contestant’s objective is concave, so the symmetric point is an
-equilibrium; contestants’ expected payoffs are positive in both
-settings, and the participation constraint does not bind. Comparative
-statics: for <span class="math inline">n \geq 2</span>, effort per
-contestant falls with <span class="math inline">n</span>, and total
-effort rises toward <span class="math inline">\kappa\sigma</span>; the
-expected quality of the best solution rises with every additional
+contestant’s objective is concave (its second derivative is <span
+class="math inline">(V/\sigma^2)P_i(1 - P_i)(1 - 2P_i) - c</span>, and
+<span class="math inline">P_i(1 - P_i)(1 - 2P_i)</span> is at most <span
+class="math inline">1/(6\sqrt3)</span>), so the symmetric point is an
+equilibrium; contestants’ expected payoffs are positive in both N4
+settings below, and the participation constraint does not bind.
+Comparative statics: for <span class="math inline">n \geq 2</span>,
+effort per contestant falls with <span class="math inline">n</span>, and
+total effort rises toward <span class="math inline">\kappa\sigma</span>;
+the expected quality of the best solution rises with every additional
 contestant if and only if <span class="math inline">\kappa &lt;
-8.114</span> (the binding step is the one from the 4th to the 5th
+8.114</span> (going from <span class="math inline">n</span> to <span
+class="math inline">n + 1</span> contestants raises it if and only if
+<span class="math inline">\kappa[(n - 1)/n^2 - n/(n + 1)^2] &lt; \ln((n
++ 1)/n)</span>, and the binding step is the one from the 4th to the 5th
 contestant): the greater the uncertainty of the problem relative to the
 prize, the more an additional contestant is worth. The N4 numbers: a
 prize of 1,000 USD and <span class="math inline">c = 1</span>. With high
@@ -2098,7 +2150,8 @@ kidney (p. 320). The author embeds sequential Bayesian updating in a
 forward-looking dynamic choice model and estimates it; identification
 comes from the same patient occupying different positions in the queues
 of different kidneys, and the deterioration of a kidney along the queue
-is controlled for by cold ischemia time (pp. 316 and 326-327). The rival
+is controlled for by cold ischemia time, that is, how long the kidney
+has been kept cold without blood supply (pp. 316 and 326-327). The rival
 explanation is negative information about quality that the researcher
 cannot see but patients all know; it corresponds to a nested model in
 which the variance of the private signal is zero, and it is rejected
@@ -2294,7 +2347,10 @@ remain; on a network with nearly equal degrees, rankings rest on small
 differences, and the noise of deletion is enough to scramble them.</p>
 <h3 id="n2a-the-bass-regression-for-one-launch">6.3 N2a: The Bass
 Regression for One Launch</h3>
-<p>N2a simulates a launch in a market of 1,200 people: each week,
+<p>N2a simulates a launch in a market of 1,200 of Linnet’s 2,000 users;
+the simulation does not use the network, and the two coefficients take
+the N0 values <span class="math inline">p_{\mathrm{inn}} = 0.03</span>
+and <span class="math inline">q_{\mathrm{imi}} = 0.38</span>: each week,
 everyone who has not yet adopted adopts with probability <span
 class="math inline">p_{\mathrm{inn}} + q_{\mathrm{imi}}N_{t-1}/m</span>,
 where <span class="math inline">N_{t-1}</span> is the cumulative number
@@ -2307,7 +2363,14 @@ that follows Theorem 2, and the three coefficients map back exactly into
 <span class="math inline">m</span>, <span
 class="math inline">p_{\mathrm{inn}}</span>, and <span
 class="math inline">q_{\mathrm{imi}}</span> (Bass 1969, the reprint,
-p. 1827).</p>
+p. 1827). The constant is <span
+class="math inline">p_{\mathrm{inn}}m</span>, the coefficient on <span
+class="math inline">N_{t-1}</span> is <span
+class="math inline">q_{\mathrm{imi}} - p_{\mathrm{inn}}</span>, and the
+coefficient on <span class="math inline">N_{t-1}^2</span> is <span
+class="math inline">-q_{\mathrm{imi}}/m</span>; <span
+class="math inline">m</span> is the positive root of the quadratic, and
+the other two parameters follow.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_n2.rds&quot;</span>); B <span class="ot">&lt;-</span> n2<span class="sc">$</span>bass                       <span class="co"># 04_diffusion.R, seeds 3705 to 3709</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unlist</span>(B<span class="sc">$</span>reg[<span class="fu">c</span>(<span class="st">&quot;m&quot;</span>, <span class="st">&quot;p_inn&quot;</span>, <span class="st">&quot;q_imi&quot;</span>)]), <span class="dv">4</span>)              <span class="co"># the launch in the figure</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">#         m     p_inn     q_imi</span></span>
@@ -2482,14 +2545,18 @@ and Seeding</h3>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">gain =</span> <span class="fu">mean</span>(sd2<span class="sc">$</span>cover<span class="sc">$</span>degree <span class="sc">-</span> sd2<span class="sc">$</span>cover<span class="sc">$</span>random), <span class="at">not_lower =</span> <span class="fu">mean</span>(sd2<span class="sc">$</span>cover<span class="sc">$</span>degree <span class="sc">&gt;=</span> sd2<span class="sc">$</span>cover<span class="sc">$</span>random)), <span class="dv">3</span>)</span>
 <span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co">#      gain not_lower</span></span>
 <span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co">#     0.066     0.924</span></span></code></pre></div>
-<p>On Linnet’s own graph, complex contagion with “at least two
-neighbors” reaches everyone in every run, faster even than on the
-unrewired ring (row <code>lattice5</code>): each person has about 10
-ties, and one shortcut plus one local neighbor already makes two. The
-weakness of long ties (Centola and Macy 2007) appears only under heavy
-rewiring (complex contagion reaches only 0.260 on average at a rewiring
-probability of 0.5, and only 0.161 under complete rewiring, row
-<code>p1</code>) or on a sparse network in which each person is
+<p>In the first output, <code>simple_half</code> and
+<code>complex_half</code> are the mean numbers of rounds until half the
+users have adopted, the latter over only the runs that get that far
+(<code>NaN</code> when none does), and <code>complex_final</code> is the
+mean final share of adopters. On Linnet’s own graph, complex contagion
+with “at least two neighbors” reaches everyone in every run, faster even
+than on the unrewired ring (row <code>lattice5</code>): each person has
+about 10 ties, and one shortcut plus one local neighbor already makes
+two. The weakness of long ties (Centola and Macy 2007) appears only
+under heavy rewiring (complex contagion reaches only 0.260 on average at
+a rewiring probability of 0.5, and only 0.161 under complete rewiring,
+row <code>p1</code>) or on a sparse network in which each person is
 connected only to the 2 nearest people on each side and ties are rewired
 with the same probability as on Linnet (row <code>nei2_p0.05</code>,
 0.006); on the same sparse ring without rewiring (row
@@ -2665,18 +2732,20 @@ Decomposing the Coefficient of Section 1</h3>
 stored panel. The second and third outputs are the decomposition of
 Section 1: shared interests along local ties account for about 85%,
 randomly rewired ties for about <span class="math inline">-1\%</span>,
-and the two luck terms together for about 16%; the placebo that moves
-whole users to random places in the network is centered on zero. In the
-registered draw, the coefficient on interest in the oracle regression,
-0.0709, lies at the 99.8th percentile of the repeated distribution; the
-mean over the repeated simulations is 0.0599 (range 0.0524 to 0.0672),
-and the true value is 0.06: this set of weekly random numbers is a high
-draw for the interest effect, so the text quotes the values from the
-repeated simulations. On the influence panel the mean of the naive
-regression is 0.0916, about 1.8 times the true value; the oracle
-regression is consistent, and its mean of 0.0494 lies 1.7 Monte Carlo
-standard errors below 0.05, for the reason given in the last paragraph
-of Section 3.3.</p>
+and the two luck terms together for about 16%
+(<code>chance_followees</code>: the followees adopted earlier or later
+than their interests predict; <code>chance_own</code>: the user herself
+did); the placebo that moves whole users to random places in the network
+is centered on zero. In the registered draw, the coefficient on interest
+in the oracle regression, 0.0709, lies at the 99.8th percentile of the
+repeated distribution; the mean over the repeated simulations is 0.0599
+(range 0.0524 to 0.0672), and the true value is 0.06: this set of weekly
+random numbers is a high draw for the interest effect, so the text
+quotes the values from the repeated simulations. On the influence panel
+the mean of the naive regression is 0.0916, about 1.8 times the true
+value; the oracle regression is consistent, and its mean of 0.0494 lies
+1.7 Monte Carlo standard errors below 0.05, for the reason given in the
+last paragraph of Section 3.3.</p>
 <h3 id="n3-and-n4-cascades-reviews-and-contributions">6.6 N3 and N4:
 Cascades, Reviews, and Contributions</h3>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>n3 <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;res_n3.rds&quot;</span>); cs <span class="ot">&lt;-</span> n3<span class="sc">$</span>cascade                  <span class="co"># 05_cascades_reviews.R, seed 3703</span></span>
@@ -2768,7 +2837,9 @@ practice one must also know beforehand which ties are unrelated to
 interests. The placebo that moves whole users to random places in the
 network (Section 6.5) shows only that the coefficient comes from who is
 connected to whom, rather than from time trends or a mechanical effect
-of the risk set; it cannot separate homophily from influence.</p>
+of the risk set (the users who have not yet adopted, whose composition
+changes from week to week); it cannot separate homophily from
+influence.</p>
 <p>Third, network sampling and missing ties. Crawlers and surveys
 capture only some of the ties, and both the share of adopted neighbors
 and centrality carry measurement error: the coefficient is attenuated
@@ -3099,6 +3170,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

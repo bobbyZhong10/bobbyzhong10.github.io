@@ -7,7 +7,7 @@
   <title>Sensitivity, Negative Controls &amp; Partial
 Identification | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -130,7 +130,7 @@ class="math inline">0.696</span>, with a standard error of only <span
 class="math inline">0.023</span>. Then the researcher moves an outcome
 determined before treatment to the left-hand side and still estimates an
 “effect” of <span class="math inline">0.413</span>. The AI had not yet
-arrived, and the regression has already improved its past.</p>
+arrived, and the regression has already changed its past.</p>
 <p>You cannot fix this by tacking on one more robustness column. If
 unobserved managerial ability raises both the probability of adoption
 and sales, the question you actually need to ask is: how strong would
@@ -165,15 +165,17 @@ handed to institutional knowledge and to comparisons with observed
 covariates. Sensitivity analysis is not an insurance policy stapled onto
 the original conclusion; it answers which specific failure mechanism, at
 what magnitude, would be enough to change the action we would take.
-Section 6 runs every tool on Nova and its three extended worlds and
+Section 6 runs every tool on Nova and its four extended worlds and
 collects the results in a minimal reporting table.</p>
 <h2 id="a-significant-but-untrustworthy-0.696">1 A Significant but
 Untrustworthy <span class="math inline">0.696</span></h2>
-<p>Nova has 8,000 merchants. Whether a merchant adopts the AI assistant
-is not random: merchants with stronger management capability are more
-willing to adopt and also better at selling. The researcher observes
-baseline performance <span class="math inline">X</span> but cannot see
-management capability <span class="math inline">U</span>.</p>
+<p>Nova is the simulated platform of this chapter, with 8,000 merchants,
+each of which can adopt an AI sales assistant. Whether a merchant adopts
+the AI assistant is not random: merchants with stronger management
+capability are more willing to adopt and also better at selling. The
+researcher observes baseline performance <span
+class="math inline">X</span> but cannot see management capability <span
+class="math inline">U</span>.</p>
 <p>Regressing log sales <span class="math inline">Y</span> on adoption
 <span class="math inline">D</span> and <span
 class="math inline">X</span> gives <span
@@ -186,8 +188,9 @@ class="math inline">\tau=0.200</span>. Significance does not protect the
 researcher from omitted-variable bias (OVB), because the larger the
 sample, the more precisely even the wrong conditional mean can be
 estimated.</p>
-<p>Now look at an outcome fixed before treatment: pre-policy complaints.
-AI adoption cannot reach back and change past complaints, yet the same
+<p>Now look at an outcome fixed before treatment: pre-policy complaints,
+an index centered at zero, with higher values for more complaints. AI
+adoption cannot reach back and change past complaints, yet the same
 naive regression returns <span class="math inline">0.413</span>. This is
 not another treatment effect; it is a diagnostic signal that the design
 has failed.</p>
@@ -312,7 +315,12 @@ residual standard deviations of <span class="math inline">U</span>
 equals <span class="math inline">1/\sqrt{1-R^2_{D\sim U\mid X}}</span>.
 Step three: the remaining ratio <span
 class="math inline">\mathrm{sd}(Y^{\perp X,D})/\mathrm{sd}(D^{\perp
-X})</span> equals <span
+X})</span>, where <span class="math inline">Y^{\perp X,D}</span> is the
+residual from regressing <span class="math inline">Y</span> on <span
+class="math inline">(X,D)</span> and <span class="math inline">D^{\perp
+X}</span> the residual from regressing <span
+class="math inline">D</span> on <span class="math inline">X</span>,
+equals <span
 class="math inline">\widehat{\mathrm{se}}(\widehat\tau)\sqrt{\mathrm{df}}</span>
 of the naive regression (see Cinelli and Hazlett 2020, §4.1, equations
 (7) to (9)). The whole derivation is least-squares algebra and involves
@@ -343,7 +351,7 @@ to fall before the adjusted effect reaches zero.</p>
 after controlling for <span class="math inline">X</span>, between
 adopters and non-adopters in <span class="math inline">U</span>. In
 Nova, each standard deviation of management capability raises the
-log-odds of adoption by 0.9 and sales by <span
+log-odds of adoption by 0.9 and log sales by <span
 class="math inline">0.65</span>; adopters have higher <span
 class="math inline">U</span> on average, and this slice of the sales gap
 is credited to the assistant. The partial <span
@@ -424,12 +432,14 @@ class="math inline">|\widehat\tau|</span>. Setting the bias equal to
 class="math inline">R^2_{D\sim U\mid X}</span> gives (iii), and
 substituting <span class="math inline">R^2_{Y\sim U\mid D,X}=1</span>
 gives <span class="math inline">f^2/(1+f^2)=R^2_{Y\sim D\mid X}</span>.
-(iv) repeats the same algebra for the adjusted t-value, with the
-adjusted standard error given by equation (12) of the paper; in the rare
-case <span class="math inline">\mathrm{RV}_\alpha \leq 1 - 1/f^2</span>,
-the reduction in the standard error that comes with a stronger outcome
-side outweighs the bias, and the paper gives a separate formula (see
-Cinelli and Hazlett 2020, §4.3).</p>
+(iv) repeats the same algebra for the adjusted t-value, that is, the
+t-value of the treatment coefficient in the regression that includes
+<span class="math inline">U</span>, with the adjusted standard error
+given by equation (12) of the paper; in the rare case <span
+class="math inline">\mathrm{RV}_\alpha \leq 1 - 1/f^2</span>, the
+reduction in the standard error that comes with a stronger outcome side
+outweighs the bias, and the paper gives a separate formula (see Cinelli
+and Hazlett 2020, §4.3).</p>
 <p>In words: <span class="math inline">\mathrm{RV}</span> is a lower
 bound on the larger of the two partial <span
 class="math inline">R^2</span>, not a lower bound on either one
@@ -532,15 +542,16 @@ class="math inline">\delta_{\mathrm{bd}}</span> (Section 3.6), and the
 breakdown value for the direct effect of an instrument (Section 3.7).
 When several assumptions loosen at once, the breakdown frontier traces
 out the boundary combinations. For example, if we allow both selection
-on unobservables and a failure of rank invariance, which combinations
-still guarantee that more than half of the units benefit (see Masten and
-Poirier 2020)? This representation is closer to the substantive
-uncertainty than listing dozens of specification coefficients. For Nova,
-if one worries at the same time about the omitted management capability
-and about selective missingness of the outcome, one can draw, in the
-plane spanned by “confounding strength” and “the difference between the
-two groups’ recording rates,” the curve on which the conclusion just
-flips.</p>
+on unobservables and a failure of rank invariance (each unit has the
+same rank in the outcome distribution with and without treatment;
+Section 3.5 of Chapter 15), which combinations still guarantee that more
+than half of the units benefit (see Masten and Poirier 2020)? This
+representation is closer to the substantive uncertainty than listing
+dozens of specification coefficients. For Nova, if one worries at the
+same time about the omitted management capability and about selective
+missingness of the outcome, one can draw, in the plane spanned by
+“confounding strength” and “the difference between the two groups’
+recording rates,” the curve on which the conclusion just flips.</p>
 <p>To summarize: sampling, specification, and identification uncertainty
 are distinct; partial <span class="math inline">R^2</span> turns omitted
 confounding into two interpretable strengths, and the robustness value
@@ -549,7 +560,7 @@ frontier report what we can still learn once assumptions are
 loosened.</p>
 <h2 id="identification-falsification-sensitivity-parameters-and-sets">3
 Identification: Falsification, Sensitivity Parameters, and Sets</h2>
-<p>This section has three groups. Sections 3.1 to 3.3 are falsification
+<p>This section has four groups. Sections 3.1 to 3.3 are falsification
 tests: placebo tests fall into three kinds according to whether they
 change the outcome, the treatment, or the population (the classification
 follows Eggers, Tuñón and Dafoe 2024), and the second control group
@@ -737,20 +748,22 @@ cannot be tested from these two groups of data: (iii) can only tell us
 that the two biases differ, not that they lie on opposite sides of zero.
 A3 has a justification only if the control groups are chosen so that
 they lie on the two sides of the treated group in the suspected <span
-class="math inline">U</span>. For Nova, decliners usually sit at the
-weaker end of management capability, so their direction is easy to
-argue; the direction of the not-offered depends on how offers are
-ordered. If offers follow a schedule unrelated to sales, this group
-mixes merchants who would have adopted with merchants who would have
-declined, so its management capability is still lower than the
-adopters’, and its bias has the same sign as the decliners’, only
-smaller; only if offers favor merchants with lower <span
-class="math inline">Y(0)</span>, and this gap in untreated outcomes
-outweighs the gap in management capability, does the group fall on the
-other side (variant B of Section 6.5 is built this way), and that must
-be argued separately. Rosenbaum (1987, p. 300) points out, in an example
-about the Advanced Placement program, that those who refused to take
-part and those who were not offered a place may both have lower
+class="math inline">U</span>. For Nova, suppose the platform offers the
+assistant to only some merchants (Section 6.5); the two control groups
+are the merchants that decline the offer and the merchants not offered.
+Decliners usually sit at the weaker end of management capability, so
+their direction is easy to argue; the direction of the not-offered
+depends on how offers are ordered. If offers follow a schedule unrelated
+to sales, this group mixes merchants who would have adopted with
+merchants who would have declined, so its management capability is still
+lower than the adopters’, and its bias has the same sign as the
+decliners’, only smaller; only if offers favor merchants with lower
+<span class="math inline">Y(0)</span>, and this gap in untreated
+outcomes outweighs the gap in management capability, does the group fall
+on the other side (variant B of Section 6.5 is built this way), and that
+must be argued separately. Rosenbaum (1987, p. 300) points out, in an
+example about the Advanced Placement program, that those who refused to
+take part and those who were not offered a place may both have lower
 motivation to learn than the participants, so the two groups are biased
 in the same direction and bracketing fails. Pooling the two control
 groups is no remedy either: at each value of <span
@@ -1010,11 +1023,14 @@ class="math inline">R^2</span>.</p>
 in any case; the substantive assumption is the value or range the
 researcher assigns to <span class="math inline">\delta</span> and <span
 class="math inline">R^2_{\max}</span>. The structural conditions also
-need checking: Nova has a single observed control, <span
-class="math inline">W_1 = 0.45x</span> and <span class="math inline">W_2
-= 0.65u</span> are independent of each other, and so are the errors, so
-the structural part of A6 holds by construction and only the judgment
-about the values of <span class="math inline">\delta</span> and <span
+need checking: Nova has a single observed control, baseline performance
+<span class="math inline">x</span>; in the equation that generates its
+log sales (Section 6.1), <span class="math inline">W_1 = 0.45x</span>
+and <span class="math inline">W_2 = 0.65u</span>, where <span
+class="math inline">u</span> is management capability, are independent
+of each other, and so are the errors, so the structural part of A6 holds
+by construction and only the judgment about the values of <span
+class="math inline">\delta</span> and <span
 class="math inline">R^2_{\max}</span> remains; in real research, the
 condition that the observed and unobserved parts are uncorrelated itself
 needs an argument.</p>
@@ -1285,7 +1301,12 @@ enormous gains should not be dismissed as simply “null.” Take Nova, and
 suppose the platform finds a launch worthwhile only if the effect on log
 sales exceeds 0.1. The intervals for the adjusted estimates count the
 sampling error in the strength of <span class="math inline">x</span>
-(Section 6.3). With confounding at 1 times the strength of <span
+(Section 6.3). Confounding at <span class="math inline">k</span> times
+the strength of <span class="math inline">x</span> means that <span
+class="math inline">U</span> has <span class="math inline">k</span>
+times the explanatory power of the observed baseline performance <span
+class="math inline">x</span>, for the treatment and for the outcome
+(Section 4.2). With confounding at 1 times the strength of <span
 class="math inline">x</span>, the lower end of the interval is 0.39,
 above the threshold. At 2 times the adjusted estimate is 0.174, also
 above the threshold, but the lower end of the interval is 0.09, below
@@ -1593,12 +1614,16 @@ class="math inline">\sigma_D^2(1-r_D^2)</span>.</p>
 control function built from the distribution of the treatment itself,
 whereas the control function of Section 3.7 of Chapter 20 uses the
 first-stage residual; the identification that the exclusion restriction
-used to carry is now carried by the nonnormality of the treatment. The
-closer <span class="math inline">D_i</span> is to normal, the closer
-<span class="math inline">r_D</span> is to 1 and the larger the
-variance; when <span class="math inline">D_i</span> is exactly normal,
-the two columns are perfectly collinear. The source of identification is
-clearest when the logarithm of usage is normal: <span
+used to carry is now carried by the nonnormality of the treatment. In
+Section 3.7 of Chapter 20, <span class="math inline">\rho</span> is the
+coefficient on the control function; here <span
+class="math inline">\rho</span> is a correlation, and the coefficient is
+<span class="math inline">\rho\sigma_\varepsilon</span>. The closer
+<span class="math inline">D_i</span> is to normal, the closer <span
+class="math inline">r_D</span> is to 1 and the larger the variance; when
+<span class="math inline">D_i</span> is exactly normal, the two columns
+are perfectly collinear. The source of identification is clearest when
+the logarithm of usage is normal: <span
 class="math inline">D_i^{\mathrm{ns}}</span> is then the standardized
 <span class="math inline">\log D_i</span>, and the correction amounts to
 regressing <span class="math inline">Y_i</span> on <span
@@ -1636,8 +1661,8 @@ class="math inline">U_i</span> enters this index linearly. Third, the
 exogenous regressors are unrelated to the treatment. When they are
 related, conditioning on <span class="math inline">D_i</span> opens
 between <span class="math inline">X_i</span> and <span
-class="math inline">\varepsilon_i</span> the collider association
-discussed in Section 4.2, and (i) no longer holds. Evaluations of the
+class="math inline">\varepsilon_i</span> the collider association of
+Section 3.3 of Chapter 18, and (i) no longer holds. Evaluations of the
 method stress exactly these conditions (see Becker, Proksch and Ringle
 2022; Eckert and Hohberger 2023); for correlated regressors and for
 panels with fixed effects, see the generalization of Haschka (2022).</p>
@@ -1711,21 +1736,22 @@ class="math inline">U_i</span></td>
 <p>Both sides of the trade can now be stated plainly. What is gained is
 a point estimate; what is paid is a distributional assumption about
 errors that cannot be seen. An exclusion restriction can be argued from
-institutions: one can find out what the account manager said in the call
-besides recommending the assistant. The sensitivity parameters of this
-chapter can be compared with observed covariates (Section 4.2). “The
-third moment of management capability is zero” and “the dependence
-between usage and the error is a Gaussian copula” have neither an
-institutional meaning nor an observable counterpart to be compared with.
-The restriction behind the heteroskedasticity method lies in between: if
-one knows where the extra variance comes from, for example from
-interface failures, one can argue that this variance is unrelated to
-management capability. Good instruments are hard to find, and Rossi
-(2014) has criticized the quality of instruments in marketing
-applications, but the lack of an instrument is no reason for a
-distributional assumption to be true. For overviews of how operations
-management and marketing research deal with endogeneity, see Ketokivi
-and McIntosh (2017) and Rutz and Watson (2019).</p>
+institutions: when the instrument is a call in which an account manager
+recommends the assistant (Section 6.9), one can find out what else the
+manager said. The sensitivity parameters of this chapter can be compared
+with observed covariates (Section 4.2). “The third moment of management
+capability is zero” and “the dependence between usage and the error is a
+Gaussian copula” have neither an institutional meaning nor an observable
+counterpart to be compared with. The restriction behind the
+heteroskedasticity method lies in between: if one knows where the extra
+variance comes from, for example from interface failures, one can argue
+that this variance is unrelated to management capability. Good
+instruments are hard to find, and Rossi (2014) has criticized the
+quality of instruments in marketing applications, but the lack of an
+instrument is no reason for a distributional assumption to be true. For
+overviews of how operations management and marketing research deal with
+endogeneity, see Ketokivi and McIntosh (2017) and Rutz and Watson
+(2019).</p>
 <p>To summarize this section: falsification tests detect bias but do not
 measure it, and passing them does not prove the assumption; bracketing
 with a second control group rests on the untestable assumption that the
@@ -1793,7 +1819,14 @@ hold with equality, and substituting it into Theorem 1 gives the largest
 bias that a confounder “<span class="math inline">k</span> times as
 strong as <span class="math inline">X_j</span>” can cause (see Cinelli
 and Hazlett 2020, §4.4, equations (21) and (22), and supplement B,
-equation (84)).</p>
+equation (84)). The first relation holds because <span
+class="math inline">U</span> is uncorrelated with <span
+class="math inline">X</span>: adding <span
+class="math inline">X_j</span> to the controls leaves what <span
+class="math inline">U</span> explains of the variance of <span
+class="math inline">D</span> unchanged, and shrinks the residual
+variance in the denominator by the factor <span class="math inline">1 -
+R^2_{D\sim X_j\mid X_{-j}}</span>.</p>
 <p>Taking <span class="math inline">X_j</span>’s own pair of partial
 <span class="math inline">R^2</span> and plotting it on the contour plot
 is a common but wrong shortcut. The shortcut differs from the correct
@@ -1802,12 +1835,15 @@ bound in two ways, and both come from the expressions above: a partial
 class="math inline">R^2/(1-R^2)</span>; more importantly, conditioning
 on <span class="math inline">D</span> opens a collider association
 between <span class="math inline">X_j</span> and <span
-class="math inline">U</span>, so <span class="math inline">\xi^2 \geq
-k_Y</span>, and the bound on the outcome side is larger than simply
-multiplying by <span class="math inline">k_Y</span>. The stronger the
-relation between <span class="math inline">X_j</span> and the treatment,
-and the larger the multiple, the more misleading the shortcut (see
-Cinelli and Hazlett 2020, §6.2).</p>
+class="math inline">U</span> (both affect <span
+class="math inline">D</span>, so among merchants with the same <span
+class="math inline">D</span> the two are correlated; Section 3.3 of
+Chapter 18), so <span class="math inline">\xi^2 \geq k_Y</span>, and the
+bound on the outcome side is larger than simply multiplying by <span
+class="math inline">k_Y</span>. The stronger the relation between <span
+class="math inline">X_j</span> and the treatment, and the larger the
+multiple, the more misleading the shortcut (see Cinelli and Hazlett
+2020, §6.2).</p>
 <p>A benchmark is a comparison, not an upper bound. “An unobserved
 variable cannot be stronger than the strongest observed variable” is not
 a theorem. Observed covariates are often finely measured, while the
@@ -1955,7 +1991,8 @@ class="math inline">\delta</span></td>
 <tr>
 <td>RDD</td>
 <td>manipulation, functional form</td>
-<td>donut, bandwidth, bounded sorting</td>
+<td>donut, bandwidth, curvature bound (Section 3.4 of Chapter 23),
+bounded sorting</td>
 <td>extrapolation beyond the cutoff</td>
 </tr>
 <tr>
@@ -1973,6 +2010,12 @@ class="math inline">\delta</span></td>
 </tbody>
 </table>
 </div>
+<p>The terms specific to a design are explained in other chapters:
+defiers in Section 3.3 of Chapter 20, manipulation and the donut in
+Sections 3.2 and 4.6 of Chapter 23, exposure mapping and the saturation
+curve in Sections 2.1 and 4.6 of Chapter 28, and construct validity in
+Section 2.1 of Chapter 19. Bounded sorting puts an upper limit on how
+much manipulation takes place.</p>
 <p>Lining up many unrelated specifications in a robustness table is not
 the same as doing sensitivity analysis on the key assumption. A
 coefficient that stays significant under twenty sets of controls still
@@ -2005,23 +2048,27 @@ table for Nova. The table is read by translating each breakdown value
 into a sentence about the institution: overturning the conclusion
 requires an omitted factor so many times stronger than the strongest
 observed covariate, requires the adoption odds of two merchants in a
-pair to differ by so many times, requires the phone call itself to bring
-so large a direct effect on sales. Readers can judge how credible such
-sentences are; they cannot judge the word “robust.” No entry in the
-table says that the conclusion is true; every entry says what it would
-take to make it false.</p>
+pair to differ by so many times, requires the instrument itself, such as
+the phone call of Section 6.9, to bring so large a direct effect on
+sales. Readers can judge how credible such sentences are; they cannot
+judge the word “robust.” No entry in the table says that the conclusion
+is true; every entry says what it would take to make it false.</p>
 <h3 id="from-effect-robustness-to-policy-loss-robustness">4.8 From
 Effect Robustness to Policy-Loss Robustness</h3>
 <p>Following Section 3.9, let the net benefit of implementing the policy
 be</p>
 <p><span
 class="math display">\Pi(\tau)=N_{\mathrm{aff}}\tau-C,</span></p>
-<p>where <span class="math inline">N_{\mathrm{aff}}</span> is the scale
-of those affected and <span class="math inline">C</span> is the
-deployment and opportunity cost. If, under the sensitivity parameter
-<span class="math inline">\eta</span>, <span
-class="math inline">\tau\in[\tau_L(\eta),\tau_U(\eta)]</span>, then
-robust decisions come in three kinds: when <span
+<p>where <span class="math inline">C</span> is the deployment and
+opportunity cost and <span class="math inline">N_{\mathrm{aff}}</span>
+is the scale of those affected, in units that make <span
+class="math inline">N_{\mathrm{aff}}\tau</span> an amount of money (when
+the benefit is counted in sales and <span
+class="math inline">\tau</span> is a small effect on log sales,
+approximately the total baseline sales of the affected merchants). If,
+under the sensitivity parameter <span class="math inline">\eta</span>,
+<span class="math inline">\tau\in[\tau_L(\eta),\tau_U(\eta)]</span>,
+then robust decisions come in three kinds: when <span
 class="math inline">N_{\mathrm{aff}}\tau_L-C&gt;0</span>, implementing
 still dominates under the given departure; when <span
 class="math inline">N_{\mathrm{aff}}\tau_U-C&lt;0</span>, not
@@ -2031,8 +2078,11 @@ effect that is statistically “still positive” may not be enough to cover
 the deployment cost; an effect whose interval straddles zero may still
 be worth piloting when the deployment cost is very low and the downside
 is bounded. A high-standard empirical report should present both the
-statistical breakdown frontier and the policy frontier, and state
-transparently where the cost, scale, and loss function come from.</p>
+statistical breakdown frontier and the policy frontier (the smallest
+departures at which <span
+class="math inline">N_{\mathrm{aff}}\tau_L-C</span> falls to zero), and
+state transparently where the cost, scale, and loss function come
+from.</p>
 <h3
 id="estimation-standard-errors-and-reporting-without-an-instrument">4.9
 Estimation, Standard Errors, and Reporting without an Instrument</h3>
@@ -2054,16 +2104,20 @@ Chapter 11.</p>
 <p>The instrument is estimated, and the standard error has to count this
 layer. If <span class="math inline">\mathbb{E}[\varepsilon_i \mid X_i] =
 0</span>, the estimation error of <span class="math inline">\pi_X</span>
-has no first-order effect; if in addition <span
-class="math inline">\mathbb{E}[v_i \mid X_i] = 0</span>, that is, if the
-first stage is linear in <span class="math inline">X_i</span> (as in the
-design of Section 6.11), <span class="math inline">h_i</span> is
-uncorrelated with <span class="math inline">X_i</span>, and partialling
-<span class="math inline">X_i</span> out of the instrument has no
-first-order effect either. The estimation error of <span
-class="math inline">\bar H</span> does have one: using <span
-class="math inline">\bar H</span> in place of <span
-class="math inline">\mu_H</span> moves the moment <span
+has no first-order effect, that is, it does not change the asymptotic
+variance: the derivative of <span
+class="math inline">\mathbb{E}[h_i\varepsilon_i]</span> with respect to
+<span class="math inline">\pi_X</span> is <span
+class="math inline">-\mathbb{E}[(H_i-\mu_H)\varepsilon_iX_i] = 0</span>;
+if in addition <span class="math inline">\mathbb{E}[v_i \mid X_i] =
+0</span>, that is, if the first stage is linear in <span
+class="math inline">X_i</span> (as in the design of Section 6.11), <span
+class="math inline">h_i</span> is uncorrelated with <span
+class="math inline">X_i</span>, and partialling <span
+class="math inline">X_i</span> out of the instrument has no first-order
+effect either. The estimation error of <span class="math inline">\bar
+H</span> does have one: using <span class="math inline">\bar H</span> in
+place of <span class="math inline">\mu_H</span> moves the moment <span
 class="math inline">\mathbb{E}[h_i\varepsilon_i]</span> by <span
 class="math inline">-(\bar H - \mu_H)\,\mathrm{Cov}(v_i,
 \varepsilon_i)</span>, and this term is nonzero when the treatment is
@@ -2287,11 +2341,13 @@ class="math inline">0.65</span>: merchants with stronger management
 capability are more likely to adopt and also sell more to begin with,
 and the naive regression counts this difference as the effect of the
 assistant. Complaints are determined only by <span
-class="math inline">u</span> and <span class="math inline">x</span> and
-are unrelated to adoption; they are higher among adopters only because
-adopters have higher <span class="math inline">u</span>. The oracle puts
-<span class="math inline">u</span> back into the regression, the
-coefficient returns to near the true value, and the gap <span
+class="math inline">u</span> and <span class="math inline">x</span>,
+both with positive coefficients (merchants that sell more also receive
+more complaints), and are unrelated to adoption; they are higher among
+adopters only because adopters have higher <span
+class="math inline">u</span>. The oracle puts <span
+class="math inline">u</span> back into the regression, the coefficient
+returns to near the true value, and the gap <span
 class="math inline">0.200 - 0.177 = 0.023</span> is within sampling
 error.</p>
 <h3 id="robustness-contour-and-a-check-against-sensemakr">6.2 Robustness
@@ -2368,8 +2424,8 @@ estimate has already dropped to near the true value 0.200, and at 3
 times it turns negative. The values at 2 and 3 times are numbers from
 this one sample: that the 2 times estimate lands near 0.200 does not
 show that 2 times is the right benchmark.</p>
-<p>For <span class="math inline">x</span>, the three intervals treat the
-two partial <span class="math inline">R^2</span> as known numbers, while
+<p>The three intervals treat <span class="math inline">x</span>’s two
+partial <span class="math inline">R^2</span> as known numbers, while
 both are estimated from the same 8,000 merchants. A bootstrap counts
 this sampling error: draw 8,000 merchants from the sample with
 replacement, recompute the regression, the two partial <span
@@ -4459,18 +4515,21 @@ Carlo the two biases are <span class="math inline">+0.502</span> and
 the truth. The difference between the two control groups after adjusting
 for <span class="math inline">x</span> is 0.840, with interval <span
 class="math inline">[0.783, 0.896]</span>, far from zero: by Theorem 3
-(iii), at least one group is not comparable. The bracketing interval
-<span class="math inline">[-0.156, 0.696]</span> contains zero; it
-bounds the effect but does not decide its sign. Pooling the two groups
-gives 0.131, with a Monte Carlo bias of <span
-class="math inline">-0.055</span> and an interval that covers the truth
-in only 0.568 of the samples: the biases cancel only in part.
-Differencing this year against last year with I as the control gives
-0.338, with a Monte Carlo bias still at 0.115: differencing removes only
-the part of the <span class="math inline">u</span> loading that the two
-years share, and the difference between this year’s 0.65 and last year’s
-0.50 remains in the estimate, which is exactly the form in which the
-parallel trends of Chapter 21 fail here.</p>
+(iii), at least one group is not comparable. The value 0.840 is not
+exactly the difference between the two estimates, because the three
+regressions use different merchants and each fits its own slope on <span
+class="math inline">x</span>. The bracketing interval <span
+class="math inline">[-0.156, 0.696]</span> contains zero; it bounds the
+effect but does not decide its sign. Pooling the two groups gives 0.131,
+with a Monte Carlo bias of <span class="math inline">-0.055</span> and
+an interval that covers the truth in only 0.568 of the samples: the
+biases cancel only in part. Differencing this year against last year
+with I as the control gives 0.338, with a Monte Carlo bias still at
+0.115: differencing removes only the part of the <span
+class="math inline">u</span> loading that the two years share, and the
+difference between this year’s 0.65 and last year’s 0.50 remains in the
+estimate, which is exactly the form in which the parallel trends of
+Chapter 21 fail here.</p>
 <p>In variant A the two control groups give 0.133 and 0.165, and both
 intervals cover 0.20; 0.133 is 1.8 standard errors below the truth,
 which is sampling fluctuation and should not be read as “close.” The
@@ -5192,7 +5251,12 @@ for the treated group, so <span class="math inline">R_i(1) \geq
 R_i(0)</span> holds for every merchant and monotone selection is built
 in by construction. The extra stores the assistant keeps open are ones
 with weaker management capability, so the complete-case comparison is
-biased downward.</p>
+biased downward. The simulation gives every merchant potential sales in
+both arms, so a closed merchant is a unit with a missing outcome. In
+real data a closed merchant may have no well-defined sales, which is the
+truncation by death of Section 3.8 of Chapter 18; the average effect
+that the Manski bounds target is then undefined, and only the effect on
+the always-recorded, the target of the Lee bounds, remains.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;nova_attrition.rds&quot;</span>); d <span class="ot">&lt;-</span> L<span class="sc">$</span>data</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>q  <span class="ot">&lt;-</span> <span class="fu">tapply</span>(d<span class="sc">$</span>retained, d<span class="sc">$</span>treat, mean)                <span class="co"># q_0, q_1</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>p  <span class="ot">&lt;-</span> (q[[<span class="st">&quot;1&quot;</span>]] <span class="sc">-</span> q[[<span class="st">&quot;0&quot;</span>]]) <span class="sc">/</span> q[[<span class="st">&quot;1&quot;</span>]]                 <span class="co"># pi_trim</span></span>
@@ -5672,10 +5736,12 @@ contain the true value, and both also contain zero.</figcaption>
 <h3 id="rosenbaum-bounds-1">6.7 Rosenbaum Bounds</h3>
 <p>Back to Nova’s original data: match adopters to non-adopters
 one-to-one on <span class="math inline">x</span> (greedy nearest
-neighbor, without replacement, with a caliper of one tenth of the
-standard deviation of <span class="math inline">x</span>), apply the
-sign test to each pair’s difference in sales, and then relax <span
-class="math inline">\Gamma</span> by Theorem 4.</p>
+neighbor: adopters choose in turn and a match is not revised later;
+without replacement; with a caliper, the largest distance in <span
+class="math inline">x</span> allowed within a pair, of one tenth of the
+standard deviation of <span class="math inline">x</span>; Section 4.6 of
+Chapter 17), apply the sign test to each pair’s difference in sales, and
+then relax <span class="math inline">\Gamma</span> by Theorem 4.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pair_match <span class="ot">&lt;-</span> <span class="cf">function</span>(x, d, caliper) {                <span class="co"># greedy 1:1 on x, without replacement</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  tr <span class="ot">&lt;-</span> <span class="fu">which</span>(d <span class="sc">==</span> <span class="dv">1</span>); tr <span class="ot">&lt;-</span> tr[<span class="fu">order</span>(<span class="sc">-</span>x[tr], tr)]; co <span class="ot">&lt;-</span> <span class="fu">which</span>(d <span class="sc">==</span> <span class="dv">0</span>); free <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">TRUE</span>, <span class="fu">length</span>(co))</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
@@ -6509,8 +6575,8 @@ values of <span class="math inline">R^2_{\max}</span>:</p>
 class="math inline">\delta_{\mathrm{bd}}</span>, approximation</th>
 <th style="text-align: right;"><span
 class="math inline">\delta_{\mathrm{bd}}</span>, Proposition 3</th>
-<th style="text-align: right;">Approximate adjusted estimate at <span
-class="math inline">\delta = 1</span></th>
+<th style="text-align: right;">Adjusted estimate at <span
+class="math inline">\delta = 1</span>, formula of Theorem 6 (ii)</th>
 </tr>
 </thead>
 <tbody>
@@ -6557,10 +6623,11 @@ of this world, 0.560, is not far from the flip point. The same data,
 three values of <span class="math inline">R^2_{\max}</span>, three
 verdicts; under the 1.3 rule the approximation gives 4.38 and
 Proposition 3 gives 2.61, so any citation must say which one is used.
-Nova has only one control, so the <span class="math inline">\delta =
-1</span> column coincides with the unrestricted solution, and the whole
-difference between the two values of <span
-class="math inline">\delta_{\mathrm{bd}}</span> comes from the
+Nova has only one control, so the second restriction of Section 3.6
+(proportional relative contributions) holds automatically, the
+approximation is exact at <span class="math inline">\delta = 1</span>
+(the last column), and the whole difference between the two values of
+<span class="math inline">\delta_{\mathrm{bd}}</span> comes from the
 approximation’s linear extrapolation in <span
 class="math inline">\delta</span>. By Theorem 6 (iii), <span
 class="math inline">R^2_{\max} = 0.560</span> corresponds to an
@@ -6598,26 +6665,27 @@ fails.</p>
 instrument is strong. In this world OLS is 0.648 and likewise carries
 selection bias; the instrument solves the selection problem but brings
 in the problem of a direct effect. 2SLS gives 0.359, with interval <span
-class="math inline">[0.218, 0.500]</span>, missing the true 0.20. It is
-exactly the ITT of 0.108 divided by the first stage of 0.302; by Theorem
-7 (i), it estimates 0.20 plus <span class="math inline">\beta_Z</span>
-divided by the first stage. Across 1,000 simulated samples, the 2SLS
-interval covers the truth in only 0.227 of them. Allowing <span
-class="math inline">\beta_Z \in [0, 0.10]</span> (the call can only
-help, and by a limited amount), the union is <span
-class="math inline">[-0.118, 0.500]</span>, which covers the truth in
-all 1,000 samples, at the price of an interval that already includes
-zero; with an overly optimistic range, <span class="math inline">[0,
-0.03]</span>, the union <span class="math inline">[0.118, 0.500]</span>
-covers the truth in 0.721 of the samples; the symmetric <span
-class="math inline">[-0.10, 0.10]</span> gives <span
-class="math inline">[-0.118, 0.830]</span>. As soon as the allowed upper
-limit of the direct effect reaches 0.065, zero enters the union: this is
-the breakdown value of the exclusion restriction. That the breakdown
-value is close to the true 0.06 is only a coincidence: the breakdown
-value is approximately the first-stage coefficient times the lower end
-of the 2SLS interval, and it does not estimate <span
-class="math inline">\beta_Z</span>.</p>
+class="math inline">[0.218, 0.500]</span>, missing the true 0.20. The
+2SLS estimate is exactly the total effect of the call on log sales (the
+ITT of Section 3.1 of Chapter 20), 0.108, divided by the first stage of
+0.302; by Theorem 7 (i), it estimates 0.20 plus <span
+class="math inline">\beta_Z</span> divided by the first stage. Across
+1,000 simulated samples, the 2SLS interval covers the truth in only
+0.227 of them. Allowing <span class="math inline">\beta_Z \in [0,
+0.10]</span> (the call can only help, and by a limited amount), the
+union is <span class="math inline">[-0.118, 0.500]</span>, which covers
+the truth in all 1,000 samples, at the price of an interval that already
+includes zero; with an overly optimistic range, <span
+class="math inline">[0, 0.03]</span>, the union <span
+class="math inline">[0.118, 0.500]</span> covers the truth in 0.721 of
+the samples; the symmetric <span class="math inline">[-0.10,
+0.10]</span> gives <span class="math inline">[-0.118, 0.830]</span>. As
+soon as the allowed upper limit of the direct effect reaches 0.065, zero
+enters the union: this is the breakdown value of the exclusion
+restriction. That the breakdown value is close to the true 0.06 is only
+a coincidence: the breakdown value is approximately the first-stage
+coefficient times the lower end of the 2SLS interval, and it does not
+estimate <span class="math inline">\beta_Z</span>.</p>
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 547 331" role="img" aria-label="The union of IV intervals as the allowed upper limit g of the direct effect varies (range [0, g]). The shaded area is the union; the dashed line is the 2SLS estimate for Y − gZ; zero enters the union when g reaches 0.065, and the true direct effect is 0.06." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <defs>
@@ -7303,9 +7371,12 @@ the true effect of <span class="math inline">0.200</span>. The oracle
 coefficient of <span class="math inline">0.177</span> shows that the
 bias is indeed produced by latent management. The negative control’s
 <span class="math inline">0.413</span> shows that the same selection
-process has already contaminated the pre-treatment outcome. Every entry
-of the reporting table says the same thing: the zero contour lies
-between the 2 times and 3 times benchmarks, <span
+process has already contaminated the pre-treatment outcome. Apart from
+<span class="math inline">\delta_{\mathrm{bd}}</span> under the 1.3
+rule, the benchmarks and breakdown values of the reporting table say the
+same thing: the conclusion withstands confounding as strong as <span
+class="math inline">x</span> but not confounding a few times as strong.
+The zero contour lies between the 2 times and 3 times benchmarks, <span
 class="math inline">\Gamma_{\mathrm{bd}}</span> is only slightly above
 the odds ratio of 1.82 that corresponds to one standard deviation of
 <span class="math inline">x</span>, the 1 times benchmark preserves the
@@ -7368,7 +7439,12 @@ class="math inline">H = 0</span> and 1.28 at <span class="math inline">H
 class="math inline">D</span> is the standard deviation of <span
 class="math inline">v</span>. In H1 the extra variance comes from
 interface failures, and A8 holds; in H2 the extra variance comes
-entirely from management capability, and A8 (a) fails. The distribution
+entirely from management capability, and A8 (a) fails. In H1, <span
+class="math inline">\mathrm{Var}(0.6U)</span> is 0.36 in both groups and
+<span class="math inline">\mathrm{Var}(e_D)</span> rises from 0.36 to
+0.92; in H2, <span class="math inline">\mathrm{Var}(e_D)</span> is 0.64
+in both groups and <span class="math inline">\mathrm{Var}(0.6U)</span>
+rises from 0.08 to 0.64, with the same average of 0.36. The distribution
 of <span class="math inline">(D, x, H)</span> is exactly the same in the
 two variants.</p>
 <p>The loading of <span class="math inline">U</span> is 0.60 in every
@@ -8739,6 +8815,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

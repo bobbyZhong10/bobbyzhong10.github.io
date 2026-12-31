@@ -7,7 +7,7 @@
   <title>From an Economic Question to a Research Design | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -132,7 +132,8 @@ to “control more thoroughly,” and the coefficient flips to negative.
 Randomization did not break, and the software did not miscompute. What
 broke was the question: engagement is a variable realized after
 treatment, and once engagement is controlled for, the regression no
-longer compares the original two worlds.</p>
+longer compares a world in which every merchant has the tool with a
+world in which no merchant has it.</p>
 <p>Accidents like this rarely surface in the last row of a results
 table. They are usually planted long before the first line of code. What
 does “using AI” even mean: gaining access, clicking once, sustained
@@ -174,9 +175,12 @@ sales change in the next period? In the data, the early-access group and
 the control group differ in mean log sales by <span
 class="math inline">0.149</span>, with a standard error of <span
 class="math inline">0.017</span>. Because assignment is random, this
-difference targets the intention-to-treat (ITT) effect directly, and it
-is close to the total effect of <span class="math inline">0.140</span>
-known from the DGP.</p>
+difference targets the intention-to-treat (ITT) effect directly, the
+effect of being given access whether or not the tool is then used, and
+it is close to the total effect of <span
+class="math inline">0.140</span> (Section 2.2), which is known because
+the data are simulated from the data-generating process (DGP) of Section
+6.1.</p>
 <p>The analyst then adds baseline quality and region fixed effects, and
 the estimate becomes <span class="math inline">0.157</span>, with the
 standard error shrinking to <span class="math inline">0.015</span>.
@@ -212,22 +216,22 @@ planning an observational study, first ask how the study would be done
 if it could be run as a controlled experiment (see Cochran 1965, p. 236,
 who took the question from earlier work). The design stage uses only
 pre-treatment information: it reconstructs the assignment mechanism,
-estimates the propensity score, checks overlap and balance, and fixes
-the primary analysis plan. “Design” here means all the conceptualizing,
-collecting, organizing, and analyzing done before any outcome data are
-seen, and the specification of the primary analysis plan is part of it;
-no analysis that needs the outcome data belongs to design (see Rubin
-2008, pp. 810-811). The analysis stage opens the outcomes and estimates
-according to the plan, and every analysis outside the plan is labeled as
-such. The summary stage returns to the question of the conceptual stage:
-for which population, which version, and which horizon the estimate
-holds, which assumptions remain untestable, and whether the magnitude of
-the implied individual effect is plausible. This section covers the
-tools of the conceptual stage, Section 3 covers identification, Sections
-4.7 and 4.8 cover the discipline of the design stage, Section 6 walks
-through all four stages on Aurora data (the observational arm is in
-Sections 6.4 and 6.5), and Section 7 closes with the checks of the
-summary stage.</p>
+estimates the propensity score, checks overlap and balance (Sections
+3.7, 3.5, and 4.6 of Chapter 17), and fixes the primary analysis plan.
+“Design” here means all the conceptualizing, collecting, organizing, and
+analyzing done before any outcome data are seen, and the specification
+of the primary analysis plan is part of it; no analysis that needs the
+outcome data belongs to design (see Rubin 2008, pp. 810-811). The
+analysis stage opens the outcomes and estimates according to the plan,
+and every analysis outside the plan is labeled as such. The summary
+stage returns to the question of the conceptual stage: for which
+population, which version, and which horizon the estimate holds, which
+assumptions remain untestable, and whether the magnitude of the implied
+individual effect is plausible. This section covers the tools of the
+conceptual stage, Section 3 covers identification, Sections 4.7 and 4.8
+cover the discipline of the design stage, Section 6 walks through all
+four stages on Aurora data (the observational arm is in Sections 6.4 and
+6.5), and Section 7 closes with the checks of the summary stage.</p>
 <h3 id="first-write-down-eight-design-objects">2.1 First Write Down
 Eight Design Objects</h3>
 <p>Before writing a regression equation, fill in the following eight
@@ -276,7 +280,8 @@ merchant</td>
 <tr>
 <td>Outcome</td>
 <td>Next-period log sales</td>
-<td>Short-run GMV conflated with long-run retention</td>
+<td>Short-run GMV (gross merchandise value) conflated with long-run
+retention</td>
 </tr>
 <tr>
 <td>Population</td>
@@ -297,9 +302,11 @@ class="math inline">Y_i(d)</span> can denote merchant <span
 class="math inline">i</span>’s sales under whether it received access,
 or its sales under whether it actually used the tool. Under the first
 definition, random assignment identifies the ITT; under the second
-definition, if noncompliance is present, the IV/LATE logic of Chapter 20
-is required. The two definitions cannot be collapsed into one estimand
-just because both use a single binary variable.</p>
+definition, if noncompliance is present, that is, if the actual use of
+some merchants differs from their assignment, the logic of instrumental
+variables (IV) and the local average treatment effect (LATE) in Chapter
+20 is required. The two definitions cannot be collapsed into one
+estimand just because both use a single binary variable.</p>
 <p>Beyond the eight design objects, the level of analysis must also be
 stated. Estimates for the same technology at the firm level and at the
 regional level answer two different questions. The firm level compares
@@ -369,10 +376,11 @@ eligible merchants,” that is, <span
 class="math inline">\tau^{\mathrm{total}}</span>. Step two is the
 identifying variation: which part of the variation in treatment in the
 data is used to answer the question; Aurora uses random early opening
-within regions, and where instruments come from is the subject of
-Chapter 20. Step three is the identifying assumptions: under what
-conditions the comparison delivered by this variation equals the target
-parameter, for example A1 and A2 of Section 3.1. Step four is the
+within regions; other studies use the variation in treatment that an
+instrument creates (Section 4.7 of Chapter 20 discusses where
+instruments come from). Step three is the identifying assumptions: under
+what conditions the comparison delivered by this variation equals the
+target parameter, for example A1 and A2 of Section 3.1. Step four is the
 estimand: when the identifying assumptions hold, which function of the
 observable distribution the target parameter equals, for example the
 stratum-weighted difference in means of Theorem 1. Step five is the
@@ -468,7 +476,8 @@ class="math inline">N_{\mathrm{B}}</span> the number of strata, and
 <span class="math inline">\pi_j \equiv \Pr(D_i = 1 \mid B_i = j)</span>
 the treatment probability in stratum <span class="math inline">j</span>.
 Identification in a stratified randomized experiment rests on two
-assumptions.</p>
+assumptions; the second, the stable unit treatment value assumption
+(SUTVA), is explained in Section 2.3 of Chapter 17.</p>
 <div class="assumption">
 <p><strong>A1 (design-based exchangeability)</strong> Within the actual
 randomization level and strata, assignment is independent of all
@@ -597,8 +606,9 @@ chance and in month 2 regress toward the lower Standard tier mean. Let
 class="math inline">\mu_{\mathrm{S}}</span> be the means of the stable
 levels in the two tiers, and <span class="math inline">r</span> the
 ratio, within a tier, of the variance of the stable level to the
-variance of single-month sales; when the stable level and the monthly
-noise are both normally distributed, within a tier <span
+variance of single-month sales (the reliability ratio of Section 2.3 of
+Chapter 19); when the stable level and the monthly noise are both
+normally distributed, within a tier <span
 class="math inline">\mathbb{E}[Y_i \mid Y_i^{\mathrm{pre}}] = \mu +
 r\,(Y_i^{\mathrm{pre}} - \mu)</span> (with <span
 class="math inline">\mu</span> the mean of the merchant’s own tier), so
@@ -911,9 +921,10 @@ association between early access and latent capability.</figcaption>
 <p>A DAG cannot substitute for economic content. The arrows come from
 claims about platform institutions, user behavior, and temporal order;
 they are not facts learned automatically from a correlation matrix.
-Different plausible DAGs may imply different adjustment sets, and the
-honest practice is to show the key alternative graphs and state which
-arrows the conclusion is sensitive to.</p>
+Different plausible DAGs may imply different adjustment sets (sets of
+variables to control for), and the honest practice is to show the key
+alternative graphs and state which arrows the conclusion is sensitive
+to.</p>
 <p>A baseline confounder jointly affects <span
 class="math inline">D</span> and <span class="math inline">Y</span>
 before treatment, and controlling for it appropriately can restore
@@ -921,8 +932,12 @@ conditional exchangeability (the CIA of Chapter 17). A mediator sits on
 the path from <span class="math inline">D</span> to <span
 class="math inline">Y</span>, and controlling for a mediator takes away
 part of the total effect. A collider is a variable into which two arrows
-point, and conditioning on it creates an association between its
-causes.</p>
+point, and conditioning on it creates an association between its causes.
+A path is a chain of arrows that links two variables, whichever way the
+arrows point. A path without a collider is open, that is, it transmits
+an association between its two ends, and conditioning on a variable in
+its middle closes the path; a path with a collider is closed, and
+conditioning on the collider can open the path.</p>
 <p>In Aurora, engagement is affected by both <span
 class="math inline">D</span> and latent service capability <span
 class="math inline">U</span>, so on the path <span
@@ -1012,50 +1027,63 @@ merchants with low service capability sell less anyway, so the second
 term is negative. Together with the mediated path lost by controlling
 for engagement, the treatment coefficient of Section 6.2 therefore falls
 0.239 below the total effect. Conditioning on the observed value of a
-post-treatment variable turns an ignorable assignment mechanism into a
-nonignorable one; in a more extreme example, the treatment has no effect
-at all on the main outcome, yet a covariance analysis conditional on a
+post-treatment variable turns an ignorable assignment mechanism (one
+that satisfies the CIA of Section 3.4 of Chapter 17) into a nonignorable
+one; in a more extreme example, the treatment has no effect at all on
+the main outcome, yet a covariance analysis conditional on a
 post-treatment variable concludes that the treatment is harmful (see
-Rubin 2005, pp. 328-329).</p>
+Rubin 2005, pp. 328-329). One use of conditioning on a post-treatment
+variable is supported by an explicitly stated assumption: Section 3.10
+of Chapter 28 lets short-run outcomes stand in for a long-run outcome
+that has not been observed yet, on the basis of surrogacy, that is,
+given the short-run outcomes and the pre-treatment covariates, the mean
+of the long-run outcome does not depend on the treatment.</p>
 <h3 id="pre-treatment-does-not-mean-it-should-be-controlled">3.4
 Pre-treatment Does Not Mean It Should Be Controlled</h3>
 <p>“Control only for pre-treatment variables” is a necessary safety
 screen, but not a sufficient rule. A pre-treatment collider should still
-not be controlled for. A pre-treatment variable that strongly predicts
-the treatment but is unrelated to the outcome absorbs variation in the
-treatment and inflates the standard error of the treatment coefficient;
-when the identifying assumption holds, what such a variable costs is
-precision, not identification. In an IV design, the instrument cannot
-also enter the outcome regression as a control: otherwise the instrument
-is no longer excluded, the exogenous variation used for identification
-is absorbed, and the IV estimand is no longer identified. The choice of
-controls should be justified by the assignment and the causal structure,
-not by stepwise regression, significance, or “throw in everything you
-can find.” Lord’s paradox in Section 3.2 is the other side of the same
-rule: whether to condition on a pre-treatment outcome is also decided by
-the assignment mechanism.</p>
+not be controlled for: if one unobserved factor affects both the
+treatment and the collider, and another affects both the collider and
+the outcome, conditioning on the collider links the two factors and
+biases a comparison that was unbiased without the control. A
+pre-treatment variable that strongly predicts the treatment but is
+unrelated to the outcome absorbs variation in the treatment and inflates
+the standard error of the treatment coefficient; when the identifying
+assumption holds, what such a variable costs is precision, not
+identification. In an IV design, the instrument cannot also enter the
+outcome regression as a control: otherwise the instrument is no longer
+excluded, the exogenous variation used for identification is absorbed,
+and the IV estimand is no longer identified. The choice of controls
+should be justified by the assignment and the causal structure, not by
+stepwise regression, significance, or “throw in everything you can
+find.” Lord’s paradox in Section 3.2 is the other side of the same rule:
+whether to condition on a pre-treatment outcome is also decided by the
+assignment mechanism.</p>
 <h3 id="mechanism-evidence-does-not-mean-mechanism-identification">3.5
 Mechanism Evidence Does Not Mean Mechanism Identification</h3>
 <p>If the treatment raises engagement and engagement is positively
 correlated with sales, this is consistent with an engagement channel,
 but it does not identify the mediated effect. Formal mediation must
-handle mediator-outcome confounding, post-treatment confounding, and a
-well-defined mediator intervention. A mechanism prediction being
-supported by the data says only that the model has not yet been rejected
-by that prediction; support for a mechanism prediction does not mean
-that the mechanism has been uniquely identified against alternative
+handle mediator-outcome confounding (a factor affects both the mediator
+and the outcome), post-treatment confounding (the treatment itself
+changes such a factor), and a well-defined mediator intervention (what
+it means to set the mediator to a given value). A mechanism prediction
+being supported by the data says only that the model has not yet been
+rejected by that prediction; support for a mechanism prediction does not
+mean that the mechanism has been uniquely identified against alternative
 explanations.</p>
 <h3 id="timing-anticipation-and-treatment-versions">3.6 Timing,
 Anticipation, and Treatment Versions</h3>
 <p>Platform policies often change behavior after the announcement but
 before the formal launch. If merchants prepare in advance, <span
 class="math inline">Y_i(0)</span> is already affected by future
-assignment in the so-called pre-period, and no anticipation fails.
-Algorithms also keep iterating, and an “AI assistant” of the same name
-may correspond to different model versions in different weeks. The
-researcher should record versions, deployment times, and exposure logs,
-and make clear whether the estimand is the short-run effect of one
-version or the policy effect of a family of versions.</p>
+assignment in the so-called pre-period, and the no-anticipation
+assumption (Section 3.3 of Chapter 21) fails. Algorithms also keep
+iterating, and an “AI assistant” of the same name may correspond to
+different model versions in different weeks. The researcher should
+record versions, deployment times, and exposure logs, and make clear
+whether the estimand is the short-run effect of one version or the
+policy effect of a family of versions.</p>
 <h3 id="conditions-for-a-good-shock">3.7 Conditions for a Good
 Shock</h3>
 <p>Observational studies often borrow an external shock (a policy
@@ -1063,23 +1091,24 @@ change, a system outage, a regulatory threshold) to create variation in
 treatment. Whether a shock is good enough to approximate a randomized
 experiment can be checked against four conditions, one at a time (see
 Atanasov and Black 2021, pp. 1272-1273). The first is strength: after
-covariate balance and common support are imposed, the shock still
-changes firms’ behavior or incentives significantly. The second is
-exogeneity: the shock comes from outside the system under study, those
-hit by it can neither choose whether to be hit nor adjust their behavior
-in advance to respond to it, and there is no reason to think that the
-potential outcomes, or who is hit, depend on unobserved characteristics.
-The exogeneity condition in the paper also requires that the shock be
-expected to be permanent; the temporary outage in the example below does
-not meet that requirement, so the outage can speak only to the effect of
-a short interruption. The third is only-through: the shock affects the
-outcome only through the channel the researcher claims, and no other
-contemporaneous shock treats the treated and control groups differently;
-the exclusion restriction of an IV analysis is this condition. The
-fourth is pre-treatment balance: the way the shock divides units into
-treated and control groups looks close to random (as-if random), and the
-two groups have common support on the relevant covariates and outcomes,
-similar pre-treatment values, and parallel pre-treatment trends.</p>
+covariate balance and common support (the overlap of Section 3.5 of
+Chapter 17) are imposed, the shock still changes firms’ behavior or
+incentives significantly. The second is exogeneity: the shock comes from
+outside the system under study, those hit by it can neither choose
+whether to be hit nor adjust their behavior in advance to respond to it,
+and there is no reason to think that the potential outcomes, or who is
+hit, depend on unobserved characteristics. The exogeneity condition in
+the paper also requires that the shock be expected to be permanent; the
+temporary outage in the example below does not meet that requirement, so
+the outage can speak only to the effect of a short interruption. The
+third is only-through: the shock affects the outcome only through the
+channel the researcher claims, and no other contemporaneous shock treats
+the treated and control groups differently; the exclusion restriction of
+an IV analysis is this condition. The fourth is pre-treatment balance:
+the way the shock divides units into treated and control groups looks
+close to random (as-if random), and the two groups have common support
+on the relevant covariates and outcomes, similar pre-treatment values,
+and parallel pre-treatment trends.</p>
 <p>Take Aurora as an example. Suppose that in one week a data-center
 failure disables the recommendation tool for three days in some regions,
 and the researcher wants to use this outage to estimate the tool’s
@@ -1101,26 +1130,29 @@ final outcomes, so they belong to the design stage; pre-treatment
 balance is checked in the same way as in the balance diagnostics of
 Section 4.6 of Chapter 17. What makes a good threshold in a regression
 discontinuity design is the version of the same conditions on the
-running variable, discussed in Chapter 23.</p>
+running variable (the variable whose cutoff decides who is treated),
+discussed in Chapter 23.</p>
 <h3 id="attrition-truncation-and-who-is-still-in-the-sample">3.8
 Attrition, Truncation, and “Who Is Still in the Sample”</h3>
 <p>Platform outcomes often become unobservable only after treatment. A
 merchant that exits has no sales, a user that uninstalls has no
-engagement, and a refused impression has no click. If we define <span
-class="math inline">R_i(d)</span> as whether the outcome is recorded
-under treatment status <span class="math inline">d</span>, and write
-<span class="math inline">R_i = R_i(D_i)</span>, what we actually
-observe is <span class="math inline">R_i(D_i)Y_i(D_i)</span>. Even if
-<span class="math inline">D</span> is random, a complete-case comparison
+engagement, and an item that the algorithm declines to show has no
+click. If we define <span class="math inline">R_i(d)</span> as whether
+the outcome is recorded under treatment status <span
+class="math inline">d</span>, and write <span class="math inline">R_i =
+R_i(D_i)</span>, what we actually observe is <span
+class="math inline">R_i(D_i)Y_i(D_i)</span>. Even if <span
+class="math inline">D</span> is random, a complete-case comparison
 compares only populations that the treatment itself has selected.</p>
 <p>First distinguish three objects. A missing outcome is a unit still in
 the target population with <span class="math inline">Y</span>
 unrecorded; truncation by death is treatment changing whether the unit
 exists or has a well-defined outcome at all; a sample restriction is the
 researcher deleting the sample after the fact according to observed
-behavior. IPW or imputation requires the corresponding missing-at-random
-condition and cannot automatically handle the case where <span
-class="math inline">R</span> depends on the unobserved <span
+behavior. Inverse probability weighting (IPW, Section 4.4 of Chapter 17)
+or imputation (filling in the missing values) requires the corresponding
+missing-at-random condition and cannot automatically handle the case
+where <span class="math inline">R</span> depends on the unobserved <span
 class="math inline">Y</span>. The definitions of the missing-data
 mechanisms are in Section 3.11, and the handling of covariates with
 missing values is in Section 4.10. The Lee bounds of Chapter 25 provide
@@ -1137,8 +1169,9 @@ Internal Validity, External Validity, and Policy Transport</h3>
 valid without representing a national rollout. Let <span
 class="math inline">S_i=1</span> denote entering the study sample, <span
 class="math inline">X_i</span> the effect modifiers determined before
-treatment, <span class="math inline">\tau(x) = \mathbb{E}[Y_i(1) -
-Y_i(0) \mid X_i = x]</span> the conditional average effect, and <span
+treatment (characteristics with which the treatment effect varies),
+<span class="math inline">\tau(x) = \mathbb{E}[Y_i(1) - Y_i(0) \mid X_i
+= x]</span> the conditional average effect, and <span
 class="math inline">e_S(x) \equiv \Pr(S_i = 1 \mid X_i = x)</span> the
 sampling score, that is, the propensity score for entering the sample,
 of the same family as the <span class="math inline">e(X)</span> of
@@ -1262,8 +1295,9 @@ sample is often active users, trackable devices, or firms willing to try
 AI, precisely the population least suited to unconditional
 extrapolation. A high-standard conclusion should be written as “valid
 for which units, which version, which horizon, and which rollout
-saturation,” rather than merely stating in a limitations paragraph that
-external validity is limited.</p>
+saturation (the share of units that are treated),” rather than merely
+stating in a limitations paragraph that external validity is
+limited.</p>
 <h3 id="interaction-terms-effect-modification-and-interaction">3.10
 Interaction Terms: Effect Modification and Interaction</h3>
 <p>For which merchants is a tool more useful? In the Aurora experiment
@@ -1273,11 +1307,13 @@ merchants with 20 months on the platform sell USD 1,500 more per month,
 while merchants with 60 months sell USD 900 less. The usual regression
 adds the product of the treatment and months on the platform, and the
 coefficient on the product term is −31.02 (standard error 3.18), highly
-significant. The conclusion read from it is that the newest merchants
-benefit most and that merchants with 60 months lose nothing, and both
-parts are wrong. Two questions come before the use of a product term:
-what role the moderator plays in the design, and what a linear product
-term assumes.</p>
+significant. The fitted line puts the effect at USD 1,897.68 at 0 months
+and at USD 36.72 at 60 months. The conclusion read from the line is that
+the newest merchants benefit most and that merchants with 60 months lose
+nothing, and both parts are wrong. Two questions come before the use of
+a product term: what role the moderator (the characteristic multiplied
+by the treatment) plays in the design, and what a linear product term
+assumes.</p>
 <p>First distinguish two objects (see VanderWeele 2009). Effect
 modification means that the effect of the treatment varies with a
 pre-treatment characteristic that nobody has assigned. Interaction means
@@ -1500,15 +1536,16 @@ sample splitting and calibration tests.</p>
 Whose Values Are Not Recorded</h3>
 <p>The missing values of Section 3.8 are missing outcomes, and the
 treatment causes them. Covariates go missing too. In the Aurora data of
-Section 6.9, account managers pick merchants for the hands-on onboarding
-by operating capability; the capability score comes from a
-questionnaire, and only about six in ten merchants answer it. When the
-score is left out of the regression, the estimated effect of the
-onboarding converges in large samples to 2.60 thousand USD, while the
-truth is 1.00 thousand USD. When only the merchants that answered are
-used, whether the answer is right depends on who did not answer; when
-the merchants that did not answer are filled in, whether the answer is
-right depends on how they are filled in.</p>
+Section 6.9, account managers use operating capability to pick merchants
+for the hands-on onboarding for the recommendation tool (Section 6.4);
+the capability score comes from a questionnaire, and only about six in
+ten merchants answer it. When the score is left out of the regression,
+the estimated effect of the onboarding on next-month sales converges in
+large samples to 2.60 thousand USD, while the truth is 1.00 thousand
+USD. When only the merchants that answered are used, whether the answer
+is right depends on who did not answer; when the merchants that did not
+answer are filled in, whether the answer is right depends on how they
+are filled in.</p>
 <p>Suppose that the outcome <span class="math inline">Y_i</span> and the
 treatment <span class="math inline">D_i</span> are recorded for every
 merchant, while the covariate <span class="math inline">X_i</span> has
@@ -1781,9 +1818,13 @@ class="math inline">D_i</span> is actual adoption. The ITT of <span
 class="math inline">Z_i</span> on <span class="math inline">Y_i</span>
 is identified by randomization (Theorem 1); using <span
 class="math inline">Z_i</span> as an instrument for <span
-class="math inline">D_i</span> identifies the complier LATE, provided
-that <span class="math inline">Z_i</span> actually shifts the adoption
-rate and that exclusion and monotonicity hold (the independence of <span
+class="math inline">D_i</span> identifies the LATE, the average effect
+on the compliers (merchants that adopt only when assigned access;
+Section 3.4 of Chapter 20), provided that <span
+class="math inline">Z_i</span> actually shifts the adoption rate, that
+<span class="math inline">Z_i</span> affects the outcome only through
+adoption (exclusion), and that no merchant adopts only when not assigned
+access (monotonicity) (the independence of <span
 class="math inline">Z_i</span> is guaranteed by random assignment);
 directly comparing <span class="math inline">D_i=1</span> with <span
 class="math inline">D_i=0</span>, by contrast, often reintroduces
@@ -1816,16 +1857,17 @@ controls” as a complete sensitivity analysis.</p>
 id="deriving-distinguishable-empirical-predictions-from-economic-mechanisms">4.5
 Deriving Distinguishable Empirical Predictions from Economic
 Mechanisms</h3>
-<p>Research design cannot stop at “does the treatment work.” For IS and
-OM questions, a more valuable approach is to first write out competing
-mechanisms, then look for the margin that separates them. Suppose an AI
-copilot raises customer-service performance; there are at least three
-explanations: the AI copilot lowers the handling cost of a single task;
-the AI copilot supplies knowledge to low-experience workers; and the AI
-copilot changes task allocation, so that easier tasks flow more toward
-treated workers. All three mechanisms can raise the average handling
-volume, yet they give different predictions about quality,
-heterogeneity, and task composition.</p>
+<p>Research design cannot stop at “does the treatment work.” For
+questions in information systems (IS) and operations management (OM), a
+more valuable approach is to first write out competing mechanisms, then
+look for the margin that separates them. Suppose an AI copilot raises
+customer-service performance; there are at least three explanations: the
+AI copilot lowers the handling cost of a single task; the AI copilot
+supplies knowledge to low-experience workers; and the AI copilot changes
+task allocation, so that easier tasks flow more toward treated workers.
+All three mechanisms can raise the average handling volume, yet they
+give different predictions about quality, heterogeneity, and task
+composition.</p>
 <div class="table-scroll">
 <table>
 <colgroup>
@@ -1852,7 +1894,8 @@ heterogeneity, and task composition.</p>
 <tr>
 <td>Knowledge supplement</td>
 <td>Larger improvement for low-experience workers</td>
-<td>Escalation falls, learning curve flattens</td>
+<td>Escalation (cases passed on to senior workers) falls; learning curve
+flattens, because new workers start at a higher level</td>
 <td>Regression to the mean</td>
 </tr>
 <tr>
@@ -1916,14 +1959,15 @@ confirming that the sample is large enough, strip the final outcomes
 from the data first, and keep them out until the design stage is over
 (see Rubin 2008, p. 816). Until then, the researcher may revise the
 propensity model, the weighting or matching method, and the trimming
-rule again and again, until the treated and control groups are balanced
-on the key covariates, and no revision is led by the results. How to
-check balance is covered in Section 4.6 of Chapter 17, and how to check
-overlap in Sections 3.5 and 6.4 of Chapter 17; if imbalance remains
-after weighting, one can switch to the methods of Section 4.7 of Chapter
-17 that target balance directly, or subclassify on the propensity score
-as in Section 3.10 of Chapter 17 and analyze the data as a stratified
-randomized experiment.</p>
+rule (dropping units with extreme propensity scores; Section 7 of
+Chapter 17) again and again, until the treated and control groups are
+balanced on the key covariates, and no revision is led by the results.
+How to check balance is covered in Section 4.6 of Chapter 17, and how to
+check overlap in Sections 3.5 and 6.4 of Chapter 17; if imbalance
+remains after weighting, one can switch to the methods of Section 4.7 of
+Chapter 17 that target balance directly, or subclassify on the
+propensity score as in Section 3.10 of Chapter 17 and analyze the data
+as a stratified randomized experiment.</p>
 <p>The second: the primary analysis plan is fixed before the outcomes
 are opened, and it is written in enough detail for a machine to execute
 it, including the estimand, the treatment and outcome variables, the
@@ -2010,8 +2054,8 @@ propensity-score weighting</td>
 <td>Model, covariates, standard errors, confidence level, and trimming,
 written to be executable</td>
 <td>Logit propensity with ATT weights, then a weighted regression;
-M-estimation standard errors; 95% Wald interval; trimming interval
-[0.02, 0.98]</td>
+M-estimation standard errors, which account for the estimation of the
+propensity score; 95% Wald interval; trimming interval [0.02, 0.98]</td>
 </tr>
 <tr>
 <td>Design-stage diagnostics</td>
@@ -2046,15 +2090,16 @@ all merchants requires the assumptions of Section 3.9</td>
 <p>The point of this plan is not to claim that all assumptions can be
 tested, but to separate design facts, diagnostic evidence, and
 untestable assumptions. Randomization probabilities, stratification
-rules, sample exclusions, treatment crossover, and logging completeness
-can be audited; the independence of unobserved potential outcomes cannot
-be fully verified from outcome data. Balance checks are an execution
-diagnostic, not an item-by-item significance exam. More valuable is
-reconstructing the assignment code, reconciling exposure timestamps,
-checking whether attrition is affected by treatment, and locking in the
-primary estimand while still blind to the outcome. Rigor comes from
-exposing the untestable part and stating within what range of deviation
-the conclusion still holds.</p>
+rules, sample exclusions, treatment crossover (units that receive the
+treatment of the other group), and logging completeness can be audited;
+the independence of unobserved potential outcomes cannot be fully
+verified from outcome data. Balance checks are an execution diagnostic,
+not an item-by-item significance exam. More valuable is reconstructing
+the assignment code, reconciling exposure timestamps, checking whether
+attrition is affected by treatment, and locking in the primary estimand
+while still blind to the outcome. Rigor comes from exposing the
+untestable part and stating within what range of deviation the
+conclusion still holds.</p>
 <h3
 id="confidence-bands-for-the-marginal-effect-and-the-binning-estimator">4.9
 Confidence Bands for the Marginal Effect and the Binning Estimator</h3>
@@ -2151,9 +2196,15 @@ sales, or weighting does not remove the bias of Theorem 6 (ii). When
 standard error has to account for the estimation error. Write the
 contribution of unit <span class="math inline">i</span> to the weighted
 normal equations as <span class="math inline">g_i = \{R_i/e_R(Y_i,
-D_i)\}W_i\varepsilon_i</span>, the coefficients of the logit as <span
-class="math inline">\gamma_R</span>, and the score of the logit as <span
-class="math inline">s_i</span>. Differentiating with respect to <span
+D_i)\}W_i\varepsilon_i</span>, the regressors of the logit as <span
+class="math inline">Q_i = (1, Y_i, D_i)&#39;</span> and its coefficients
+as <span class="math inline">\gamma_R</span>, and the score of the logit
+as <span class="math inline">s_i = \{R_i - e_R(Y_i, D_i)\}Q_i</span>,
+here the gradient of the log-likelihood, that is, minus the score as
+defined in Section 3.3 of Chapter 8. Because <span
+class="math inline">\partial\{1/e_R(Y_i, D_i)\}/\partial\gamma_R =
+-\{1/e_R(Y_i, D_i) - 1\}Q_i</span> and <span class="math inline">R_i^2 =
+R_i</span>, differentiating with respect to <span
 class="math inline">\gamma_R</span> gives <span
 class="math inline">\mathbb{E}[\partial g_i/\partial\gamma_R&#39;] =
 -\mathbb{E}[g_is_i&#39;]</span>, and <span
@@ -2959,9 +3010,15 @@ uses the same ruler, and a smaller absolute value means improved
 balance. The estimated propensity scores lie between 0.050 and 0.896, no
 merchant falls outside the plan’s trimming interval [0.02, 0.98], and
 the distributions of the two groups overlap over a wide range (the
-second figure below). How concentrated the control group’s weights are
-can be measured by the effective sample size: after weighting, the 2,819
-merchants not picked are equivalent to about 1,778.</p>
+second figure below). The interval of the plan is wider than the [0.1,
+0.9] that Section 7 of Chapter 17 uses as an example. The low lower
+bound does no harm under ATT weights, because a low propensity gives a
+merchant not picked a small weight <span class="math inline">\hat e/(1 -
+\hat e)</span>; at the upper end, the largest estimate, 0.896, lies
+inside both intervals. How concentrated the control group’s weights are
+can be measured by the effective sample size, the square of the sum of
+the weights divided by the sum of the squared weights: after weighting,
+the 2,819 merchants not picked are equivalent to about 1,778.</p>
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 547 273" role="img" aria-label="Love plot of the observational arm: absolute standardized differences of the five pre-treatment variables before weighting (dots) and after ATT weighting (triangles); the denominator is the square root of the average of the two groups’ variances before weighting, and the dashed line is the 0.1 reference line." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <defs>
@@ -3871,8 +3928,9 @@ id="the-observational-arm-following-the-plan-then-revealing-the-outcomes">6.5
 The Observational Arm: Following the Plan, Then Revealing the
 Outcomes</h3>
 <p>The analysis stage first reads the plan, records the hash of the plan
-file, rebuilds the weights according to the plan, and only then reads in
-the outcomes.</p>
+file (a short string computed from the content of the file, which
+changes when the content changes), rebuilds the weights according to the
+plan, and only then reads in the outcomes.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;obs_plan.rds&quot;</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>digest<span class="sc">::</span><span class="fu">digest</span>(<span class="at">file =</span> <span class="st">&quot;obs_plan.rds&quot;</span>, <span class="at">algo =</span> <span class="st">&quot;sha256&quot;</span>)   <span class="co"># a record of which plan was used</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>W   <span class="ot">&lt;-</span> <span class="fu">weightit</span>(plan<span class="sc">$</span>ps_model, <span class="at">data =</span> design, <span class="at">method =</span> <span class="st">&quot;glm&quot;</span>, <span class="at">estimand =</span> plan<span class="sc">$</span>estimand)</span>
@@ -3935,10 +3993,13 @@ the outcomes.</p>
 <p>The estimate obtained by the plan is USD 1,215.19, its 95% interval
 covers the truth of USD 1,260.34, and the estimate falls 0.58 standard
 errors below the truth. The plan’s standard error is computed by
-M-estimation and accounts for the estimation error in the propensity
-score itself. The naive comparison is USD 4,723.40, about 3.75 times the
-truth: the merchants picked sell more anyway, and all of this part of
-the gap is credited to the onboarding.</p>
+M-estimation (the two-step case of Section 3.6 of Chapter 7) and
+accounts for the estimation error in the propensity score itself. HC2 in
+the table is a heteroskedasticity-robust standard error that divides
+each squared residual by 1 minus the leverage of the observation. The
+naive comparison is USD 4,723.40, about 3.75 times the truth: the
+merchants picked sell more anyway, and all of this part of the gap is
+credited to the onboarding.</p>
 <p>Three points need to be made clear. First, the truth is the average
 effect on the merchants picked in this sample, and the interval covering
 the truth is the result of this one draw only; drawing again with
@@ -4706,14 +4767,16 @@ legend is drawn in black; at the same month-1 sales, the line of the
 Gold merchants is higher.</figcaption>
 </figure>
 <h3 id="a-magnitude-check">6.7 A Magnitude Check</h3>
-<p>The code block below demonstrates the magnitude check of Section 7.
-Aurora offers an AI product-description assistant to a randomly chosen
-half of its merchants (10,000 of 20,000); only some of the invited
-merchants actually switch it on, and larger merchants switch it on more
-often; merchants not invited cannot use it. Switching the assistant on
-raises a merchant’s monthly sales by USD 1,200 on average, and the
-invitation has no effect at all on merchants who do not switch it
-on.</p>
+<p>The code block below demonstrates the magnitude check of Section 7:
+divide the ITT by the share of the assigned units that use the
+treatment, and ask whether the implied effect per user is plausible next
+to the sales of the users. Aurora offers an AI product-description
+assistant to a randomly chosen half of its merchants (10,000 of 20,000);
+only some of the invited merchants actually switch it on, and larger
+merchants switch it on more often; merchants not invited cannot use it.
+Switching the assistant on raises a merchant’s monthly sales by USD
+1,200 on average, and the invitation has no effect at all on merchants
+who do not switch it on.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">161301</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>offered <span class="ot">&lt;-</span> randomizr<span class="sc">::</span><span class="fu">complete_ra</span>(<span class="at">N =</span> N, <span class="at">m =</span> N <span class="sc">%/%</span> <span class="dv">2</span>)     <span class="co"># half get the offer</span></span>
@@ -5834,12 +5897,13 @@ cases, mean imputation, and the missing-data indicator. The functions
 the multiple imputation of Section 4.10: in <code>ipw</code>,
 <code>g</code> and <code>u</code> are <span
 class="math inline">g_i</span> and the residual from the regression of
-<span class="math inline">g_i</span> on the score of the logit;
-<code>mi</code> first draws the parameters, then the missing scores, and
-finally combines by Theorem 8. The predictive model is a normal linear
-model; in the design of this example, <span
-class="math inline">X_i</span> given <span class="math inline">(D_i,
-Y_i)</span> follows exactly such a model.</p>
+<span class="math inline">g_i</span> on <span
+class="math inline">s_i</span>, the score of the logit in Section 4.10,
+not the capability score; <code>mi</code> first draws the parameters,
+then the missing scores, and finally combines by Theorem 8. The
+predictive model is a normal linear model; in the design of this
+example, <span class="math inline">X_i</span> given <span
+class="math inline">(D_i, Y_i)</span> follows exactly such a model.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ipw <span class="ot">&lt;-</span> <span class="cf">function</span>(z) {</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, z<span class="sc">$</span>y, z<span class="sc">$</span>d); p <span class="ot">&lt;-</span> <span class="fu">glm.fit</span>(Q, z<span class="sc">$</span>r, <span class="at">family =</span> <span class="fu">binomial</span>())<span class="sc">$</span>fitted.values   <span class="co"># Pr(r = 1 | y, d)</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  w <span class="ot">&lt;-</span> z<span class="sc">$</span>r <span class="sc">/</span> p; X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, z<span class="sc">$</span>d, <span class="fu">ifelse</span>(z<span class="sc">$</span>r <span class="sc">==</span> <span class="dv">1</span>, z<span class="sc">$</span>x, <span class="dv">0</span>))</span>
@@ -6081,8 +6145,9 @@ diagnostic evidence, and untestable assumptions.</p>
 <p>The fifth kind of failure is mechanism overclaim. Treatment changes
 the mediator and the mediator predicts the outcome, which provides only
 mechanism-consistency evidence. Identifying mediation requires extra
-assignment, sequential ignorability, or other structural
-constraints.</p>
+assignment, sequential ignorability (given the pre-treatment covariates,
+the treatment is as good as random, and given the treatment and the same
+covariates, so is the mediator), or other structural constraints.</p>
 <p>The sixth kind of failure is settling the design after seeing the
 results. If, on observational data, one swaps the propensity model, the
 covariates, or the trimming rule and glances at the estimate each time,
@@ -6446,6 +6511,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

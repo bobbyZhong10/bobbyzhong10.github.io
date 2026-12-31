@@ -7,7 +7,7 @@
   <title>Inference: Delta Method, Bootstrap, Clustering &amp;
 Testing | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -382,12 +382,16 @@ most direct idea is to straighten <span class="math inline">g</span>
 into a line near the truth, because a line is the only function that
 lets the “variance of the input” translate simply into the “variance of
 the output.” This is the Delta method.</p>
-<p>Linearize <span class="math inline">g</span> at <span
-class="math inline">\theta_0</span> with a first-order Taylor expansion,
-<span class="math inline">g(\hat\theta) \approx g(\theta_0) + \nabla
-g(\theta_0)&#39;\,(\hat\theta - \theta_0)</span>. The second term on the
-right is a known vector <span class="math inline">\nabla g</span> times
-an asymptotically normal random vector <span
+<p>In this section <span class="math inline">\nabla g</span> is a column
+vector (the gradient <span class="math inline">\nabla q</span> of
+Section 3.1 is a row vector, and the Jacobian <span
+class="math inline">\nabla_\theta R</span> of Section 3.5 of Chapter 8
+has gradients as its rows). Linearize <span class="math inline">g</span>
+at <span class="math inline">\theta_0</span> with a first-order Taylor
+expansion, <span class="math inline">g(\hat\theta) \approx g(\theta_0) +
+\nabla g(\theta_0)&#39;\,(\hat\theta - \theta_0)</span>. The second term
+on the right is a known vector <span class="math inline">\nabla g</span>
+times an asymptotically normal random vector <span
 class="math inline">\hat\theta - \theta_0</span>, and the variance of a
 linear combination is standard, so:</p>
 <div class="theorem">
@@ -595,12 +599,16 @@ iid standard error, understate the uncertainty, so you must switch to
 the block bootstrap (which resamples in whole blocks to preserve
 within-block correlation) or the wild cluster bootstrap. Third, for
 statistics that are not smooth or not asymptotically normal (such as a
-parameter on the boundary of the parameter space, or an extreme order
-statistic such as the sample maximum), the bootstrap fails, and here its
-relative, subsampling (drawing smaller samples without replacement), may
-work instead. In one sentence, the bootstrap photocopies an iid sample,
-so if the sample is not iid, or the statistic is not smooth, the copy
-comes out distorted.</p>
+parameter on the boundary of the parameter space, an extreme order
+statistic such as the sample maximum, or a nearest-neighbor matching
+estimator with a fixed number of matches, Section 4.3 of Chapter 17),
+the bootstrap fails, and here its relative, subsampling (drawing smaller
+samples without replacement), may work instead. The quantile regression
+estimator of Chapter 15 is not such a case: its objective has kinks, but
+the estimator has a linear representation, and the pairs bootstrap
+applies (Section 4.2 of Chapter 15). In one sentence, the bootstrap
+photocopies an iid sample, so if the sample is not iid, or the statistic
+is not smooth, the copy comes out distorted.</p>
 </div>
 <h3
 id="correlation-shatters-the-iid-standard-error-the-cluster-robust-variance">3.4
@@ -707,13 +715,23 @@ gets amplified into a large bias.</p>
 principle is simple and also hard: cluster at the level where you
 believe the judgment “independent across clusters, correlated within”
 holds. In the city experiment, treatment is assigned at the city level,
-so you should cluster on city; if you also worry about regional shocks
-across cities, you might cluster at the coarser regional level.
-Clustering too finely misses correlation (repeating the iid mistake),
-while clustering too coarsely leaves too few clusters (the trouble of
-Section 4.2). A common rule of thumb is that if the model includes fixed
-effects at some level, you usually need to cluster at least at that
-level.</p>
+so you should cluster on city. Shocks shared by the cities of a region
+do not by themselves call for the coarser regional level: the launch
+cities are drawn at random from all 40, so treatment is nearly
+uncorrelated across the cities of a region, and the cross terms between
+cities are close to zero. The regional level is needed when whole
+regions launch together, or when the effect differs across regions and
+the conclusion is meant for regions beyond those in the data. Clustering
+too finely misses correlation (repeating the iid mistake), while
+clustering too coarsely leaves too few clusters (the trouble of Section
+4.2). A common rule of thumb is that if the model includes fixed effects
+at some level, you usually need to cluster at least at that level. The
+rule is conservative: the level is decided by how units are sampled and
+how treatment is assigned (Section 4.7 of Chapter 21). If treatment were
+instead randomized session by session within each city, session-level
+standard errors could be used even with city fixed effects, as long as
+the conclusion concerns the cities in the experiment (Section 4.1 of
+Chapter 28 treats orders within markets this way).</p>
 <h3 id="hac-the-same-thing-along-the-time-dimension">3.5 HAC: The Same
 Thing Along the Time Dimension</h3>
 <p>Clustering handles clustered correlation in the cross section. Switch
@@ -907,9 +925,12 @@ test robust to the small number of cities. The price is that the null
 must be sharp (holding for every unit), a stronger null than one that
 only constrains the average effect; and for non-experimental data you
 also need a credible “assignment mechanism” to define how to permute.
-Section 4.1 of Chapter 17, on randomized experiments, develops RI
-together with design-based inference; here you need only remember that
-it is an exact alternative to asymptotic inference.</p>
+Section 4.1 of Chapter 17, on randomized experiments, gives the exact
+<span class="math inline">p</span> value as a formula next to the Neyman
+standard error, and Sections 2, 3.7 and 3.9 of Chapter 27 cover the
+variance under random assignment and permutation under other assignment
+mechanisms, such as stratified randomization; here you need only
+remember that RI is an exact alternative to asymptotic inference.</p>
 <h3 id="two-step-estimation-and-generated-regressors">4.4 Two-Step
 Estimation and Generated Regressors</h3>
 <p>The last practical headache is two-step estimation. Many empirical
@@ -1905,11 +1926,13 @@ Cluster-robust standard errors correct within-cluster correlation, but
 you have to pick the right level to cluster on, and the basis for
 picking is not a statistical test but a substantive judgment about the
 design: at which level do you believe “independent across clusters.”
-When treatment is assigned at some level, or the model includes fixed
-effects at some level, you usually should cluster at that level or
-coarser. Better to cluster a bit coarsely (conservative, standard errors
-a bit large) than to cluster finely and miss correlation. This judgment
-cannot be automated, and the researcher must make it.</p>
+When treatment is assigned at some level, you usually should cluster at
+that level, and fixed effects at some level usually point to that level
+as well; Section 3.4 gives the cases that need a coarser level, and a
+case in which a level finer than the fixed effects is enough. Better to
+cluster a bit coarsely (conservative, standard errors a bit large) than
+to cluster finely and miss correlation. This judgment cannot be
+automated, and the researcher must make it.</p>
 <p>Few clusters is the trap that follows immediately. Cluster-robust
 asymptotics is in the number of clusters, and with few clusters
 (empirically fewer than thirty or forty) it systematically over-rejects.
@@ -1955,13 +1978,13 @@ Second, when you run many tests (a platform watching dozens of metrics
 at once), the 5% single-test false-positive rate accumulates into a high
 overall false-positive rate, and you need multiple-testing corrections,
 such as Bonferroni or controlling the false discovery rate (FDR, the
-expected share of false positives among the rejected hypotheses), or you
-will always “discover” some significance that is purely accidental. More
-broadly, repeatedly testing until you get significance (p-hacking)
-systematically destroys the meaning of inference, and pre-registering
-the analysis plan and honestly reporting all tests is the prerequisite
-for a <span class="math inline">p</span> value to earn its literal
-meaning.</p>
+expected share of false positives among the rejected hypotheses; Section
+3.4 of Chapter 27 compares the corrections), or you will always
+“discover” some significance that is purely accidental. More broadly,
+repeatedly testing until you get significance (p-hacking) systematically
+destroys the meaning of inference, and pre-registering the analysis plan
+and honestly reporting all tests is the prerequisite for a <span
+class="math inline">p</span> value to earn its literal meaning.</p>
 <p>Stringing these failure modes together, the robustness of this
 chapter ultimately rests on one thing: think clearly about what
 correlations are in your data and how nonlinear your quantity is, and
@@ -2156,6 +2179,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <title>Synthetic Control and Panel Factor Models | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -129,20 +129,20 @@ after treatment is credible.</p>
 continuity near a threshold and speaks only to a local effect at the
 cutoff. Synthetic control (hereafter SC) likewise draws its identifying
 power from concrete institutional detail: it relies on the pre-treatment
-fit and a donor pool, and answers only the counterfactual for the unit
-that was intervened on. A single-city pilot does not come with a
-synthetic control automatically. This chapter follows Aster’s
-single-city fee reform and asks when a weighted set of cities can truly
-stand in for “Aster without the reform.” It then develops the same
-weighting idea in the order of Section 3: its unification with DiD and
-regression; synthetic DiD, which weights units and periods at once; a
-treated city that lies outside the convex hull of the donor pool;
-completing the counterfactual with a panel factor model; staggered
-adoption across several cities; inference for SC; and choosing the pilot
-cities before the pilot begins. The last subsection of Section 3 leaves
-weighting behind and covers event studies with stock returns, where
-there are no donors and the counterfactual comes from an observed market
-factor.</p>
+fit and a donor pool (the untreated units that can receive weight), and
+answers only the counterfactual for the unit that was intervened on. A
+single-city pilot does not come with a synthetic control automatically.
+This chapter follows Aster’s single-city fee reform and asks when a
+weighted set of cities can truly stand in for “Aster without the
+reform.” It then develops the same weighting idea in the order of
+Section 3: its unification with DiD and regression; synthetic DiD, which
+weights units and periods at once; a treated city that lies outside the
+convex hull of the donor pool; completing the counterfactual with a
+panel factor model; staggered adoption across several cities; inference
+for SC; and choosing the pilot cities before the pilot begins. The last
+subsection of Section 3 leaves weighting behind and covers event studies
+with stock returns, where there are no donors and the counterfactual
+comes from an observed market factor.</p>
 <h2 id="two-numbers-that-do-not-add-up">1 Two Numbers That Do Not Add
 Up</h2>
 <div class="case">
@@ -441,13 +441,18 @@ pieces: <span class="math inline">R_{1t}</span> comes from the donors’
 pre-period noise, <span class="math inline">R_{2t}</span> from the
 treated city’s pre-period noise, and <span
 class="math inline">R_{3t}</span> is post-period noise. Step four (A4):
-the noise is independent over time, so <span
+<span class="math inline">R_{2t}</span> is a linear combination of
+mean-zero noise that contains no weights, and the weights in <span
+class="math inline">R_{3t}</span> depend only on the pre-period, whose
+noise is independent of the post-period noise, so <span
 class="math inline">R_{2t}</span> and <span
 class="math inline">R_{3t}</span> have mean zero; <span
 class="math inline">R_{1t}</span> does not, because <span
 class="math inline">\mathbf{w}^*</span> itself was chosen with the
 donors’ pre-period noise in view. Apply the Cauchy-Schwarz, Hölder, and
-Rosenthal inequalities to it in turn: the bounded factors give <span
+Rosenthal inequalities to it in turn (the last bounds the <span
+class="math inline">p</span>-th moment of a sum of independent mean-zero
+variables): the bounded factors give <span
 class="math inline">f_{\max}^{2} r/\xi</span>; across the <span
 class="math inline">J</span> donors, <span
 class="math inline">p</span>-th moments give <span
@@ -500,22 +505,24 @@ class="math inline">J = 20</span>. A hand-written SC that uses only the
 24 pre-period outcomes and sets <span
 class="math inline">\boldsymbol\Omega</span> to the identity uses 9
 donors to push the pre-period RMSPE down to 0.013, with an estimate of
-0.076. The RMSPE of 0.013 is lower still than the 0.017 of tidysynth
-(which matches only 5 predictors, whereas the hand-written SC matches 24
-outcomes period by period), and both are below the noise standard
-deviation of 0.02. That the hand-written SC fits better than the noise
-itself shows that the weights have fitted the noise too, and the part
-coming from donor noise causes bias, namely <span
-class="math inline">R_{1t}</span>. A3 is most likely to fail when the
-treated unit falls outside the convex hull (S2 in Section 3.4).
-Proposition 1 of Ferman and Pinto (2021) shows that with an imperfect
-fit, even as <span class="math inline">T_0 \to \infty</span>, the SC
-weights do not converge to the weights that recover the loadings; the
-bias equals the residual imbalance in levels plus the imbalance in
-loadings times the post-period factors, and in general it does not
-vanish as the pre-period lengthens. A2 is most likely to fail through
-spillovers: sellers moving into the treated city depress the donors’
-GMV, and the gap then counts the spillover as part of the effect.</p>
+0.076. The RMSPE of 0.013 is lower still than the 0.017 at the start of
+this subsection, which comes from the R package <code>tidysynth</code>
+(<code>tidysynth</code> matches only the 5 predictors of Section 6.2,
+whereas the hand-written SC matches 24 outcomes period by period), and
+both are below the noise standard deviation of 0.02. That the
+hand-written SC fits better than the noise itself shows that the weights
+have fitted the noise too, and the part coming from donor noise causes
+bias, namely <span class="math inline">R_{1t}</span>. A3 is most likely
+to fail when the treated unit falls outside the convex hull (S2 in
+Section 3.4). Proposition 1 of Ferman and Pinto (2021) shows that with
+an imperfect fit, even as <span class="math inline">T_0 \to
+\infty</span>, the SC weights do not converge to the weights that
+recover the loadings; the bias equals the residual imbalance in levels
+plus the imbalance in loadings times the post-period factors, and in
+general it does not vanish as the pre-period lengthens. A2 is most
+likely to fail through spillovers: sellers moving into the treated city
+depress the donors’ GMV, and the gap then counts the spillover as part
+of the effect.</p>
 <h3
 id="sc-did-and-regression-different-constraints-on-one-weighting-problem">3.2
 SC, DiD, and Regression: Different Constraints on One Weighting
@@ -614,17 +621,21 @@ class="math inline">\boldsymbol\mu_i&#39;\mathbf{f}_t</span> with
 heterogeneous loadings, the bias in (iv) is nonzero. In S1 the treated
 city’s pre-period monthly trend slope exceeds the donor average by
 0.014, and DiD overestimates by 0.149, mostly because of this trend gap.
-SC drops CONSTANT-WEIGHTS and lets the data set the weights, betting
-that a convex combination can balance the loadings term by term, and
-this pulls the estimate back to 0.076. Regression is the most flexible,
-at the price of extrapolation through negative weights; the cross-donor
-regression of (iii) cannot even be solved in S1: the predictors include
-24 pre-period outcomes, there are only 20 donors, and <span
+The overestimate is smaller than 0.014 times the 18 months between the
+midpoints of the two periods, in part because the common adoption trend
+of S1 flattens over time (Section 6.1). SC drops CONSTANT-WEIGHTS and
+lets the data set the weights, betting that a convex combination can
+balance the loadings term by term, and this pulls the estimate back to
+0.076. Regression is the most flexible, at the price of extrapolation
+through negative weights; the cross-donor regression of (iii) cannot
+even be solved in S1: the predictors include 24 pre-period outcomes,
+there are only 20 donors, and <span
 class="math inline">\tilde{\mathbf{X}}_0\tilde{\mathbf{X}}_0&#39;</span>
 is not invertible. Doudchenko and Imbens relax all four constraints
 because each is hard to sustain in practice; once they are relaxed, the
 regression cannot be solved when there are more donors than pre-periods,
-which is exactly what elastic net regularization is for. In their
+which is exactly what elastic net regularization (a penalty on the
+absolute values and the squares of the weights) is for. In their
 regression, the treated city is regressed on the donors over the
 pre-period (equation (4.2) of the paper), and in S1 the 24 periods
 outnumber the 20 donors, so it can be run. In short: DiD tolerates only
@@ -738,16 +749,20 @@ class="math inline">\zeta_{\mathrm{sdid}}</span> replaced by a tiny
 class="math inline">\hat\sigma</span> is the standard deviation of the
 first differences of the donors’ pre-period outcomes (see AAHIW 2021,
 §2.1, footnote 5).</p>
-<p>Numerical confirmation on Aster: in <code>synthdid</code>,
-<code>did_estimate</code> (with both sets of weights uniform) gives
-0.244, and its absolute difference from the 2x2 DiD of Section 1 is
-<span class="math inline">6.7 \times 10^{-16}</span>; the absolute
-difference between the TWFE coefficient from <code>fixest</code> and the
-2x2 DiD is <span class="math inline">5.6 \times 10^{-16}</span>. The
-three numbers are the same number: the DiD and TWFE of Chapter 21 are
-both special cases of SDID with uniform weights.</p>
+<p>Numerical confirmation on Aster: in the R package
+<code>synthdid</code>, the function <code>did_estimate</code> (with both
+sets of weights uniform) gives 0.244, and its absolute difference from
+the 2x2 DiD of Section 1 is <span class="math inline">6.7 \times
+10^{-16}</span>; the absolute difference between the TWFE coefficient
+from <code>fixest</code> and the 2x2 DiD is <span
+class="math inline">5.6 \times 10^{-16}</span>. The three numbers are
+the same number: the DiD and TWFE of Chapter 21 are both special cases
+of SDID with uniform weights.</p>
 <p>Whether SDID is accurate is a question for the asymptotic theory of
-AAHIW.</p>
+AAHIW. In what follows, the systematic component is <span
+class="math inline">\alpha_i + \lambda_t +
+\boldsymbol\mu_i&#39;\mathbf{f}_t</span>, the part of the outcome that
+is neither treatment effect nor noise.</p>
 <div class="assumption">
 <p><strong>A5 (AAHIW 2021 Assumptions 1 to 4, arXiv v4)</strong> Let
 <span class="math inline">Y_{it} = \alpha_i + \lambda_t +
@@ -858,10 +873,11 @@ arises from using very dissimilar donors to interpolate a possibly
 nonlinear response surface over a wide range, can occur even when the
 treated unit lies inside the convex hull, and is mitigated by
 restricting the donor pool to similar units. One way out of the
-convex-hull problem is to change the metric: in Section 5.1, ADH (2010)
-match per-capita cigarette sales rather than total sales, and on a
-per-capita basis the difference in size no longer pushes California out
-of the convex hull.</p>
+convex-hull problem is to change the metric: ADH (2010), who estimate
+the effect of California’s tobacco control program with other U.S.
+states as donors (Section 5.1), match per-capita cigarette sales rather
+than total sales, and on a per-capita basis the difference in size no
+longer pushes California out of the convex hull.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 518.40 489.60' role="img" aria-label="The fee reform in Aster-Capital (S2). Top panel: the gray lines are the 20 donors, the orange line is Aster-Capital’s actual log GMV, and the other three lines are the counterfactuals built by SC (blue dashed), augmented SC (green), and SDID (purple dotted); the treated city’s intrinsic level is above that of every donor, yet its observed path lies among the gray lines: what falls outside the convex hull is the combination of level and loadings. Bottom panel: the three gaps and the true effect (orange). SC’s gap fails to stay at zero even before the reform, first positive and then negative, and falls below zero after the reform; the other two fluctuate around zero before the reform and roughly track the true effect after it." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -1175,10 +1191,20 @@ solutions have the same <span class="math inline">\sum_j
 w_j\mathbf{X}_j</span>; <span class="math inline">\zeta_{\mathrm{pen}}
 &gt; 0</span> then makes their penalty terms equal as well. Step three
 (A7): the KKT multipliers are the same for all solutions, so the set of
-donors that can receive positive weight is the same too; if this set had
+donors that can receive positive weight is the same too; for every donor
+<span class="math inline">j</span> in this set, the first-order
+condition makes <span
+class="math inline">-2\mathbf{X}_j&#39;(\mathbf{X}_1 - \sum_k
+w_k\mathbf{X}_k) + \zeta_{\mathrm{pen}}\|\mathbf{X}_1 -
+\mathbf{X}_j\|^2</span> equal to the multiplier on <span
+class="math inline">\sum_j w_j = 1</span>, so the rows <span
+class="math inline">(\mathbf{X}_j&#39;, 1, \|\mathbf{X}_1 -
+\mathbf{X}_j\|^2)</span> of the matrix in A7 for these donors are all
+orthogonal to one vector, which is nonzero because its last entry is
+<span class="math inline">\zeta_{\mathrm{pen}}</span>; if the set had
 <span class="math inline">\dim(\mathbf{X}_1) + 2</span> or more donors,
-the linear system given by the first-order conditions would contradict
-the full-rank condition, so there are at most <span
+the rows would have full column rank and only the zero vector could be
+orthogonal to all of them, so there are at most <span
 class="math inline">\dim(\mathbf{X}_1) + 1</span> nonzero weights. Step
 four (A7): on these rows the matrix has full row rank, and the
 difference between two solutions is mapped to zero on them (the fitted
@@ -1296,7 +1322,7 @@ effects estimator (hereafter IFE) estimates a finite number of factors
 and loadings, and matrix completion (hereafter MC) requires only that
 the counterfactual matrix be approximately low-rank.</p>
 <figure>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 547.20 504.00' role="img" aria-label="The staggered support program in S3. Top panel: point estimates and 95% intervals of the eight estimators, with the DiD family in orange, the factor and SC families in blue, and the truth of 0.06 as a dashed line. Bottom panel: across 24 redrawn datasets, the number of times each estimator’s interval covers the truth; TWFE and CS never do, IFE and multisynth always do, and the two matrix completion variants cover it only 4 and 13 times." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 547.20 504.00' role="img" aria-label="The staggered support program in S3. Top panel: point estimates and 95% intervals of the eight estimators, with the DiD family in orange, the factor and SC families in blue, and the truth of 0.06 as a dashed line. Bottom panel: across 24 redrawn datasets, the number of times each estimator’s interval covers the truth; TWFE and CS never do, IFE and multisynth (the partially pooled SC of Section 3.6) always do, and the two matrix completion variants cover it only 4 and 13 times." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -1474,8 +1500,9 @@ panel: point estimates and 95% intervals of the eight estimators, with
 the DiD family in orange, the factor and SC families in blue, and the
 truth of 0.06 as a dashed line. Bottom panel: across 24 redrawn
 datasets, the number of times each estimator’s interval covers the
-truth; TWFE and CS never do, IFE and multisynth always do, and the two
-matrix completion variants cover it only 4 and 13 times.</figcaption>
+truth; TWFE and CS never do, IFE and multisynth (the partially pooled SC
+of Section 3.6) always do, and the two matrix completion variants cover
+it only 4 and 13 times.</figcaption>
 </figure>
 <div class="assumption">
 <p><strong>A8 (functional form, strict exogeneity, and low rank; Liu,
@@ -1593,37 +1620,39 @@ in S3; the weights do not appear explicitly but are implied by how the
 model imputes <span class="math inline">Y(0)</span>. IFE stands or falls
 with the number of factors: the cross-validation of <code>fect</code>
 selects <span class="math inline">r = 2</span>, matching the two factors
-of the DGP, and refitting at this <span class="math inline">r</span>
-with a tightened convergence tolerance (Section 4.3) gives an estimate
-of 0.050 and an interval [0.027, 0.073] that contains the truth; across
-24 redrawn datasets it covers the truth every time, selecting <span
-class="math inline">r = 2</span> in 23 of them. The MC theorem must be
-read with care. Theorem 6 controls the average error over the whole
-matrix, of which the 240 treated cells are only a small block; the
-nuclear-norm penalty shrinks the singular values toward zero, so the
-imputation is biased toward simpler structure, that is, toward the
-two-way fixed effects fit, and the bias on the treated block does not
-vanish along with the average error. On the S3 dataset shown in this
-chapter, MC refitted with a tightened convergence tolerance gives 0.067,
-with an interval [0.05, 0.09] that contains the truth, removing 0.82 of
-the TWFE bias. But this dataset was picked from 24 draws that change
-only the random seed, by the criterion that “every conclusion holds
-under both MC procedures and the default MC covers most reliably,” so it
-is no accident that it is the draw most favorable to MC (it ranks first
-under both MC procedures). Across the 24 draws MC overestimates the
-truth every time, with an average estimate of 0.080, removing on average
-only 0.55 of the TWFE bias (the mean of the per-draw shares); the
-refitted interval covers the truth in only 13 of them, and the default
-settings of <code>fect</code> in only 4. The more serious violation in
-S3 concerns the independence of the noise: the idiosyncratic shocks
-contain a persistent AR(1) component with coefficient 0.8 and stationary
-standard deviation 0.04, twice the 0.02 of the independent part.
-Assumption C of Bai allows weak serial correlation, so A8 still holds,
-consistent with IFE covering the truth in all 24 draws; A9 (1) requires
-the elements of the noise to be independent, which fails here, so
-Theorem 6 gives no guarantee at all for S3. The performance of MC on S3
-is only an empirical result, which is one more reason not to generalize
-from it.</p>
+of the DGP, the demand cycle and a seasonal factor, and refitting at
+this <span class="math inline">r</span> with a tightened convergence
+tolerance (Section 4.3) gives an estimate of 0.050 and an interval
+[0.027, 0.073] that contains the truth; across 24 redrawn datasets it
+covers the truth every time, selecting <span class="math inline">r =
+2</span> in 23 of them. The MC theorem must be read with care. Theorem 6
+controls the average error over the whole matrix, of which the 240
+treated cells are only a small block; the nuclear-norm penalty shrinks
+the singular values toward zero, so the imputation is biased toward
+simpler structure, that is, toward the two-way fixed effects fit, and
+the bias on the treated block does not vanish along with the average
+error. On the S3 dataset shown in this chapter, MC refitted with a
+tightened convergence tolerance gives 0.067, with an interval [0.05,
+0.09] that contains the truth, removing 0.82 of the TWFE bias. But this
+dataset was picked from 24 draws that change only the random seed, by
+the criterion that “every conclusion holds under both MC procedures and
+the default MC covers most reliably,” so it is no accident that it is
+the draw most favorable to MC (it ranks first under both MC procedures,
+the <code>fect</code> default and the refit). Across the 24 draws MC
+overestimates the truth every time, with an average estimate of 0.080,
+removing on average only 0.55 of the TWFE bias (the mean of the per-draw
+shares); the refitted interval covers the truth in only 13 of them, and
+the default settings of <code>fect</code> in only 4. The more serious
+violation in S3 concerns the independence of the noise: the
+idiosyncratic shocks contain a persistent AR(1) component with
+coefficient 0.8 and stationary standard deviation 0.04, twice the 0.02
+of the independent part. Assumption C of Bai allows weak serial
+correlation, so the conditions of Theorem 5 still hold, consistent with
+IFE covering the truth in all 24 draws; A9 (1) requires the elements of
+the noise to be independent, which fails here, so Theorem 6 gives no
+guarantee at all for S3. The performance of MC on S3 is only an
+empirical result, which is one more reason not to generalize from
+it.</p>
 <h3 id="sc-under-staggered-adoption">3.6 SC under Staggered
 Adoption</h3>
 <p>IFE and MC first estimate a global model; another route keeps SC’s
@@ -1683,11 +1712,12 @@ cities’ SC gaps, which also equals a single SC gap for the “average
 selected city” (the two readings of equation (5) of the paper). Step two
 (A10 (2)): substituting the factor model, full column rank lets the
 loadings be solved from the pre-period outcomes net of their noise, so
-the loading imbalance is expressed through the pre-period fit errors;
-when averaging over adoption dates, the common part is multiplied by the
-fit of the average path, <span
-class="math inline">q^{\mathrm{pool}}</span>, and the part that
-disperses because adoption dates differ is multiplied by the
+the loading imbalance is expressed through the pre-period fit errors,
+and the post-period factors multiplied by the matrix that solves for the
+loadings are the projected factors of the theorem; when averaging over
+adoption dates, the common part is multiplied by the fit of the average
+path, <span class="math inline">q^{\mathrm{pool}}</span>, and the part
+that disperses because adoption dates differ is multiplied by the
 city-by-city fit, <span class="math inline">q^{\mathrm{sep}}</span>.
 Step three (A10 (3)): the approximation error from pre-period noise and
 the post-period noise are controlled with sub-Gaussian tail bounds.</p>
@@ -1709,18 +1739,19 @@ the sample by adoption date: each wave forms a simultaneous-adoption
 subsample with the never-selected cities alone, SDID is run once on
 each, and the results are averaged with weights equal to each wave’s
 number of treated cells.</p>
-<p>In words: both estimate the average post-adoption effect for the
-selected cities. In S3 the effect is 0.06 everywhere, so any weighted
-average of the <span class="math inline">ATT(g,t)</span> of Chapter 21
-is 0.06, and the comparison here concerns bias alone. The multisynth
-numbers in this chapter use the default settings of the function, which
-include an intercept and set the ridge penalty to zero (see Ben-Michael,
-Feller and Rothstein 2022, Section 5.1, equation (7)): before fitting
-the weights for a treated city, multisynth subtracts from that city and
-from every donor its own mean over the treated city’s pre-adoption
-months, so the weights have to match the shape of the path and not its
-level. By default, multisynth averages only the first 12 months after
-each city’s adoption, with equal weight per city (180 of the 240 treated
+<p>In words: partially pooled SC and SDID by wave both estimate the
+average post-adoption effect for the selected cities. In S3 the effect
+is 0.06 everywhere, so any weighted average of the <span
+class="math inline">ATT(g,t)</span> of Chapter 21 is 0.06, and the
+comparison here concerns bias alone. The multisynth numbers in this
+chapter use the default settings of the function, which include an
+intercept and set the ridge penalty to zero (see Ben-Michael, Feller and
+Rothstein 2022, Section 5.1, equation (7)): before fitting the weights
+for a treated city, multisynth subtracts from that city and from every
+donor its own mean over the treated city’s pre-adoption months, so the
+weights have to match the shape of the path and not its level. By
+default, multisynth averages only the first 12 months after each city’s
+adoption, with equal weight per city (180 of the 240 treated
 city-months), while SDID by wave uses every post month. The weights of
 multisynth trade off, through <span
 class="math inline">\pi_{\mathrm{pool}}</span>, a close fit for each
@@ -1967,10 +1998,17 @@ a_{\mathrm{out}}]</span> covers, with conditional probability at least
 class="math inline">\tau_{1t}</span> (the paper adds a probability slack
 that goes to zero as <span class="math inline">T_0</span> grows).</p>
 </div>
-<p>Here <span class="math inline">\alpha</span> without a subscript is
-the significance level, and with the subscripts in and out it denotes
-the error level of each part; none of these is related to the unit
-effect <span class="math inline">\alpha_i</span>. The symbol <span
+<p>For SC, <span class="math inline">P_t = \sum_j w_j Y_{jt}</span>, so
+<span class="math inline">\hat u_t</span> is the gap that remains once
+the effects specified by <span class="math inline">H_0</span> are
+subtracted. Strong mixing means that the dependence between <span
+class="math inline">u_t</span> and <span
+class="math inline">u_{t+h}</span> dies out as <span
+class="math inline">h</span> grows. Here <span
+class="math inline">\alpha</span> without a subscript is the
+significance level, and with the subscripts in and out it denotes the
+error level of each part; none of these is related to the unit effect
+<span class="math inline">\alpha_i</span>. The symbol <span
 class="math inline">\pi</span> denotes a single permutation and is
 unrelated to the <span class="math inline">\pi_{\mathrm{pool}}</span> of
 Section 3.6. The proof sketch of Theorem 8 has three steps. Step one
@@ -2013,7 +2051,13 @@ smallest values and the <span class="math inline">1 -
 class="math inline">[a_{\mathrm{in}}, b_{\mathrm{in}}]</span> (see
 Cattaneo, Feng and Titiunik 2021, Section 4, Theorems 1 and 2). The
 out-of-sample part requires an assumption about the distribution of the
-post-period noise; this chapter uses a Gaussian bound.</p>
+post-period noise; this chapter uses a Gaussian bound: the tails are
+assumed no heavier than the normal’s, the conditional mean and scale of
+the noise are predicted from the pre-period residuals, and <span
+class="math inline">a_{\mathrm{out}}</span> and <span
+class="math inline">b_{\mathrm{out}}</span> are the mean minus and plus
+<span class="math inline">\sqrt{2\log(2/\alpha_{\mathrm{out}})}</span>
+times the scale.</p>
 <p>In words: the conformal test asks whether this post-period effect
 path is compatible with zero; its randomness comes from time rather than
 from units, so it does not need many donors. What it needs is A11 (1):
@@ -2256,18 +2300,22 @@ class="math inline">d</span> (see Assumption 4 of the same paper), the
 right-hand side gains a term proportional to <span
 class="math inline">d</span> (see equation (16) of the same paper).</p>
 </div>
-<p>The proof sketch has three steps (see the paper’s appendix). Step one
-(A12 (3)): the weighted averages of both sides equal the overall average
-over the fitting period, so all that remains of <span
-class="math inline">\hat\tau_t - \tau^{\mathrm{pop}}_t</span> is each
-side’s loading imbalance times the corresponding factor coefficients,
-plus noise. Step two (A12 (1) and (2)): as in step three of the proof of
-Theorem 1, solve for the loading imbalance as a linear combination of
-the fitting-period noise, with the eigenvalue condition guaranteeing
-solvability. Step three (A12 (2)): the weights are chosen with the
-fitting-period noise in view, and the bias comes from the correlation
-between the two; the maximum of sub-Gaussian noise over <span
-class="math inline">N</span> cities gives <span
+<p>The factor coefficients in A12 and Theorem 9 are the period-<span
+class="math inline">t</span> values that multiply a city’s loadings:
+<span class="math inline">\mathbf{f}_t</span> in the untreated state and
+another vector in the treated state, while a city’s loadings are the
+same in both states. The proof sketch has three steps (see the paper’s
+appendix). Step one (A12 (3)): the weighted averages of both sides equal
+the overall average over the fitting period, so all that remains of
+<span class="math inline">\hat\tau_t - \tau^{\mathrm{pop}}_t</span> is
+each side’s loading imbalance times the corresponding factor
+coefficients, plus noise. Step two (A12 (1) and (2)): as in step three
+of the proof of Theorem 1, solve for the loading imbalance as a linear
+combination of the fitting-period noise, with the eigenvalue condition
+guaranteeing solvability. Step three (A12 (2)): the weights are chosen
+with the fitting-period noise in view, and the bias comes from the
+correlation between the two; the maximum of sub-Gaussian noise over
+<span class="math inline">N</span> cities gives <span
 class="math inline">\sqrt{2\log(2N)}</span>, and the longer the fitting
 period, the smaller this term.</p>
 <p>In words: the synthetic design estimates the average effect over all
@@ -2337,10 +2385,10 @@ class="math inline">Y_{it}(0) = \alpha_i + \mu_i f_t + u_{it}</span>.
 The market return <span class="math inline">f_t</span> is observed and
 unaffected by the event; <span class="math inline">\alpha_i</span> and
 <span class="math inline">\mu_i</span> are the same in the estimation
-window (the <span class="math inline">T_E</span> trading days before the
-event window) and in the event window; given the market returns, <span
-class="math inline">u_{it}</span> has mean zero in the estimation
-window.</p>
+window (<span class="math inline">T_E</span> trading days that end
+before the event window begins) and in the event window; given the
+market returns, <span class="math inline">u_{it}</span> has mean zero in
+the estimation window.</p>
 <p><strong>A14 (known event day, no news before the window)</strong>
 <span class="math inline">G_i</span> is known; prices before the event
 window do not contain the news: <span class="math inline">\tau_{it} =
@@ -2418,16 +2466,17 @@ event day is recorded wrongly, the effect falls outside the window; and
 when the window is too short, prices may not have finished adjusting
 (A15). The usual check on A14 is to look at <span
 class="math inline">\overline{\mathrm{CAR}}</span> over a few days
-before the event window. In S5 the estimation window ends on day 11
-before the announcement, so days 10 to 2 before it lie in neither
-window; the estimate over these nine days is 0.65, with an exact
-standard deviation of 0.96, compatible with the truth of zero. If forty
+before the event window. In S5 the estimation window is the 120 trading
+days that end on day 11 before the announcement, so days 10 to 2 before
+it lie in neither window; the estimate over these nine days is 0.65,
+with an exact standard deviation of 0.96 (computed from the parameters
+of the DGP, not estimated), compatible with the truth of zero. If forty
 percent of the effect leaks out on days 5 to 2 before the announcement,
 the estimate for the event window is lower by exactly 0.6, 1.05 instead
-of 1.65, and the estimate before the announcement is higher by exactly
-0.6, at 1.25, still only 1.3 times its exact standard deviation. An
-insignificant estimate before the announcement therefore cannot prove
-that the news did not leak.</p>
+of the 1.65 that the market model gives without a leak, and the estimate
+before the announcement is higher by exactly 0.6, at 1.25, still only
+1.3 times its exact standard deviation. An insignificant estimate before
+the announcement therefore cannot prove that the news did not leak.</p>
 <p>The normal-return model supplies <span class="math inline">\hat
 Y_{it}(0)</span>. Let <span class="math inline">\bar f_i</span> be the
 mean of the market return over the estimation window of firm <span
@@ -2479,14 +2528,18 @@ class="math inline">i</span>; the common models are as follows:</p>
 </div>
 <p>A multifactor model adds further observed factors to the market
 return, such as the size and book-to-market factors of Fama and French
-(1993). Brown and Warner (1980, 1985) use simulations to compare how
-several simple models perform on monthly and daily returns. The errors
-of the first two models move with the market. When announcement dates
-are spread out, the firms meet different market movements and the errors
-largely cancel: in S5 the constant-mean model gives 1.83 and the market
-model 1.65. When the 50 firms announce on the same day, the errors point
-in the same direction: the market rises by 2.4% over those three days,
-the constant-mean model gives 5.17, and the market model gives 2.31. The
+(1993). A size factor is the difference in return between small and
+large firms; a book-to-market factor is the difference in return between
+firms with high and with low ratios of book value to market value. Brown
+and Warner (1980, 1985) use simulations to compare how several simple
+models perform on monthly and daily returns. The errors of the first two
+models move with the market. When announcement dates are spread out, the
+firms meet different market movements and the errors largely cancel: in
+S5 the constant-mean model gives 1.83 and the market model 1.65. When
+the 50 firms announce on the same day, as in the second design of S5,
+which changes only the dates (Section 6.8), the errors point in the same
+direction: the market rises by 2.4% over those three days, the
+constant-mean model gives 5.17, and the market model gives 2.31. The
 distance that remains between 2.31 and the truth of 1.5 comes almost
 entirely from the idiosyncratic returns of those three days: the market
 model has no systematic error, but when all 50 firms announce on the
@@ -2564,12 +2617,13 @@ donors, the solution of this constrained quadratic problem lies on a
 face of the hull’s boundary, the weights are sparse, and the number of
 nonzero donors usually does not exceed the number of predictors plus
 one. This sparsity does not come from <span
-class="math inline">\ell_1</span> shrinkage (on the simplex, <span
-class="math inline">\sum_j |w_j| = \sum_j w_j = 1</span> is always
-constant) but from the vertex geometry of the simplex: the optimum of
-the quadratic objective tends to land on a low-dimensional face with
-only a few nonzero coordinates. When the predictors lie inside the
-convex hull, the weights that fit exactly form a whole set, and the
+class="math inline">\ell_1</span> shrinkage, the penalty on <span
+class="math inline">\sum_j |w_j|</span> that the lasso uses (on the
+simplex, <span class="math inline">\sum_j |w_j| = \sum_j w_j = 1</span>
+is always constant) but from the vertex geometry of the simplex: the
+optimum of the quadratic objective tends to land on a low-dimensional
+face with only a few nonzero coordinates. When the predictors lie inside
+the convex hull, the weights that fit exactly form a whole set, and the
 optimizer returns only one point of it, which need not be sparse. When
 the weights are sparse, the synthetic city is pieced together from a few
 nameable donors, which is more transparent than a twenty-city average.
@@ -2620,7 +2674,12 @@ ratio precisely so that no separate exclusion threshold is needed. Only
 when gap curves are compared directly do placebos with a poor pre-period
 fit have to be dropped first (the figure in Section 6.3). The
 permutation p-value of Section 6.3 is computed from the ratios without
-any exclusion.</p>
+any exclusion. The permutation p-value has the form of the exact p-value
+of randomization inference in Section 4.1 of Chapter 17, with the ratio
+as the statistic and the <span class="math inline">J+1</span> choices of
+one treated unit as the allowed assignments; when the treated unit was
+not drawn at random, its validity rests on the exchangeability of the
+units (Section 3.7).</p>
 <p>Another diagnostic is the in-time placebo: set the treatment date to
 some period before the actual reform and re-estimate. A design that
 holds up should show no gap around this fake, not-yet-reformed date. It
@@ -2700,15 +2759,15 @@ cross-validated, then refitted with a tightened tolerance</td>
 <td>multisynth</td>
 <td><code>augsynth::multisynth</code></td>
 <td><span class="math inline">\pi_{\mathrm{pool}}</span> set to a ratio
-under separate SCs: the length of the adopting cities’ pre-period gaps
-averaged by event time (a city with no pre-period at that event time
-counts as zero, and the divisor is always the number of adopting
-cities), divided by the average length of each city’s own pre-period gap
-vector; lengths are not normalized by the number of pre-periods, and
-when all cities have equally many pre-periods the ratio is <span
-class="math inline">q^{\mathrm{pool}}</span> over the average of the
-cities’ fit errors (see Ben-Michael, Feller and Rothstein 2022, Section
-4.2)</td>
+under separate SCs: the length (Euclidean norm) of the vector of the
+adopting cities’ pre-period gaps averaged by event time (a city with no
+pre-period at that event time counts as zero, and the divisor is always
+the number of adopting cities), divided by the average length of each
+city’s own pre-period gap vector; lengths are not normalized by the
+number of pre-periods, and when all cities have equally many pre-periods
+the ratio is <span class="math inline">q^{\mathrm{pool}}</span> over the
+average of the cities’ fit errors (see Ben-Michael, Feller and Rothstein
+2022, Section 4.2)</td>
 <td>Bootstrap</td>
 </tr>
 <tr>
@@ -2987,7 +3046,12 @@ class="math inline">N_1 = 50</span>, the factor is 2.56, and a test with
 a nominal level of 5% rejects in about 44% of samples even though the
 effect is zero. Put differently, 50 firms that announce on the same day
 are worth only about 8.5 independent firms, and no number of firms is
-worth more than <span class="math inline">1/\bar\rho = 10</span>.</p>
+worth more than <span class="math inline">1/\bar\rho = 10</span>. The
+factor <span class="math inline">1 + (N_1 - 1)\bar\rho</span> is the
+design effect of Section 3.8 of Chapter 28, the square of the Moulton
+factor of Section 3.4 of Chapter 10, with the announcement day as the
+cluster; one shared day is a single cluster, so a cluster-robust
+variance, which needs many clusters, is not available.</p>
 <p>There are three remedies. The first is the portfolio test of
 Proposition 5 (ii): the standard error comes from the time series of the
 portfolio return, and the correlation across firms is already contained
@@ -3086,11 +3150,11 @@ states, and the permutation p-value is 1/39 = 0.026.</p>
 <p>Limitations: with only one treated unit, inference rests entirely on
 permutation logic, with no analytic standard error; the credibility of
 the conclusion hinges on the quality of the pre-period fit and the
-cleanliness of the donor pool. The authors discuss no interference:
-anti-smoking sentiment spilling over into other states, or tobacco
-companies shifting advertising budgets from other states to California,
-would depress the donors’ sales and lead to an underestimate of the
-effect.</p>
+cleanliness of the donor pool. The authors discuss the no-interference
+assumption: anti-smoking sentiment spilling over into other states, or
+tobacco companies shifting advertising budgets from other states to
+California, would depress the donors’ sales and lead to an underestimate
+of the effect.</p>
 </div>
 <p>Nearly all later SC studies follow this paper’s template
 (convex-combination weights, pre-period fit, and in-space placebo
@@ -3115,17 +3179,17 @@ paper).</p>
 <p>Data: 39 states (California and 38 control states), 1970 to 2000,
 with 19 pre-treatment years and 12 post-treatment years.</p>
 <p>Results: for the average effect on per-capita cigarette sales over
-the 12 post-treatment years, SDID gives -15.6 (8.4), SC -19.6 (9.9), DID
--27.3 (17.7), MC -20.2 (11.5), and DIFP -11.1 (9.5). The authors argue
-that pre-treatment trends are clearly not parallel, so DID very likely
-overstates the effect; SC’s -19.6 is comparable to the average of almost
-20 packs in ADH; SDID and DIFP are clearly smaller in absolute value
-than SC, which shows that time weights and unit fixed effects can
-materially change the conclusion, and when SC and SDID disagree the
-authors lean toward SDID. SDID is more flexible than DID yet has a
-smaller standard error, because the weighting improves the local fit;
-DID and SC both have highly influential states (such as New Hampshire),
-while SDID does not.</p>
+the 12 post-treatment years, SDID gives -15.6 (standard error 8.4), SC
+-19.6 (9.9), DID -27.3 (17.7), MC -20.2 (11.5), and DIFP -11.1 (9.5).
+The authors argue that pre-treatment trends are clearly not parallel, so
+DID very likely overstates the effect; SC’s -19.6 is comparable to the
+average of almost 20 packs in ADH; SDID and DIFP are clearly smaller in
+absolute value than SC, which shows that time weights and unit fixed
+effects can materially change the conclusion, and when SC and SDID
+disagree the authors lean toward SDID. SDID is more flexible than DID
+yet has a smaller standard error, because the weighting improves the
+local fit; DID and SC both have highly influential states (such as New
+Hampshire), while SDID does not.</p>
 <p>Limitations: with only one treated state the jackknife is not
 defined; the placebo variance relies on homoskedasticity across units,
 and if the treated state’s noise differs from that of the control
@@ -3489,9 +3553,11 @@ instead of 0.12, so its post-period average is 0.079; the donors are a
 new set drawn from the same distribution, keeping only the names, and
 the treated city becomes Aster-Capital: its two loadings sit in the
 middle of the donors’ range (0.9 and 0), but its intrinsic level is
-0.232 above that of the highest donor, and in the noise-free generating
-parameters its <span class="math inline">\ell_1</span> distance to the
-donors’ convex hull is 0.298. The main calls are as follows:</p>
+0.232 above that of the highest donor, and when each city is described
+by its noise-free level and two loadings, the <span
+class="math inline">\ell_1</span> distance (the sum of absolute
+differences) from Aster-Capital to the donors’ convex hull is 0.298. The
+main calls are as follows:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(augsynth); <span class="fu">library</span>(synthdid)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># y1: Aster-Capital; Y0: months x donors; months 1-24 are the pre-period</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>w_sc <span class="ot">&lt;-</span> <span class="fu">sc_weights</span>(y1[<span class="dv">1</span><span class="sc">:</span><span class="dv">24</span>], Y0[<span class="dv">1</span><span class="sc">:</span><span class="dv">24</span>, ], <span class="fu">diag</span>(<span class="dv">24</span>))           <span class="co"># SC on outcomes, Omega = I</span></span>
@@ -3519,14 +3585,16 @@ Neither rule fixes the sign: the penalty governs uniqueness and
 sparsity, not extrapolation.</p>
 <h3 id="s3-staggered-adoption">6.5 S3: Staggered Adoption</h3>
 <p>The design parameters of S3 are as follows: 80 metros and 48 months;
-20 cities that cannot be selected because of existing contracts are
-chosen at random, the other cities are ranked by their cyclical loading
-plus noise with standard deviation 0.05, and the top 15 are rolled out
-by rank in three waves of 5. Within this group the loadings are similar,
-the differences are swamped by the ranking noise, and the waves are
-close to random. The idiosyncratic shocks are an independent part
-(standard deviation 0.02) plus an AR(1) with coefficient 0.8 and
-stationary standard deviation 0.04. The main calls are as follows:</p>
+two common factors, a demand cycle with a period of 48 months and a
+seasonal factor with a period of 12; 20 cities that cannot be selected
+because of existing contracts are chosen at random, the other cities are
+ranked by their cyclical loading plus noise with standard deviation
+0.05, and the top 15 are rolled out by rank in three waves of 5. Within
+this group the loadings are similar, the differences are swamped by the
+ranking noise, and the waves are close to random. The idiosyncratic
+shocks are an independent part (standard deviation 0.02) plus an AR(1)
+with coefficient 0.8 and stationary standard deviation 0.04. The main
+calls are as follows:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fixest); <span class="fu">library</span>(did); <span class="fu">library</span>(fect); <span class="fu">library</span>(augsynth); <span class="fu">library</span>(synthdid)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>twfe <span class="ot">&lt;-</span> <span class="fu">feols</span>(log_gmv <span class="sc">~</span> treat_it <span class="sc">|</span> unit <span class="sc">+</span> month, <span class="at">data =</span> p, <span class="at">cluster =</span> <span class="sc">~</span>unit)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>p<span class="sc">$</span>gname <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(p<span class="sc">$</span>cohort), p<span class="sc">$</span>cohort, <span class="dv">0</span>)          <span class="co"># did codes never-treated as 0</span></span>
@@ -3675,13 +3743,15 @@ Sections 3.5 and 3.6.</p>
 <h3 id="s4-pilot-design">6.6 S4: Pilot Design</h3>
 <p>The design parameters of S4 are as follows: 40 metros and 24 months
 of history; the common demand shock is an AR(1) with coefficient 0.7 and
-innovation standard deviation 0.05, and the idiosyncratic noise has
-standard deviation 0.02; the pilot lasts 6 months, and once piloted,
-every city has an effect of 0.04; evaluation uses 500 replicated pilot
-periods that redraw only the shocks of the pilot period. The pilot
-design problem of Theorem 9 searches over all pilot sets (see Abadie and
-Zhao 2026, arXiv v5, problem (6)); here we solve two simplex problems
-for each candidate set and run a local search across sets:</p>
+innovation standard deviation 0.05, the cities differ in their intrinsic
+levels and in their loadings on this shock, on an adoption trend, and on
+a seasonal factor, and the idiosyncratic noise has standard deviation
+0.02; the pilot lasts 6 months, and once piloted, every city has an
+effect of 0.04; evaluation uses 500 replicated pilot periods that redraw
+only the shocks of the pilot period. The pilot design problem of Theorem
+9 searches over all pilot sets (see Abadie and Zhao 2026, arXiv v5,
+problem (6)); here we solve two simplex problems for each candidate set
+and run a local search across sets:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># X: 24 history months x 40 metros; xb: the 40-metro average history</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fit_set <span class="ot">&lt;-</span> <span class="cf">function</span>(S) {                                     <span class="co"># S: candidate pilot metros</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  C <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>, S)</span>
@@ -4327,7 +4397,9 @@ Persistent shocks do not prevent IFE from identifying the effect, but
 they strip the theorems for MC and staggered SC of their guarantees. Be
 explicit about the selection mechanism: if treated units are picked by
 factor exposure, a factor model can handle it and DiD cannot; if they
-are picked by idiosyncratic shocks, neither can rescue the estimate.</p>
+are picked by idiosyncratic shocks, both are in general biased, and
+Section 3.9 of Chapter 21 gives the conditions under which a different
+base period repairs DiD.</p>
 <p>With staggered adoption, an analysis with multisynth should report
 <span class="math inline">\pi_{\mathrm{pool}}</span> and include a
 sensitivity analysis over its values. An ex ante synthetic design can
@@ -4696,6 +4768,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

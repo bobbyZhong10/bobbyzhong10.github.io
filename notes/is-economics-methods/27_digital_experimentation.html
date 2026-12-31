@@ -7,7 +7,7 @@
   <title>Digital Experimentation | Foundations of Information Systems
 Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -139,17 +139,17 @@ reliably manufacture good news out of pure noise. Random assignment
 answers “can we compare without bias,” while power, variance, and the
 stopping rule answer “how much information does this particular
 comparison carry.”</p>
-<p>This chapter follows Lumen’s decision process. The MDE forces the
-team to state, before the experiment starts, how small a lift is worth
-detecting. CUPED uses pre-treatment information to cut noise without
-stealing any post-treatment variable. Sequential methods reconcile
-continuous monitoring with a pre-committed error rate. Finally we check
-a problem that randomization cannot automatically remove: whether
-treatment and control are fighting over the same pool of delivery
-capacity or transactions. If they are, the individual-level A/B test
-still answers some question without bias, only that question need not be
-“what happens when we roll out to everyone.” Chapter 28 takes up that
-piece.</p>
+<p>This chapter follows Lumen’s decision process. The MDE (minimum
+detectable effect) forces the team to state, before the experiment
+starts, how small a lift is worth detecting. CUPED uses pre-treatment
+information to cut noise without stealing any post-treatment variable.
+Sequential methods reconcile continuous monitoring with a pre-committed
+error rate. Finally we check a problem that randomization cannot
+automatically remove: whether treatment and control are fighting over
+the same pool of delivery capacity or transactions. If they are, the
+individual-level A/B test still answers some question without bias, only
+that question need not be “what happens when we roll out to everyone.”
+Chapter 28 takes up that piece.</p>
 <p>Sections 3.7 to 3.9 then treat the assignment mechanism, covariate
 adjustment, noncompliance and the pre-analysis plan as parts of the
 design, and Section 6.6 runs each of them on a new Lumen experiment.
@@ -275,8 +275,8 @@ entirely on how large the effect <span class="math inline">\tau</span>
 is relative to the square root of this variance.</p>
 <p>So there are only two ways to raise an experiment’s sensitivity, and
 the design of the whole chapter travels along these two: either grow
-<span class="math inline">n</span> (expensive, and with linearly
-diminishing returns, since the variance falls only as <span
+<span class="math inline">n</span> (expensive, and with diminishing
+returns, since the variance falls only as <span
 class="math inline">1/n</span>), or shrink <span
 class="math inline">\sigma^2</span> (this is where CUPED comes in, and
 it can halve the noise without adding a single user). The failed
@@ -402,8 +402,10 @@ so for a given <span class="math inline">\theta</span> the
 difference-in-means computed on <span class="math inline">Y^{cv}</span>
 still estimates <span class="math inline">\tau</span> without bias
 (estimating <span class="math inline">\theta</span> from the same data
-adds only a bias of order <span class="math inline">1/N</span>, as
-Section 3.8 explains). Second, a chunk of variance is cut away:</p>
+adds only a bias of order <span class="math inline">1/N</span>, where
+<span class="math inline">N</span> is the number of users in both arms
+together, as Section 3.8 explains). Second, a chunk of variance is cut
+away:</p>
 <p><span class="math display">\text{Var}(Y^{cv}) = \text{Var}(Y)\,(1 -
 \rho^2), \qquad \rho = \text{corr}(Y, X).</span></p>
 <p>The fraction of variance removed is exactly <span
@@ -439,15 +441,17 @@ CUPED’s red line on the covariate, and crossing it can turn variance
 reduction into bias. If you adjust with a variable measured during or
 after the experiment (say a user’s click count during the experiment),
 that variable may itself be affected by treatment, and subtracting it
-subtracts part of the treatment effect too, biasing the estimate toward
-zero. This is the same mistake as the bad control of Chapter 21. The
-safest covariates come from the world before the experiment started, the
-world the treatment has not yet touched; the red line is a conservative,
-sufficient rule, and Section 5.2 gives the weaker requirement of the
-CUPED paper. Section 6 will show that the same 15,000-user data that
-gave <span class="math inline">p = 0.392</span>, once adjusted by CUPED,
-has its <span class="math inline">p</span> fall to 0.032, so the missed
-effect reappears, all without recruiting a single extra user. A second
+subtracts part of the treatment effect too, so the estimate is biased
+and can even change sign. This mistake is the bad control of Section 3.3
+of Chapter 18, where controlling for a post-treatment variable turns a
+positive estimate negative. The safest covariates come from the world
+before the experiment started, the world the treatment has not yet
+touched; the red line is a conservative, sufficient rule, and Section
+5.2 gives the weaker requirement of the CUPED paper. Section 6 will show
+that the same 15,000-user data that gave <span class="math inline">p =
+0.392</span>, once adjusted by CUPED, has its <span
+class="math inline">p</span> fall to 0.032, so the missed effect
+reappears, all without recruiting a single extra user. A second
 discipline matters just as much: whether to use CUPED, and with which
 covariate, must be written into the analysis plan before the outcome is
 seen; switching estimators after a null has come in is just another form
@@ -498,19 +502,26 @@ type I error does not exceed <span class="math inline">\alpha</span> at
 any stopping time, no matter how many times you peek. Johari, Koomen,
 Pekelis, and Walsh brought this to A/B testing, with the mixture
 sequential probability ratio test (mSPRT) as the core tool. It places a
-prior over the effect size (the mixing distribution), builds a
-likelihood-ratio statistic <span class="math inline">\Lambda_n</span>,
-and rejects only when <span class="math inline">\Lambda_n \geq
+prior over the effect size (the mixing distribution), divides the
+likelihood averaged over the prior by the likelihood at <span
+class="math inline">\tau = 0</span> to obtain the likelihood-ratio
+statistic <span class="math inline">\Lambda_n</span> (formula in Section
+4.3), and rejects only when <span class="math inline">\Lambda_n \geq
 1/\alpha</span>. The key property is that under the null <span
-class="math inline">\Lambda_n</span> is a martingale, so by the optional
-stopping theorem, whenever you stop, <span
-class="math inline">\Pr(\exists n: \Lambda_n \geq 1/\alpha) \leq
-\alpha</span>. The analyst can therefore look every day and stop at any
-time with a clear conscience, and the test level holds. In the
-walkthrough of Section 6, monitoring the same fourteen times
-continuously, mSPRT’s type I error is only 0.008 (exact value),
-comfortably below 0.05, while the naive approach is at 0.213 in
-simulation.</p>
+class="math inline">\Lambda_n</span> is a martingale starting at 1:
+given the data so far, the expected next value equals the current value.
+By the optional stopping theorem, the expected value of <span
+class="math inline">\Lambda_n</span> when monitoring stops is then at
+most 1, whatever the stopping rule. Stop at the first crossing, where
+<span class="math inline">\Lambda_n \geq 1/\alpha</span>: then <span
+class="math inline">\Pr(\exists n: \Lambda_n \geq 1/\alpha) \cdot
+(1/\alpha) \leq 1</span>, that is, <span class="math inline">\Pr(\exists
+n: \Lambda_n \geq 1/\alpha) \leq \alpha</span>. The analyst can
+therefore look every day and stop at any time with a clear conscience,
+and the test level holds. In the walkthrough of Section 6, monitoring
+the same fourteen times continuously, mSPRT’s type I error is only 0.008
+(exact value), comfortably below 0.05, while the naive approach is at
+0.213 in simulation.</p>
 <p>There is no free lunch, and this look-anytime guarantee is bought
 with power. To be robust to any stopping time, mSPRT is more
 conservative than a fixed-sample test that looks once at the end, and
@@ -551,16 +562,30 @@ in a ship decision), the Bonferroni correction lowers each test’s
 threshold to <span class="math inline">\alpha / m</span> (<span
 class="math inline">m</span> is the number of tests), guaranteeing the
 overall FWER stays below <span class="math inline">\alpha</span>, at the
-cost of being conservative and low in power. If you can tolerate a few
-false positives and care more about the overall quality of discoveries
-(say, exploratory screening for which metrics moved), then controlling
-the false discovery rate (FDR) fits better, and the Benjamini-Hochberg
-procedure, which sorts the <span class="math inline">p</span> values and
-applies increasing thresholds, is far more powerful than Bonferroni. The
-common practice on platforms is to layer the metrics, looking first at a
-pre-specified primary metric for the ship decision, and managing the
-rest as guardrail and exploratory metrics separately, avoiding by design
-the fishing of “report whichever is significant.”</p>
+cost of being conservative and low in power. The method of Holm (1979)
+compares the smallest <span class="math inline">p</span> value with
+<span class="math inline">\alpha/m</span>, the second smallest with
+<span class="math inline">\alpha/(m-1)</span> and so on, and stops
+rejecting at the first <span class="math inline">p</span> value that
+exceeds its threshold. Holm’s method also controls the FWER whatever the
+dependence among the tests, and rejects every hypothesis that Bonferroni
+rejects; Section 4.8 of Chapter 23 applies Holm’s method to placebo
+cutoffs. If you can tolerate a few false positives and care more about
+the overall quality of discoveries (say, exploratory screening for which
+metrics moved), then controlling the false discovery rate (FDR, the
+expected share of false positives among the rejected hypotheses) fits
+better, and the Benjamini-Hochberg procedure, which finds the largest
+<span class="math inline">k</span> such that the <span
+class="math inline">k</span>-th smallest <span
+class="math inline">p</span> value is at most <span
+class="math inline">k\alpha/m</span> and rejects the hypotheses with the
+<span class="math inline">k</span> smallest <span
+class="math inline">p</span> values, is far more powerful than
+Bonferroni. The common practice on platforms is to layer the metrics,
+looking first at a pre-specified primary metric for the ship decision,
+and managing the rest separately as guardrail metrics (which must not
+get worse) and exploratory metrics, avoiding by design the fishing of
+“report whichever is significant.”</p>
 <h3 id="sutva-and-interference">3.5 SUTVA and Interference</h3>
 <p>This subsection is responsible only for identifying the problem and
 building the interface to Chapter 28, and does not fully develop the
@@ -571,10 +596,10 @@ indirect, total, and overall effects.</p>
 something that holds by default but is often ignored: a user’s outcome
 is determined only by which arm that user is assigned to, and is
 unaffected by anyone else’s assignment. This is the SUTVA (stable unit
-treatment value assumption) of Chapter 21, whose first clause is no
-interference. On many platforms, especially marketplace platforms, this
-clause systematically fails, and once it fails, the perfect
-identification of randomization cannot save the estimate.</p>
+treatment value assumption) of Section 2.3 of Chapter 17, whose first
+clause is no interference. On many platforms, especially marketplace
+platforms, this clause systematically fails, and once it fails, the
+perfect identification of randomization cannot save the estimate.</p>
 <p>Lumen’s setting lays the problem out plainly. It is a delivery
 marketplace, and delivery capacity (couriers) is a limited shared
 resource. Suppose the new checkout page raises users’ willingness to
@@ -594,12 +619,13 @@ is the quantity a ship decision needs. But the user-level A/B does not
 estimate this. It estimates how much higher treatment is than control in
 that particular world where half the population is treated, and in that
 contrast control is cannibalized by treatment while treatment enjoys the
-capacity control gave up, so both sides are biased. In the simulation of
-Section 6, Lumen’s true global effect is 0.040, while the user-level A/B
-gives 0.129, overstating by a factor of 3.2. The direction is
-systematic: for demand-side interventions that worsen congestion, the
-user-level experiment usually overstates, because after a full rollout
-the congestion would be far worse than under a half rollout, and the
+capacity control gave up, so both sides are biased. In the separate
+simulation of Section 6.5, where the outcome is orders served per user,
+Lumen’s true global effect is 0.040, while the user-level A/B gives
+0.129, overstating by a factor of 3.2. The direction is systematic: for
+demand-side interventions that worsen congestion, the user-level
+experiment usually overstates, because after a full rollout the
+congestion would be far worse than under a half rollout, and the
 experiment only experienced the mild congestion of a half rollout.</p>
 <div class="warning">
 <p>The insidiousness of interference is that it does not violate
@@ -638,11 +664,13 @@ page or the old, the cannibalization of capacity happens within a single
 treatment state, and no longer contaminates across arms. As long as
 markets do not interfere with one another, the cluster experiment
 estimates the global effect without bias. The cost is variance: the
-effective sample size collapses from the number of users to the number
-of markets, and an experiment with tens of millions of users may be left
-with only a few dozen independent markets, so the standard error is much
-larger. This is the fundamental interference-variance tradeoff, cluster
-buying unbiasedness with variance.</p>
+number of independently assigned units falls from the number of users to
+the number of markets, and an experiment with tens of millions of users
+may be left with only a few dozen independent markets, so the standard
+error is larger, and the stronger the correlation of outcomes within a
+market, the larger the standard error (the design effect of Section 3.8
+of Chapter 28). This is the fundamental interference-variance tradeoff,
+cluster buying unbiasedness with variance.</p>
 <p>Switchback design randomizes by time blocks: it flips the whole
 market back and forth between the new and old page over a sequence of
 time blocks, comparing the average outcome in treated blocks against
@@ -738,11 +766,12 @@ so the acceptance probability <span class="math inline">\pi_a =
 \Pr(\chi^2_K \leq a)</span> and the threshold <span
 class="math inline">a</span> correspond one to one. When a platform
 assigns users by a hash of the user ID, rerandomization can be
-implemented by changing the salt of the hash and reassigning. With
-hash-based assignment the sizes of the two arms are not fixed in
-advance, and even though each user enters treatment with probability one
-half, the unbiasedness in Theorem 1 (i) below still requires an additive
-effect (p. 1270 of the same paper).</p>
+implemented by changing the salt of the hash (a string joined to the ID
+before hashing) and reassigning. With hash-based assignment the sizes of
+the two arms are not fixed in advance, and even though each user enters
+treatment with probability one half, Theorem 1 (i) below does not apply,
+and unbiasedness then requires an additive effect (p. 1270 of the same
+paper).</p>
 <div class="assumption">
 <p><strong>A1 (conditions for rerandomization; Morgan and Rubin 2012
 Theorems 3.1 and 3.2)</strong> Users, covariates and potential outcomes
@@ -794,11 +823,13 @@ class="math inline">\boldsymbol\xi =
 \bar{\mathbf{X}}_{D=0})^{-1/2}(\bar{\mathbf{X}}_{D=1} -
 \bar{\mathbf{X}}_{D=0})</span>; under complete randomization <span
 class="math inline">\boldsymbol\xi \sim \mathcal{N}(\mathbf{0},
-\mathbf{I}_K)</span> and <span class="math inline">\mathrm{MD} =
-\boldsymbol\xi&#39;\boldsymbol\xi</span>. The condition <span
-class="math inline">\boldsymbol\xi&#39;\boldsymbol\xi \leq a</span>
-treats every direction alike, so the conditional covariance is still a
-multiple of the identity matrix, and the multiple equals <span
+\mathbf{I}_K)</span>, and <span class="math inline">\mathrm{MD} =
+\boldsymbol\xi&#39;\boldsymbol\xi</span> because the covariance of the
+mean difference is <span class="math inline">\frac{N}{n_1
+n_0}\widehat{\operatorname{Cov}}(\mathbf{X}_i)</span>. The condition
+<span class="math inline">\boldsymbol\xi&#39;\boldsymbol\xi \leq
+a</span> treats every direction alike, so the conditional covariance is
+still a multiple of the identity matrix, and the multiple equals <span
 class="math inline">\mathbb{E}[\boldsymbol\xi&#39;\boldsymbol\xi \mid
 \boldsymbol\xi&#39;\boldsymbol\xi \leq a]/K</span>. Writing <span
 class="math inline">f_K</span> for the density of <span
@@ -995,8 +1026,10 @@ multiplied by <span class="math inline">\bar X_{D=1} - \bar X</span> of
 the same order, adds only a term of order <span
 class="math inline">1/N</span> and is asymptotically negligible. The
 control group is handled the same way. The two group means come from
-complementary samples of the same users, so the variance of their
-difference is governed by the spread of <span class="math inline">(1 -
+complementary samples of the same users, so their difference is, up to a
+constant, <span class="math inline">\frac{1}{n_1(1 - \pi)}\sum_{i: D_i =
+1}\big[(1 - \pi)Y_i(1) + \pi Y_i(0)\big]</span>, and its variance is
+governed by the spread of the combination <span class="math inline">(1 -
 \pi)Y_i(1) + \pi Y_i(0)</span>; adjustment removes the part of this
 combination that <span class="math inline">X_i</span> explains linearly,
 and brings no gain only when the slope of the combination on <span
@@ -1033,21 +1066,22 @@ variance. This result comes from the design of the example: only when
 the arms are unequal and the covariates are correlated with the
 individual effects do the interaction terms bring a real gain.</p>
 <p>Unequal arms are not rare on platforms: when, say, only five percent
-of users are kept as a holdout, <span class="math inline">\pi</span> is
-far from one half, and adjustment without interactions can be worse than
-no adjustment at all. With a single covariate, a necessary condition for
-this to happen is that more than three quarters of the users are in the
-same arm, or that the covariance of the covariate with the individual
-effects exceeds, in absolute value, its covariance with <span
-class="math inline">\pi Y_i(1) + (1 - \pi)Y_i(0)</span> (see Lin 2013,
-p. 304, summarizing Freedman 2008; the paper says only “larger,” and the
-absolute value is added here); under such a design the Lin estimator is
-still asymptotically no worse than the difference-in-means. So when a
-holdout experiment is adjusted, adding interaction terms is the safer
-default. The CUPAC of Section 4.2 uses a machine-learning prediction as
-the covariate; as long as the prediction model is trained only on
-pre-experiment data, the prediction is a fixed covariate, and Theorem 2
-applies just the same.</p>
+of users are kept on the old version as a holdout, <span
+class="math inline">\pi</span> is far from one half, and adjustment
+without interactions can be worse than no adjustment at all. With a
+single covariate, a necessary condition for this to happen is that more
+than three quarters of the users are in the same arm, or that the
+covariance of the covariate with the individual effects exceeds, in
+absolute value, its covariance with <span class="math inline">\pi Y_i(1)
++ (1 - \pi)Y_i(0)</span> (see Lin 2013, p. 304, summarizing Freedman
+2008; the paper says only “larger,” and the absolute value is added
+here); under such a design the Lin estimator is still asymptotically no
+worse than the difference-in-means. So when a holdout experiment is
+adjusted, adding interaction terms is the safer default. The CUPAC of
+Section 4.2 uses a machine-learning prediction as the covariate; as long
+as the prediction model is trained only on pre-experiment data, the
+prediction is a fixed covariate, and Theorem 2 applies just the
+same.</p>
 <p>Rerandomization and regression adjustment address the same problem: a
 particular assignment that happens to be unbalanced. Rerandomization
 excludes such assignments before the experiment starts, and regression
@@ -1469,8 +1503,8 @@ we want to know what <span class="math inline">V(\pi)</span> would be.
 Let the probabilities of the logging policy, <span
 class="math inline">e(d \mid x) = \Pr(D_i = d \mid X_i = x)</span>, not
 depend on the history, and write <span class="math inline">w_i =
-\mathbf{1}\{D_i = \pi(X_i)\}/e(D_i \mid X_i)</span>. The four estimators
-are</p>
+\mathbf{1}\{D_i = \pi(X_i)\}/e(D_i \mid X_i)</span>. Four estimators of
+<span class="math inline">V(\pi)</span> are</p>
 <p><span class="math display">\begin{aligned}
 \hat V_{\mathrm{IPW}} &amp;= \frac{1}{N}\sum_{i} w_i Y_i, \qquad
 \hat V_{\mathrm{SN}} = \frac{\sum_i w_i Y_i}{\sum_i w_i},\\
@@ -1683,7 +1717,9 @@ class="math inline">\alpha</span> and power targets. Plug into <span
 class="math inline">n = 2\sigma^2(z_{1-\alpha/2} + z_{1-\beta})^2 /
 \tau^2</span> for the per-arm sample size. If the outcome is binary
 (like a conversion rate <span class="math inline">p</span>), plug in
-<span class="math inline">\sigma^2 = p(1-p)</span> directly. If the
+<span class="math inline">\sigma^2 = p(1-p)</span> directly; when the
+rates of the two arms differ by a large proportion, use the formula of
+Section 4.1 of Chapter 17, which keeps the two variances apart. If the
 outcome is heavy-tailed (like revenue), be wary when estimating <span
 class="math inline">\sigma</span> from historical data that extreme
 values do not blow up the variance, which is precisely why the CUPED of
@@ -1728,26 +1764,33 @@ the effect (the prior <span class="math inline">\mathcal{N}(0,
 <span class="math inline">\sigma^2</span>; Johari, Pekelis, and Walsh
 (2016) write it as <span class="math inline">\tau^2</span>, but here
 <span class="math inline">\tau</span> is the ATE). The prior variance is
-usually set to your expected effect magnitude, and it affects only
-power, not level. At each checkpoint, compute the mixture likelihood
-ratio <span class="math inline">\Lambda_n</span>, and stop and declare
-significance only when <span class="math inline">\Lambda_n \geq
-1/\alpha</span>; the corresponding always-valid <span
-class="math inline">p</span> value is the running minimum of <span
-class="math inline">1/\Lambda_n</span>. The group-sequential route: fix
-the number of checkpoints in advance, and use O’Brien-Fleming or Pocock
-boundaries to allocate the total <span class="math inline">\alpha</span>
-budget, where O’Brien-Fleming is extremely strict early and close to the
-usual threshold late, suiting cases that want to preserve late-stage
-power, while Pocock uses one (stricter) threshold at every checkpoint,
-suiting cases that want to stop as early as possible. Both have mature
-implementations (such as gsDesign), and in practice you choose by the
-checking frequency the business can tolerate and its preference for
-early stopping. The core is that the design choices must be fixed before
-the experiment starts and cannot be changed as you go: the prior
-variance for mSPRT, the checkpoints and the <span
-class="math inline">\alpha</span> allocation for the group-sequential
-route.</p>
+usually set to the square of the effect size you expect, and it affects
+only power, not level. At each checkpoint, compute the mixture
+likelihood ratio <span class="math inline">\Lambda_n</span>. With normal
+outcomes, known <span class="math inline">\sigma^2</span>, <span
+class="math inline">n</span> users per arm, difference in means <span
+class="math inline">\hat\tau_n</span> and <span class="math inline">V_n
+= 2\sigma^2/n</span>, the ratio is</p>
+<p><span class="math display">\Lambda_n = \sqrt{\frac{V_n}{V_n +
+\sigma_{\mathrm{mix}}^2}}\;\exp\!\left\{\frac{\sigma_{\mathrm{mix}}^2\,\hat\tau_n^2}{2V_n(V_n
++ \sigma_{\mathrm{mix}}^2)}\right\}.</span></p>
+<p>Stop and declare significance only when <span
+class="math inline">\Lambda_n \geq 1/\alpha</span>; the corresponding
+always-valid <span class="math inline">p</span> value is the running
+minimum of <span class="math inline">1/\Lambda_n</span>. The
+group-sequential route: fix the number of checkpoints in advance, and
+use O’Brien-Fleming or Pocock boundaries to allocate the total <span
+class="math inline">\alpha</span> budget, where O’Brien-Fleming is
+extremely strict early and close to the usual threshold late, suiting
+cases that want to preserve late-stage power, while Pocock uses one
+(stricter) threshold at every checkpoint, suiting cases that want to
+stop as early as possible. Both have mature implementations (such as
+gsDesign), and in practice you choose by the checking frequency the
+business can tolerate and its preference for early stopping. The core is
+that the design choices must be fixed before the experiment starts and
+cannot be changed as you go: the prior variance for mSPRT, the
+checkpoints and the <span class="math inline">\alpha</span> allocation
+for the group-sequential route.</p>
 <h3 id="estimating-switchback-and-cluster">4.4 Estimating Switchback and
 Cluster</h3>
 <p>The estimation of interference-robust designs turns on the variance,
@@ -1756,27 +1799,31 @@ market-level difference-in-means, but the standard error must be
 clustered at the market level (the reasoning of Chapter 21), because the
 independent units are markets not users, and a user-level standard error
 would badly understate the uncertainty and produce spurious
-significance. The effective sample size is the number of markets, and
-when markets are few you also need the few-clusters first-aid kit of
-Chapter 21 (CR2, the wild cluster bootstrap). The switchback design’s
-point estimate is the mean difference between treated and control
-blocks, and the variance estimate must confront time autocorrelation:
-adjacent blocks’ outcomes are usually positively correlated, the
-independence assumption fails, and you need a block-level or
-autocorrelation-robust variance estimate. The switchback design itself
-also has an optimal solution: assuming the treatment’s carryover lasts
-at most <span class="math inline">\kappa</span> periods (the notation of
-Chapter 28), the minimax optimal design (smallest variance in the worst
-case) flips a fair coin at each randomization point and re-randomizes
-once every <span class="math inline">\kappa</span> periods (the first
-and last blocks are <span class="math inline">2\kappa</span> periods
-long each), so block length should be set by how long the carryover
-physically lasts rather than by the granularity of a single period.
-Estimation uses the Horvitz-Thompson estimator (weighting by the inverse
-of the known assignment probabilities), comparing the time points at
-which the most recent <span class="math inline">\kappa+1</span> periods,
-the current one included, were all treated with those at which they were
-all control. Inference has two routes: an exact randomization <span
+significance. The large-sample approximation rests on the number of
+markets, and when markets are few you also need the few-clusters
+first-aid kit of Section 4.7 of Chapter 21 (CR2, the wild cluster
+bootstrap), or randomization inference that permutes the treatment
+labels across whole markets (Section 4.3 of Chapter 10); the markets
+were assigned at random, so the permutation test is exact under the
+sharp null. The switchback design’s point estimate is the mean
+difference between treated and control blocks, and the variance estimate
+must confront time autocorrelation: adjacent blocks’ outcomes are
+usually positively correlated, the independence assumption fails, and
+you need a block-level or autocorrelation-robust variance estimate. The
+switchback design itself also has an optimal solution: assuming the
+treatment’s carryover lasts at most <span
+class="math inline">\kappa</span> periods (the notation of Chapter 28),
+the minimax optimal design (smallest variance in the worst case) flips a
+fair coin at each randomization point and re-randomizes once every <span
+class="math inline">\kappa</span> periods (the first and last blocks are
+<span class="math inline">2\kappa</span> periods long each), so block
+length should be set by how long the carryover physically lasts rather
+than by the granularity of a single period. Estimation uses the
+Horvitz-Thompson estimator (weighting by the inverse of the known
+assignment probabilities), comparing the time points at which the most
+recent <span class="math inline">\kappa+1</span> periods, the current
+one included, were all treated with those at which they were all
+control. Inference has two routes: an exact randomization <span
 class="math inline">p</span> value, obtained by redrawing assignment
 paths from the design under the sharp null of no effect at any time
 point, or conservative tests and confidence intervals from a
@@ -1794,8 +1841,11 @@ class="math inline">\underline{e}</span>, the share of users held out
 with a fixed split, and the time at which the experiment ends. The
 primary outcome must be visible before the next batch is assigned; a
 metric such as two-week revenue arrives too slowly to drive the
-assignment and can only be reported alongside. At the start of each
-batch, compute from the earlier batches the posterior probability <span
+assignment and can only be reported alongside. An adaptive rule can
+react only to outcomes seen during the experiment, and the effect of the
+treatment on an outcome that appears later has to be estimated
+separately (Section 3.10 of Chapter 28). At the start of each batch,
+compute from the earlier batches the posterior probability <span
 class="math inline">p_d</span> that each arm is the best (by drawing
 from the posteriors and counting, or by numerical integration), and
 set</p>
@@ -1833,8 +1883,9 @@ The conditional expectation of <span class="math inline">w_i</span> is
 sample mean of <span class="math inline">w_i</span> should equal 1 up to
 sampling error; a clear departure from 1 says that the recorded
 probabilities are not the ones actually used. This check plays the role
-that the SRM test plays in Section 7. The second checks overlap, by
-reporting the largest weight and the effective sample size <span
+that the test for sample ratio mismatch (SRM, group counts that depart
+from the designed split) plays in Section 7. The second checks overlap,
+by reporting the largest weight and the effective sample size <span
 class="math inline">\big(\sum_i w_i\big)^2/\sum_i w_i^2</span>, which is
 roughly the number of unweighted users that would give the same
 precision. The third fits the outcome model with cross-fitting (Section
@@ -1922,17 +1973,19 @@ reaches the statistical frontier for measuring economically relevant
 effects.</p>
 <p>Limitations: precision remains the binding constraint. A rough
 calculation with the numbers above shows why: ad spend is about 1% of
-sales, so telling a 10% ROI apart from zero requires a standard error of
-about one ten-thousandth of the sales standard deviation, which
-translates into a sample of hundreds of millions of consumers; Lewis and
-Rao (2015) work through this arithmetic systematically across a set of
-large advertising experiments. The paper also uses the experiment to
-check observational methods: in a naive comparison of users who “saw the
-ad” against those who “did not,” the cross-sectional estimator has a
-negative bias about three times the experimental effect, because whether
-a user saw the ad depends on browsing behavior and is by no means
-random. This is exactly why one must run an experiment, and why the
-experiment must also be large enough.</p>
+sales, so a 10% ROI (return on investment) differs from zero by a profit
+of only <span class="math inline">0.10 \times 0.01 \times 1.89</span>
+per person, about one ten-thousandth of the sales standard deviation of
+19, and merely bringing the standard error down to that size takes
+hundreds of millions of consumers; Lewis and Rao (2015) work through
+this arithmetic systematically across a set of large advertising
+experiments. The paper also uses the experiment to check observational
+methods: in a naive comparison of users who “saw the ad” against those
+who “did not,” the cross-sectional estimator has a negative bias about
+three times the experimental effect, because whether a user saw the ad
+depends on browsing behavior and is by no means random. This is exactly
+why one must run an experiment, and why the experiment must also be
+large enough.</p>
 </div>
 <p>The value of this paper is that it turns the <span
 class="math inline">2\sigma^2/n</span> of Section 2 into a concrete
@@ -2028,13 +2081,14 @@ in the same treatment state, which is exactly the starting point of the
 cluster and switchback designs of Section 3.6, at the cost of fewer
 independent units and larger variance. This “trade bias for variance”
 tradeoff is the inescapable core tension of marketplace experiments.</p>
-<p>Limitations: the effective sample size of a cluster design collapses
-to the number of markets, so the variance is large and it is especially
-hard on platforms with few markets; switchback relies on the treatment
-effect clearing quickly in time with no long lag, otherwise cross-block
-contamination reappears; and judging whether a given intervention is
-subject to interference, and how much, still needs a substantive
-judgment about the market mechanism, with no once-and-for-all test.</p>
+<p>Limitations: a cluster design has only as many independently assigned
+units as there are markets, so the variance is large and it is
+especially hard on platforms with few markets; switchback relies on the
+treatment effect clearing quickly in time with no long lag, otherwise
+cross-block contamination reappears; and judging whether a given
+intervention is subject to interference, and how much, still needs a
+substantive judgment about the market mechanism, with no
+once-and-for-all test.</p>
 </div>
 <p>Taken together, the three make the meaning of the anchoring clear:
 Lewis and Reiley show that even an experiment with perfect
@@ -2613,16 +2667,17 @@ Switchback</h3>
 markets, 12 blocks per market, 600 users per block, and capacity 150
 (when demand exceeds capacity, each user who wants to order is served
 with probability capacity divided by demand, so the capacity limit holds
-on average). The new page raises users’ willingness to order from 0.20
-to 0.35; each market-block’s demand is further multiplied by a
-congestion multiplier drawn from <span
-class="math inline">\mathrm{U}(0.6, 1.6)</span> (some blocks are busy,
-others quiet), so willingness to order is at most <span
-class="math inline">0.35 \times 1.6 = 0.56</span>. The true global
-effect (all-new versus all-old, each world simulated six times) is
-0.040, with the all-control world producing 0.207 per person and the
-all-treatment world 0.247, a difference of 0.040. The estimates from
-three designs, over 200 replications:</p>
+on average). The outcome is whether a user’s order is served (1 or 0),
+so the effects below are in orders per user. The new page raises users’
+willingness to order (the probability of wanting to order) from 0.20 to
+0.35; each market-block’s demand is further multiplied by a congestion
+multiplier drawn from <span class="math inline">\mathrm{U}(0.6,
+1.6)</span> (some blocks are busy, others quiet), so willingness to
+order is at most <span class="math inline">0.35 \times 1.6 =
+0.56</span>. The true global effect (all-new versus all-old, each world
+simulated six times) is 0.040, with the all-control world producing
+0.207 per person and the all-treatment world 0.247, a difference of
+0.040. The estimates from three designs, over 200 replications:</p>
 <div class="table-scroll">
 <table>
 <thead>
@@ -4756,18 +4811,27 @@ versus returning users specifically and slice by exposure duration.
 Related are seasonality and day-of-week effects, where too short an
 experiment window mistakes the fluctuation of some special period for an
 effect, which is why an experiment is usually required to span at least
-a full weekly cycle.</p>
+a full weekly cycle. Section 3.10 of Chapter 28 treats what a short
+experiment can say about an outcome that is realized later.</p>
 <p>The fourth kind is hiding interference behind a pretty <span
 class="math inline">p</span> value, already detailed in Section 3.5.
 Here we add one diagnostic in practice: if you suspect interference from
 a shared resource like capacity or inventory, you can stratify the
 experiment by the treatment share (say by randomly assigning different
 treatment proportions to different cities, the two-stage design of
-Section 3.3 of Chapter 28) and see whether the effect estimate varies
-systematically with the treatment share; if it does, the variation is
-evidence of interference. The cure is still to change the design
-(cluster or switchback), not to do any after-the-fact correction on
-user-level data.</p>
+Section 3.3 of Chapter 28) and see whether the effect estimate or the
+mean outcome of the control users varies systematically with the
+treatment share; if either does, the variation is evidence of
+interference. Check both: congestion that lowers the outcomes of treated
+and control users equally leaves the effect estimate unchanged and shows
+only in the means, as in the order subsidy of Section 6.1 of Chapter 28.
+The cure is still to change the design (cluster or switchback): when a
+whole market shares one resource, all its users face about the same
+treatment share, and no after-the-fact correction recovers the
+full-rollout effect from the user-level data alone. Weighting by
+exposure probabilities can estimate the spillover only when individual
+assignment itself gives units different exposures, as for the
+restaurants in the small cells of Section 6.5 of Chapter 28.</p>
 <p>The fifth kind is the confluence of multiple comparisons and
 selective reporting. Beyond the metric multiplicity of Section 3.4,
 there is a more insidious selectivity: the experiment fails to show an
@@ -5008,6 +5072,8 @@ experiments. <em>Proceedings of the National Academy of Sciences,
 118</em>(15), e2014602118. <a
 href="https://doi.org/10.1073/pnas.2014602118"
 class="uri">https://doi.org/10.1073/pnas.2014602118</a></li>
+<li>Holm, S. (1979). A simple sequentially rejective multiple test
+procedure. <em>Scandinavian Journal of Statistics, 6</em>, 65-70.</li>
 <li>Horvitz, D. G., &amp; Thompson, D. J. (1952). A generalization of
 sampling without replacement from a finite universe. <em>Journal of the
 American Statistical Association, 47</em>(260), 663-685. <a
@@ -5169,6 +5235,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

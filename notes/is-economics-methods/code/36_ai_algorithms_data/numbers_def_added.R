@@ -6,7 +6,7 @@
 #
 # Reads, in `dir`: res_hand.rds (05_hand_examples.R), res_sync.rds (06_algo_sync.R), res_genreg.rds
 # (01_generated_regressor.R), res_collusion.rds (02_algo_collusion.R) and res_complements.rds
-# (04_adoption_complements.R).
+# (04_adoption_complements.R); and one design constant in the text of 04_adoption_complements.R.
 #
 # Name scheme
 #   h34_ro_*      section 2.3 card, real option of adoption; money in USD million. Parameters I, V0, r (interest
@@ -50,7 +50,7 @@
 #                 legacy_compl_*: the 2 x 2 factorial of 04_adoption_complements.R (section 6.3), from
 #                 res_complements.rds: ai_without, ai_with (effect of AI access without and with workflow training),
 #                 interaction (their difference), interaction_se (its OLS standard error, computed here from the
-#                 stored fit)
+#                 stored fit), error_sd (standard deviation of the error in the DGP, read from the script)
 #   cited_*       numbers read in a paper (source, year, page in the key)
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
@@ -155,6 +155,10 @@ collect_numbers_added <- function(dir = ".") {
   put("legacy_compl_interaction", cm$effects[["complementarity.ai_access:workflow_training"]])
   ia <- "ai_access:workflow_training"
   put("legacy_compl_interaction_se", sqrt(vcov(cm$fit)[ia, ia]))
+  # the error standard deviation is a constant of the DGP: read from the rnorm(N, sd=...) term of 04
+  ln <- grep("baseline_skill + rnorm(N, sd=", readLines(file.path(dir, "04_adoption_complements.R"), warn = FALSE),
+             fixed = TRUE, value = TRUE)
+  put("legacy_compl_error_sd", sub("^.*rnorm\\(N, sd=([0-9.]+)\\).*$", "\\1", ln))
 
   ## ---- cited: numbers read in Bick, Blandin and Deming (2026), source and page in the key ----
   put("cited_bickblandindeming_2026_p8443_work_use_pct", 32.1)          # employed, 18 to 64, pooled Aug and Nov 2024

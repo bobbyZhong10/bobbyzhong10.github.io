@@ -7,7 +7,7 @@
   <title>Causal ML: DML, Causal Forests &amp; Policy
 Learning | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -126,6 +126,7 @@ and so does the outcome. Linear regression looks hopelessly naive, so
 the researcher lets machine learning predict treatment and outcome
 separately. The prediction error falls, but the causal estimate does not
 automatically improve along with it: the small bias that regularization
+(smoothing or shrinking a fitted function to hold down its variance)
 tolerates in the service of prediction can become a first-order error
 once it enters a treatment effect.</p>
 <p>The point of double/debiased machine learning is not to slap an
@@ -151,7 +152,8 @@ discover reproducible differences in effects, or is it only packaging
 overfitting in more modern clothes?</p>
 <h2 id="an-absurdly-large-number">1 An Absurdly Large Number</h2>
 <div class="case">
-<p>Halcyon is a fictional two-sided e-commerce platform. It has switched
+<p>Halcyon is a fictional two-sided e-commerce platform (not the
+food-delivery platform of the same name in Chapter 10). It has switched
 on an AI business-advisory tool for a subset of its merchants, which we
 will call Growth Playbook: it reads a merchant’s historical data and
 automatically produces recommendations on assortment, pricing, and ad
@@ -175,8 +177,10 @@ Playbook make merchants earn?</p>
 <p>Start with the most natural procedure: take the average log GMV
 growth of merchants who switched the tool on, and subtract the average
 of those who did not. This difference is 0.517 (SE 0.015). Laid out in a
-report to management, it means that merchants who used the tool grew 52
-log points more, a number big enough to have the product team banging
+report to management, it means that merchants who used the tool grew
+0.517 log points more (on geometric average, their growth factor is
+<span class="math inline">\exp(0.517) \approx 1.68</span> times that of
+the others), a number big enough to have the product team banging
 drums.</p>
 <p>The platform’s data scientist did not believe it too quickly. She
 knew the lesson of Chapter 17: the merchants who switched the tool on
@@ -192,8 +196,11 @@ Linear regression can absorb only the linear projection of these
 confounders, leaving the curved part in the residual, and the
 confounding in the residual keeps pushing the growth of adopting
 merchants upward.</p>
-<p>Then bring in the machine learning. She fit a random forest to learn
-the outcome’s dependence on all the covariates, tossed the treatment
+<p>Then bring in the machine learning. She fit a random forest (the
+average of many regression trees, each grown on a random draw of the
+observations; a tree splits the sample step by step on covariate values
+and predicts the mean outcome in each final cell, a leaf) to learn the
+outcome’s dependence on all the covariates, tossed the treatment
 variable in along with them, and read off a “treatment effect” by
 differencing the predictions, getting 0.170. She also tried something
 closer to the textbook: first use a forest to fit away the part of the
@@ -272,12 +279,13 @@ is ample, a point that Section 7 returns to when it fails.</p>
 <p>The real novelty of this chapter is not identification but
 estimation. Unconfoundedness and overlap are word for word the same as
 in Chapter 17, and identification was already completed there. The
-difference is that Chapter 17 tacitly assumed we could write <span
+difference is that Chapter 17 estimated <span
 class="math inline">e(x)</span> and the outcome regression <span
-class="math inline">\mathbb{E}[Y \mid X, D]</span> correctly with a
-low-dimensional parametric model, whereas this chapter faces up to the
-reality that these two functions are high-dimensional, nonlinear, and of
-unknown form, and hands them to machine learning to estimate. The
+class="math inline">\mathbb{E}[Y \mid X, D]</span> with low-dimensional
+parametric models and relied on at least one of the two being correctly
+specified (Section 4.5 of Chapter 17), whereas this chapter faces up to
+the reality that these two functions are high-dimensional, nonlinear,
+and of unknown form, and hands them to machine learning to estimate. The
 trouble begins right here: these two functions are nuisance functions:
 we do not care about them for their own sake and treat them only as
 stepping stones toward the causal parameter, yet once a stepping stone
@@ -286,7 +294,12 @@ on.</p>
 <p>Write this structure into a model that is convenient to analyze,
 namely the partially linear model (PLR), also called the Robinson (1988)
 model (Section 4.3 of Chapter 16 already covered its double-residual
-estimator):</p>
+estimator; the <span class="math inline">\beta</span> and <span
+class="math inline">z</span> there are <span
+class="math inline">\theta_0</span> and <span
+class="math inline">D</span> here, and <span
+class="math inline">m</span>, there the regression function of the
+outcome, is here the regression function of the treatment):</p>
 <p><span class="math display">Y_i = \theta_0\, D_i + g_0(X_i) + u_i,
 \qquad \mathbb{E}[u_i \mid X_i, D_i] = 0,</span> <span
 class="math display">D_i = m_0(X_i) + v_i, \qquad \mathbb{E}[v_i \mid
@@ -315,21 +328,38 @@ Halcyon’s effect is plainly the heterogeneous <span
 class="math inline">\tau(X)</span>. This is not a contradiction. Under
 heterogeneous effects the PLR’s <span
 class="math inline">\theta_0</span> is no longer equal to the ATE <span
-class="math inline">\tau_0</span>, but converges to a particular
-weighted average, with weights proportional to <span
-class="math inline">\text{Var}(D \mid X) = e(X)(1 - e(X))</span>:</p>
+class="math inline">\tau_0</span>, but to a particular weighted average,
+with weights proportional to <span class="math inline">\text{Var}(D \mid
+X) = e(X)(1 - e(X))</span>:</p>
 <p><span class="math display">\theta_0 = \frac{\mathbb{E}\big[e(X)(1 -
 e(X))\, \tau(X)\big]}{\mathbb{E}\big[e(X)(1 - e(X))\big]}.</span></p>
-<p>This is an overlap-weighted effect, giving the largest weight to
+<p>Here <span class="math inline">\theta_0</span> is the population
+coefficient from regressing <span class="math inline">Y -
+\ell_0(X)</span> on <span class="math inline">D - m_0(X)</span>, that
+is, <span class="math inline">\mathbb{E}[(D - m_0(X))\,Y] /
+\mathbb{E}[(D - m_0(X))^2]</span>; given <span
+class="math inline">X</span>, the expectation in the numerator is <span
+class="math inline">e(X)(1 - e(X))\,\tau(X)</span> by unconfoundedness,
+and the one in the denominator is <span class="math inline">e(X)(1 -
+e(X))</span>. The weighted average is an overlap-weighted effect (the
+same average that additive OLS estimates in Section 4.2 of Chapter 17
+when <span class="math inline">X</span> is saturated or <span
+class="math inline">e(X)</span> is linear), giving the largest weight to
 those merchants whose adoption is hardest to predict (<span
 class="math inline">e \approx 1/2</span>), because it is on them that
 treatment variation is richest and most informative. In Halcyon this
 weighted effect is 0.144, close to but not the same as the SATE of
-0.137. To get exactly the ATE, you have to switch to an estimator that
-flattens the weights, namely the AIPW-based interactive regression model
-(IRM) of Section 4.2. First pin down which quantity you want and what
-weights it corresponds to, then choose the estimator: this order cannot
-be reversed here any more than in the earlier chapters.</p>
+0.137. Both numbers are averages over the 10,000 merchants of the
+sample; in the population, the weighted effect is 0.142 (Section 6.6)
+and the ATE is <span class="math inline">0.12 + 0.03 \times 0.5 =
+0.135</span> (the effect function of Section 6.1, with standardized
+covariates and a correlation of 0.5 between size and tenure). To get
+exactly the ATE, you have to switch to an estimator that flattens the
+weights, namely the interactive regression model (IRM) of Section 4.2,
+built on AIPW (augmented inverse probability weighting, Section 4.5 of
+Chapter 17). First pin down which quantity you want and what weights it
+corresponds to, then choose the estimator: this order cannot be reversed
+here any more than in the earlier chapters.</p>
 <p>To summarize: identification follows the unconfoundedness and overlap
 of Chapter 17, and this chapter’s whole challenge is in estimation,
 because the two nuisance functions are high-dimensional and nonlinear
@@ -429,16 +459,20 @@ class="math inline">n^{-1/2}</span> (the fate of high-dimensional
 nonparametric estimation, see the bias-variance tradeoff of Chapter 16;
 forests, kernels, and series estimators come near <span
 class="math inline">n^{-1/4}</span> only in low dimensions or when the
-function has structure such as sparsity or additivity, and are much
-slower in 20 unstructured dimensions, see Section 3.5 of Chapter 16;
-lasso can be faster under a sparsity assumption), and after multiplying
-by the un-residualized <span class="math inline">\tilde D_i</span>,
-<span class="math inline">\mathbb{E}[\tilde D_i (\ell_0 - \hat\ell)]
-\approx \mathbb{E}[(m_0(X) - \bar D)(\ell_0(X) - \hat\ell(X))]</span> is
-generally nonzero, vanishing at the same slow rate, slower than the
-sampling noise, and further amplifying the bias in finite samples. The
-shortfall of the 0.064 estimate in Section 1 lies mainly in this term,
-and it comes mainly from fitting <span
+function has structure such as sparsity (only a few covariates matter)
+or additivity, and are much slower in 20 unstructured dimensions, since
+with <span class="math inline">d</span> regressors the error of a kernel
+regression is of order <span class="math inline">n^{-2/(4+d)}</span>,
+the square root of the MSE rate in Section 3.5 of Chapter 16; the lasso,
+a linear regression with a penalty on the sum of the absolute
+coefficients, can be faster under a sparsity assumption), and after
+multiplying by the un-residualized <span class="math inline">\tilde
+D_i</span>, <span class="math inline">\mathbb{E}[\tilde D_i (\ell_0 -
+\hat\ell)] \approx \mathbb{E}[(m_0(X) - \bar D)(\ell_0(X) -
+\hat\ell(X))]</span> is generally nonzero, vanishing at the same slow
+rate, slower than the sampling noise, and further amplifying the bias in
+finite samples. The shortfall of the 0.064 estimate in Section 1 lies
+mainly in this term, and it comes mainly from fitting <span
 class="math inline">\hat\ell</span> on the full sample (the overfitting
 taken up in Section 3.3) rather than from regularization. The third term
 and the regularization part of the second point to the same
@@ -512,8 +546,23 @@ class="math inline">\theta\,(D - m(X))</span> that is subtracted and in
 the factor that multiplies the residual. It is precisely this change
 that makes the moment condition orthogonal to <span
 class="math inline">\ell</span> and <span class="math inline">m</span>
-at once. Intuitively, <span class="math inline">Y</span> residualized by
-<span class="math inline">\hat\ell</span> purges the confounding on the
+at once. To check, move the nuisances to <span
+class="math inline">\ell_0 + t\,\delta_\ell</span> and <span
+class="math inline">m_0 + t\,\delta_m</span>, where <span
+class="math inline">\delta_\ell</span> and <span
+class="math inline">\delta_m</span> are functions of <span
+class="math inline">X</span>. Because <span
+class="math inline">\mathbb{E}[uv] = 0</span> and, given <span
+class="math inline">X</span>, <span class="math inline">u</span> and
+<span class="math inline">v</span> have mean zero, the moment becomes
+<span class="math inline">\mathbb{E}[(u - t\,\delta_\ell +
+t\,\theta_0\,\delta_m)(v - t\,\delta_m)] =
+t^2\,\mathbb{E}[\delta_m(\delta_\ell - \theta_0\,\delta_m)]</span>. No
+term is linear in <span class="math inline">t</span>, so the derivative
+at <span class="math inline">t = 0</span> is zero, and what remains is
+the product of errors in the theorem below. Intuitively, <span
+class="math inline">Y</span> residualized by <span
+class="math inline">\hat\ell</span> purges the confounding on the
 outcome side, and <span class="math inline">D</span> residualized by
 <span class="math inline">\hat m</span> purges the confounding on the
 treatment side, cleaning both sides at once, so that a biased nuisance
@@ -558,7 +607,15 @@ class="math inline">\hat m</span> itself must be faster than <span
 class="math inline">n^{-1/4}</span>. This is the same spirit as the
 double robustness of AIPW in Chapter 17, except that there it was about
 model specification being right or wrong, and here it is about
-convergence rates being fast or slow.</p>
+convergence rates being fast or slow. The kernel estimator of Robinson
+(Section 4.3 of Chapter 16) does not need <span class="math inline">\hat
+m</span> to be faster than <span class="math inline">n^{-1/4}</span>:
+<span class="math inline">Y</span> and <span
+class="math inline">D</span> get the same smoothing weights, so the
+error in <span class="math inline">\hat\ell - \theta_0\,\hat m</span> is
+that of smoothing <span class="math inline">Y - \theta_0\,D</span>, and
+the squared term cancels. Two separately trained learners have no such
+cancellation.</p>
 <h3 id="cross-fitting-cutting-the-self-contamination-of-overfitting">3.3
 Cross-Fitting: Cutting the Self-Contamination of Overfitting</h3>
 <p>Orthogonalization cures regularization bias, but there is a more
@@ -581,7 +638,14 @@ and an evaluation sample. The naive FWL estimate of 0.064 in Section 1
 suffers mainly from this disease: <span
 class="math inline">\hat\ell</span> was fit on the full sample, so each
 observation’s residual subtracts a prediction that has seen its own
-<span class="math inline">Y_i</span>.</p>
+<span class="math inline">Y_i</span>. How much the self-reference
+matters depends on the learner: the kernel estimator of Section 4.3 of
+Chapter 16 uses no sample splitting and still converges at the <span
+class="math inline">\sqrt{n}</span> rate, because with one regressor and
+bandwidth <span class="math inline">h</span> an observation has a weight
+of order only <span class="math inline">1/(nh)</span> in its own fitted
+value; in a forest whose leaves stay small, that weight does not shrink
+as the sample grows.</p>
 <p>The cross-fitting fix is almost brutally simple: keep the data used
 to train the nuisance completely separate from the data used to
 construct the moment condition. Concretely, it is <span
@@ -636,12 +700,13 @@ product term has not yet been pushed below <span
 class="math inline">n^{-1/2}</span>, and DML’s point estimate still
 carries a sizable bias while its confidence interval undercovers. The
 Monte Carlo of Section 6.3 shows this honestly: in a moderate sample DML
-has already cut the naive plug-in’s mean bias from 0.055 to 0.034, but
-getting its interval to actually reach nominal coverage still requires a
-larger sample or better-tuned nuisances. “Using DML makes you unbiased”
-is a dangerous misreading: what it removes is the first-order bias from
-the two specific sources of regularization and overfitting, and it
-cannot remove the harm when the nuisances simply cannot be learned.</p>
+has already cut the mean bias from the 0.055 of the naive forest plug-in
+(the procedure that gave 0.170 in Section 1) to 0.034, but getting its
+interval to actually reach nominal coverage still requires a larger
+sample or better-tuned nuisances. “Using DML makes you unbiased” is a
+dangerous misreading: what it removes is the first-order bias from the
+two specific sources of regularization and overfitting, and it cannot
+remove the harm when the nuisances simply cannot be learned.</p>
 </div>
 <h3 id="from-ate-to-cate-the-idea-of-the-causal-forest">3.4 From ATE to
 CATE: The Idea of the Causal Forest</h3>
@@ -723,8 +788,12 @@ ATE, and one that fits the estimand we want better than the PLR. Use the
 forest-estimated <span class="math inline">\hat\tau(x)</span>, <span
 class="math inline">\hat m(x)</span>, <span
 class="math inline">\hat\ell(x)</span> to construct the AIPW doubly
-robust score of Chapter 17, then average, and you get an estimate of the
-ATE. This AIPW version estimates the unweighted <span
+robust score of Chapter 17 for each merchant (the bracketed term in
+Section 4.2, with <span class="math inline">\hat e = \hat m</span>,
+<span class="math inline">\hat\mu_0 = \hat\ell - \hat
+m\,\hat\tau</span>, and <span class="math inline">\hat\mu_1 = \hat\mu_0
++ \hat\tau</span>), then average, and you get an estimate of the ATE.
+This AIPW version estimates the unweighted <span
 class="math inline">\mathbb{E}[\tau(X)]</span>, the true ATE, rather
 than the PLR’s overlap-weighted version. In Section 6 the causal
 forest’s AIPW ATE is 0.148 (SE 0.007), and DML’s IRM, taking the same
@@ -743,9 +812,10 @@ so” into “the data can verify it.”</p>
 <p>The first is the calibration test, test_calibration in the R package
 grf. The test adapts the best linear predictor of the CATE in
 Chernozhukov, Demirer, Duflo, and Fernández-Val (2025). In the paper the
-first coefficient is the ATE itself; grf rescales that coefficient by
-the average effect that the forest predicts. The grf version regresses
-the outcome residual <span class="math inline">Y_i -
+first of the two coefficients in the regression below is the ATE itself;
+grf multiplies the first regressor by the average effect that the forest
+predicts, which divides the coefficient by that average. The grf version
+regresses the outcome residual <span class="math inline">Y_i -
 \hat\ell(X_i)</span> on two things, each multiplied by the treatment
 residual <span class="math inline">D_i - \hat m(X_i)</span>: the
 forest’s predicted average effect <span
@@ -774,7 +844,8 @@ class="math inline">\hat\tau</span> while the group effects are
 estimated from AIPW scores, so <span class="math inline">\hat\tau</span>
 is not left to grade itself. In this chapter, though, both come from the
 same forest (<span class="math inline">\hat\tau</span> is the out-of-bag
-prediction), so they are not independent and the check is only
+prediction, which for each merchant uses only the trees grown without
+that merchant), so they are not independent and the check is only
 approximately out of sample; a cleaner version splits the sample in two,
 learning the ranking on one half and estimating the group effects on the
 other.</p>
@@ -787,8 +858,9 @@ Halcyon’s CLAN shows that the highest-effect group of merchants has a
 size (<span class="math inline">X_1</span>) mean of <span
 class="math inline">-1.31</span> and a tenure (<span
 class="math inline">X_2</span>) of <span
-class="math inline">-1.06</span>, both clearly below the lowest-effect
-group’s <span class="math inline">1.10</span> and <span
+class="math inline">-1.06</span> (each covariate is standardized), both
+clearly below the lowest-effect group’s <span
+class="math inline">1.10</span> and <span
 class="math inline">0.97</span>, which in plain language means: small
 and new merchants benefit most from the tool, while large and old
 merchants benefit least or even are hurt. This fits our mechanistic
@@ -814,16 +886,16 @@ value of a policy is the net growth it brings:</p>
 c)\big] + \mathbb{E}[Y(0)].</span></p>
 <p>The second term has nothing to do with the policy (the baseline
 everyone gets whether or not switched on), so comparing policies looks
-only at the first term, the sum of net effects over the switched-on
-merchants. The optimal policy is obvious: switch on for, and only for,
-the merchants with <span class="math inline">\tau(x) &gt; c</span>,
-because only when the net effect is positive is it worth the investment.
-The problem is that <span class="math inline">\tau(x)</span> is unknown,
-we have only the forest-estimated <span
-class="math inline">\hat\tau(x)</span>, and the policy <span
-class="math inline">\hat\pi</span> learned from it is necessarily
-imperfect. The quantity measuring how far it is from optimal is called
-regret:</p>
+only at the first term, the net effects of the switched-on merchants
+averaged over all merchants. The optimal policy is obvious: switch on
+for, and only for, the merchants with <span class="math inline">\tau(x)
+&gt; c</span>, because only when the net effect is positive is it worth
+the investment. The problem is that <span
+class="math inline">\tau(x)</span> is unknown, we have only the
+forest-estimated <span class="math inline">\hat\tau(x)</span>, and the
+policy <span class="math inline">\hat\pi</span> learned from it is
+necessarily imperfect. The quantity measuring how far it is from optimal
+is called regret:</p>
 <p><span class="math display">\text{Regret}(\hat\pi) = V(\pi^\star) -
 V(\hat\pi) \geq 0,</span></p>
 <p>where <span class="math inline">\pi^\star</span> is the oracle policy
@@ -862,10 +934,11 @@ version v6, pp. 11-12). For evaluating a policy on the log left by
 another policy, and for adaptive experiments, whose assignment
 probabilities change with the data, see Section 3.10 of Chapter 27.</p>
 <p>Section 6 learns a depth-2 policy tree on the Halcyon data. The rule
-it gives can be stated in one sentence: switch the tool on first for
-small merchants with short tenure, and for merchants with long tenure
-only when they are also small in size. Under this rule about 53% of
-merchants are switched on, delivering a net value of 0.073 per merchant
+it gives can be stated in one sentence: switch the tool on for merchants
+with short tenure unless they are very large, and for merchants with
+long tenure only when they are small. At a cost of <span
+class="math inline">c = 0.10</span> per merchant, this rule switches on
+about 53% of merchants and delivers a net value of 0.073 per merchant
 (relative to baseline), whereas switching everyone on indiscriminately
 delivers only 0.037, and doing nothing is 0. More importantly, it
 approaches the oracle: the optimal rule that knows the true <span
@@ -894,13 +967,14 @@ cross-fitting of Section 3.3.</p>
 21: units in the group <span class="math inline">D_i = 1</span> are
 treated in period 2, and the target is <span
 class="math inline">\text{ATT} = \mathbb{E}[Y_{i2}(1) - Y_{i2}(0) \mid
-D_i = 1]</span>. Write <span class="math inline">\Delta Y_i = Y_{i2} -
-Y_{i1}</span> and the treated share <span class="math inline">p_D =
-\Pr(D_i = 1) &gt; 0</span>; the propensity score is still the <span
-class="math inline">e(x) = \Pr(D_i = 1 \mid X_i = x)</span> of Section
-2, and the conditional trend of the control group is <span
-class="math inline">\mu_0^{\Delta}(x) = \mathbb{E}[\Delta Y_i \mid X_i =
-x, D_i = 0]</span>, which is the <span
+D_i = 1]</span>. A2 (no anticipation) and A3 (SUTVA, no spillovers)
+below are the assumptions of the same section. Write <span
+class="math inline">\Delta Y_i = Y_{i2} - Y_{i1}</span> and the treated
+share <span class="math inline">p_D = \Pr(D_i = 1) &gt; 0</span>; the
+propensity score is still the <span class="math inline">e(x) = \Pr(D_i =
+1 \mid X_i = x)</span> of Section 2, and the conditional trend of the
+control group is <span class="math inline">\mu_0^{\Delta}(x) =
+\mathbb{E}[\Delta Y_i \mid X_i = x, D_i = 0]</span>, which is the <span
 class="math inline">m_{g,t}(X)</span> of Section 4.6 of Chapter 21
 written for two periods (renamed because this chapter’s <span
 class="math inline">m_0</span> is already the propensity score). Write
@@ -1046,8 +1120,8 @@ class="math inline">p_D</span>, and when <span
 class="math inline">\mu_0^{\Delta}</span> is correct the control term
 has expectation zero; when both have errors, the limits under the two
 normalizations differ only by a term of the order of the product of the
-two errors, so the bias is still of product form. With this
-normalization, using a logit for <span class="math inline">e</span> and
+two errors, so the bias is still of product form. With the normalization
+of Chapter 21, using a logit for <span class="math inline">e</span> and
 a linear regression on the control group for <span
 class="math inline">\mu_0^{\Delta}</span>, without sample splitting, the
 solution is the doubly robust DiD in its two-period panel form (see
@@ -1097,18 +1171,23 @@ get <span class="math inline">\hat m</span>, and use them to predict the
 fold’s nuisances. Second, on the full sample construct the residuals
 <span class="math inline">\tilde Y_i = Y_i - \hat\ell(X_i)</span> and
 <span class="math inline">\tilde D_i = D_i - \hat m(X_i)</span>. Third,
-solve the orthogonal moment condition, equivalent to running <span
+set the sample average of the orthogonal score of Section 3.2 to zero,
+which is the normal equation of a no-intercept regression of <span
 class="math inline">\tilde Y</span> on <span class="math inline">\tilde
-D</span> in a no-intercept regression, <span
-class="math inline">\hat\theta = \sum_i \tilde D_i \tilde Y_i / \sum_i
-\tilde D_i^2</span>, with the standard error given by the sample
-variance of the influence function <span class="math inline">\psi_i =
-\tilde D_i(\tilde Y_i - \hat\theta \tilde D_i) / \mathbb{E}[\tilde
-D^2]</span>. The nuisance learners can be random forests, gradient
-boosting, lasso, or ensembles of them, as long as each converges fast
-enough. The DoubleML package in R wraps up these three steps, and also
-allows you to write them by hand; Section 6 runs both for the reader,
-and the numbers are nearly identical.</p>
+D</span> and gives <span class="math inline">\hat\theta = \sum_i \tilde
+D_i \tilde Y_i / \sum_i \tilde D_i^2</span>, with the standard error
+<span class="math inline">\big(n^{-2}\sum_i \psi_i^2\big)^{1/2}</span>,
+where <span class="math inline">\psi_i = \tilde D_i(\tilde Y_i -
+\hat\theta \tilde D_i) / \big(n^{-1}\sum_j \tilde D_j^2\big)</span> is
+the estimated influence function, the contribution of observation <span
+class="math inline">i</span> to the estimation error of <span
+class="math inline">\hat\theta</span> (Section 3.6 of Chapter 7). The
+nuisance learners can be random forests, gradient boosting (many small
+trees fitted one after another, each to what the earlier ones leave
+unexplained), lasso, or ensembles of them, as long as each converges
+fast enough. The DoubleML package in R wraps up these three steps, and
+also allows you to write them by hand; Section 6 runs both for the
+reader, and the numbers are nearly identical.</p>
 <p>The most common way to form an “ensemble” of nuisance learners is
 stacking: candidate learners <span class="math inline">j = 1, \ldots,
 J</span> each give a prediction <span
@@ -1173,23 +1252,29 @@ d]</span> are the two outcome regressions, <span
 class="math inline">e(X)</span> is the propensity, and <span
 class="math inline">\hat\mu_d</span> and <span class="math inline">\hat
 e</span> are their estimates. This score is orthogonal to both <span
-class="math inline">\mu_d</span> and <span class="math inline">e</span>
-(which is exactly where the double robustness of Chapter 17 comes from),
-and paired with cross-fitting it is a DML estimator aimed at the ATE.
-Its difference from the PLR is that it splits the outcome regression
-into two, one for the treated group and one for the control, so it no
-longer mixes overlap weights into the estimand. The cost is that it
-explicitly puts the propensity in the denominator, so when overlap is
-poor (<span class="math inline">\hat e</span> close to 0 or 1) the
-variance blows up, a point Section 7 details. In Section 6 the IRM gives
-0.159 (SE 0.009), slightly higher and slightly more variable than the
-PLR’s 0.149. The PLR aims at the overlap-weighted effect (truth 0.144)
-and the IRM at the ATE (truth 0.137), so the estimands alone would put
-the IRM about 0.007 below the PLR; it lands 0.010 above instead, about
-2.5 standard errors above its own truth. The gap can come from sampling
-noise, which is larger for the IRM because it inverts the propensity, or
-from bias left by the errors of the forest nuisances (Section 3.3); this
-one estimate does not separate the two sources.</p>
+class="math inline">\mu_d</span> and <span class="math inline">e</span>,
+because its bias contains only products of an error in <span
+class="math inline">\mu_d</span> and an error in <span
+class="math inline">e</span>; the double robustness of Chapter 17 has
+the same source. Orthogonality alone does not give double robustness:
+the PLR score of Section 3.2 is orthogonal, yet biased when only <span
+class="math inline">m</span> is wrong. Paired with cross-fitting, the
+AIPW score gives a DML estimator aimed at the ATE. Its difference from
+the PLR is that it splits the outcome regression into two, one for the
+treated group and one for the control, so it no longer mixes overlap
+weights into the estimand. The cost is that it explicitly puts the
+propensity in the denominator, so when overlap is poor (<span
+class="math inline">\hat e</span> close to 0 or 1) the variance blows
+up, a point Section 7 details. In Section 6 the IRM gives 0.159 (SE
+0.009), slightly higher and slightly more variable than the PLR’s 0.149
+(both from the DoubleML package; the 0.147 of Section 3.3 is the
+hand-written PLR). The PLR aims at the overlap-weighted effect (truth
+0.144) and the IRM at the ATE (truth 0.137), so the estimands alone
+would put the IRM about 0.007 below the PLR; it lands 0.010 above
+instead, about 2.5 standard errors above its own truth. The gap can come
+from sampling noise, which is larger for the IRM because it inverts the
+propensity, or from bias left by the errors of the forest nuisances
+(Section 3.3); this one estimate does not separate the two sources.</p>
 <h3 id="causal-forest">4.3 Causal Forest</h3>
 <p>To estimate the CATE, use a causal forest. In R the grf package’s
 causal_forest grows one in a single line; internally it automatically
@@ -1245,13 +1330,18 @@ class="math inline">\hat\tau</span> from high to low,” it measures how
 much more you earn by prioritizing high-effect people over treating at
 random. The gain traced along this path is the targeting operator
 characteristic (TOC) curve; the version of RATE used here is the area
-under the TOC curve, called AUTOC, reported with a standard error. If
-RATE is significantly positive, the forest’s ranking really can be used
-to target for profit; if it is not significant, then however much
-heterogeneity “exists,” it has no decision value. In Section 6 Halcyon’s
-RATE is 0.134 (SE 0.010), significantly positive, so targeting is
-profitable, which paves the way for the policy learning of Section
-4.5.</p>
+under the TOC curve, called AUTOC, reported with a standard error. At a
+share <span class="math inline">q</span>, the height of the curve is the
+average effect among the fraction <span class="math inline">q</span> of
+merchants with the highest <span class="math inline">\hat\tau</span>
+minus the ATE, so AUTOC is the average of this difference over <span
+class="math inline">q</span> from 0 to 1, in the units of <span
+class="math inline">Y</span>. If RATE is significantly positive, the
+forest’s ranking really can be used to target for profit; if it is not
+significant, then however much heterogeneity “exists,” it has no
+decision value. In Section 6 Halcyon’s RATE is 0.134 (SE 0.010),
+significantly positive, so targeting is profitable, which paves the way
+for the policy learning of Section 4.5.</p>
 <h3 id="policy-tree">4.5 Policy Tree</h3>
 <p>Finally, turn heterogeneity into a rule. The policytree package’s
 policy_tree takes two things, the covariates and a doubly robust reward
@@ -1321,9 +1411,10 @@ learner, with different machine-learning methods giving effect estimates
 close to one another. The paper’s empirical tables report only
 orthogonal DML estimates; the contrast between naive plug-in and
 orthogonal estimation appears in the simulation at the start of the
-paper. This robustness is itself an empirical footnote to the theory:
-orthogonalization makes the conclusion no longer depend on how
-accurately the nuisances are estimated.</p>
+paper. This robustness is itself an empirical footnote to the theory: as
+long as the learners satisfy the product-rate condition,
+orthogonalization keeps the choice of learner from affecting the
+conclusion at first order.</p>
 <p>Limitations: all guarantees rest on the product-rate condition, and
 when the sample is insufficient or the nuisance functions too complex,
 it fails and DML is no longer unbiased. The paper studies a
@@ -1457,12 +1548,13 @@ merchants and 20 covariates, adoption is driven by a nonlinear
 propensity, the true SATE is 0.137, and the effect decreases with size
 and tenure.</p>
 <h3 id="dgp">6.1 DGP</h3>
-<p>The design parameters are as follows: a persistent merchant quality
-is spread over 20 correlated covariates, and the adoption propensity and
-baseline outcome are driven by the same set of nonlinear terms (a
-size-by-momentum interaction and quadratic curvature in tenure). It is
-precisely this shared nonlinear structure that makes linear control fail
-while giving machine learning something to work with.</p>
+<p>The design parameters are as follows: the characteristics of a
+merchant are 20 correlated standard normal covariates, and the adoption
+propensity and baseline outcome are driven by the same set of nonlinear
+terms (a size-by-momentum interaction and quadratic curvature in
+tenure). It is precisely this shared nonlinear structure that makes
+linear control fail while giving machine learning something to work
+with.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1313</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10000</span><span class="dt">L</span>; p <span class="ot">&lt;-</span> <span class="dv">20</span><span class="dt">L</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="dv">1</span><span class="sc">:</span>p, <span class="dv">1</span><span class="sc">:</span>p, <span class="cf">function</span>(i, j) <span class="fl">0.5</span><span class="sc">^</span><span class="fu">abs</span>(i <span class="sc">-</span> j))</span>
@@ -1483,10 +1575,11 @@ and new merchants benefit most, and about 17% of merchants, mostly large
 and old ones, have negative effects. The truths computed from the
 realized effects: the SATE is 0.137 and the ATT is 0.118. Note the ATT
 is below the SATE, because the platform gave the tool precisely to the
-batch of large merchants with small benefits, a mirror image of
-selection on gains, arising from the same logic as LATE below ATE in
-Chapter 20, that “the ones selected are not necessarily the ones who
-benefit most.” The propensity was clipped to <span
+batch of large merchants with small benefits, a mirror image of the
+selection on gains in Section 3.8 of Chapter 17, where the adopters are
+the ones who benefit most. LATE below ATE in Chapter 20 is similar only
+in that the group whose effects are averaged benefits less than the
+population. The propensity was clipped to <span
 class="math inline">[0.05, 0.95]</span> at generation and its realized
 values land in <span class="math inline">[0.10, 0.95]</span>, so overlap
 is ample.</p>
@@ -1503,13 +1596,17 @@ Estimates: Reproducing the Four Wrong Numbers</h3>
 <p>Four numbers reproduce the opening: naive difference 0.517 (SE
 0.015), linear control 0.450 (SE 0.014), forest plug-in 0.170, and the
 naive FWL of first residualizing <span class="math inline">Y</span> and
-then regressing <span class="math inline">D</span>, 0.064. All deviate
-from the truth of 0.137, and the directions are not even consistent.
-Linear control does almost nothing, because the confounding hides in the
-<span class="math inline">X_1 X_3</span> interaction and the <span
-class="math inline">X_2^2</span> curvature, which linear regression
-cannot absorb; the forest plug-in overstates because of regularization
-bias, while the naive FWL understates mainly because its <span
+then regressing the residual on <span class="math inline">D</span>,
+0.064 (the slope of <code>lm(I(Y - lhat_nocf) ~ D)</code>, with the
+full-sample forest fit <code>lhat_nocf</code> of Section 6.3). All
+deviate from the truth of 0.137, and the directions are not even
+consistent. Linear control does almost nothing, because the confounding
+hides in the <span class="math inline">X_1 X_3</span> interaction and
+the <span class="math inline">X_2^2</span> curvature, which linear
+regression cannot absorb; the forest plug-in overstates because of
+regularization bias (its cells are too coarse to hold the confounders
+fixed, so within a cell the adopters still have the higher baseline
+growth), while the naive FWL understates mainly because its <span
 class="math inline">\hat\ell</span>, fit on the full sample, suffers
 from overfitting bias.</p>
 <h3 id="dml-orthogonalization-plus-cross-fitting">6.3 DML:
@@ -1707,8 +1804,9 @@ class="math inline">-0.065</span>, against <span
 class="math inline">-0.101</span> and <span
 class="math inline">-0.061</span> when the true CATE is projected in the
 same way; because the best linear projection is a regression of the AIPW
-scores, this shrinkage does not pass through to it to first order.
-Section 4.4 says where the gap in the size slope can come from.</p>
+scores, the forest’s understatement of the heterogeneity does not pass
+through to the estimated slopes to first order. Section 4.4 says where
+the gap in the size slope can come from.</p>
 <p>GATES splits merchants into five groups by estimated CATE and
 computes an AIPW group effect for each group:</p>
 <div class="table-scroll">
@@ -2557,13 +2655,13 @@ two learners use the same 20 fold assignments; on this sample, how large
 the fluctuation from the fold assignment is relative to the standard
 error depends on the learner. Aggregated by the formula of Section 4.1,
 the forest’s median is 0.148 (SE 0.00717) and boosting’s is 0.134 (SE
-0.00720), and both 95% intervals cover the target of 0.144. The paper’s
-equation (3.14), which is the DoubleML 1.0.2 version, gives 0.00712 and
-0.00701, almost exactly the median of each learner’s 20 single-split
-standard errors. The 0.147 of Section 6.3 is the result of a different
-fold assignment under R 4.5.3 and lies within the range of the forest’s
-20 estimates; because the versions differ, the numbers are not compared
-one by one.</p>
+0.00720), and both 95% intervals cover the target of 0.144. Equation
+(3.14) of Chernozhukov et al. (2018), which is the DoubleML 1.0.2
+version, gives 0.00712 and 0.00701, almost exactly the median of each
+learner’s 20 single-split standard errors. The 0.147 of Section 6.3 is
+the result of a different fold assignment under R 4.5.3 and lies within
+the range of the forest’s 20 estimates; because the versions differ, the
+numbers are not compared one by one.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 648.00 288.00' role="img" aria-label="PLR estimates from 20 fold assignments on the Halcyon data (points, with 95% intervals), the forest on the left and boosting on the right; the solid line is the median, the shaded band is the 95% interval aggregated by the formula of Section 4.1, and the dashed line is the target of 0.144." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -2971,12 +3069,13 @@ bounds of Section 3.4 of Chapter 25, or the sensitivity framework that
 extends the omitted-variable bias parameterization of Section 2.2 of
 Chapter 25 to DML) to quantify “how strong an omitted confounder would
 have to be to overturn the conclusion.”</p>
-<p>The second threat is insufficient overlap. Unconfoundedness
-guarantees identification, overlap guarantees estimability. When some
-class of merchants almost all adopt (<span class="math inline">\hat e
-\to 1</span>) or almost all do not (<span class="math inline">\hat e \to
-0</span>), the denominator <span class="math inline">\hat e</span> or
-<span class="math inline">1 - \hat e</span> of the IRM’s AIPW score
+<p>The second threat is insufficient overlap. Identification needs
+overlap as well as unconfoundedness (Section 3.6 of Chapter 17), and
+where overlap holds but is weak, the effect is hard to estimate. When
+some class of merchants almost all adopt (<span class="math inline">\hat
+e \to 1</span>) or almost all do not (<span class="math inline">\hat e
+\to 0</span>), the denominator <span class="math inline">\hat e</span>
+or <span class="math inline">1 - \hat e</span> of the IRM’s AIPW score
 approaches zero, the weights blow up, the variance runs out of control,
 and a few observations with extreme propensity can dominate the whole
 estimate. The diagnosis is direct: plot the distribution of <span
@@ -3003,15 +3102,16 @@ class="math inline">n^{-1/2}</span>, and beyond the first-order bias
 that orthogonalization blocks, the second-order term is still sizable,
 so DML’s point estimate is biased and its confidence interval
 undercovers. The Monte Carlo of Section 6.3 shows this face on a
-moderate sample: DML has already cut the naive plug-in’s bias by about
-two fifths, but getting the interval to actually reach nominal coverage
-still requires a larger sample or better-tuned, faster-converging
-nuisance learners. The response is pragmatic: use ensemble learning for
-the nuisances (stack forests, boosting, and lasso, taking the strengths
-of each to approach faster convergence), tune carefully by
-cross-validation, prioritize estimating the propensity accurately when
-the sample is tight (it goes in the denominator and is most sensitive),
-and keep reservations about small-sample coverage in the report.</p>
+moderate sample: DML has already cut the bias of the naive forest
+plug-in by about two fifths, but getting the interval to actually reach
+nominal coverage still requires a larger sample or better-tuned,
+faster-converging nuisance learners. The response is pragmatic: use
+ensemble learning for the nuisances (stack forests, boosting, and lasso,
+taking the strengths of each to approach faster convergence), tune
+carefully by cross-validation, prioritize estimating the propensity
+accurately when the sample is tight (it goes in the denominator and is
+most sensitive), and keep reservations about small-sample coverage in
+the report.</p>
 <p>The fourth class of problems surrounds the truth or falsity of
 heterogeneity. Machine learning can draw ups and downs that do not
 exist, so any CATE plot must first pass the triple validation of
@@ -3233,6 +3333,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

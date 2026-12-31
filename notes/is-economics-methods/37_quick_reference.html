@@ -7,7 +7,7 @@
   <title>Quick Reference &amp; Tools | Foundations of Information
 Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -1844,6 +1844,34 @@ difference in population means between two assignment policies. When a
 whole market must share one policy, use a switchback design (Chapter 28
 §3.5).</p>
 </div>
+<div class="theorem"
+data-label="The surrogate index · Chapter 28 §3.10, §4.9">
+<p><span class="math display">\tau^{\mathrm{LR}}=\mathbb E[\nu(W_i)\mid
+D_i=1]-\mathbb E[\nu(W_i)\mid D_i=0]</span></p>
+<p><span class="math display">\nu(w)=\mathbb E_{\mathrm{his}}[Y_i\mid
+W_i=w]</span></p>
+<p>In words: <span class="math inline">\mathbb E</span> is taken over
+the experimental population and <span class="math inline">\mathbb
+E_{\mathrm{his}}</span> over the historical population. <span
+class="math inline">W_i</span> collects the short-run outcomes
+(surrogates) and the pre-treatment covariates; the historical sample
+converts <span class="math inline">W_i</span> into the long-run outcome
+<span class="math inline">Y_i</span>, and the experiment compares the
+converted means of the two groups. When assignment is random, surrogacy
+holds (given <span class="math inline">W_i</span>, the mean of <span
+class="math inline">Y_i</span> does not depend on the treatment), and
+the two samples are comparable, the formula identifies the long-run
+effect <span class="math inline">\tau^{\mathrm{LR}}</span> (A7 to A9,
+Theorem 5). Surrogacy cannot be tested inside the short experiment; a
+direct effect that bypasses <span class="math inline">W_i</span>, or an
+unrecorded common cause of <span class="math inline">W_i</span> and
+<span class="math inline">Y_i</span>, can bias the estimate and even
+reverse its sign. The standard error must include the error of the
+historical sample (Chapter 28 §4.9). When a random part of the users is
+followed until the long-run outcome is seen, the corrected estimate of
+Theorem 6 is unbiased without surrogacy and comparability, but is
+available only once <span class="math inline">Y_i</span> is seen.</p>
+</div>
 <h3 id="part-iv-structural-methods">Part IV Structural Methods</h3>
 <p>Part IV draws on the theory of Part I, the estimation methods of Part
 II, and the identification of Part III and builds structural models to
@@ -1888,6 +1916,77 @@ random-coefficient distribution is identified by rich variation in
 choice sets and characteristics, and the repeated choices in a panel can
 substantially strengthen identification through correlation across
 choice situations, though panel data are not necessary in principle.</p>
+</div>
+<div class="theorem"
+data-label="Average marginal component effect (AMCE) · Chapter 29 §3.6, §4.6">
+<p><span class="math display">\mathrm{AMCE}_q(v_1, v_0) =
+\mathbb{E}\big[d_{ijt} \mid x_{ijtq} = v_1\big] - \mathbb{E}\big[d_{ijt}
+\mid x_{ijtq} = v_0\big]</span></p>
+<p>In words: in a choice experiment, <span class="math inline">d_{ijt} =
+1</span> if respondent <span class="math inline">i</span> in task <span
+class="math inline">t</span> chooses profile <span
+class="math inline">j</span>, and <span
+class="math inline">x_{ijtq}</span> is the level of attribute <span
+class="math inline">q</span> of the profile. The AMCE is the average
+change in the probability that a profile is chosen when attribute <span
+class="math inline">q</span> moves from <span
+class="math inline">v_0</span> to <span class="math inline">v_1</span>,
+over respondents and over the levels of the other attributes in the
+design. When the levels are drawn independently at random and the tasks
+do not influence one another (A1, A2), the difference in means
+identifies the AMCE without a utility model (Theorem 1); standard errors
+are clustered by respondent. The AMCE is not the part-worth: the AMCE
+also changes with the distribution of the levels of the other
+attributes, so the AMCEs of two experiments with different price ranges
+are not directly comparable.</p>
+</div>
+<div class="theorem"
+data-label="Willingness-to-pay for an attribute · Chapter 29 §3.6, §4.6">
+<p><span class="math display">\omega_q = \frac{\beta_q}{\alpha}, \qquad
+\mathbb{E}\Big[\frac{\beta_q}{\alpha_i}\Big] =
+e^{s^2}\,\frac{\beta_q}{\mathbb{E}[\alpha_i]}</span></p>
+<p>In words: <span class="math inline">\omega_q</span>, the part-worth
+<span class="math inline">\beta_q</span> divided by the price
+coefficient <span class="math inline">\alpha</span>, is the number of
+dollars by which the price must rise to offset one more unit of
+attribute <span class="math inline">q</span>, and the ratio does not
+depend on the scale of utility. When price sensitivity <span
+class="math inline">\alpha_i &gt; 0</span> varies across people and
+<span class="math inline">\beta_q &gt; 0</span> is common to all, the
+mean of the individual ratios exceeds the ratio of the means; the second
+formula gives the factor when <span
+class="math inline">\ln\alpha_i</span> is normal with variance <span
+class="math inline">s^2</span>. A paper should therefore report the
+ratio of the means, the mean of the individual ratios, and the median
+separately. When the density of <span
+class="math inline">\alpha_i</span> stays above a positive number near
+zero, as with a normal distribution, the mean of the ratios does not
+exist. The standard error of <span
+class="math inline">\hat\omega_q</span> comes from the Delta method, and
+the Fieller interval replaces it when <span
+class="math inline">\hat\alpha</span> is not far enough from zero.</p>
+</div>
+<div class="theorem"
+data-label="Pooling market and stated choices · Chapter 29 §3.6, §4.6">
+<p><span class="math display">\begin{aligned}
+V^R_{ijt} &amp;= \delta_j + x_{ijt}&#39;\beta -
+\alpha\,\mathrm{price}_{ijt},\\
+V^S_{ijt} &amp;= \delta_S + \kappa\big(x_{ijt}&#39;\beta -
+\alpha\,\mathrm{price}_{ijt}\big)
+\end{aligned}</span></p>
+<p>In words: <span class="math inline">R</span> is the market and <span
+class="math inline">S</span> the survey. The two sources share the
+part-worths and the price coefficient, and the scales of their errors
+differ; only the relative scale <span class="math inline">\kappa</span>
+is identified, so the scale of the market is set to 1. Each source keeps
+constants of its own, because <span class="math inline">\delta_S</span>
+may carry hypothetical bias. With <span class="math inline">K</span>
+shared coefficients, twice the difference between the log-likelihoods of
+separate and pooled estimation is asymptotically <span
+class="math inline">\chi^2_{K-1}</span> under the null hypothesis that
+the shared coefficients are proportional. A rejection does not say that
+the survey is at fault, because an endogenous market price also breaks
+the proportionality.</p>
 </div>
 <div class="theorem"
 data-label="Berry (1994) inversion · Chapter 30 §3.1">
@@ -1940,9 +2039,10 @@ data-label="Diversion ratio and GUPPI / UPP · Chapter 31 §3.2">
 k}</span></p>
 <p>In words: the diversion ratio measures how much of the volume lost by
 <span class="math inline">j</span> after a price increase goes to <span
-class="math inline">k</span> (equal to the second-choice share) and is
-the core demand output for merger analysis; GUPPI combines it with the
-markups of the merger partner’s products (<span
+class="math inline">k</span> (the second-choice share among the marginal
+customers whom the increase drives away) and is the core demand output
+for merger analysis; GUPPI combines it with the markups of the merger
+partner’s products (<span
 class="math inline">\mathcal{J}_{f&#39;}</span>) into a dimensionless
 first-pass merger screen, while UPP is the same sum in price units, not
 divided by <span class="math inline">p_j</span>, minus an efficiency
@@ -2130,15 +2230,17 @@ data-label="Generated regressors: attenuation and correction / PPI · Chapter 36
 \beta \cdot \frac{\sigma_{x^\ast}^2}{\sigma_{x^\ast}^2 + \sigma_u^2} =
 \beta \cdot \lambda, \qquad \hat\beta_{\text{corrected}} =
 \frac{\hat\beta_{\text{OLS}}}{\hat\lambda}</span></p>
-<p>In words: when a machine-predicted variable is put on the right-hand
+<p>In words: when a machine-predicted variable (a noisy measure, unlike
+the first-step fitted value of Chapter 7 §3.6) is put on the right-hand
 side as if it were the truth, classical measurement error attenuates the
 coefficient toward zero by the factor <span
 class="math inline">\lambda</span> (the reliability), and the
 attenuation does not vanish as the sample grows; a small, randomly drawn
 set of gold labels makes <span class="math inline">\lambda</span> or the
 systematic bias estimable and hence correctable (PPI uses a rectifier to
-subtract the bias), and the standard errors must incorporate the
-uncertainty of the generation step.</p>
+subtract the bias), and the standard errors of the corrected estimate
+must incorporate the sampling error of the correction, which is
+estimated on the gold sample.</p>
 </div>
 <h2 id="a-method-decision-tree">2 A Method Decision Tree</h2>
 <p>The first step in choosing a method is not to ask “which model is the
@@ -2244,6 +2346,12 @@ outcome is visible before the next assignment → adaptive assignment (a
 multi-armed bandit), with a probability floor fixed in advance, every
 assignment probability recorded, and inference weighted by the recorded
 probabilities (Chapter 27 §3.10, §4.5)</li>
+<li>The decision depends on an outcome that comes months later → a
+long-run holdout or continued follow-up of both groups first; when
+waiting is not possible, the surrogate index, with an argument for
+surrogacy and for the comparability of the two samples, and a standard
+error that includes the error of the historical sample (Chapter 28
+§3.10, §4.9)</li>
 </ul></li>
 <li>Observational data with non-random treatment; next, look for the
 source of identification:
@@ -2358,6 +2466,12 @@ data you have:
 <li>Individual-level choice data (who chose what among several options)
 → discrete choice, moving from logit to nested logit to mixed logit as
 the substitution pattern grows richer (Chapter 29 §3.1, §3.5)</li>
+<li>Market data cannot help because the product does not exist yet, the
+price has never varied, or the product is free → a choice experiment
+(conjoint analysis) with randomized attribute levels: part-worths for
+willingness-to-pay and shares, the AMCE to describe which attributes
+move choices, and pooling with market choices where there are any
+(Chapter 29 §3.6, §4.6)</li>
 <li>Only market-level shares and prices, with endogenous prices → BLP
 demand: the Berry inversion plus the contraction plus demand instruments
 (Chapter 30 §3.1, §3.4)</li>
@@ -2481,6 +2595,12 @@ probability and doubly robust</td>
 <td>Chapter 27</td>
 </tr>
 <tr>
+<td>Experiment whose long-run outcome is not in yet</td>
+<td>long-run holdout; surrogate index, corrected by random
+follow-up</td>
+<td>Chapter 28</td>
+</tr>
+<tr>
 <td>Platform logs / machine labels</td>
 <td>measurement audit, random validation sample, PPI</td>
 <td>Chapter 19</td>
@@ -2562,6 +2682,12 @@ d)</span>, HAD; <span class="math inline">DID_\ell</span></td>
 <tr>
 <td>Individual choice data, want substitution elasticities</td>
 <td>logit / nested / mixed logit</td>
+<td>Chapter 29</td>
+</tr>
+<tr>
+<td>Product not on the market yet, price that never varied, or free
+product</td>
+<td>choice experiment, conjoint analysis; part-worth ratios, AMCE</td>
 <td>Chapter 29</td>
 </tr>
 <tr>
@@ -3424,7 +3550,13 @@ off-policy evaluation starts by checking the mean of the weights.</li>
 A/B test may correctly estimate the direct effect yet cannot recover the
 rollout effect; cluster leakage, carryover, and the wrong level of
 inference are the three big threats; the short-run experimental effect
-does not automatically equal the long-run equilibrium effect.</li>
+does not automatically equal the long-run equilibrium effect. A strong
+correlation between a short-run measure and the long-run outcome does
+not establish surrogacy, and a treatment can raise the surrogate index
+and lower the long-run outcome; the interval of the index is just as
+narrow when surrogacy is wrong, so fix the list of surrogates in
+advance, count the errors of both samples in the standard error, and
+follow a random part of the users for the correction.</li>
 </ul>
 <h3 id="part-iv-structural-methods-1">Part IV Structural Methods</h3>
 <ul>
@@ -3441,7 +3573,13 @@ mixed logit are identified by rich choice-set variation; a panel can
 strengthen this identification substantially but is not necessary; the
 second-step standard errors of a control function must account for the
 first step; standard SML retains simulation bias at a fixed number of
-draws <span class="math inline">R</span>.</li>
+draws <span class="math inline">R</span>. In a choice experiment, the
+AMCE is neither a preference nor demand, so compare groups by marginal
+means and estimate part-worths when the question is willingness-to-pay
+or shares; a bias in the price coefficient of stated choices goes
+straight into the willingness-to-pay, and the standard error gives no
+warning, so give the choices consequences, or pool them with market
+choices and test proportionality.</li>
 <li>BLP demand (Chapter 30): the validity of the price instrument is the
 foundation (a cost shifter must enter only through cost, and BLP
 instruments degenerate into weak instruments in large markets); random
@@ -3491,7 +3629,10 @@ so when you see a large switching cost, first ask “how much preference
 has been mistaken for lock-in?”; the initial-conditions problem is
 especially severe in a short panel, so when the panel is not long,
 default to Wooldridge’s CRE approach; peer and network effects face the
-reflection problem, which must be broken using network structure.</li>
+reflection problem: reference groups that do not fully overlap make it
+possible to separate the effect of peers’ outcomes from that of peers’
+characteristics, and exogenous group assignment rules out self-selection
+into groups (Chapter 34 §3.5, §7).</li>
 <li>Search / advertising (Chapter 35): in a search market, a
 full-information model’s price coefficient is attenuated systematically
 toward zero, and a large sample cannot save it; when the search logs
@@ -3751,6 +3892,16 @@ boundary sensitivity check (Section 7 of Chapter 28).</li>
 <li>An estimate at one saturation is not the effect of a full rollout,
 and a short-run experiment is not the long-run equilibrium (Section 2.5
 of Chapter 28).</li>
+<li>When the decision depends on an outcome that comes months later,
+first ask whether a long-run holdout or continued follow-up of both
+groups is feasible; when waiting is not possible, fix the surrogates,
+the historical sample, and the definition of the long-run outcome before
+looking at results, and explain why surrogacy and the comparability of
+the two samples are credible (Sections 3.10 and 4.9 of Chapter 28).
+Include the error of the historical sample in the standard error, and
+check the surrogate index against past long experiments or a randomly
+drawn part of the users followed to the long-run outcome (Section 4.9 of
+Chapter 28).</li>
 </ul>
 <h3 id="reporting-standards">5.8 Reporting Standards</h3>
 <p>A regression under selection on observables should come with at least
@@ -4017,6 +4168,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

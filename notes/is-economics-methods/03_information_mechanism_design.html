@@ -7,7 +7,7 @@
   <title>Information Economics, Contracts &amp; Mechanism
 Design | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -138,9 +138,10 @@ contracts each handle one of these difficulties, while mechanism design
 turns the problem around: instead of taking the rules as given and
 predicting an equilibrium, it starts from the outcome we want and looks
 for rules under which self-interested participants cooperate of their
-own accord. Incentive compatibility and individual rationality are
-therefore not side conditions but the boundary within which an
-institution can work at all.</p>
+own accord. Incentive compatibility (following the rules as intended is
+in each participant’s own interest) and individual rationality (taking
+part is no worse than staying out) are therefore not side conditions but
+the boundary within which an institution can work at all.</p>
 <p>The chapter proceeds as follows. Section 1 opens with a miscalculated
 number in Vireo’s ad slot auction. Section 2 writes down the general
 form of a mechanism and the target quantities. Section 3 takes up, in
@@ -200,8 +201,8 @@ than USD 1,240, but every cent of it is collected on truthful bids.
 Vireo’s ad exchange also runs a large number of auctions every day, and
 there the platform sees only the bids. Section 4 answers the questions
 that arise there: whether switching formats collects more money, how
-high the reserve price should be, and whether values can be recovered
-from bids.</p>
+high the reserve price (the lowest price at which the platform will
+sell) should be, and whether values can be recovered from bids.</p>
 <h2 id="the-economic-model-and-the-target-quantities">2 The Economic
 Model and the Target Quantities</h2>
 <p>To analyze private information, first write the mechanism down in
@@ -243,7 +244,8 @@ participant walks away. Almost every mechanism design problem optimizes
 some objective subject to IC and IR.</p>
 <p>Most results of the chapter need only a narrower environment: each
 participant’s private information is one number, and money enters
-payoffs linearly. The assumptions below fix this environment.</p>
+payoffs linearly. The assumptions below fix this environment; as in
+Chapter 1, MWG stands for Mas-Colell, Whinston and Green (1995).</p>
 <div class="assumption">
 <p><strong>I.1 (independent private values; MWG 23.D, p. 887;
 Proposition 23.D.3, p. 890)</strong> Participants’ types are mutually
@@ -272,18 +274,19 @@ type, so “how much a given report gets and how much it pays” depends
 only on what was reported, and the Myerson lemma of Section 3.5 rests on
 exactly this; the interval support and the positive density make
 integration by parts valid. The identical distribution of I.1’ is used
-only in the symmetric formulas (first-price bids, the GPV inversion, a
-uniform reserve price). The typical failures of I.1 are common values
-and correlated values (Section 7). I.2 has two layers: money enters
-payoffs linearly, that is, risk neutrality and no budget constraint; and
-the type multiplies quantity linearly, that is, the private information
-is one number (single-parameter). Quasilinearity alone is not enough;
-the type must also enter linearly. Risk-averse bidders, advertisers with
-budget caps, and customers with private information along two dimensions
-all violate I.2. In a single-parameter environment the type is the
-per-unit value, so from Section 3.5 on we write <span
-class="math inline">\theta_i = v_i</span>, with support <span
-class="math inline">[\underline v_i, \bar v_i]</span>; a direct
+only in the symmetric formulas (first-price bids; the inversion of
+Guerre, Perrigne and Vuong, GPV for short, which recovers values from
+bids in Section 4.4; a uniform reserve price). The typical failures of
+I.1 are common values and correlated values (Section 7). I.2 has two
+layers: money enters payoffs linearly, that is, risk neutrality and no
+budget constraint; and the type multiplies quantity linearly, that is,
+the private information is one number (single-parameter). Quasilinearity
+alone is not enough; the type must also enter linearly. Risk-averse
+bidders, advertisers with budget caps, and customers with private
+information along two dimensions all violate I.2. In a single-parameter
+environment the type is the per-unit value, so from Section 3.5 on we
+write <span class="math inline">\theta_i = v_i</span>, with support
+<span class="math inline">[\underline v_i, \bar v_i]</span>; a direct
 mechanism is written as an allocation rule <span
 class="math inline">q_i(v)</span> and a payment rule <span
 class="math inline">t_i(v)</span>, <span class="math inline">v = (v_1,
@@ -456,8 +459,12 @@ condition: the two receivers hold the same belief after every signal
 (off the path included) and bid as in a Nash equilibrium given that
 belief, so competition pushes the bid to the expected value <span
 class="math inline">w(s) = \mathbb{E}_\mu[\theta \mid s]</span> (MWG
-13.C, p. 452). Below, PBE means a weak PBE with this condition
-added.</p>
+13.C, p. 452). Below, PBE means a weak PBE with this condition added. A
+PBE is separating if the two types send different signals and pooling if
+they send the same signal. The intuitive criterion rejects a PBE that
+survives only because, after some off-path signal, the receivers put
+weight on a type that would do worse by sending that signal than in
+equilibrium, whatever the receivers then believed.</p>
 <div class="theorem">
 <p><strong>Theorem 2 (Spence signaling: separating equilibria,
 least-cost separation, and the intuitive criterion; MWG Lemmas 13.C.1
@@ -580,8 +587,13 @@ the information rent owed to the high type, Vireo deliberately distorts
 the low end: one more unit of usage for the low type gives the high type
 an extra <span class="math inline">\theta_H - \theta_L</span> when it
 mimics, and Vireo would have to concede that much more information rent.
-This structure of “distort the bottom, extract at the top” returns when
-Chapter 4 treats second-degree price discrimination.</p>
+The formula for <span class="math inline">q_L</span> balances the two
+effects per customer: the marginal profit on low types, <span
+class="math inline">(1 - \mu)(\theta_L - q_L)</span>, equals the
+marginal rent paid to high types, <span class="math inline">\mu(\theta_H
+- \theta_L)</span>. This structure of “distort the bottom, extract at
+the top” returns when Chapter 4 treats second-degree price
+discrimination.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="The V2 two-type menu: the participation lines of the low and the high type, t = 4q and t = 7q, and the high type’s indifference line through the two bundles, t = 7q - 6. The low type gets the pushed-down bundle B (q = 2, t = 8) and sits on its own participation line; the high type gets bundle A with the efficient usage (q = 7, t = 43), USD 6 below its own participation line at q = 7, and this vertical gap is the information rent; the figure also marks the bundles (4, 16) and (7, 49) that would be offered if types were visible." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -696,7 +708,11 @@ which falls short of <span class="math inline">\theta</span> by an
 information-rent correction. The marginal cost is <span
 class="math inline">q</span>, so the <span
 class="math inline">q_L</span> above is exactly the low type’s virtual
-value under the two-point distribution.</p>
+value under the two-point distribution, where <span
+class="math inline">1 - F = \mu</span>, <span class="math inline">f = 1
+- \mu</span>, and the correction is multiplied by the gap <span
+class="math inline">\theta_H - \theta_L</span> between the two
+points.</p>
 <div class="theorem">
 <p><strong>Theorem 3 (monopolistic screening with continuous types:
 monotonicity plus the envelope condition, virtual surplus, no distortion
@@ -770,11 +786,16 @@ class="math inline">\Psi</span>, hence is nondecreasing and satisfies
 constraint is the optimum; <span class="math inline">F(\bar\theta) =
 1</span> gives (iii). Step four (ironing): when <span
 class="math inline">\Psi</span> is not monotone, the pointwise solution
-is no longer monotone and the monotonicity constraint binds; replacing
-<span class="math inline">\int \Psi\,dF</span> by its convex hull
-amounts to averaging <span class="math inline">\Psi</span> out over the
-intervals where monotonicity fails; for the rigorous argument, see the
-treatment of auctions in Myerson (1981); this book only states it.</p>
+is no longer monotone and the monotonicity constraint binds. In quantile
+space, that is, as a function of <span class="math inline">\tau =
+F(\theta)</span>, the integral <span class="math inline">\int
+\Psi\,dF</span> has slope <span class="math inline">\Psi</span>, so the
+integral is convex if and only if <span class="math inline">\Psi</span>
+is nondecreasing; replacing <span class="math inline">\int
+\Psi\,dF</span> by its convex hull amounts to averaging <span
+class="math inline">\Psi</span> out over the intervals where
+monotonicity fails; for the rigorous argument, see the treatment of
+auctions in Myerson (1981); this book only states it.</p>
 <p>In words: under I.1, I.2, and regularity, the theorem characterizes
 the profit-maximizing menu: who is excluded (types with <span
 class="math inline">\Psi &lt; 0</span>), how much each type gets, and
@@ -840,15 +861,16 @@ risk is loaded onto the agent.</p>
 class="math inline">e</span> with an increasing, convex cost <span
 class="math inline">c(e)</span>, performance <span
 class="math inline">x</span> with density <span class="math inline">f(x
-\mid e)</span>, pay <span class="math inline">w(x)</span>, and the
-agent’s payoff <span class="math inline">u(w) - c(e)</span>. Tackling
-the inner optimization “which <span class="math inline">e</span> will
-the agent choose” head-on is hard; the standard move is the first-order
-approach: replace the whole incentive constraint by the agent’s
-first-order condition <span class="math inline">\int u(w(x))\,\partial_e
-f(x \mid e)\,dx = c&#39;(e)</span>. The conditions under which the
-first-order approach is reliable depend on the distribution of
-performance.</p>
+\mid e)</span>, pay <span class="math inline">w(x)</span>, the agent’s
+payoff <span class="math inline">u(w) - c(e)</span>, and a risk-neutral
+principal whose payoff is <span class="math inline">x - w(x)</span>.
+Tackling the inner optimization “which <span
+class="math inline">e</span> will the agent choose” head-on is hard; the
+standard move is the first-order approach: replace the whole incentive
+constraint by the agent’s first-order condition <span
+class="math inline">\int u(w(x))\,\partial_e f(x \mid e)\,dx =
+c&#39;(e)</span>. The conditions under which the first-order approach is
+reliable depend on the distribution of performance.</p>
 <div class="assumption">
 <p><strong>K.1 (monotone likelihood ratio, MLRP; MWG 14.B, p. 485; for
 the form with continuous effort, see p. 504)</strong> The likelihood
@@ -862,14 +884,14 @@ class="math inline">F(x \mid e)</span>, is convex in <span
 class="math inline">e</span>.</p>
 </div>
 <p>K.1 says that high performance is evidence of effort; first-order
-stochastic dominance does not imply it (MWG Figure 14.B.1). K.2 says
-that effort raises the probability of high performance at a decreasing
-rate; this condition is strong: what the first-order approach really
-needs is that the agent’s expected utility be concave in effort, which
-depends both on the distribution of performance and on the shape of the
-contract itself, and the known conditions that guarantee it are all
-demanding (see MWG, Appendix 14.AA, p. 504); Jewitt (1988) gives another
-set of sufficient conditions.</p>
+stochastic dominance (Section 4.3 of Chapter 1) does not imply it (MWG
+Figure 14.B.1). K.2 says that effort raises the probability of high
+performance at a decreasing rate; this condition is strong: what the
+first-order approach really needs is that the agent’s expected utility
+be concave in effort, which depends both on the distribution of
+performance and on the shape of the contract itself, and the known
+conditions that guarantee it are all demanding (see MWG, Appendix 14.AA,
+p. 504); Jewitt (1988) gives another set of sufficient conditions.</p>
 <div class="theorem">
 <p><strong>Theorem 4 (the first-order approach and the informativeness
 principle; Rogerson 1985; Holmström 1979, Proposition 3, p. 84; MWG
@@ -894,12 +916,13 @@ class="math inline">(x, y)</span> with respect to <span
 class="math inline">e</span>.</p>
 </div>
 <p>The proof sketch: (i) is only stated, and the proof is in Rogerson
-(1985). K.1 makes the optimal pay of the relaxed problem increase with
-performance, and K.2 then makes the agent’s expected payoff concave in
-effort, so the first-order condition finds the global optimum; the
-rigorous argument has to settle whether the solutions of the relaxed and
-the original problems coincide, which takes considerable space. (ii) has
-two steps, following Holmström’s proof. Step one (<span
+(1985). K.1 makes the optimal pay of the relaxed problem (the one with
+the agent’s first-order condition in place of the incentive constraint)
+increase with performance, and K.2 then makes the agent’s expected
+payoff concave in effort, so the first-order condition finds the global
+optimum; the rigorous argument has to settle whether the solutions of
+the relaxed and the original problems coincide, which takes considerable
+space. (ii) has two steps, following Holmström’s proof. Step one (<span
 class="math inline">y</span> not informative, using the strict concavity
 of <span class="math inline">u</span>): given any <span
 class="math inline">w(x, y)</span>, for each <span
@@ -913,7 +936,11 @@ worthless. Step two (<span class="math inline">y</span> informative,
 using the first-order approach): the optimality condition requires <span
 class="math inline">1/u&#39;(w)</span> to be an increasing affine
 function of the likelihood ratio <span class="math inline">\partial_e
-f/f</span>, and here the likelihood ratio depends on <span
+f/f</span> (minimizing expected pay outcome by outcome sets <span
+class="math inline">1/u&#39;(w)</span> equal to the multiplier on the
+participation constraint plus <span class="math inline">\partial_e
+f/f</span> times the multiplier on the agent’s first-order condition),
+and here the likelihood ratio depends on <span
 class="math inline">y</span>, so a contract that looks only at <span
 class="math inline">x</span> violates this condition and can be improved
 upon (Holmström 1979, §5).</p>
@@ -939,8 +966,13 @@ positive correlation it enters the contract with a negative weight,
 which is where relative performance evaluation comes from. In the data,
 pay-performance sensitivity should change after a monitoring technology
 goes live; variation in the rollout date can be handled with the event
-studies of Chapter 21. The V3 numbers (Section 6.5): when only the
-report rate is added, its weight is <span
+studies of Chapter 21. The V3 numbers (Section 6.5) use linear pay, a
+constant plus a weighted sum of performance measures (K.3 below).
+Besides the reviewer’s own performance, the contract can include the
+rate at which users report approved ads, which falls with effort, or a
+peer benchmark, the output of another team, whose noise is positively
+correlated with the noise in the reviewer’s own performance. When only
+the report rate is added, its weight is <span
 class="math inline">-0.5</span>; when only the peer benchmark is added,
 its weight is <span class="math inline">-0.2632</span>, exactly <span
 class="math inline">-0.6</span> times the weight of 0.4386 that this
@@ -1054,7 +1086,8 @@ first-price auctions, and with two bidders the bids average only 62.7%
 of values, with six bidders 88.4%. Could the platform simply have
 advertisers report their values directly and then place the equilibrium
 bids on their behalf? The result below says yes, and that nothing is
-lost by doing so.</p>
+lost by doing so; BNE is the Bayesian Nash equilibrium of Section 3.4 of
+Chapter 2.</p>
 <div class="theorem">
 <p><strong>Theorem 6 (the revelation principle; MWG Proposition 23.C.1,
 p. 871; Proposition 23.D.1, p. 884; Myerson 1979)</strong> Given the
@@ -1251,10 +1284,12 @@ class="math inline">\varepsilon</span>, and whose values elsewhere are
 very low, so that total value is 0 at <span
 class="math inline">a</span>, while at <span class="math inline">\hat
 a</span> it is <span class="math inline">\varepsilon</span>. Reporting
-truthfully, it gets <span class="math inline">\hat a</span> and, by step
-one, pays what <span class="math inline">\hat v_i</span> pays, the
-larger <span class="math inline">h_i</span>, so its net utility is <span
-class="math inline">\varepsilon</span> minus that; reporting <span
+truthfully, the type gets <span class="math inline">\hat a</span> and,
+by step one, faces the same <span class="math inline">h_i</span> as the
+report <span class="math inline">\hat v_i</span>, the larger one, so its
+net utility, total value minus <span class="math inline">h_i</span>, is
+<span class="math inline">\varepsilon</span> minus the larger <span
+class="math inline">h_i</span>; reporting <span
 class="math inline">v_i</span>, it gets <span
 class="math inline">a</span>, and its net utility is <span
 class="math inline">-h_i</span> with the smaller <span
@@ -1382,7 +1417,9 @@ designer can condition on the state and on the receivers’ own
 information and can pick the equilibrium, the attainable outcomes are
 exactly the Bayes correlated equilibria, the decision rules that satisfy
 these obedience constraints, which are linear in the recommendation
-probabilities (see Bergemann and Morris 2019, Section 2, Proposition 1).
+probabilities (see Bergemann and Morris 2019, Section 2, Proposition 1);
+when the state can take only one value, the Bayes correlated equilibria
+are the correlated equilibria of Theorem 8 in Section 3.7 of Chapter 2.
 The result is determined by the sender’s objective and the receiver’s
 action threshold, here the step at 0.5. The data must record both the
 disclosure policy and the actions; the predictions are in the table of
@@ -1511,18 +1548,18 @@ smaller <span class="math inline">\gamma_A</span> is, so the wage line
 is flatter in the score and shrinks toward the group mean.</p>
 <p>V5 sets <span class="math inline">\sigma_\theta = 600</span>. When
 the two groups have the same prior and the same noise, the two wage
-lines coincide. The mean channel: group B’s prior mean is 3,700 and both
-groups’ reliability is 0.5, so at every score group B is paid USD 150
-less; at a score of 4,000, group A is paid 4,000 and group B 3,850, and
-group B must score 300 points more than group A to be paid the same
-wage. Compared at the same true ability, the same formula gives a gap of
-USD 150 as well. The precision channel: both groups have mean 4,000, but
-group B’s test is less precise (a noise standard deviation of 900
-against 400), so the reliabilities are 0.3077 against 0.6923, a
-difference of 0.3846. The two wage lines cross at the group mean of
-4,000: at a score of 5,000 group B is paid USD 384.62 less, and at a
-score of 3,000 group B is paid USD 384.62 more. Because <span
-class="math inline">\mathbb{E}[w_A(\tilde\theta) \mid \theta] =
+lines coincide. The mean channel: group A’s prior mean is 4,000, group
+B’s is 3,700, and both groups’ reliability is 0.5, so at every score
+group B is paid USD 150 less; at a score of 4,000, group A is paid 4,000
+and group B 3,850, and group B must score 300 points more than group A
+to be paid the same wage. Compared at the same true ability, the same
+formula gives a gap of USD 150 as well. The precision channel: both
+groups have mean 4,000, but group B’s test is less precise (a noise
+standard deviation of 900 against 400), so the reliabilities are 0.3077
+against 0.6923, a difference of 0.3846. The two wage lines cross at the
+group mean of 4,000: at a score of 5,000 group B is paid USD 384.62
+less, and at a score of 3,000 group B is paid USD 384.62 more. Because
+<span class="math inline">\mathbb{E}[w_A(\tilde\theta) \mid \theta] =
 w_A(\theta)</span>, the comparison at the same true ability gives the
 same numbers; the half of applicants whose ability is above the mean
 (average ability 4,478.73) is paid 4,331.43 on average in group A and
@@ -1633,11 +1670,15 @@ second-highest bid), English (an open ascending auction in which the
 price rises until only one bidder remains), and Dutch (a descending
 auction in which the price falls from a high level until someone
 accepts). With private values, the Dutch auction is strategically
-equivalent to the first-price auction, and the English auction is
-outcome-equivalent to the second-price auction. In the second-price
-auction truthful bidding is dominant (Theorem 8); in the first-price
-auction, bidding the true value means zero surplus, so bidders must
-shade, and the equilibrium below says by how much.</p>
+equivalent to the first-price auction (in both, a bidder settles on one
+price without learning anything about the others and pays that price on
+winning), and the English auction is outcome-equivalent to the
+second-price auction (each bidder stays in until the price reaches its
+own value, so the highest-value bidder wins at the second-highest
+value). In the second-price auction truthful bidding is dominant
+(Theorem 8); in the first-price auction, bidding the true value means
+zero surplus, so bidders must shade, and the equilibrium below says by
+how much.</p>
 <div class="theorem">
 <p><strong>Theorem 11 (the symmetric equilibrium of the first-price
 auction; Krishna 2010; for the special case <span class="math inline">n
@@ -1665,9 +1706,13 @@ v\,\frac{d}{dv}F(v)^{n-1}</span>; integrating with <span
 class="math inline">b(\underline v) = \underline v</span> and then
 integrating by parts gives the formula above. Step three (single
 crossing from I.2): the payoff has increasing differences in the bid and
-the value, so a local optimum is a global optimum; this step can also be
-verified directly with the monotonicity plus envelope condition of
-Theorem 7.</p>
+the value, so a local optimum is a global optimum: by step two, the
+derivative of the payoff with respect to <span
+class="math inline">z</span> is <span class="math inline">(v -
+z)\,\frac{d}{dz}F(z)^{n-1}</span>, positive for <span
+class="math inline">z &lt; v</span> and negative for <span
+class="math inline">z &gt; v</span>; this step can also be verified
+directly with the monotonicity plus envelope condition of Theorem 7.</p>
 <p>In words: with symmetric independent private values, each bidder bids
 “the conditional expectation of the highest rival value given that it
 wins,” which is exactly what it would expect to pay on winning a
@@ -1726,20 +1771,22 @@ rules of the auction, so if the platform changes the auction format
 without changing the allocation, expected revenue should not change.
 When the data show a difference, first ask which of I.1 and I.2 has
 broken: with risk-averse bidders the first-price auction collects more;
-with affiliated values the second-price and English auctions collect
-more (Milgrom and Weber 1982); with asymmetric bidders there is no
-general ranking. The choice of auction format should therefore turn on
-other dimensions: resistance to collusion, simplicity, resistance to
-manipulation. Testing the result requires randomizing formats across
-comparable auctions, while watching out for interference among the same
-set of bidders (Section 5.3 of Chapter 27). The V1 numbers: on the same
-values of ten thousand auctions, the first-price auction collects USD
-1.4173 per auction on average and the second-price auction USD 1.4222, a
-difference of <span class="math inline">-0.0049</span>, about 1.6 times
-its standard error; the true value is 1.4172 for both. Across 1,000
-replications of the simulation, the difference has a mean of 0.00007 and
-a 2.5th to 97.5th percentile range of <span
-class="math inline">[-0.0060, 0.0063]</span>, which covers zero.</p>
+with affiliated values (a strong form of positive correlation: a high
+value for one bidder makes high values for the others more likely) the
+second-price and English auctions collect more (Milgrom and Weber 1982);
+with asymmetric bidders there is no general ranking. The choice of
+auction format should therefore turn on other dimensions: resistance to
+collusion, simplicity, resistance to manipulation. Testing the result
+requires randomizing formats across comparable auctions, while watching
+out for interference among the same set of bidders (Section 5.3 of
+Chapter 27). The V1 numbers: on the same values of ten thousand
+auctions, the first-price auction collects USD 1.4173 per auction on
+average and the second-price auction USD 1.4222, a difference of <span
+class="math inline">-0.0049</span>, about 1.6 times its standard error;
+the exact expected revenue is 1.4172 for both. Across 1,000 replications
+of the simulation, the difference has a mean of 0.00007 and a 2.5th to
+97.5th percentile range of <span class="math inline">[-0.0060,
+0.0063]</span>, which covers zero.</p>
 <h3 id="optimal-auctions-and-reserve-prices">4.3 Optimal Auctions and
 Reserve Prices</h3>
 <p>Revenue equivalence says only that the auctions that “give the object
@@ -1813,13 +1860,13 @@ the reserve price; the field experiment of Ostrovsky and Schwarz (2023),
 in Section 5.2, set reserve prices according to this theory. The V1
 numbers: <span class="math inline">r^\ast = 1.0615</span> dollars per
 click; the reserve price raises the second-price auction’s revenue by
-USD 0.0228 per auction on average (standard error 0.0019), against a
-true value of 0.0253, with a 2.5th to 97.5th percentile range of <span
-class="math inline">[0.0216, 0.0291]</span> across 1,000 replications of
-the simulation, and 3.4% of auctions go unsold. At true values,
-two-bidder auctions collect 0.0991 more, close to a tenth of their
-revenue, while auctions with three to six bidders collect only 0.0206,
-0.0050, 0.0013, and 0.0004 more.</p>
+USD 0.0228 per auction on average (standard error 0.0019), against an
+exact expected gain of 0.0253, with a 2.5th to 97.5th percentile range
+of <span class="math inline">[0.0216, 0.0291]</span> across 1,000
+replications of the simulation, and 3.4% of auctions go unsold. In exact
+expected revenue, two-bidder auctions collect 0.0991 more, close to a
+tenth of their revenue, while auctions with three to six bidders collect
+only 0.0206, 0.0050, 0.0013, and 0.0004 more.</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 576.00 345.60' role="img" aria-label="V1 revenue: the left panel shows average revenue per auction against the number of bidders n for four formats, first price, second price, and each with the reserve price r^\ast; the dots are sample means over the 2,000 auctions at each n, the vertical bars are the 2.5th to 97.5th percentiles across 1,000 replications of the simulation, and the curves are expected revenue with and without the reserve price; the right panel shows the revenue gain from the reserve price: the expected gain (curve) is about USD 0.10 with two bidders, about 0.02 with three, and almost zero with four or more, and with three bidders the sample gain, 0.0080, falls below its bar by chance." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -2334,9 +2381,14 @@ greater than <span class="math inline">\mathbb{E}\big[\big(\Psi(v) -
 \Psi_c(c)\big)\,q(v, c)\big]</span>, where <span
 class="math inline">q</span> is the probability of trade. Step three (ex
 post efficiency): under the ex post efficient rule <span
-class="math inline">q = 1\{v \geq c\}</span> this bound is negative, so
-the expected deficit is positive, contradicting budget balance; when
-<span class="math inline">v</span> and <span
+class="math inline">q = 1\{v \geq c\}</span>, further integration by
+parts turns the bound into <span class="math inline">-\int_{\underline
+v}^{\bar c}\big(1 - F(z)\big)F_c(z)\,dz</span>, where <span
+class="math inline">\underline v</span> is the lowest value and <span
+class="math inline">\bar c</span> the highest cost; the integral is
+positive because the interiors of the two intervals intersect, so the
+bound is negative and the expected deficit is positive, contradicting
+budget balance; when <span class="math inline">v</span> and <span
 class="math inline">c</span> are both uniform on <span
 class="math inline">[0, 1]</span>, the bound is <span
 class="math inline">\mathbb{E}\big[(2v - 1 - 2c)\,1\{v \geq c\}\big] =
@@ -2460,14 +2512,14 @@ determined by preferences, and the more preferences share a common
 component, the smaller the set. The data show the matched pairs and (in
 a centralized clearinghouse) the submitted preference lists, and
 estimating preferences from them is a separate identification problem.
-The V0 numbers: with 3 workers and 3 firms, workers 1 and 2 both get
-their first choice when workers propose, and only their second choice
-when firms propose; in V4’s 200 × 200 market, DA is stable in both
-directions and only 16 workers have different partners. The average rank
-of a worker’s partner on the worker’s own list is 36.61 when workers
-propose and 39.27 when firms propose, and for firms the two figures are
-43.16 and 41.11, in the same order, so the proposer’s advantage is real
-but small.</p>
+The V0 numbers (preference lists in the code of Section 6.2): with 3
+workers and 3 firms, workers 1 and 2 both get their first choice when
+workers propose, and only their second choice when firms propose; in
+V4’s 200 × 200 market (Section 6.6), DA is stable in both directions and
+only 16 workers have different partners. The average rank of a worker’s
+partner on the worker’s own list is 36.61 when workers propose and 39.27
+when firms propose, and for firms the two figures are 43.16 and 41.11,
+in the same order, so the proposer’s advantage is real but small.</p>
 <div class="theorem">
 <p><strong>Theorem 17 (stability and incentives; Roth 1982, Theorem 3,
 p. 622; Theorem 5, p. 623; Dubins and Freedman 1981)</strong> Under
@@ -2562,8 +2614,9 @@ expensive</td>
 <tr>
 <td>Signaling</td>
 <td>Signal cost falls for the low type</td>
-<td><span class="math inline">\underline s</span> rises, signal-quality
-gradient flattens</td>
+<td><span class="math inline">\underline s</span> rises, so the quality
+gap per unit of signal, <span class="math inline">(\theta_H -
+\theta_L)/\underline s</span>, shrinks</td>
 <td>The quality gap between signal holders and non-holders may be only
 selection</td>
 </tr>
@@ -2619,11 +2672,13 @@ and payments, which explains why GSP, with its simpler rules, can still
 approximate the properties of VCG. Section 6.1 verifies this on Vireo’s
 two ad slots.</p>
 <p>Limitations: the model is static, with a single keyword and exogenous
-click-through rates; real ad auctions have quality scores, budget
-constraints, competition across keywords, and dynamic learning. The
-causal size of the position effect itself has to be identified by
-randomizing the ranking, which is exactly what Section 6.5 of Chapter 35
-does.</p>
+click-through rates; real ad auctions have quality scores (the
+platform’s rating of an ad, which counts in the ranking together with
+the bid), budget constraints, competition across keywords, and dynamic
+learning. The causal size of the position effect itself has to be
+identified from exogenous variation in position: Section 6.5 of Chapter
+35 uses randomized ranking, and Section 5.2 of Chapter 23 cites a
+regression discontinuity study of positions determined by auction.</p>
 </div>
 <h3 id="ostrovsky-and-schwarz-2023">5.2 Ostrovsky and Schwarz
 (2023)</h3>
@@ -2654,11 +2709,12 @@ were randomly assigned to treatment and control, and the control group
 kept the old uniform reserve price, while in the treatment group the
 reserve price was converted to each advertiser through the ad’s quality
 score and, to be conservative, set between the old reserve price and the
-theoretical optimum. Difference-in-differences on the change from before
-to after shows that revenue rose after the new reserve prices were
-introduced, consistent with the theory, with the increase concentrated
-in keywords with high search volume, high theoretical reserve prices,
-and few bidders (see Ostrovsky and Schwarz 2023).</p>
+theoretical optimum. Difference-in-differences (Chapter 21) on the
+change from before to after shows that revenue rose after the new
+reserve prices were introduced, consistent with the theory, with the
+increase concentrated in keywords with high search volume, high
+theoretical reserve prices, and few bidders (see Ostrovsky and Schwarz
+2023).</p>
 <p>Limitations: the gain from a reserve price hinges on how accurately
 the value distribution is estimated, and it can be eroded by bidders’
 responses: participation may fall and bids may adjust; if treated and
@@ -2912,10 +2968,12 @@ Exchange Auctions</h3>
 class="math inline">n</span> from 2 to 6; values are i.i.d. draws from a
 normal distribution truncated to <span class="math inline">[0, 3]</span>
 dollars per click (mean parameter 1.3, standard deviation parameter
-0.6), whose density is log-concave, hence regular, and positive
-everywhere (I.1). First-price equilibrium bids are computed by numerical
-integration of the formula in Theorem 11 (with the reserve price, the
-lower limit becomes <span class="math inline">r^\ast</span>),
+0.6), whose density is positive everywhere (I.1) and log-concave (its
+logarithm is concave), which makes <span class="math inline">(1 -
+F)/f</span> nonincreasing and <span class="math inline">\Psi</span>
+increasing, hence regular. First-price equilibrium bids are computed by
+numerical integration of the formula in Theorem 11 (with the reserve
+price, the lower limit becomes <span class="math inline">r^\ast</span>),
 second-price bids are truthful, and each format is also run with the
 reserve price <span class="math inline">r^\ast</span>; the four formats
 are run on the same values, the revenue difference is the mean of the
@@ -2963,9 +3021,12 @@ distribution is the truncation of <span
 class="math inline">0.7\,\mathcal{N}(4, 0.7^2) + 0.3\,\mathcal{N}(8,
 0.7^2)</span>. <code>optimal_menu</code> computes the menu by Theorem 3:
 it runs a monotone regression of <span class="math inline">\Psi</span>
-in quantile space to get <span class="math inline">\bar\Psi</span>, sets
-<span class="math inline">q = \max(0, \bar\Psi)</span>, and then
-computes the information rents and prices from the envelope formula.</p>
+in quantile space (the nondecreasing function closest to <span
+class="math inline">\Psi</span> in least squares, which is the
+convex-hull slope of Theorem 3 (iv)) to get <span
+class="math inline">\bar\Psi</span>, sets <span class="math inline">q =
+\max(0, \bar\Psi)</span>, and then computes the information rents and
+prices from the envelope formula.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>th <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">2</span>, <span class="dv">10</span>, <span class="at">length.out =</span> <span class="dv">2001</span>)                            <span class="co"># types: USD per thousand API calls</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>dens <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">regular =</span> <span class="fu">list</span>(<span class="at">family =</span> <span class="st">&quot;truncnorm&quot;</span>, <span class="at">mean =</span> <span class="dv">6</span>, <span class="at">sd =</span> <span class="dv">2</span>, <span class="at">lower =</span> <span class="dv">2</span>, <span class="at">upper =</span> <span class="dv">10</span>),</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">bimodal =</span> <span class="fu">list</span>(<span class="at">family =</span> <span class="st">&quot;truncnorm_mix&quot;</span>, <span class="at">weights =</span> <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.3</span>), <span class="at">means =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>), <span class="at">sds =</span> <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.7</span>),</span>
@@ -3242,11 +3303,16 @@ its PPV differs, consistent with the identity of Section 3.9.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>The first trap is mistaking VCG’s theoretical halo for an engineering
-solution. Its revenue can fall as bidders are added, and it is easily
-manipulated by shill bidding and collusion; its payments require solving
-for the counterfactual allocation in each participant’s absence, so
-advertisers struggle to understand why they pay what they pay. Search
-engines chose GSP, trading dominant strategies for transparency.</p>
+solution. When some bidder wants several goods only as a bundle, VCG
+revenue can fall as bidders are added: if one bidder values two goods at
+USD 2 only as a pair and another values good 1 at USD 2, the winner pays
+USD 2; once a third bidder who values good 2 at USD 2 joins, the second
+and third bidders win and each pays <span class="math inline">2 - 2 =
+0</span>. VCG is also easily manipulated by shill bidding and collusion;
+its payments require solving for the counterfactual allocation in each
+participant’s absence, so advertisers struggle to understand why they
+pay what they pay. Search engines chose GSP, trading dominant strategies
+for transparency.</p>
 <p>The second is private values and independence. In many platform
 auctions, values have a common-value component: the commercial value of
 a keyword is roughly the same for all advertisers, and each has only a
@@ -3594,6 +3660,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

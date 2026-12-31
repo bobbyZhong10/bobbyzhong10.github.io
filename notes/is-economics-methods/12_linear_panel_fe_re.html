@@ -7,7 +7,7 @@
   <title>Linear Panels: FE, RE, FD &amp; CRE | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -1042,8 +1042,8 @@ variance of <span class="math inline">\hat\pi</span> as the optimal
 weight. Step three: the number of restrictions equals the difference
 between the two, and the overidentification statistic follows a <span
 class="math inline">\chi^2</span> with the corresponding degrees of
-freedom. Steps two and three are derived in Section 3.8 of Chapter 9,
-and only the conclusions are used here.</p>
+freedom. Steps two and three are derived in Sections 3.7 and 3.8 of
+Chapter 9, and only the conclusions are used here.</p>
 <p>In words: under FE.1, Chamberlain’s MD estimator and FE estimate the
 same <span class="math inline">\beta</span>, 0.5056 on P1 (standard
 error 0.0174); when strict exogeneity fails, <span
@@ -2275,16 +2275,16 @@ the classical standard error of pooled OLS ignores the within-unit
 correlation created by <span class="math inline">\alpha_i</span>. Unless
 stated otherwise, the standard errors in this chapter are clustered by
 merchant, without a small-sample factor (CR0); Section 3.4 of Chapter 10
-explains why the default choice for panels is clustering rather than
-heteroskedasticity-robust standard errors, and Section 4.2 of Chapter 10
-covers the problems with few clusters. For the Hausman test, prefer the
-robust version based on the Mundlak regression: it is robust to
-heteroskedasticity and serial correlation, can include time effects and
-time-invariant controls, and can test just a subset of the coefficients.
-For strict exogeneity, use the lead test or Chamberlain’s
-overidentification test; for selective attrition, use the
-balanced-subsample comparison and the selection-indicator test of
-Section 3.9.</p>
+explains why correlation within a cluster, here across the months of one
+merchant, calls for clustering rather than heteroskedasticity-robust
+standard errors, and Section 4.2 of Chapter 10 covers the problems with
+few clusters. For the Hausman test, prefer the robust version based on
+the Mundlak regression: it is robust to heteroskedasticity and serial
+correlation, can include time effects and time-invariant controls, and
+can test just a subset of the coefficients. For strict exogeneity, use
+the lead test or Chamberlain’s overidentification test; for selective
+attrition, use the balanced-subsample comparison and the
+selection-indicator test of Section 3.9.</p>
 <p>Put in order, these checks give roughly the following steps for a
 panel analysis:</p>
 <ol type="1">
@@ -2348,12 +2348,18 @@ regressors in each month without changing the coefficient on <span
 class="math inline">X_{it}</span>, and this is the form Chapter 21 uses.
 When <span class="math inline">X_{it}</span> is a treatment indicator,
 TWFE is the most common DiD regression. When treatment starts at
-different times for different units, the TWFE coefficient is a weighted
-average of many comparisons, some of them even with negative weights,
-and Imai and Kim (2021) prove that it generally does not equal
-multi-period DiD; Chapter 21 takes this up again, returning to this
-chapter’s two-way Mundlak regression to build ETWFE, which lets the
-treatment effect vary freely by cohort and by period.</p>
+different times for different units and then stays on, the TWFE
+coefficient in a balanced panel is a weighted average of many
+comparisons; the weights are nonnegative, but some of the comparisons
+use already-treated units as controls. Under the parallel trends
+assumption of Chapter 21, the expectation of the same coefficient is
+also a weighted sum of the effects in the individual treated
+unit-months, and some of the weights in this sum can be negative
+(Section 4.3 of Chapter 21). Imai and Kim (2021) prove that the TWFE
+coefficient generally does not equal multi-period DiD; Chapter 21 takes
+this up again, returning to this chapter’s two-way Mundlak regression to
+build ETWFE, which lets the treatment effect vary freely by cohort and
+by period.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Each of the three anchoring papers corresponds to one thread of the
 chapter: using a panel to tackle the classic IS problem that
@@ -3283,9 +3289,12 @@ problem is minor here; if the regressor comes from a survey or a sample
 estimate, it must be taken seriously.</p>
 <p>Finally, inference. In a panel the errors of the same unit are almost
 always correlated, so standard errors should be clustered by unit by
-default, with a large enough number of units; if treatment in a TWFE
-regression starts at different times, the meaning of the coefficient has
-to be reexamined with the methods of Chapter 21.</p>
+default, or at the level of assignment when the regressor is assigned at
+a coarser level, such as a policy switched on region by region (Section
+3.4 of Chapter 10 and Section 4.7 of Chapter 21), with a large enough
+number of clusters; if treatment in a TWFE regression starts at
+different times, the meaning of the coefficient has to be reexamined
+with the methods of Chapter 21.</p>
 <p>Put these failure modes together, and the robustness of panel methods
 comes down to three judgments: whether your unobservable heterogeneity
 really is time-invariant, whether your covariates really are strictly
@@ -3450,6 +3459,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

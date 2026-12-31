@@ -7,7 +7,7 @@
   <title>IV: LATE, MTE &amp; Control Functions | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -192,8 +192,8 @@ ATT) is 3.056, and the average effect on a randomly drawn firm from the
 client base (the ATE) is 2.018. The naive comparison 12.104 minus the
 ATT 3.056 leaves 9.048, all of it selection bias, nearly three-quarters
 of the reported number. The adjusted 5.285 still exceeds the ATT by
-2.230, and that 2.230 is the residual bias that size cannot proxy away,
-attached to the unobserved sharpness.</p>
+2.230 (computed before rounding), and that 2.230 is the residual bias
+that size cannot proxy away, attached to the unobserved sharpness.</p>
 <div class="intuition">
 <p>Meridian’s predicament fits in one sentence: adopters are highly
 engaged partly because of the dashboard and mostly because they were
@@ -642,35 +642,42 @@ no bearing on the estimate.</p>
 <p>LATE is the effect on the compliers, not the effect on everyone. This
 is no wordplay; it has precise algebra. Denote the individual
 first-stage strength <span class="math inline">\Delta_i = D_i(1) -
-D_i(0)</span> (which under monotonicity takes 0 or 1). One can show that
-the probability limit of 2SLS is an effect average weighted by
+D_i(0)</span> (which under monotonicity takes 0 or 1). With one binary
+instrument, 2SLS (two-stage least squares; Section 3.2 of Chapter 11)
+equals the Wald ratio, and Section 3.4 found the numerator of the ratio
+to be <span class="math inline">\mathbb{E}[\tau_i\, \Delta_i]</span> and
+the denominator <span class="math inline">\mathbb{E}[\Delta_i]</span>,
+so the probability limit of 2SLS is an effect average weighted by
 first-stage strength:</p>
 <p><span class="math display">\hat\beta_{IV} \xrightarrow{p}
 \frac{\mathbb{E}[\tau_i\, \Delta_i]}{\mathbb{E}[\Delta_i]} = \text{ATE}
 + \frac{\text{Cov}(\tau_i, \Delta_i)}{\mathbb{E}[\Delta_i]}.</span></p>
-<p>The first equality says LATE weights each person’s effect by “how
-much the instrument moves them,” with people whose adoption propensity
-is untouched by the instrument (<span class="math inline">\Delta_i =
-0</span>, the always/never-takers) getting weight zero and dropping
-straight out of the estimate. The second equality writes it as the ATE
-plus a covariance term, making it plain at a glance when LATE equals the
-ATE: if and only if the individual effect <span
-class="math inline">\tau_i</span> is uncorrelated with the individual
-instrument responsiveness <span class="math inline">\Delta_i</span>, the
-covariance term is zero and LATE equals the ATE.</p>
-<p>At Meridian these two numbers are far apart: LATE is 0.784, ATE is
-2.018. The covariance term is <span class="math inline">0.784 - 2.018 =
--1.234</span>, significantly negative. Why negative? Because in this
-DGP, the sharpest firms with the lowest resistance to adoption are both
-die-hard always-takers and the group that gains the most from the
-dashboard; whereas the compliers genuinely moved by randomized
-encouragement are exactly the firms with moderate-to-high resistance and
-modest gains to begin with. The instrument moves the low-gain people, so
-the compliers’ average effect is below the population average. This is
-not an estimation error; it is the setting speaking: what randomized
-encouragement can pry loose is by nature not the die-hards who should
-adopt most and gain most (they adopt without a push), but the
-fence-sitters who were undecided in the first place.</p>
+<p>The ratio after the arrow says that LATE weights each person’s effect
+by “how much the instrument moves them,” with people whose adoption
+propensity is untouched by the instrument (<span
+class="math inline">\Delta_i = 0</span>, the always/never-takers)
+getting weight zero and dropping straight out of the estimate. The
+equality rewrites the ratio as the ATE plus a covariance term, making it
+plain at a glance when LATE equals the ATE: if and only if the
+individual effect <span class="math inline">\tau_i</span> is
+uncorrelated with the individual instrument responsiveness <span
+class="math inline">\Delta_i</span>, the covariance term is zero and
+LATE equals the ATE.</p>
+<p>At Meridian these two numbers are far apart: LATE is 0.784 (the true
+value in the simulated sample, which the 0.792 of Section 3.1
+estimates), ATE is 2.018. The covariance term is <span
+class="math inline">0.784 - 2.018 = -1.234</span>, well below zero. Why
+negative? Because in this DGP, the sharpest firms with the lowest
+resistance to adoption are both die-hard always-takers and the group
+that gains the most from the dashboard; whereas the compliers genuinely
+moved by randomized encouragement are exactly the firms with
+moderate-to-high resistance and modest gains to begin with. The
+instrument moves the low-gain people, so the compliers’ average effect
+is below the population average. This is not an estimation error; it is
+the setting speaking: what randomized encouragement can pry loose is by
+nature not the die-hards who should adopt most and gain most (they adopt
+without a push), but the fence-sitters who were undecided in the first
+place.</p>
 <p>This leads straight to a consequence that is deadly in practice: two
 valid instruments will trace out different complier populations and give
 different LATEs, and both are right. The classic example is raising
@@ -678,22 +685,23 @@ college enrollment. Use a need-based grant as the instrument, and you
 move poor students who would have stayed out of college only for lack of
 money (the compliers are a liquidity-constrained group, whose returns
 are not necessarily the highest); use a merit scholarship as the
-instrument, and you move top students who were just short of qualifying
-(the compliers are a high-ability group, whose returns may be higher).
-Both instruments are clean, yet they give different LATEs because they
-move different people. This is also why we will later see that an
-overidentification test can reject even when both instruments are
-perfectly valid: what it rejects is not validity but the hypothesis that
-“the two LATEs are equal,” which under heterogeneous effects should not
-be expected to hold in the first place.</p>
+instrument, and you move top students who would not have enrolled
+without the scholarship (the compliers are a high-ability group, whose
+returns may be higher). Both instruments are clean, yet they give
+different LATEs because they move different people. This is also why we
+will later see that an overidentification test can reject even when both
+instruments are perfectly valid: what it rejects is not validity but the
+hypothesis that “the two LATEs are equal,” which under heterogeneous
+effects should not be expected to hold in the first place.</p>
 <h3 id="mte-the-master-object-that-unifies-everything">3.6 MTE: The
 Master Object That Unifies Everything</h3>
 <p>LATE is the effect on the compliers, but who the compliers are
 depends in turn on the instrument. Is there a more fundamental object of
 which ATE, ATT, LATE, and even OLS are all different weightings? There
 is: the marginal treatment effect (MTE), first proposed by Björklund and
-Moffitt (1987) in a parametric selection model, then systematized
-through a line of work by Heckman and Vytlacil as its core.</p>
+Moffitt (1987) in a parametric selection model, then developed
+systematically by Heckman and Vytlacil in a line of work built around
+the MTE.</p>
 <p>We now write the latent-index selection model of Section 3.2
 formally. A firm adopts when its adoption propensity crosses a
 threshold, which after standardization reads</p>
@@ -705,16 +713,27 @@ class="math inline">[0,1]</span>: firms with smaller <span
 class="math inline">U_D</span> are more easily pushed into adopting (the
 sharpest, the keenest to try new things), and larger <span
 class="math inline">U_D</span> marks the immovable die-hard hold-outs.
-Here <span class="math inline">P(Z)</span> is the propensity score, the
-adoption probability given the instrument value. The beauty of this
-formulation is that it organizes “who adopts” into a clean line:
-everyone with resistance below the threshold <span
-class="math inline">P(Z)</span> adopts, and the instrument’s role is to
-move this threshold. Encouragement pushes the threshold from <span
-class="math inline">P(0) = 0.421</span> up to <span
-class="math inline">P(1) = 0.885</span>, and the firms swept over by
-this stretch of threshold movement (<span class="math inline">0.421 &lt;
-U_D \leq 0.885</span>) are the compliers.</p>
+The standardization applies the distribution function <span
+class="math inline">F_V</span> of the resistance <span
+class="math inline">V_i</span> to both sides of the rule in Section 3.2:
+when <span class="math inline">V_i</span> is continuously distributed
+and the push <span class="math inline">\pi_1</span> is the same for
+every firm, <span class="math inline">U_{D,i} = F_V(V_i)</span> is
+uniform and <span class="math inline">P(z) = F_V(\pi_0 + \pi_1
+z)</span>. As the counterpart of A2, <span
+class="math inline">U_{D,i}</span> and the potential outcomes are
+independent of <span class="math inline">Z_i</span>. Here <span
+class="math inline">P(Z)</span> is the propensity score, the adoption
+probability given the instrument value. The beauty of this formulation
+is that it organizes “who adopts” into a clean line: everyone with
+resistance below the threshold <span class="math inline">P(Z)</span>
+adopts, and the instrument’s role is to move this threshold.
+Encouragement pushes the threshold from <span class="math inline">P(0) =
+0.421</span> up to <span class="math inline">P(1) = 0.885</span> (the
+probabilities set in the simulation; the 42.2% and 88.8% of Section 3.1
+are sample shares), and the firms swept over by this stretch of
+threshold movement (<span class="math inline">0.421 &lt; U_D \leq
+0.885</span>) are the compliers.</p>
 <p>The MTE is defined as the marginal effect taken along this resistance
 dimension: the average treatment effect of the group of firms standing
 exactly on the edge of adopting or not (<span class="math inline">U_D =
@@ -747,15 +766,22 @@ class="math inline">\Delta^{MTE}(p) = \partial\, \mathbb{E}[Y \mid P(Z)
 outcome in the propensity. The third comes from direct derivation. Split
 the adoption gain into <span class="math inline">Y_i(1) - Y_i(0) =
 \text{ATE} + (U_{1i} - U_{0i})</span>, where <span
-class="math inline">U_{1i} - U_{0i}</span> is the unobserved
-heterogeneous part of the gain (the amount by which the individual gain
-deviates from the ATE). The conditional mean is <span
+class="math inline">U_{1i}</span> and <span
+class="math inline">U_{0i}</span> are the deviations of <span
+class="math inline">Y_i(1)</span> and <span
+class="math inline">Y_i(0)</span> from their means (Section 3.8 of
+Chapter 17), and <span class="math inline">U_{1i} - U_{0i}</span> is the
+unobserved heterogeneous part of the gain (the amount by which the
+individual gain deviates from the ATE). The conditional mean is <span
 class="math inline">\mathbb{E}[Y \mid P(Z) = p] = \mathbb{E}[Y_i(0)] +
 p\,\text{ATE} + \mathbb{E}[D\,(U_1 - U_0) \mid P(Z) = p]</span>, whose
 last term is the unobserved gain of adopters averaged over all firms
 with <span class="math inline">P(Z) = p</span> (non-adopters count as
-zero); differentiating the whole conditional mean in <span
-class="math inline">p</span> gives exactly <span
+zero); because the firms with <span class="math inline">U_D \leq
+p</span> adopt and <span class="math inline">U_D</span> is uniform, this
+last term equals <span class="math inline">\int_0^p \mathbb{E}[U_1 - U_0
+\mid U_D = u]\, du</span>, and differentiating the whole conditional
+mean in <span class="math inline">p</span> gives exactly <span
 class="math inline">\Delta^{MTE}(p) = \text{ATE} + \mathbb{E}[U_1 - U_0
 \mid U_D = p]</span>, the latter term being the deviation-from-average
 unobserved gain of the group at the threshold.</p>
@@ -766,7 +792,10 @@ latent-index selection model imposes on counterfactual data. That is,
 whether you use the language of LATE or the language of the selection
 model, the identifying power is the same, and LATE is no more general
 than a Heckman-style selection model. The difference is only in the
-framing.</p>
+framing. The selection in this model is into treatment; in the sample
+selection model of Section 3.10 of Chapter 8, the index decides instead
+whether the outcome is recorded, and the error in the index is assumed
+to be normal.</p>
 <p>The most elegant conclusion is that every treatment-effect parameter
 we know is a weighted integral of this one MTE curve, only the weights
 differing:</p>
@@ -781,17 +810,23 @@ u)}{\mathbb{E}[P(Z)]}.</span></p>
 averages uniformly only over the threshold interval <span
 class="math inline">[P(z&#39;), P(z)]</span> of the compliers. The ATT
 gives more weight to the low-resistance end, because adopters are
-concentrated at the easy-to-adopt end to begin with. OLS is also a
-weighted integral, except that its weights include the extra selection
-terms <span class="math inline">\mathbb{E}[U_1 \mid U_D = u]</span> and
-<span class="math inline">\mathbb{E}[U_0 \mid U_D = u]</span>; this is
-exactly the algebraic reason why OLS, under selection on gains, is
-neither the ATE nor the ATT. A picture is worth a thousand words: the
-ATE, ATT, and LATE are three ways of weighting the same MTE curve, and
-they produce three different numbers. At Meridian the three numbers are
-an ATE of 2.018, an ATT of 3.056, and a LATE of 0.784; Section 6 will
-express the ATE, the LATE, and, in the continuous-instrument design, the
-ATT as weighted integrals of this one curve.</p>
+concentrated at the easy-to-adopt end to begin with: <span
+class="math inline">\omega_{ATT}(u)</span> is the density of resistance
+among adopters, that is, the adoption probability of a firm with
+resistance <span class="math inline">u</span>, <span
+class="math inline">\Pr(P(Z) &gt; u)</span>, divided by the overall
+adoption rate <span class="math inline">\mathbb{E}[P(Z)]</span>. OLS is
+also a weighted integral, except that its weights include the extra
+selection terms <span class="math inline">\mathbb{E}[U_1 \mid U_D =
+u]</span> and <span class="math inline">\mathbb{E}[U_0 \mid U_D =
+u]</span>; this is exactly the algebraic reason why OLS, under selection
+on gains, is neither the ATE nor the ATT. A picture is worth a thousand
+words: the ATE, ATT, and LATE are three ways of weighting the same MTE
+curve, and they produce three different numbers. At Meridian the three
+numbers are an ATE of 2.018, an ATT of 3.056, and a LATE of 0.784;
+Section 6 will express the ATE, the LATE, and, in the
+continuous-instrument design, the ATT as weighted integrals of this one
+curve.</p>
 <p>To identify the entire MTE curve, the price is not small: it requires
 the propensity <span class="math inline">P(Z)</span> to sweep the whole
 <span class="math inline">(0,1)</span> interval (full support), that is,
@@ -820,24 +855,32 @@ class="math inline">D_i</span> is clean. Under joint normality or
 linear-projection assumptions, conditioning on <span
 class="math inline">\hat v_i</span> washes out the endogeneity and <span
 class="math inline">\hat\beta_1</span> is consistent. Moreover, the
-coefficient <span class="math inline">\rho</span> itself provides a test
-of endogeneity: <span class="math inline">\rho = 0</span> means that
-adoption is in fact exogenous and OLS suffices; <span
-class="math inline">\rho \neq 0</span> means that there is indeed
-endogeneity. The same intuition underlies the Hausman (1978) test and
-the Heckman selection correction (for the results and the test in the
-linear case, see Section 3.4 of Chapter 11, Theorem 4 (i); for the
-selection model, see Sections 3.10 and 4.3 of Chapter 8). In the
-parametric MTE model, the control function and the MTE machinery are one
-and the same: the term <span class="math inline">\mathbb{E}[D\,(U_1 -
-U_0) \mid P(Z) = p]</span> in <span class="math inline">\mathbb{E}[Y
-\mid P(Z) = p]</span> is a control function written in terms of the
-propensity, and differentiating this term in <span
-class="math inline">p</span> gives <span
+coefficient <span class="math inline">\rho</span> itself provides a
+test: <span class="math inline">\rho = 0</span> means that OLS and 2SLS
+have the same probability limit. When the effect is the same for every
+firm, <span class="math inline">\rho \neq 0</span> means that adoption
+is endogenous; when effects differ across firms, <span
+class="math inline">\rho</span> can also be nonzero because OLS and 2SLS
+weight the effects differently (Section 4.3). The idea of controlling
+for <span class="math inline">v_i</span> also underlies the Hausman
+(1978) test and the Heckman selection correction (for the results and
+the test in the linear case, see Section 3.4 of Chapter 11, Theorem 4
+(i); for the selection model, see Sections 3.10 and 4.3 of Chapter 8).
+In a parametric MTE model, that is, one that gives <span
+class="math inline">\mathbb{E}[U_1 - U_0 \mid U_D = u]</span> a
+functional form such as the linear one of Section 6.6, the control
+function and the MTE machinery are one and the same: the term <span
+class="math inline">\mathbb{E}[D\,(U_1 - U_0) \mid P(Z) = p]</span> in
+<span class="math inline">\mathbb{E}[Y \mid P(Z) = p]</span> is a
+control function written in terms of the propensity, and differentiating
+this term in <span class="math inline">p</span> gives <span
 class="math inline">\mathbb{E}[U_1 - U_0 \mid U_D = p]</span>, the MTE
 minus the ATE. The advantage of the control function is that it extends
-cleanly to nonlinear models and discrete outcomes that 2SLS cannot
-handle, where no ready-made two-stage least squares exists.</p>
+to nonlinear models, such as a probit for a discrete outcome, where no
+ready-made two-stage least squares exists, provided that the treatment
+is continuous. With a binary treatment such as adoption, putting the
+first-stage residual into a probit gives a valid test of exogeneity but
+not consistent estimates (Sections 3.5 and 3.6 of Chapter 14).</p>
 <div class="warning">
 <p>Close to the control function lies a classic trap, the forbidden
 regression. After fitting a probit to binary adoption, some researchers
@@ -1014,12 +1057,17 @@ class="math inline">\mathbb{E}[\kappa_i]</span>. For the specified <span
 class="math inline">h</span>, a complier has <span
 class="math inline">D_i = Z_i</span>, and A5 (i) gives <span
 class="math inline">\mathbb{E}[h \mid \text{complier}, X_i] =
-\mathbb{E}[Y_i(1) - Y_i(0) \mid \text{complier}, X_i]</span>; the ratio
-on the right comes from <span class="math inline">\mathbb{E}[\kappa_i h
-\mid X_i = x] = \mathbb{E}[(Z_i - q(x))Y_i \mid X_i = x] / \big(q(x)(1 -
-q(x))\big) = \text{ITT}(x)</span>. This proof sketch is the chapter’s
-own. The identity for a general <span class="math inline">h</span> is
-due to Abadie (2003), whose weight already contains <span
+\mathbb{E}[Y_i(1) - Y_i(0) \mid \text{complier}, X_i]</span>; since
+<span class="math inline">h = Y_i\big(D_i - q(X_i)\big) / \big(q(X_i)(1
+- q(X_i))\big)</span>, and in each of the four combinations of <span
+class="math inline">D_i</span> and <span class="math inline">Z_i</span>,
+<span class="math inline">\kappa_i\big(D_i - q(X_i)\big) = Z_i -
+q(X_i)</span>, the ratio on the right comes from <span
+class="math inline">\mathbb{E}[\kappa_i h \mid X_i = x] =
+\mathbb{E}[(Z_i - q(x))Y_i \mid X_i = x] / \big(q(x)(1 - q(x))\big) =
+\text{ITT}(x)</span>. This proof sketch is the chapter’s own. The
+identity for a general <span class="math inline">h</span> is due to
+Abadie (2003), whose weight already contains <span
 class="math inline">q(X_i)</span>, and it also appears in Theorem 8 in
 Section 3.7 of Chapter 15; the ratio form is the nonparametric
 identification formula for the LATE with covariates (see Frölich 2007,
@@ -1095,9 +1143,9 @@ A.5 of Heckman and Vytlacil 2005).</p>
 confirmed by them. A negative complier density at some value of the
 outcome rejects the conjunction of A2 to A4. These inequalities are
 already all the restrictions that the three assumptions place on the
-distribution of observables, yet when all of them hold one can still
-construct a model that violates the assumptions and generates the same
-observed distribution, so “not rejected” is not evidence that “the
+distribution of observables, yet when all the inequalities hold one can
+still construct a model that violates the assumptions and generates the
+same observed distribution, so “not rejected” is not evidence that “the
 assumptions hold” (see Kitagawa 2015, Proposition 1.1, p. 2047). The
 test sees only violations that push a complier density below zero: if
 the direct effect of the encouragement is too small to make the density
@@ -1105,10 +1153,15 @@ negative anywhere, the inequalities hold all the same. Three tests are
 available: a variance-weighted Kolmogorov-Smirnov-type test (see
 Kitagawa 2015, p. 2048); a test of four moment inequalities, which
 requires the point-identified always-taker and never-taker means to lie
-within their respective bounds (see Huber and Mellace 2015, p. 398); and
-a test written as conditional moment inequalities (see Mourifié and Wan
-2017, p. 305). Section 6.8 uses a simplified binned version written for
-this chapter.</p>
+within their respective bounds (the cell <span class="math inline">D_i =
+1</span>, <span class="math inline">Z_i = 0</span> identifies the
+always-takers’ mean of <span class="math inline">Y_i(1)</span>, and the
+mixed cell <span class="math inline">D_i = 1</span>, <span
+class="math inline">Z_i = 1</span>, given the share of always-takers in
+the cell, bounds the same mean; never-takers are analogous; see Huber
+and Mellace 2015, pp. 398-399); and a test written as conditional moment
+inequalities (see Mourifié and Wan 2017, p. 305). Section 6.8 uses a
+simplified binned version written for this chapter.</p>
 <p>The main points of this section summarize as follows: the Wald ratio
 is the ITT divided by the first stage; under relevance, random
 assignment, exclusion, and monotonicity it equals the compliers’ LATE,
@@ -1144,9 +1197,13 @@ class="math inline">Z</span> (together with the exogenous covariates)
 and takes the fitted value <span class="math inline">\hat D</span>; the
 second stage regresses <span class="math inline">Y</span> on <span
 class="math inline">\hat D</span> (together with the same covariates).
-In matrix form, <span class="math inline">\hat\beta_{2SLS} =
+In matrix form, with <span class="math inline">\mathbf{X}</span>
+collecting the constant, <span class="math inline">D</span>, and the
+covariates, and <span class="math inline">\mathbf{Z}</span> the
+constant, the instruments, and the same covariates, <span
+class="math inline">\hat\beta_{2SLS} =
 (\hat{\mathbf{X}}&#39;\hat{\mathbf{X}})^{-1}\hat{\mathbf{X}}&#39;\mathbf{y}</span>,
-with <span class="math inline">\hat{\mathbf{X}} =
+where <span class="math inline">\hat{\mathbf{X}} =
 \mathbf{Z}(\mathbf{Z}&#39;\mathbf{Z})^{-1}\mathbf{Z}&#39;\mathbf{X}</span>;
 its consistency and asymptotic normality are in Sections 3.2 and 3.3 of
 Chapter 11 (Theorems 2 and 3), and the traps of running the two stages
@@ -1232,8 +1289,9 @@ instrument is invalid”; it may simply mean that “the two instruments
 illuminate different populations.” By the same token, the
 Durbin-Wu-Hausman test of endogeneity (which checks whether OLS and 2SLS
 agree) can also reject because OLS estimates a different quantity while
-2SLS estimates the LATE; what it rejects is “the two are equal,” not
-“endogeneity exists.” Both of these tests must be read with care.</p>
+2SLS estimates the LATE; a rejection shows that the limits of OLS and
+2SLS differ, which does not by itself establish endogeneity. Both of
+these tests must be read with care.</p>
 <h3 id="weak-instruments-and-the-complier-share">4.4 Weak Instruments
 and the Complier Share</h3>
 <p>The mechanics of weak instruments were laid out in Section 3.5 of
@@ -1242,10 +1300,10 @@ as sampling noise, 2SLS is no longer consistent, its sampling
 distribution is non-normal with its center pulled toward OLS, and the
 conventional <span class="math inline">t</span> test and confidence
 interval are distorted. In finite samples this shift is roughly the OLS
-bias times <span class="math inline">1/(F_{\mathrm{fs}}+1)</span>, with
+bias times <span class="math inline">1/F_{\mathrm{fs}}</span>, with
 <span class="math inline">F_{\mathrm{fs}}</span> the first-stage F
-statistic (Angrist and Pischke 2009); and if the instrument is even
-slightly contaminated (<span class="math inline">\text{Cov}(Z,
+statistic (Bound, Jaeger, and Baker 1995, p. 446); and if the instrument
+is even slightly contaminated (<span class="math inline">\text{Cov}(Z,
 \varepsilon) \neq 0</span>), the shrinking denominator in the
 probability limit <span class="math inline">\beta_1 + \text{Cov}(Z,
 \varepsilon)/\text{Cov}(Z, D)</span> amplifies this contamination
@@ -1254,23 +1312,23 @@ there (Sections 3.5 and 4.2 of Chapter 11), and they are far more
 careful than the old “F greater than 10” rule. Traditionally, for a
 single endogenous variable one checks whether the first-stage F exceeds
 10 (the rule of thumb of Staiger and Stock 1997), a threshold that is
-large enough in practice but probably too low in theory: for the
-conventional <span class="math inline">|t| &gt; 1.96</span> to
+too low for conventional <span class="math inline">t</span> inference:
+for the conventional <span class="math inline">|t| &gt; 1.96</span> to
 correspond to a true 5% significance level, F must be far greater than
 10, roughly above 100, which is why the tF procedure of Lee et
 al. (2022) lets the critical value vary smoothly with F. Under
 heteroskedasticity or clustering, this F statistic is itself invalid,
-and the effective F of Montiel Olea and Pflueger (2013) should replace
-the mechanical “10.”</p>
+and the effective F of Montiel Olea and Pflueger (2013) should be used
+instead, compared with its own critical values rather than with 10.</p>
 <p>LATE adds a layer of meaning to weak instruments that is absent from
 Chapter 11. Section 3.4 of this chapter proved that the first stage is
-the complier share, so a weak instrument means precisely that there are
-very few compliers: a first stage near 0 is a complier share near 0. The
-denominator of the Wald ratio is the share of this small group, the
-numerator is the ITT in which their effect is diluted over the whole
-sample, and both are nearly drowned in noise. Even with a perfectly
-clean instrument and correct inference, the answer concerns only a very
-small number of people.</p>
+the complier share, so, with the sample size and everything else equal,
+a weaker instrument means fewer compliers: a first stage near 0 is a
+complier share near 0. The denominator of the Wald ratio is the share of
+this small group, the numerator is the ITT in which their effect is
+diluted over the whole sample, and both are nearly drowned in noise.
+Even with a perfectly clean instrument and correct inference, the answer
+concerns only a very small number of people.</p>
 <p>Meridian builds a weak-instrument variant to illustrate this problem:
 when the push of encouragement on adoption is turned down to almost
 zero, the first stage is only 0.011, that is, an estimated complier
@@ -1297,19 +1355,21 @@ weak, and inverting it gives a weak-instrument-robust confidence set. In
 this sample the conventional interval is <span
 class="math inline">[-15.764, 21.398]</span>, while the Anderson-Rubin
 set is the two rays <span class="math inline">(-\infty, 15.870] \cup
-[1{,}317.636, \infty)</span>: the latter, by being unbounded, honestly
-admits that “so few compliers cannot pin down <span
-class="math inline">\beta</span>,” whereas the former gives a range that
-looks finite but is misleading.</p>
-<p>When the number of instruments is large relative to the sample size,
-the 2SLS fitted value <span class="math inline">\hat D</span> overfits
-the disturbance and the estimate is biased toward OLS; this is
-many-instrument bias, and the quarter-of-birth instruments of Section
-5.1 of Chapter 11 are a case in point. LIML is approximately
-median-unbiased (Section 4.3 of Chapter 11), at the cost of fatter
-tails, while JIVE (jackknife IV; Angrist, Imbens, and Krueger 1999)
-removes the overfitting from each unit’s own observation by leaving that
-observation out. These estimators come up again in Section 7.</p>
+[1{,}317.636, \infty)</span> (Section 3.5 of Chapter 11 explains the
+shape): the latter, by being unbounded, honestly admits that “so few
+compliers cannot pin down <span class="math inline">\beta</span>,”
+whereas the former gives a range that looks finite but is
+misleading.</p>
+<p>When the instruments are many relative to how much of the treatment
+they explain, the 2SLS fitted value <span class="math inline">\hat
+D</span> overfits the disturbance and the estimate is biased toward OLS,
+possibly even in a very large sample; this is many-instrument bias, and
+the quarter-of-birth instruments of Section 5.1 of Chapter 11 are a case
+in point. LIML is approximately median-unbiased (Section 4.3 of Chapter
+11), at the cost of fatter tails, while JIVE (jackknife IV; Angrist,
+Imbens, and Krueger 1999) removes the overfitting from each unit’s own
+observation by leaving that observation out. These estimators come up
+again in Section 7.</p>
 <h3 id="the-control-function-two-step">4.5 The Control Function
 Two-Step</h3>
 <p>In estimation, the control function of Section 3.7 becomes a two-step
@@ -1325,13 +1385,13 @@ class="math inline">t</span> statistic needs no such correction); the
 correct practice is to bootstrap the whole two-step procedure or to use
 an analytic variance that accounts for the estimation uncertainty of
 both steps. Its advantages over 2SLS are that it can handle nonlinear
-outcomes and can test endogeneity along the way through <span
-class="math inline">\rho</span>. In the linear case <span
-class="math inline">\hat\beta_1</span> is numerically equal to 2SLS
-(Section 3.4 of Chapter 11, Theorem 4 (i)); outside the linear case, the
-cost is an extra functional-form assumption about how <span
-class="math inline">v</span> enters the outcome, which 2SLS does not
-need.</p>
+outcomes when the treatment is continuous and gives the test on <span
+class="math inline">\rho</span> of Section 3.7 along the way. In the
+linear case <span class="math inline">\hat\beta_1</span> is numerically
+equal to 2SLS (Section 3.4 of Chapter 11, Theorem 4 (i)); outside the
+linear case, the cost is an extra functional-form assumption about how
+<span class="math inline">v</span> enters the outcome, which 2SLS does
+not need.</p>
 <h3 id="design-diagnostics">4.6 Design Diagnostics</h3>
 <p>Before estimating, run three design diagnostics, all of which use
 only observed data. The first is a balance regression: regress <span
@@ -1456,24 +1516,30 @@ the industry shocks are as good as randomly assigned with equal expected
 values and each unit’s shares sum to 1, the share-weighted shocks are
 also as good as randomly assigned. A shift-share IV is always
 numerically equal to an exposure-weighted industry-level IV regression
-with <span class="math inline">g_k</span> as the instrument, and the
-conventional robust standard error of that regression is the
-exposure-robust standard error. Unit-level robust standard errors cannot
-be used, because units with similar shares are hit by the same set of
-shocks, so the instrument and the error are correlated across these
-units (see Borusyak, Hull and Jaravel 2022, Assumption 1, Propositions 1
-and 5, pp. 188, 190, 197; Borusyak, Hull and Jaravel 2025, pp. 186-187).
-The other route relies on exogenous shares (this route comes from
-Goldsmith-Pinkham, Sorkin and Swift 2020) and requires every share to
-satisfy parallel trends; when industry employment shares serve as
-exposure, the shares also transmit many unseen industry shocks, and this
-route is hard to sustain (see Borusyak, Hull and Jaravel 2025, p. 188,
-and Table 2 on p. 190). A study of robots and jobs builds an instrument
-for the exposure of US regions from industry-level robot adoption rates
-in leading European countries, and reports no significant association
-between exposure and the changes in employment and wages from 1970 to
-1990, as evidence that there were no pre-existing trends (see Acemoglu
-and Restrepo 2020, pp. 2200, 2222-2223).</p>
+with <span class="math inline">g_k</span> as the instrument (the outcome
+and the treatment of industry <span class="math inline">k</span> are
+averages over units, weighted by <span
+class="math inline">s_{ik}</span>, of the unit-level outcome and
+treatment net of the controls), and the conventional robust standard
+error of that regression is the exposure-robust standard error.
+Unit-level robust standard errors cannot be used, because units with
+similar shares are hit by the same set of shocks, so the instrument and
+the error are correlated across these units (see Borusyak, Hull and
+Jaravel 2022, Assumption 1, Propositions 1 and 5, pp. 188, 190, 197;
+Borusyak, Hull and Jaravel 2025, pp. 186-187). The other route relies on
+exogenous shares (this route comes from Goldsmith-Pinkham, Sorkin and
+Swift 2020) and requires every share to satisfy parallel trends (had the
+treatment not changed, the outcomes of units with a high and a low value
+of the share would have followed the same trend; Section 3.2 of Chapter
+21); when industry employment shares serve as exposure, the shares also
+transmit many unseen industry shocks, and this route is hard to sustain
+(see Borusyak, Hull and Jaravel 2025, p. 188, and Table 2 on p. 190). A
+study of robots and jobs builds an instrument for the exposure of US
+regions from industry-level robot adoption rates in leading European
+countries, and reports no significant association between exposure and
+the changes in employment and wages from 1970 to 1990, as evidence that
+there were no pre-existing trends (see Acemoglu and Restrepo 2020,
+pp. 2200, 2222-2223).</p>
 <p>When expected shocks differ across industries and exposure is not
 random, <span class="math inline">Z_i</span> can still be correlated
 with the error even if the shocks are random: units exposed to
@@ -1489,8 +1555,9 @@ pp. 2164-2165). Computing <span class="math inline">\mu_i^Z</span>
 requires redrawing many sets of shocks from the shock assignment
 process, recomputing the instrument for each set, and averaging, so the
 assignment process must be known; inference can use randomization
-inference based on the same assignment process (see Borusyak and Hull
-2023, Assumption 2 in §3.3, and §3.5, pp. 2166, 2169).</p>
+inference (Section 4.3 of Chapter 10) based on the same assignment
+process (see Borusyak and Hull 2023, Assumption 2 in §3.3, and §3.5,
+pp. 2166, 2169).</p>
 <p>For methods that replace the exclusion restriction by an assumption
 on distributions when no credible instrument is available, see Section
 3.10 of Chapter 25.</p>
@@ -1509,9 +1576,9 @@ from Social Security Administrative Records,” American Economic Review.
 It is the most classic empirical vehicle for the LATE theorem, turning
 instrumental variables from an old trick of demand estimation into a
 tool for identifying treatment effects.</p>
-<p>Method: to estimate the causal effect of military service on later
-earnings, but who serves is not random, and whether one enlists is
-tangled with family background, ability, and employment prospects, so
+<p>Method: the goal is to estimate the causal effect of military service
+on later earnings, but who serves is not random, and whether one enlists
+is tangled with family background, ability, and employment prospects, so
 comparing veterans with non-veterans directly is contaminated by
 selection. Angrist uses the Vietnam-era draft lottery as the instrument:
 lottery numbers are randomly assigned by birth date, and lower numbers
@@ -1633,16 +1700,18 @@ paying member within one month of the gifts (pp. 1908-1911).</p>
 random-gift assignment, the friendship network, paying status, and
 social activity.</p>
 <p>Results: the treatment group has 66 new paying members and the
-control group 41, a difference of 61% (pp. 1911-1912); in the authors’
-summary, a friend’s gift raises the odds that a user pays by more than
-60% (p. 1904). The relative increase is stronger for users with fewer
-friends, because the absolute increase is about the same while their
-baseline adoption rate is lower (pp. 1913-1914). Because the gifts were
-assigned at random, homophily and common shocks cannot explain the
-difference. Observational methods do not err in one direction only:
-compared with the experiment, the authors’ quasi-experiment on the same
-data tends to overestimate peer influence for users with many friends
-and to underestimate it for users with few (p. 1919).</p>
+control group 41, a difference of 61% (pp. 1911-1912; the counts are
+comparable because each group consists of the friends of 1,000 users
+drawn at random); in the authors’ summary, a friend’s gift raises the
+odds that a user pays by more than 60% (p. 1904). The relative increase
+is stronger for users with fewer friends, because the absolute increase
+is about the same while their baseline adoption rate is lower
+(pp. 1913-1914). Because the gifts were assigned at random, homophily
+and common shocks cannot explain the difference. Observational methods
+do not err in one direction only: compared with the experiment, the
+authors’ quasi-experiment on the same data tends to overestimate peer
+influence for users with many friends and to underestimate it for users
+with few (p. 1919).</p>
 <p>Limitations: what is estimated is the effect on friends of turning a
 nonpaying user into a premium member, and the influence of users who
 chose to pay may differ (pp. 1909, 1918); exclusion requires arguing
@@ -1738,12 +1807,17 @@ Wald, and 2SLS</h3>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>F_eff <span class="ot">&lt;-</span> <span class="fu">fitstat</span>(fs, <span class="st">&quot;wald&quot;</span>, <span class="at">vcov =</span> <span class="st">&quot;hetero&quot;</span>)<span class="sc">$</span>wald<span class="sc">$</span>stat</span></code></pre></div>
 <p>The first stage is 0.466 (SE 0.005), and encouragement lifts the
 adoption rate from 42.2% to 88.8%. The first-stage F reaches about 9,483
-(effective F about 9,486), and the instrument is strong beyond dispute.
-The ITT is 0.369 (SE 0.117), that is, a random push brings on average a
-0.369-point lift in engagement. The Wald ratio, ITT divided by first
-stage, is <span class="math inline">0.369 / 0.466 = 0.792</span> (SE
-0.247), and the integrated 2SLS gives 0.792 (SE 0.247), the two agreeing
-and both hugging the true LATE of 0.784 (off by 0.008).</p>
+(effective F about 9,486; with a single instrument it is the robust F),
+and the instrument is strong beyond dispute; with an F this large, the
+Anderson-Rubin set that Section 7 asks for with a single instrument is a
+bounded interval that nearly coincides with the conventional one
+(Section 3.5 of Chapter 11 explains the shape of the set), so only the
+conventional standard errors are shown here. The ITT is 0.369 (SE
+0.117), that is, a random push brings on average a 0.369-point lift in
+engagement. The Wald ratio, ITT divided by first stage, is <span
+class="math inline">0.369 / 0.466 = 0.792</span> (SE 0.247), and the
+integrated 2SLS gives 0.792 (SE 0.247), the two agreeing and both
+hugging the true LATE of 0.784 (off by 0.008).</p>
 <p>Worth savoring is the drop across this string of numbers: OLS says
 12.104, controlling for size says 5.285, and clean IV says 0.792. IV
 pulls the adoption effect out of the mire of selection, and what it
@@ -1980,22 +2054,30 @@ but noisy: local IV uses only how the mean outcome moves with the
 propensity, and all other variation in engagement, including the part
 due to firm size, stays in the error (local IV is consistent; its
 variance is simply large at this sample size). The two-step control
-function, which puts the selection-correction term <span
-class="math inline">\mathbb{E}[U_D \mid D, P(Z)]</span> and firm size
-<span class="math inline">W</span> into the outcome equation, gives a
-more precise curve, <span class="math inline">6.135 - 8.184\,u</span>,
+function starts from the selection-correction term <span
+class="math inline">\mathbb{E}[U_D \mid D, P(Z)]</span>: because <span
+class="math inline">U_D</span> is uniform and the adopters are the firms
+with <span class="math inline">U_D \leq P(Z)</span>, the term equals
+<span class="math inline">P(Z)/2</span> for adopters and <span
+class="math inline">(1 + P(Z))/2</span> for non-adopters. The outcome is
+then regressed on firm size <span class="math inline">W</span>, <span
+class="math inline">D</span>, the correction term, and the product of
+the term with <span class="math inline">D</span>; with a linear MTE, the
+coefficient on <span class="math inline">D</span> is the intercept of
+the curve and the coefficient on the product is the slope. The result is
+a more precise curve, <span class="math inline">6.135 - 8.184\,u</span>,
 with an implied ATE of 2.043 (bootstrap SE 0.079), close to the true
 value.</p>
-<p>The most elegant step is to integrate this curve under three
-weightings, recovering three familiar quantities: uniform weight (the
-full interval) gives ATE 2.043 (true value 2.018); averaging uniformly
-only over the complier threshold interval <span
+<p>The most elegant step is to integrate the control-function curve
+under three weightings, recovering three familiar quantities: uniform
+weight (the full interval) gives ATE 2.043 (true value 2.018); averaging
+uniformly only over the complier threshold interval <span
 class="math inline">[0.421, 0.885]</span> gives LATE 0.792 (2SLS 0.792,
 true value 0.784); and using the low-resistance-weighted ATT weights
-gives 2.970 (the corresponding continuous-design oracle ATT is 2.922).
-The same MTE, weighed differently, measures out three different numbers,
-and this is the literal redemption of “everything is a weighted
-MTE.”</p>
+gives 2.970 (the true ATT of the continuous design is 2.922, not the
+3.056 of Section 6.1, because a different set of firms adopts). The same
+MTE, weighed differently, measures out three different numbers, and this
+is the literal redemption of “everything is a weighted MTE.”</p>
 <figure>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 684.00 403.20' role="img" aria-label="The MTE curve drawn along unobserved adoption resistance U_D (true value 6-8u, the control-function estimate, and the noisy local-IV dashed line). The low-resistance sharp firms gain the most, and the stubborn firms with resistance above about 0.75 are harmed by adopting. The ATE (uniform over the full interval, 2.04), LATE (averaged over the complier threshold window [0.42,0.88], 0.79), and ATT (weighted toward the low-resistance end, 2.97) are all weighted integrals of this same curve." style="max-width:100%;height:auto;display:block;margin:0 auto">
 <g class='svglite'>
@@ -2192,35 +2274,40 @@ of its own (seed 183001), separate from the sample of Section 6.1.</p>
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>             <span class="cf">function</span>(v) <span class="fu">c</span>(<span class="at">mean =</span> v<span class="sc">$</span>mean, <span class="at">mcse =</span> v<span class="sc">$</span>mcse, <span class="at">cover =</span> v<span class="sc">$</span>cover, <span class="at">cover_mcse =</span> v<span class="sc">$</span>cover_mcse)), <span class="dv">3</span>)</span></code></pre></div>
 <p>The customer success team sets the encouragement share by size tier:
 <span class="math inline">q(x)</span> is 0.2, 0.8, and 0.3 in the small,
-medium, and large tiers, adoption is monotone within each tier, and the
-three tier LATEs are 2.531, 1.164, and −0.161. The population value of
-2SLS with the tier entered linearly is 4.352, which is 1.821 above even
-the largest tier LATE, so it is not any convex average of the three tier
-LATEs. Across 500 fresh samples the mean of the linear specification is
-4.358 (Monte Carlo standard error 0.007), and the share of 95% intervals
-that cover 4.352 is 0.954 (Monte Carlo standard error 0.009): the
-standard error is fine, and the IV assumptions also hold in every tier;
-the problem is the target of the linear specification. The mechanism is
-level dependence: <span class="math inline">q(x)</span> is not linear in
-the tier, so after the linear control the instrument residual still has
-means of −0.108, 0.361, and −0.270 in the three tiers, which puts net
-weights of −0.639, 1.278, and −0.639 on the tiers’ outcome levels; under
-the saturated specification these net weights are zero. The three convex
-averages each have their own target: saturated 2SLS targets 1.925
-(weights 0.644, 0.265, 0.091), κ weighting targets the LATE of all
-compliers, 1.805, and 2SLS with only the tier dummies and <span
-class="math inline">Z_i</span> as the single instrument targets 1.733.
-Across the 500 samples the means of the three estimators are 1.927,
-1.804, and 1.731 (Monte Carlo standard errors all 0.008), with coverage
-of 0.958, 0.962, and 0.962 (Monte Carlo standard errors all 0.009). In
-this one sample, the linear specification gives 4.186 (SE 0.150),
-saturated 2SLS 1.644 (SE 0.183), κ weighting 1.494 (SE 0.188), and the
-dummies specification 1.406 (SE 0.193). The last three are below their
-respective targets, at distances of −1.53 to −1.69 of their own standard
-errors: the three estimators use the same sample, so their being low
-together is the result of one and the same draw, and whether each is
-centered on its target is shown by the means over the 500 samples above.
-Saturated 2SLS and the <span
+medium, and large tiers (coded 1, 2, 3, with 50%, 30%, and 20% of the
+firms and first stages of 0.444, 0.367, and 0.230), adoption is monotone
+within each tier, and the three tier LATEs are 2.531, 1.164, and −0.161.
+The population value of 2SLS with the tier entered linearly is 4.352,
+which is 1.821 above even the largest tier LATE, so it is not any convex
+average of the three tier LATEs. Across 500 fresh samples the mean of
+the linear specification is 4.358 (Monte Carlo standard error 0.007),
+and the share of 95% intervals that cover 4.352 is 0.954 (Monte Carlo
+standard error 0.009): the standard error is fine, and the IV
+assumptions also hold in every tier; the problem is the target of the
+linear specification. The mechanism is level dependence: <span
+class="math inline">q(x)</span> is not linear in the tier, so after the
+linear control the instrument residual still has means of −0.108, 0.361,
+and −0.270 in the three tiers, which puts net weights of −0.639, 1.278,
+and −0.639 on the tiers’ outcome levels (the share of firms in the tier
+times the residual mean, divided by the covariance of the residual with
+<span class="math inline">D_i</span>, 0.0846); under the saturated
+specification these net weights are zero. The three convex averages each
+have their own target: saturated 2SLS targets 1.925 (weights 0.644,
+0.265, 0.091), κ weighting targets the LATE of all compliers, 1.805, and
+2SLS with only the tier dummies and <span class="math inline">Z_i</span>
+as the single instrument targets 1.733 (weights 0.565, 0.281, 0.154,
+proportional to <span class="math inline">\Pr(X_i = x)\, q(x)\big(1 -
+q(x)\big)\, \text{FS}(x)</span>). Across the 500 samples the means of
+the three estimators are 1.927, 1.804, and 1.731 (Monte Carlo standard
+errors all 0.008), with coverage of 0.958, 0.962, and 0.962 (Monte Carlo
+standard errors all 0.009). In this one sample, the linear specification
+gives 4.186 (SE 0.150), saturated 2SLS 1.644 (SE 0.183), κ weighting
+1.494 (SE 0.188), and the dummies specification 1.406 (SE 0.193). The
+last three are below their respective targets, at distances of −1.53 to
+−1.69 of their own standard errors: the three estimators use the same
+sample, so their being low together is the result of one and the same
+draw, and whether each is centered on its target is shown by the means
+over the 500 samples above. Saturated 2SLS and the <span
 class="math inline">\omega_{\mathrm{sat}}</span>-weighted average of the
 tier Wald ratios, and the κ estimate and the ratio of Theorem 2 in
 Section 3.8, are equal within numerical error.</p>
@@ -2237,31 +2324,36 @@ Section 3.8, are equal within numerical error.</p>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">delta_in_sd =</span> <span class="sc">-</span>p9<span class="sc">$</span>delta <span class="sc">/</span> iq<span class="sc">$</span>sd_y0, <span class="at">late_pop =</span> iq<span class="sc">$</span>wald<span class="sc">$</span>late_pop,</span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">half_rate =</span> iq<span class="sc">$</span>mc<span class="sc">$</span>viol_half_rate, <span class="at">half_mcse =</span> iq<span class="sc">$</span>mc<span class="sc">$</span>viol_half_mcse), <span class="dv">3</span>)</span></code></pre></div>
 <p>The test turns Theorem 3 of Section 3.9 into 20 moments: the pooled
-outcome is cut at its deciles into 10 bins, and each bin and each
-treatment arm has one complier mass, all of which should be nonnegative;
-the statistic is the largest standardized violation, and the p-value is
-computed with a Gaussian multiplier bootstrap at the point where every
-inequality binds, with <span class="math inline">B = 999</span>. This
-statistic is a binned version of the inequalities in Kitagawa (2015),
-not that paper’s variance-weighted KS-type test. The violation design
-lets the encouragement itself lower engagement by 3 points (0.359 times
-the standard deviation of <span class="math inline">Y_0</span>), which
-breaks only exclusion. In this one sample, the valid design gives <span
-class="math inline">T = 0.019</span> and p = 1.000, and the violation
-design gives <span class="math inline">T = 7.518</span> and p = 0.001;
-the same violation pulls the Wald estimate from 0.586 (SE 0.625) to
-−6.040 (SE 0.749), against a population complier effect of 0.777 (the
-0.784 of Section 6.1 is the complier average in that sample). Across 200
-fresh samples, the violation design is rejected in all 200, and with the
-violation halved the rejection rate is 0.685 (Monte Carlo standard error
-0.033); the valid design is rejected in 0 at the 5% level and in 1 at
-the 10% level. The rejection rate of 0 is below the nominal 5%, as
-expected: the critical values are set with every inequality binding,
-most inequalities have slack in the valid design, and the test is
-conservative by construction. Binning has one more limitation: some
-cells have almost no observations (for example, non-adopting firms in
-the two bins with the highest outcomes), and the normal approximation in
-these cells is unreliable.</p>
+outcome is cut at its deciles into 10 bins, and each bin has one
+complier mass for <span class="math inline">D_i = 1</span> and one for
+<span class="math inline">D_i = 0</span> (the two inequalities of
+Theorem 3), all of which should be nonnegative; the statistic <span
+class="math inline">T</span> is the largest standardized violation, and
+the p-value is computed with a Gaussian multiplier bootstrap at the
+point where every inequality binds: each of <span class="math inline">B
+= 999</span> draws multiplies the centered contributions of each
+observation to the moments by one independent standard normal variable
+and recomputes the statistic. This statistic is a binned version of the
+inequalities in Kitagawa (2015), not that paper’s variance-weighted
+KS-type test. The violation design lets the encouragement itself lower
+engagement by 3 points (0.359 times the standard deviation of <span
+class="math inline">Y_0</span>), which breaks only exclusion. In this
+one sample, the valid design gives <span class="math inline">T =
+0.019</span> and p = 1.000, and the violation design gives <span
+class="math inline">T = 7.518</span> and p = 0.001; the same violation
+pulls the Wald estimate from 0.586 (SE 0.625) to −6.040 (SE 0.749),
+against a population complier effect of 0.777 (the 0.784 of Section 6.1
+is the complier average in that sample). Across 200 fresh samples, the
+violation design is rejected in all 200, and with the violation halved
+the rejection rate is 0.685 (Monte Carlo standard error 0.033); the
+valid design is rejected in 0 at the 5% level and in 1 at the 10% level.
+The rejection rate of 0 is below the nominal 5%, as expected: the
+critical values are set with every inequality binding, most inequalities
+have slack in the valid design, and the test is conservative by
+construction. Binning has one more limitation: some cells have almost no
+observations (for example, non-adopting firms in the two bins with the
+highest outcomes), and the normal approximation in these cells is
+unreliable.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>mr <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;meridian_data.rds&quot;</span>)<span class="sc">$</span>dat                 <span class="co"># the seed-404 sample of 6.1</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>qb <span class="ot">&lt;-</span> <span class="fu">quantile</span>(mr<span class="sc">$</span>W, <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.2</span>), <span class="at">names =</span> <span class="cn">FALSE</span>); qb[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">6</span>)] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="cn">Inf</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">cut</span>(mr<span class="sc">$</span>W, qb, <span class="at">labels =</span> <span class="cn">FALSE</span>)                     <span class="co"># firm-size quintiles</span></span>
@@ -3250,34 +3342,36 @@ quintiles as cells.</figcaption>
 <p>The shift-share simulation: 1,000 client firms sell to 100
 industries, <span class="math inline">s_{ik}</span> is a sales share,
 <span class="math inline">g_k</span> is an industry-level integration
-push, the instrument drives weekly hours of dashboard use, and the true
-coefficient is 0.5; firms selling to the first 25 industries are more
-engaged to begin with, so the shares are endogenous. When every industry
-has the same expected shock, every firm has the same expected
-instrument, and the mean of IV is 0.4960 (Monte Carlo standard error
-0.0022), a bias of −0.8% of the coefficient. When the first 25
-industries have larger expected shocks, the shocks are still random, yet
-the mean is 0.7641 (0.0016), a bias of +52.8%, because the correlation
-between the expected instrument and the error is 0.361. Computing <span
-class="math inline">\mu_i^Z</span> from 1,000 sets of redrawn shocks and
-recentering (see Borusyak and Hull 2023, §3.3) gives a mean of 0.4922
-(0.0023), a bias of −1.6%; with the exact expected instrument the mean
-is 0.4923 (0.0023), and when <span class="math inline">\mu_i^Z</span>
-uses only 100 redraws, the difference from using 1,000 is −0.0007 (Monte
-Carlo standard error 0.0004, 500 replications). What remains is the
-finite-sample bias of a just-identified IV estimator (the difference
-between the Monte Carlo mean and the truth), here about 1% to 2% of the
-coefficient. The coverage of unit-level HC1 intervals is only 0.800
-(equal expected shocks) and 0.802 (recentered), with Monte Carlo
-standard errors of 0.009 for both; robust standard errors from the
-shock-level regression raise coverage to 0.943 and 0.939 (Monte Carlo
-standard errors both 0.005), still slightly below the nominal 95%. The
-shock-level standard error after recentering is this chapter’s own
-procedure: it applies the exposure-robust standard error to the shocks
-net of their redrawn means, with only a constant as the industry-level
-control (for the original result, see Borusyak, Hull and Jaravel 2022,
-Proposition 5); the code also multiplies by a degrees-of-freedom factor
-<span class="math inline">N_{\mathrm{ind}}/(N_{\mathrm{ind}} - 2)</span>
+push, the instrument drives weekly hours of dashboard use, the outcome
+is engagement, and the true coefficient is 0.5 (0.5 points per weekly
+hour); firms selling to the first 25 industries are more engaged to
+begin with, so the shares are endogenous. When every industry has the
+same expected shock, every firm has the same expected instrument, and
+the mean of IV is 0.4960 (Monte Carlo standard error 0.0022), a bias of
+−0.8% of the coefficient. When the first 25 industries have larger
+expected shocks (4 instead of 1, with a standard deviation of 3), the
+shocks are still random, yet the mean is 0.7641 (0.0016), a bias of
++52.8%, because the correlation between the expected instrument and the
+error is 0.361. Computing <span class="math inline">\mu_i^Z</span> from
+1,000 sets of redrawn shocks and recentering (see Borusyak and Hull
+2023, §3.3) gives a mean of 0.4922 (0.0023), a bias of −1.6%; with the
+exact expected instrument the mean is 0.4923 (0.0023), and when <span
+class="math inline">\mu_i^Z</span> uses only 100 redraws, the difference
+from using 1,000 is −0.0007 (Monte Carlo standard error 0.0004, 500
+replications). What remains is the finite-sample bias of a
+just-identified IV estimator (the difference between the Monte Carlo
+mean and the truth), here about 1% to 2% of the coefficient. The
+coverage of unit-level HC1 intervals is only 0.800 (equal expected
+shocks) and 0.802 (recentered), with Monte Carlo standard errors of
+0.009 for both; robust standard errors from the shock-level regression
+raise coverage to 0.943 and 0.939 (Monte Carlo standard errors both
+0.005), still slightly below the nominal 95%. The shock-level standard
+error after recentering is this chapter’s own procedure: it applies the
+exposure-robust standard error to the shocks net of their redrawn means,
+with only a constant as the industry-level control (for the original
+result, see Borusyak, Hull and Jaravel 2022, Proposition 5); the code
+also multiplies by a degrees-of-freedom factor <span
+class="math inline">N_{\mathrm{ind}}/(N_{\mathrm{ind}} - 2)</span>
 (where <span class="math inline">N_{\mathrm{ind}}</span> is the number
 of industries), which the paper’s formula does not have. The simulation
 redraws from the true distribution of the shocks; in practice this step
@@ -3296,13 +3390,15 @@ heteroskedasticity or clustering, and stop relying on the old “F greater
 than 10” threshold, which is theoretically inadequate. Second, when the
 instrument may be weak, base the main inference on
 weak-instrument-robust methods such as Anderson-Rubin rather than on the
-conventional <span class="math inline">t</span> interval; an
-Anderson-Rubin confidence set, even if unbounded, is more honest than a
-conventional interval that looks finite but is in fact distorted. Third,
-do not manufacture a large set of instruments for the sake of precision,
-since many instruments aggravate the bias toward OLS; this is exactly
-the lesson of the Angrist-Krueger controversy in Section 5.1 of Chapter
-11: better one strong instrument than a hundred weak ones.</p>
+conventional <span class="math inline">t</span> interval, and with a
+single instrument report the Anderson-Rubin set whatever the first-stage
+F (Section 4.2 of Chapter 11); an Anderson-Rubin confidence set, even if
+unbounded, is more honest than a conventional interval that looks finite
+but is in fact distorted. Third, do not manufacture a large set of
+instruments for the sake of precision, since many instruments aggravate
+the bias toward OLS; this is exactly the lesson of the Angrist-Krueger
+controversy in Section 5.1 of Chapter 11: better one strong instrument
+than a hundred weak ones.</p>
 <p>Exclusion violation is the most insidious threat, because it is
 untestable and can only be argued. At Meridian the threat is concrete:
 that onboarding invitation and the tutorials themselves may raise
@@ -3311,14 +3407,17 @@ extra calls the customer success team placed themselves improve the
 client relationship. As long as encouragement retains such a direct
 channel bypassing adoption, the ITT gets mixed with effects not running
 through adoption, and the Wald ratio is no longer the effect of
-adoption. The response can only be design and argument: design the
+adoption. The first response is design and argument: design the
 encouragement to be as “pure” as possible (doing only actions directly
 related to adoption, carrying no other kind of care alongside), argue
 institutionally that no side channel exists, and if necessary find a
-cleaner instrument with no suspicion of a direct effect. No statistical
-test can prove exclusion for you, and this point must be faced head-on
-in the paper, with a whole paragraph making clear by what right this
-instrument is excluded.</p>
+cleaner instrument with no suspicion of a direct effect. When a small
+direct effect cannot be ruled out, let the direct effect vary within a
+chosen set, take the union of the resulting intervals, and report how
+large a direct effect would overturn the conclusion (Section 3.7 of
+Chapter 25). No statistical test can prove exclusion for you, and this
+point must be faced head-on in the paper, with a whole paragraph making
+clear by what right this instrument is excluded.</p>
 <p>Monotonicity failure means defiers exist, and the Wald ratio loses
 its LATE reading. It is reasonable in many settings (one more push will
 not make anyone dig in and refuse out of spite), but it can also fail.
@@ -3426,9 +3525,10 @@ than papering over them with an impressive first-stage F.</p>
 <p>Required reading, in suggested reading order:</p>
 <ul>
 <li>Angrist and Pischke (2009, <em>Mostly Harmless Econometrics</em>),
-Chapter 4. The most readable introduction to IV and LATE, the source of
-the language of complier, as-good-as-randomly-assigned, and exclusion
-restriction, and the tone of this chapter is modeled on it.</li>
+Chapter 4. The most readable introduction to IV and LATE; the way this
+chapter speaks of compliers, as-good-as-random assignment, and the
+exclusion restriction, and the tone of the chapter, are modeled on
+it.</li>
 <li>Imbens and Angrist (1994, <em>Econometrica</em>). The original paper
 on the LATE theorem, read for how the four assumptions jointly lock the
 Wald ratio onto the complier effect.</li>
@@ -3445,8 +3545,8 @@ this chapter.</li>
 <ul>
 <li>Vytlacil (2002, <em>Econometrica</em>). Proves that the LATE
 assumptions are equivalent to the nonparametric latent-index selection
-model, and reading it makes clear that LATE and the Heckman selection
-model are two sides of one coin.</li>
+model, and reading it makes clear that LATE and the latent-index
+selection model of Section 3.6 are two sides of one coin.</li>
 <li>Montiel Olea and Pflueger (2013, <em>JBES</em>). The effective F and
 robust weak-instrument testing, the modern practice that replaces “F
 greater than 10” under heteroskedasticity/clustering.</li>
@@ -3718,6 +3818,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>

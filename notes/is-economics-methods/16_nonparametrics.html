@@ -7,7 +7,7 @@
   <title>Nonparametric &amp; Semiparametric Methods | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231b" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -665,11 +665,18 @@ rule of thumb, such as Silverman’s <span class="math inline">h \approx
 1.06\,\hat\sigma_x\, n^{-1/5}</span> (where <span
 class="math inline">\hat\sigma_x</span> is the sample standard deviation
 of price <span class="math inline">x</span>). The rule is derived for
-estimating a normal density with a normal kernel, and it contains
-neither the curvature of <span class="math inline">m</span> nor the
-noise in <span class="math inline">y</span>, so in a regression it
-serves only for a first exploratory look; formal estimation should still
-use cross-validation. The other is undersmoothing for inference. The
+estimating a normal density with the kernel density estimator <span
+class="math inline">\hat f(x_0) = (nh)^{-1}\sum_i K\big((x_0 -
+x_i)/h\big)</span> and a normal kernel, and it contains neither the
+curvature of <span class="math inline">m</span> nor the noise in <span
+class="math inline">y</span>, so in a regression it serves only for a
+first exploratory look; formal estimation should still use
+cross-validation. The default bandwidth of <code>density</code> in R,
+which the RIF code in Section 6.3 of Chapter 15 uses, is a narrower
+variant of the rule: the constant is smaller, and <span
+class="math inline">\hat\sigma_x</span> is replaced by the smaller of
+<span class="math inline">\hat\sigma_x</span> and a rescaled
+interquartile range. The other is undersmoothing for inference. The
 optimal bandwidth makes the bias and the standard deviation of the same
 order of magnitude, but in a confidence interval that bias pushes the
 interval off center; so for inference one often deliberately sets the
@@ -703,16 +710,18 @@ is undersmoothing: setting the bandwidth below the optimum makes the
 bias go to zero faster, so that it becomes negligible relative to the
 standard deviation and the interval is honest (at the cost of a slightly
 larger variance and a slightly wider interval). The other is to estimate
-the bias explicitly and correct for it. Moreover, the variance formula
-of Section 3.2 contains the density <span
-class="math inline">f(x_0)</span> and the conditional variance <span
-class="math inline">\sigma^2</span>, which are unknown and must
-themselves be estimated, so in practice standard errors often come from
-the bootstrap of Chapter 10 (resampling with the undersmoothed
-estimator). The point is that a nonparametric confidence interval cannot
-simply copy the parametric approach: it must confront the bias, which is
-of the same order as the standard deviation, or the interval will
-lie.</p>
+the bias explicitly, correct for it, and count the noise of the bias
+estimate in the standard error, in which case the optimal bandwidth can
+be kept; Section 4.2 of Chapter 23 develops this bias-corrected robust
+interval for the jump at a cutoff. Moreover, the variance formula of
+Section 3.2 contains the density <span class="math inline">f(x_0)</span>
+and the conditional variance <span class="math inline">\sigma^2</span>,
+which are unknown and must themselves be estimated, so in practice
+standard errors often come from the bootstrap of Chapter 10 (resampling
+with the undersmoothed estimator). The point is that a nonparametric
+confidence interval cannot simply copy the parametric approach: it must
+confront the bias, which is of the same order as the standard deviation,
+or the interval will lie.</p>
 <h3 id="semiparametrics-partially-linear-and-robinson">4.3
 Semiparametrics: Partially Linear and Robinson</h3>
 <p>Now we deliver on the promise of Section 3.5: how to escape the curse
@@ -2569,6 +2578,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231b"></script>
 </body>
 </html>
