@@ -102,7 +102,7 @@ python3 scripts/sync_is_notes.py check --site-root _site --collection notes/is-e
 ```
 
 - `build` renders every page with the book's Pandoc command. A new `--version` date makes returning readers' browsers fetch the new stylesheet and `notes.js`; add a letter (`notes-ui-YYYYMMDDb`) for a second release on the same day.
-- `build` expects Pandoc 3.12.1. The script's golden test registers the output differences of that version, and another version prints a warning.
+- `build` expects Pandoc 3.15. The script's golden test registers the output differences of that version, and another version prints a warning.
 - `install` mirrors the build into this folder and deletes everything else in it.
 - Run `check` after a complete Jekyll build. It must report 0 errors: it checks links and anchors, the redirect pages, that no sources or tooling are published, and that `sitemap.xml` lists exactly the 39 pages (cover, introduction, and 37 chapters).
 - The script's tests run with `python3 -m unittest discover -s scripts/tests`.

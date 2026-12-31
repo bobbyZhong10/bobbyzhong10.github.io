@@ -64,7 +64,7 @@ TOPBAR_INLINE = re.sub(r">\s+<", "><", TOPBAR)
 STYLESHEET = '  <link rel="stylesheet" href="assets/style.css" />'
 PANDOC_ARGS = ["-f", "markdown+autolink_bare_uris", "--template=assets/template.html", "--katex=assets/katex/",
                "--lua-filter=assets/wrap-tables.lua", "--toc", "--toc-depth=2"]
-PANDOC_VERSION = "3.12.1"
+PANDOC_VERSION = "3.15"
 VERSION = re.compile(r"notes-ui-\d{8}[a-z]?")  # a letter marks a second release on the same day
 VERSION_QUERY = re.compile(r"\?v=notes-ui-\d{8}[a-z]?")
 

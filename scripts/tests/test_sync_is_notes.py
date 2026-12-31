@@ -102,19 +102,15 @@ NORMALIZATIONS = [
      '`</a>\\n  <div class="notes-topbar__right">`',
      r">[ \t]*\n\s*<", "><"),
     ("W2", "every other whitespace run folds to one space",
-     'pandoc 3.12.1 wraps the longer site sidebar title at 72 columns: '
+     'pandoc 3.15 wraps the longer site sidebar title at 72 columns: '
      '`Foundations of Information Systems\\nEconomics</div>`',
      r"\s+", " "),
-    ("P1", "pandoc 3.12.1 trims the line breaks that open and close a multi-line $$ block",
-     '09_potential_outcomes: online `<span class="math display">\\n\\underbrace{...}_{\\text{selection bias}}.\\n'
-     '</span>` vs `<span class="math display">\\underbrace{...}_{\\text{selection bias}}.</span>`',
-     r'(<span class="math display">) ?([^<]*?) ?</span>', r"\1\2</span>"),
     ("P2", "skylighting re-tokenized R numbers and signs (dv/fl/sc spans; the code text is unchanged)",
      '01_consumer_producer_welfare: online `,.<span class="dv">4</span>` vs `,<span class="fl">.4</span>`; '
      '20_demand_blp: online `<span class="fl">1e-12</span>` vs '
      '`<span class="dv">1</span>e<span class="sc">-</span><span class="dv">12</span>`',
      r'<span class="(?:dv|fl|sc)">([^<]*)</span>', r"\1"),
-    ("P3", "pandoc 3.12.1 rounds the total relative width of a multiline table to 99%",
+    ("P3", "pandoc 3.15 rounds the total relative width of a multiline table to 99%",
      '05_estimation_mle_gmm: online `<table style="width:100%;">` vs `<table style="width:99%;">`',
      r'<table style="width:(?:99|100)%;">', '<table style="width:100%;">'),
     ("S1", "stale online <title>: 16 pages were rendered with the old sidebartitle and only the visible "
@@ -269,13 +265,7 @@ class TestGoldenV2Overlay(unittest.TestCase):
     def test_every_normalization_is_needed(self):
         pages = sorted(p for p in self.tree if "/" not in p and p.endswith(".html"))
         texts = [(online(page), (self.out / page).read_text(encoding="utf-8")) for page in pages]
-        # P1 describes what pandoc 3.12.1 did to the line breaks of a multi-line $$ block. A later
-        # pandoc (3.15) leaves them as the golden pages have them, so under it P1 has nothing to absorb.
-        installed = subprocess.run(["pandoc", "--version"], capture_output=True, text=True).stdout.split("\n")[0]
-        recorded = installed == f"pandoc {sync.PANDOC_VERSION}"
         for rule, *_ in NORMALIZATIONS:
-            if rule == "P1" and not recorded:
-                continue
             with self.subTest(rule=rule):
                 self.assertTrue(any(norm(a, skip=rule, online=True) != norm(b, skip=rule) for a, b in texts),
                                 f"{rule} absorbs no difference; drop it from NORMALIZATIONS")
