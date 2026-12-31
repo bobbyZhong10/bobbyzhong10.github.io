@@ -7,7 +7,7 @@
   <title>Dynamic Panels | Foundations of Information Systems
 Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261218" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -158,14 +158,16 @@ lagged dependent variable, Nickell bias, Anderson-Hsiao and
 Arellano-Bond, inference and specification tests for two-step GMM,
 system GMM (a two-equation system, differences and levels, in the sense
 of Section 3.7 of Chapter 11) and the initial conditions, instrument
-proliferation, predetermined regressors, and bias-corrected FE. Section
-4 covers the choice of estimator, a reporting checklist, and software;
-Section 5 reads three anchoring papers; Section 6 runs the whole toolkit
-on Nimbus; and Section 7 discusses failure modes. The chapter uses the
-sandwich of Section 3.4 of Chapter 7, the GMM theory of Chapter 9
-(two-step GMM, the Hansen J test, the Windmeijer correction, and
-many-moment bias), the cluster-robust variance of Section 3.4 of Chapter
-10, and the FE, FD, and strict exogeneity tests of Chapter 12.</p>
+proliferation, predetermined regressors, bias-corrected FE, and the
+panel VAR, in which several variables affect one another (Section 3.9
+introduces block D6 for it). Section 4 covers the choice of estimator, a
+reporting checklist, and software; Section 5 reads three anchoring
+papers; Section 6 runs the whole toolkit on Nimbus; and Section 7
+discusses failure modes. The chapter uses the sandwich of Section 3.4 of
+Chapter 7, the GMM theory of Chapter 9 (two-step GMM, the Hansen J test,
+the Windmeijer correction, and many-moment bias), the cluster-robust
+variance of Section 3.4 of Chapter 10, and the FE, FD, and strict
+exogeneity tests of Chapter 12.</p>
 <h2 id="two-wrong-numbers-that-straddle-the-truth">1 Two Wrong Numbers
 That Straddle the Truth</h2>
 <div class="case">
@@ -372,6 +374,15 @@ of their long-run level</td>
 <td><span class="math inline">\rho = 0.70</span></td>
 <td>Section 3.8</td>
 </tr>
+<tr>
+<td>D6</td>
+<td>1,000, 10</td>
+<td>A two-variable panel VAR of promotion and GMV, with a “no effect”
+and a “common driver” variant</td>
+<td><span class="math inline">a_{YX} = 0.3</span>; in both variants
+promotion has no effect on GMV</td>
+<td>Sections 3.9 and 4.4</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -410,16 +421,16 @@ assumptions it estimates which quantity, what it estimates when the
 specification is wrong, who sets the weights, and what Nimbus’s numbers
 say. Theorem numbers are this chapter’s own, and each theorem box names
 the Wooldridge (2010) equation numbers and pages it rests on (the
-theorem on instrument proliferation in Section 3.6 is this chapter’s
-own, in statement and proof); the exact Nickell bias, the Windmeijer
-correction, the bias corrections, and the initial conditions of system
-GMM are not worked out in that book, so for these the boxes cite the
-original papers (see Wooldridge 2010, §10.7.1, p. 323, and §11.6.2,
-p. 374: the former gives only the order <span
-class="math inline">O(1/T)</span> and the sign of the Nickell bias, and
-the latter gives the initial conditions a single sentence). Except in
-Section 3.8, the large-sample theory is always <span
-class="math inline">N \to \infty</span> with <span
+theorem on instrument proliferation in Section 3.6 and the three
+theorems of Section 3.9 are this chapter’s own, in statement and proof);
+the exact Nickell bias, the Windmeijer correction, the bias corrections,
+and the initial conditions of system GMM are not worked out in that
+book, so for these the boxes cite the original papers (see Wooldridge
+2010, §10.7.1, p. 323, and §11.6.2, p. 374: the former gives only the
+order <span class="math inline">O(1/T)</span> and the sign of the
+Nickell bias, and the latter gives the initial conditions a single
+sentence). Except in Section 3.8, the large-sample theory is always
+<span class="math inline">N \to \infty</span> with <span
 class="math inline">T</span> fixed.</p>
 <h3
 id="why-strict-exogeneity-must-fail-sequential-exogeneity-and-the-lagged-dependent-variable">3.1
@@ -1949,6 +1960,509 @@ the bias has not been removed completely; at 32 months the two have
 similar root mean squared errors. In short panels, bias correction can
 push the point estimate toward the truth, but it cannot deliver credible
 intervals.</p>
+<h3 id="panel-var-granger-causality-and-impulse-responses">3.9 Panel
+VAR: Granger Causality and Impulse Responses</h3>
+<p>Block D6 has 1,000 merchants and 10 months (<span
+class="math inline">T = 9</span>); <span
+class="math inline">X_{it}</span> is promotion spending and <span
+class="math inline">Y_{it}</span> is GMV, in the units of block D3.
+Section 3.7 treated promotion as a predetermined regressor in the GMV
+equation, and how promotion is set did not have to be written down.
+Management now has two questions at once: how last month’s promotion
+affects this month’s GMV and how last month’s GMV affects this month’s
+promotion budget; and how the two variables move together in the months
+after an increase in promotion. So each variable gets its own equation,
+with the lagged values of all variables on the right-hand side. A system
+of this kind is a vector autoregression (VAR; Sims 1980), and
+Holtz-Eakin, Newey and Rosen (1988) apply the VAR to panels with
+individual effects. Every equation is a dynamic panel, and the problems
+of the earlier sections return unchanged: on one sample of D6, FE
+estimates the persistence of GMV at 0.403, against a true value of
+0.60.</p>
+<p>Let <span class="math inline">\mathbf{V}_{it}</span> be the column
+vector of the <span class="math inline">M</span> variables; in D6, <span
+class="math inline">M = 2</span> and <span
+class="math inline">\mathbf{V}_{it} = (X_{it}, Y_{it})&#39;</span>. The
+panel VAR of order <span class="math inline">p</span> is</p>
+<p><span class="math display">\begin{aligned}
+\mathbf{V}_{it} &amp;= \mathbf{A}_1\mathbf{V}_{i,t-1} + \cdots +
+\mathbf{A}_p\mathbf{V}_{i,t-p} \\
+&amp;\quad + \boldsymbol\alpha_i + \boldsymbol\lambda_t +
+\boldsymbol\varepsilon_{it}, \\
+&amp;\quad t = p, \ldots, T.
+\end{aligned}</span></p>
+<p><span class="math inline">\mathbf{A}_1, \ldots, \mathbf{A}_p</span>
+are <span class="math inline">M \times M</span> coefficient matrices,
+<span class="math inline">\boldsymbol\alpha_i</span> is the merchant
+effect, <span class="math inline">\boldsymbol\lambda_t</span> the month
+effect common to all merchants, and <span
+class="math inline">\boldsymbol\varepsilon_{it}</span> the error. The
+subscripts of a coefficient name the equation first and the regressor
+second: <span class="math inline">a_{YX,l}</span> is the coefficient on
+promotion <span class="math inline">l</span> months ago in the GMV
+equation, and when <span class="math inline">p = 1</span> the <span
+class="math inline">l</span> is dropped. Stacking <span
+class="math inline">\mathbf{V}_{it}, \ldots, \mathbf{V}_{i,t-p+1}</span>
+into one vector of length <span class="math inline">Mp</span> turns the
+system of order <span class="math inline">p</span> into a system of
+order one, whose coefficient matrix is called the companion matrix:</p>
+<p><span class="math display">\mathbf{A} = \begin{pmatrix} \mathbf{A}_1
+\ \cdots \ \mathbf{A}_{p-1} &amp; \mathbf{A}_p \\ I_{M(p-1)} &amp;
+\mathbf{0} \end{pmatrix},</span></p>
+<p>and when <span class="math inline">p = 1</span>, <span
+class="math inline">\mathbf{A} = \mathbf{A}_1</span>.</p>
+<div class="assumption">
+<p><strong>VAR.1 (panel VAR)</strong> (a) Dynamic completeness: <span
+class="math inline">\mathbb{E}[\boldsymbol\varepsilon_{it} \mid
+\mathbf{V}_{i,t-1}, \ldots, \mathbf{V}_{i0}, \boldsymbol\alpha_i] =
+\mathbf{0}</span>, <span class="math inline">t = p, \ldots, T</span>;
+(b) under the same conditioning set, the variance matrix of <span
+class="math inline">\boldsymbol\varepsilon_{it}</span> is a constant
+positive definite matrix <span
+class="math inline">\boldsymbol\Sigma</span>; (c) stability: every
+eigenvalue of <span class="math inline">\mathbf{A}</span> has modulus
+below 1; (d) <span class="math inline">\mathbf{A}_1, \ldots,
+\mathbf{A}_p</span> are the same for all merchants, merchants are
+independent, and fourth moments are finite.</p>
+</div>
+<p>VAR.1(a) is the vector version of DC.1, with the history of all
+variables in the conditioning set. Part (c) plays the role of <span
+class="math inline">|\rho| &lt; 1</span>: the effect of a shock fades
+month by month. The two eigenvalues of D6 are 0.8 and 0.3. Month effects
+are handled by subtracting the mean over all merchants from each
+variable in each month, which removes <span
+class="math inline">\boldsymbol\lambda_t</span> and leaves the limits
+below unchanged as <span class="math inline">N \to \infty</span>.</p>
+<div class="theorem">
+<p><strong>Theorem 9 (estimating a panel VAR; for GMM estimation of
+panel VARs see Holtz-Eakin, Newey and Rosen 1988; the statement and
+derivation below are this chapter’s own)</strong> Under VAR.1:</p>
+<p>(i) Let <span class="math inline">p = 1</span>, let the errors be
+independent and identically distributed across <span
+class="math inline">i</span> and <span class="math inline">t</span> and
+independent of <span class="math inline">\boldsymbol\alpha_i</span>, and
+let the start be stationary (the vector version of NK.1), with the month
+effects already removed from <span
+class="math inline">\mathbf{V}_{it}</span>. Write <span
+class="math inline">\boldsymbol\zeta_T =
+\sum_{j=0}^{T-1}\mathbf{A}_1^j</span> and <span
+class="math inline">\mathbf{Q}_T =
+\mathbb{E}\big[\sum_{t=1}^T(\mathbf{V}_{i,t-1} -
+\bar{\mathbf{V}}_{i,-1})(\mathbf{V}_{i,t-1} -
+\bar{\mathbf{V}}_{i,-1})&#39;\big]</span>, where <span
+class="math inline">\bar{\mathbf{V}}_{i,-1}</span> is the mean of the
+lag over the <span class="math inline">T</span> periods. FE, equation by
+equation, satisfies</p>
+<p><span class="math display">\begin{aligned}
+&amp;\mathrm{plim}_{N \to \infty}(\hat{\mathbf{A}}_{FE} - \mathbf{A}_1)
+\\
+&amp;\quad = -\boldsymbol\Sigma\big[(I_M - T^{-1}\boldsymbol\zeta_T)(I_M
+- \mathbf{A}_1)^{-1}\big]&#39;\,\mathbf{Q}_T^{-1}.
+\end{aligned}</span></p>
+<p>As <span class="math inline">T \to \infty</span>, <span
+class="math inline">T</span> times this limit tends to <span
+class="math inline">-\boldsymbol\Sigma(I_M -
+\mathbf{A}_1&#39;)^{-1}\boldsymbol\Gamma^{-1}</span>, where <span
+class="math inline">\boldsymbol\Gamma</span> is the stationary variance
+of <span class="math inline">\mathbf{V}_{it}</span> around the
+merchant’s long-run level and satisfies <span
+class="math inline">\boldsymbol\Gamma =
+\mathbf{A}_1\boldsymbol\Gamma\mathbf{A}_1&#39; +
+\boldsymbol\Sigma</span>. The case <span class="math inline">M =
+1</span> is Theorem 2.</p>
+<p>(ii) The moment conditions <span
+class="math inline">\mathbb{E}[\mathbf{V}_{ij}\,\Delta\boldsymbol\varepsilon_{it}&#39;]
+= \mathbf{0}</span> hold for <span class="math inline">j \le t -
+2</span> and <span class="math inline">t = p + 1, \ldots, T</span>;
+under the rank condition (the cross-product matrix of the instruments
+with the <span class="math inline">Mp</span> differenced regressors has
+full column rank), GMM based on them is consistent and asymptotically
+normal. With every lag in use, each equation has <span
+class="math inline">r = M(T - p)(T + p - 1)/2</span> instruments. All
+equations have the same regressors and the same instruments, so when the
+weight matrix of the system is <span
+class="math inline">\boldsymbol\Omega^{-1} \otimes W</span>, the system
+estimate equals the estimate of each equation on its own with weight
+<span class="math inline">W</span>; <span
+class="math inline">\boldsymbol\Omega</span> can be any positive
+definite <span class="math inline">M \times M</span> matrix.</p>
+</div>
+<p>The proof sketch has four steps. Step one (VAR.1(a), stationary
+start): <span class="math inline">\hat{\mathbf{A}}_{FE} -
+\mathbf{A}_1</span> is <span
+class="math inline">N^{-1}\sum_i\sum_t\boldsymbol\varepsilon_{it}(\mathbf{V}_{i,t-1}
+- \bar{\mathbf{V}}_{i,-1})&#39;</span> times the inverse of the matrix
+of sums of squares of the demeaned lag. Since <span
+class="math inline">\mathbb{E}[\boldsymbol\varepsilon_{it}\mathbf{V}_{i,t-1}&#39;]
+= \mathbf{0}</span>, what remains is <span
+class="math inline">-T\,\mathbb{E}[\bar{\boldsymbol\varepsilon}_i\bar{\mathbf{V}}_{i,-1}&#39;]</span>;
+for <span class="math inline">j \le t - 1</span>, <span
+class="math inline">\mathbb{E}[\boldsymbol\varepsilon_{ij}\mathbf{V}_{i,t-1}&#39;]
+= \boldsymbol\Sigma(\mathbf{A}_1&#39;)^{t-1-j}</span>, and otherwise it
+is zero, and summing over <span class="math inline">t</span> and <span
+class="math inline">j</span> gives <span
+class="math inline">-\boldsymbol\Sigma[(I_M -
+T^{-1}\boldsymbol\zeta_T)(I_M - \mathbf{A}_1)^{-1}]&#39;</span>. Step
+two (law of large numbers): the matrix of sums of squares, divided by
+<span class="math inline">N</span>, converges to the positive definite
+<span class="math inline">\mathbf{Q}_T</span>; as <span
+class="math inline">T \to \infty</span>, <span
+class="math inline">\mathbf{Q}_T/T \to \boldsymbol\Gamma</span> and
+<span class="math inline">\boldsymbol\zeta_T/T \to \mathbf{0}</span>,
+which gives the term of order <span class="math inline">1/T</span>. Step
+three (VAR.1(a)): for <span class="math inline">j \le t - 2</span>,
+<span class="math inline">\mathbf{V}_{ij}</span> lies in the
+conditioning sets of both <span
+class="math inline">\boldsymbol\varepsilon_{it}</span> and <span
+class="math inline">\boldsymbol\varepsilon_{i,t-1}</span>, so the moment
+conditions hold, and the rest is as in Theorem 3; period <span
+class="math inline">t</span> has <span class="math inline">M(t-1)</span>
+instruments, and summing over <span class="math inline">t = p+1, \ldots,
+T</span> gives <span class="math inline">r</span>. Step four (algebra):
+let <span class="math inline">\mathbf{C} = (\mathbf{A}_1, \ldots,
+\mathbf{A}_p)&#39;</span>, and let <span
+class="math inline">\mathbf{S}_{ZY}</span> and <span
+class="math inline">\mathbf{S}_{ZX}</span> be the cross products of the
+instruments with the differenced dependent variables and regressors. The
+objective equals <span
+class="math inline">\mathrm{tr}\{\boldsymbol\Omega^{-1}(\mathbf{S}_{ZY}
+- \mathbf{S}_{ZX}\mathbf{C})&#39;W(\mathbf{S}_{ZY} -
+\mathbf{S}_{ZX}\mathbf{C})\}</span>, with first-order condition <span
+class="math inline">\mathbf{S}_{ZX}&#39;W(\mathbf{S}_{ZY} -
+\mathbf{S}_{ZX}\mathbf{C})\boldsymbol\Omega^{-1} = \mathbf{0}</span>;
+<span class="math inline">\boldsymbol\Omega^{-1}</span> is invertible
+and drops out, and each column of <span
+class="math inline">\mathbf{C}</span> uses only the dependent variable
+of its own equation.</p>
+<p>In words: under VAR.1, GMM equation by equation estimates the
+coefficients of the conditional mean given the history of all variables
+and the merchant effect, and FE estimates the same coefficients plus a
+bias determined by <span class="math inline">\mathbf{A}_1</span>, <span
+class="math inline">\boldsymbol\Sigma</span>, and <span
+class="math inline">T</span>. The vector case has one consequence that
+Theorem 2 does not show: <span class="math inline">\boldsymbol\Sigma(I_M
+- \mathbf{A}_1&#39;)^{-1}\boldsymbol\Gamma^{-1}</span> is in general not
+diagonal, so the bias enters the cross coefficients, and a coefficient
+whose true value is zero generally has a nonzero limit under FE (one
+exception is when <span class="math inline">\mathbf{A}_1</span> and
+<span class="math inline">\boldsymbol\Sigma</span> are both diagonal). A
+wrong specification has the consequences described in Section 3.1: when
+<span class="math inline">p</span> is too small, the errors are serially
+correlated and the levels two periods back are no longer valid. The
+weights are set by <span class="math inline">W</span>, and the one-step
+estimator takes the <span
+class="math inline">\big(\sum_i\mathbf{Z}_i&#39;\mathbf{H}\mathbf{Z}_i\big)^{-1}</span>
+of Section 3.3. The number of instruments is multiplied by the number of
+variables, so the problem of Section 3.6 arrives earlier: with every
+lag, each equation of D6 has 72 instruments; with lags 2 to 4 only, 42;
+and with those collapsed, 6. Back to Nimbus: the coefficients <span
+class="math inline">a_{XX}</span>, <span
+class="math inline">a_{XY}</span>, <span
+class="math inline">a_{YX}</span>, and <span
+class="math inline">a_{YY}</span> of D6 are 0.5, 0.2, 0.3, and 0.6, and
+the limits of FE are 0.317, 0.144, 0.266, and 0.393. D6 has a “no
+effect” variant in which promotion does nothing to GMV and <span
+class="math inline">a_{YX} = 0</span>, yet the limit of FE is <span
+class="math inline">-0.041</span>.</p>
+<p>The most common use of a VAR is to test whether the past of one
+variable helps predict another. If, given the past of GMV itself and the
+merchant and month effects, the past of promotion still improves the
+prediction of this month’s GMV, promotion is said to Granger-cause GMV
+(Granger causality; Granger 1969). In a VAR with two variables,
+promotion does not Granger-cause GMV if and only if <span
+class="math inline">a_{YX,1} = \cdots = a_{YX,p} = 0</span>. The test is
+a Wald test on these <span class="math inline">p</span> coefficients,
+based on the GMM estimates of Theorem 9 (ii) with the variance clustered
+by merchant, and under the null hypothesis the asymptotic distribution
+of the statistic is <span class="math inline">\chi^2_p</span>. The
+definition is about prediction only, and it is relative to the variables
+included in the system. How far prediction is from a causal effect is
+the subject of the next theorem.</p>
+<div class="theorem">
+<p><strong>Theorem 10 (Granger causality and causal effects do not imply
+each other; the statement and derivation are this chapter’s
+own)</strong> (i) Let <span class="math inline">f_{it}</span>, <span
+class="math inline">e^X_{it}</span>, and <span
+class="math inline">e^Y_{it}</span> have mean zero and variance 1,
+independent and identically distributed across <span
+class="math inline">i</span> and <span class="math inline">t</span>,
+independent of one another and of the merchant effects, with <span
+class="math inline">|a| &lt; 1</span>, <span class="math inline">|\rho|
+&lt; 1</span>, and processes that have been running for a long time,</p>
+<p><span class="math display">\begin{aligned}
+X_{it} &amp;= a\,X_{i,t-1} + c_X f_{it} + \alpha^X_i + e^X_{it}, \\
+Y_{it} &amp;= \rho\,Y_{i,t-1} + c_Y f_{i,t-1} + \alpha^Y_i + e^Y_{it}.
+\end{aligned}</span></p>
+<p>Promotion does not appear in the GMV equation, and changing promotion
+does not change GMV in any month. When <span
+class="math inline">f_{it}</span> is not recorded, the GMV equation of
+the VAR in the two variables is</p>
+<p><span class="math display">\begin{aligned}
+Y_{it} &amp;= \rho\,Y_{i,t-1} + c_Y\pi\,X_{i,t-1} - a\,c_Y\pi\,X_{i,t-2}
+\\
+&amp;\quad + \tilde\alpha_i + \varepsilon^Y_{it}, \qquad \pi =
+\frac{c_X}{1 + c_X^2},
+\end{aligned}</span></p>
+<p>where <span class="math inline">\tilde\alpha_i</span> is a merchant
+effect and <span class="math inline">\varepsilon^Y_{it}</span> is
+uncorrelated with all past values of the two variables. So as long as
+<span class="math inline">c_X c_Y \neq 0</span>, the past of promotion
+improves the linear prediction of GMV.</p>
+<p>(ii) Let the structural equation of GMV be <span
+class="math inline">Y_{it} = \beta X_{it} + b_X X_{i,t-1} + b_Y
+Y_{i,t-1} + \alpha^Y_i + e^Y_{it}</span> and the promotion equation be
+<span class="math inline">X_{it} = a_{XX}X_{i,t-1} + a_{XY}Y_{i,t-1} +
+\alpha^X_i + e^X_{it}</span>. The coefficient on last month’s promotion
+in the VAR is <span class="math inline">a_{YX} = \beta a_{XX} +
+b_X</span>; when <span class="math inline">a_{XX} = b_X = 0</span>,
+promotion does not Granger-cause GMV, even though <span
+class="math inline">\beta \neq 0</span>.</p>
+</div>
+<p>The proof sketch has three steps. Step one (the independence in (i)):
+the error of the promotion equation is <span
+class="math inline">\varepsilon^X_{it} = c_X f_{it} + e^X_{it}</span>,
+the coefficient of the linear projection of <span
+class="math inline">f_{it}</span> on <span
+class="math inline">\varepsilon^X_{it}</span> is <span
+class="math inline">\pi</span>, and the projection error <span
+class="math inline">f_{it} - \pi\varepsilon^X_{it}</span> is
+uncorrelated with <span class="math inline">\varepsilon^X_{it}</span>
+and unrelated to everything earlier and to <span
+class="math inline">Y_{it}</span>, because <span
+class="math inline">Y_{it}</span> contains only <span
+class="math inline">f_{i,t-1}</span> and earlier values. Step two (step
+one): substitute <span class="math inline">f_{i,t-1} = \pi(X_{i,t-1} -
+a\,X_{i,t-2} - \alpha^X_i) + (f_{i,t-1} -
+\pi\varepsilon^X_{i,t-1})</span> into the GMV equation to obtain the
+expression in the theorem, with <span
+class="math inline">\varepsilon^Y_{it} = e^Y_{it} + c_Y(f_{i,t-1} -
+\pi\varepsilon^X_{i,t-1})</span>. Step three (algebra): substitute the
+promotion equation into the structural equation of GMV, and the
+coefficient on <span class="math inline">X_{i,t-1}</span> is <span
+class="math inline">\beta a_{XX} + b_X</span>.</p>
+<p>In words: <span class="math inline">f_{it}</span> can be read in two
+ways, and the data are the same in both. One is a common driver: a
+product goes viral on social media, the merchant raises promotion in the
+same month, and the buyers’ orders arrive a month later. The other is
+forward-looking behavior: the merchant has a view of next month’s demand
+that the data do not record, and raises the budget in advance; promotion
+comes first in time, but the causal direction runs from expected GMV to
+promotion. Each merchant has its own <span
+class="math inline">f_{it}</span>, which month effects cannot remove;
+only when <span class="math inline">f_{it}</span> is recorded and
+included in the system does the coefficient on promotion return to zero.
+Part (ii) shows that the converse fails as well: promotion that has no
+persistence of its own and no direct effect after the month in which it
+is spent leaves no trace in the lag coefficients, even when its
+same-month effect carries into later months through the persistence of
+GMV. The “common driver” variant of D6 takes <span class="math inline">a
+= 0</span>, <span class="math inline">c_X = 1</span>, and <span
+class="math inline">c_Y = \rho = 0.6</span>; promotion does nothing at
+all, yet <span class="math inline">a_{YX}</span> is 0.3, the same as in
+D6, where promotion does work. This coefficient and its test alone
+cannot tell the two worlds apart.</p>
+<p>VAR.1(d) gives all merchants the same coefficients, which is a
+substantive assumption too. Let <span class="math inline">p = 1</span>,
+let merchant <span class="math inline">i</span> have the coefficient
+matrix <span class="math inline">\mathbf{A}_{1i}</span>, and let <span
+class="math inline">\boldsymbol\Gamma_i</span> be the variance of
+merchant <span class="math inline">i</span> around its own long-run
+level. When <span class="math inline">N</span> and <span
+class="math inline">T</span> are both large, FE pooled over all
+merchants converges to <span
+class="math inline">\mathbb{E}[\mathbf{A}_{1i}\boldsymbol\Gamma_i]\,(\mathbb{E}[\boldsymbol\Gamma_i])^{-1}</span>:
+merchants with strong persistence and large fluctuations get large
+weights, and the limit is in general not the average of the
+coefficients. Using lagged levels as instruments does not solve the
+problem, because <span class="math inline">(\mathbf{A}_{1i} -
+\mathbb{E}[\mathbf{A}_{1i}])\mathbf{V}_{i,t-1}</span> goes into the
+error, and this term is generally correlated with every lag (see Pesaran
+and Smith 1995). Take the “no effect” variant and let the persistence of
+GMV be 0.4 for half of the merchants and 0.8 for the other half: <span
+class="math inline">a_{YX}</span> is zero for every merchant, but the
+pooled limits are <span class="math inline">a_{YX} = 0.019</span> and
+<span class="math inline">a_{YY} = 0.676</span>, and with enough
+merchants the Granger test rejects. Dumitrescu and Hurlin (2012) give a
+test that lets the coefficients differ across units; tests of this kind
+need a <span class="math inline">T</span> long enough to estimate each
+unit separately.</p>
+<p>The second use is the impulse response, that is, how the variables
+move in later periods after a single shock. A stable system can be
+written as a weighted sum of past errors, its moving-average
+representation:</p>
+<p><span class="math display">\mathbf{V}_{it} = \boldsymbol\mu_{it} +
+\sum_{h=0}^{\infty}\boldsymbol\Psi_h\,\boldsymbol\varepsilon_{i,t-h},</span></p>
+<p>where <span class="math inline">\boldsymbol\mu_{it}</span> collects
+the merchant and month effects and <span
+class="math inline">\boldsymbol\Psi_h</span> is the upper-left <span
+class="math inline">M \times M</span> block of <span
+class="math inline">\mathbf{A}^h</span>, with <span
+class="math inline">\boldsymbol\Psi_0 = I_M</span> and, for <span
+class="math inline">p = 1</span>, <span
+class="math inline">\boldsymbol\Psi_h = \mathbf{A}_1^h</span>. The
+elements of <span class="math inline">\boldsymbol\Psi_h</span> describe
+what changes <span class="math inline">h</span> months later when the
+error of one equation is one unit higher and the other errors do not
+move. But the errors of the two equations are correlated within the
+month, with a correlation of 0.447 in D6, and when the error of
+promotion moves, the error of GMV usually moves too. Before speaking of
+“a shock to promotion,” one has to say who affects whom within the
+month.</p>
+<div class="assumption">
+<p><strong>SV.1 (structural shocks and a recursive ordering)</strong>
+(a) <span class="math inline">\boldsymbol\varepsilon_{it} =
+\mathbf{B}\mathbf{e}_{it}</span>, where the elements of <span
+class="math inline">\mathbf{e}_{it}</span> are mutually uncorrelated
+structural shocks with variance 1; (b) with the variables in a given
+order, <span class="math inline">\mathbf{B}</span> is lower triangular
+with a positive diagonal, that is, the shock of a later variable does
+not affect an earlier variable in the same month.</p>
+</div>
+<p>SV.1(a) gives <span class="math inline">\mathbf{B}\mathbf{B}&#39; =
+\boldsymbol\Sigma</span>: there are <span class="math inline">M^2</span>
+unknowns but only <span class="math inline">M(M+1)/2</span> equations,
+so <span class="math inline">M(M-1)/2</span> restrictions are missing.
+The zeros in (b) fill this gap exactly, and the only <span
+class="math inline">\mathbf{B}</span> that satisfies (b) is the Cholesky
+factor of <span class="math inline">\boldsymbol\Sigma</span>. The
+impulse responses of the variables to structural shock <span
+class="math inline">n</span> are given by <span
+class="math inline">\boldsymbol\Psi_h\mathbf{B}</span>, column <span
+class="math inline">n</span>, as a function of <span
+class="math inline">h</span>.</p>
+<div class="theorem">
+<p><strong>Theorem 11 (the ordering determines the impulse response; the
+statement and derivation are this chapter’s own)</strong> Let <span
+class="math inline">M = 2</span> and let VAR.1 and SV.1(a) hold. Write
+the elements of <span class="math inline">\boldsymbol\Sigma</span> as
+<span class="math inline">\sigma_X^2</span>, <span
+class="math inline">\sigma_{XY}</span>, and <span
+class="math inline">\sigma_Y^2</span>, and the elements of the GMV row
+of <span class="math inline">\boldsymbol\Psi_h</span> as <span
+class="math inline">\psi_{YX,h}</span> and <span
+class="math inline">\psi_{YY,h}</span>. With identification by SV.1(b),
+the response of GMV <span class="math inline">h</span> months after a
+promotion shock of one standard deviation</p>
+<p>(i) is <span class="math inline">\psi_{YX,h}\,\sigma_X +
+\psi_{YY,h}\,\sigma_{XY}/\sigma_X</span> when promotion is ordered
+first;</p>
+<p>(ii) is <span class="math inline">\psi_{YX,h}\,\big(\sigma_X^2 -
+\sigma_{XY}^2/\sigma_Y^2\big)^{1/2}</span> when GMV is ordered first,
+and is then zero in the month of the shock.</p>
+<p>(iii) The <span class="math inline">\mathbf{B}</span> of either
+ordering satisfies <span class="math inline">\mathbf{B}\mathbf{B}&#39; =
+\boldsymbol\Sigma</span>, and still does after multiplication from the
+right by any orthogonal matrix. The second moments of the errors
+determine only <span class="math inline">\boldsymbol\Sigma</span> and
+cannot choose among these <span
+class="math inline">\mathbf{B}</span>.</p>
+</div>
+<p>The proof sketch has two steps. Step one (SV.1(b)): with promotion
+first, the promotion shock is the standardized <span
+class="math inline">\varepsilon^X_{it}</span>, and a shock of one
+standard deviation raises the two errors by <span
+class="math inline">\sigma_X</span> and <span
+class="math inline">\sigma_{XY}/\sigma_X</span>; with GMV first, the
+promotion shock is the part of <span
+class="math inline">\varepsilon^X_{it}</span> that <span
+class="math inline">\varepsilon^Y_{it}</span> does not explain linearly,
+with standard deviation <span class="math inline">(\sigma_X^2 -
+\sigma_{XY}^2/\sigma_Y^2)^{1/2}</span>, and GMV does not move in the
+same month. Multiplying these two vectors by the GMV row of <span
+class="math inline">\boldsymbol\Psi_h</span> gives (i) and (ii). Step
+two (algebra): for orthogonal <span
+class="math inline">\mathbf{R}</span>, <span
+class="math inline">(\mathbf{B}\mathbf{R})(\mathbf{B}\mathbf{R})&#39; =
+\mathbf{B}\mathbf{B}&#39;</span>, and the second moments of the errors
+depend on <span class="math inline">\mathbf{B}</span> only through this
+product, which gives (iii).</p>
+<p>In words: an ordering is an exclusion restriction, of the same kind
+as the exclusion restriction of an instrument; the second moments of the
+data cannot test an ordering, and the case for one has to rest on
+institutions (for methods that replace the exclusion restriction with
+heteroskedasticity or higher moments, at the price of assumptions on
+distributions, see Section 3.10 of Chapter 25). In D6 the budget is set
+at the start of the month, and a shock to this month’s GMV cannot change
+this month’s promotion, so ordering promotion first is right: a
+promotion shock of one standard deviation (USD 100) raises GMV by USD
+500 in the same month and by USD 600 one month later, after which the
+response fades; with GMV first, one standard deviation is USD 89, and
+the two numbers are USD 0 and USD 268. If merchants watched sales and
+raised budgets in the middle of the month, both directions would be open
+within the month and neither ordering would be right; the coarser the
+time unit of the data, the harder this situation is to rule out. When
+the two errors are uncorrelated, the two orderings give the same answer,
+but the agreement does not prove the response causal: in the “common
+driver” variant <span class="math inline">\sigma_{XY} = 0</span>, and
+both orderings say that GMV is USD 424 higher one month after a
+promotion shock of one standard deviation (USD 141 in this variant),
+while the true effect is zero.</p>
+<p>Reports often show two more quantities computed from the same
+parameters. The forecast-error variance decomposition asks how much of
+the forecast error <span class="math inline">h</span> months ahead comes
+from each structural shock: the share of shock <span
+class="math inline">n</span> is the sum over periods <span
+class="math inline">0</span> to <span class="math inline">h - 1</span>
+of the squared responses to shock <span class="math inline">n</span>,
+divided by the sum of the squared responses to all shocks. The shares
+depend on the ordering as well: in D6, promotion shocks account for
+44.9% of the forecast-error variance of GMV 12 months ahead, and for
+only 10.8% with GMV first. The generalized impulse response (Pesaran and
+Shin 1998) needs no ordering: raise one error by one standard deviation
+and let the other errors move with it according to their linear
+projections on that error. The generalized response to an error equals
+the recursive response with that variable ordered first: for the
+promotion error, the response with promotion first, and for the GMV
+error, the response with GMV first. The price of not depending on an
+ordering is that the two “shocks” are correlated with each other and
+cannot both be structural shocks; a generalized response describes how
+the errors usually move together, not the consequence of an
+intervention.</p>
+<p>A local projection (Jordà 2005) bypasses <span
+class="math inline">\mathbf{A}^h</span> and, for each <span
+class="math inline">h</span>, regresses <span
+class="math inline">Y_{i,t+h}</span> directly on <span
+class="math inline">X_{it}</span> and the lags <span
+class="math inline">\mathbf{V}_{i,t-1}, \ldots,
+\mathbf{V}_{i,t-p}</span>. Leave aside for the moment how the merchant
+effect is removed. Under VAR.1, the part of <span
+class="math inline">Y_{i,t+h}</span> that depends on the errors of
+period <span class="math inline">t</span> is <span
+class="math inline">\psi_{YX,h}\varepsilon^X_{it} +
+\psi_{YY,h}\varepsilon^Y_{it}</span>, and the variation left in <span
+class="math inline">X_{it}</span> once the lags are controlled for is
+<span class="math inline">\varepsilon^X_{it}</span>, so the coefficient
+on <span class="math inline">X_{it}</span> is <span
+class="math inline">\psi_{YX,h} +
+\psi_{YY,h}\sigma_{XY}/\sigma_X^2</span>, which is the response with
+promotion first divided by <span class="math inline">\sigma_X</span>. If
+<span class="math inline">Y_{it}</span> of the same month is added to
+the controls, the coefficient becomes <span
+class="math inline">\psi_{YX,h}</span>, which corresponds to GMV first.
+The ordering assumption has not disappeared; the assumption has become a
+choice of controls. A local projection does not require the dynamics of
+order <span class="math inline">p</span> to be right at every <span
+class="math inline">h</span>, and pays for that with precision; in a
+short panel the merchant effect still has to be removed, <span
+class="math inline">\mathbf{V}_{i,t-1}</span> is not strictly exogenous,
+and the bias of FE of order <span class="math inline">1/T</span> is
+still there. The LP-DiD of Section 4.8 of Chapter 21 also runs one
+regression for each <span class="math inline">h</span>, but its
+identification differs: the shock is the adoption of a policy, the
+comparison group contains only units not yet treated, and identification
+comes from the design, not from an ordering within the month.</p>
+<p>Even with the right ordering, an impulse response answers one
+specific question: if promotion in some month is USD 100 above what the
+promotion equation predicts, and the budget rule and the dynamics of GMV
+then continue as before, what path do the two variables follow?
+Promotion itself moves along that path: summed over all periods in D6,
+promotion is USD 357 higher and GMV USD 3,929 higher. If the platform
+changes the budget rule itself, the promotion row of <span
+class="math inline">\mathbf{A}_1</span> changes; if subsidies rise
+permanently, merchants may respond differently as well; coefficients
+estimated under the old rule need not apply. The effect of a policy has
+to be identified by a design, such as random assignment, an instrument,
+or difference-in-differences; Part III covers these designs.</p>
 <h2 id="estimation-and-practice">4 Estimation and Practice</h2>
 <h3 id="the-estimators-at-a-glance">4.1 The Estimators at a Glance</h3>
 <div class="table-scroll">
@@ -2095,6 +2609,25 @@ rely does not hold.</li>
 <li>For each regressor, state whether it is strictly exogenous,
 predetermined, or endogenous, and which instruments were chosen on that
 basis.</li>
+<li>For a panel VAR, also state the variables, the order <span
+class="math inline">p</span> and how it was chosen, and the
+transformation that removes the merchant and month effects; report the
+modulus of the largest eigenvalue of the companion matrix, the <span
+class="math inline">r</span>, <span class="math inline">m_2</span>, and
+Hansen J of each equation, and the estimates after instruments are
+cut.</li>
+<li>For a Granger test, state which variables are in the conditioning
+set; in a short panel use the GMM coefficients with the variance
+clustered by merchant, not FE; word the conclusion as a statement about
+prediction.</li>
+<li>For impulse responses, state the ordering within the month and the
+institutional reason for it, and report the correlation of the errors of
+the equations, the size and unit of the shock, and the results under
+another ordering; for the bands, state the unit of resampling and the
+number of draws.</li>
+<li>State which question the impulse response answers; when a policy
+would change the rules or run for a long time, do not present the
+impulse response as the effect of the policy.</li>
 </ol>
 <p>The many-moment bias of Chapter 9 matters especially here: the number
 of instruments grows quadratically with <span
@@ -2160,6 +2693,89 @@ square error grows as the series becomes more persistent, and the two
 are close when <span class="math inline">N</span> is very large (see
 Moral-Benito, Allison and Williams 2019, Sections 2 and 3, following its
 2018 author version).</p>
+<h3 id="panel-var-estimation-and-practice">4.4 Panel VAR: Estimation and
+Practice</h3>
+<p>Estimation follows the steps of Section 3.9: subtract the mean over
+all merchants from each variable in each month, difference, run one-step
+GMM equation by equation, and cluster the variance by merchant; to test
+restrictions across equations, use the joint variance of all
+coefficients. The variance matrix of the errors comes from the
+differenced residuals, <span class="math inline">\hat{\boldsymbol\Sigma}
+=
+\big(2N(T-p)\big)^{-1}\sum_i\sum_{t=p+1}^T\Delta\hat{\boldsymbol\varepsilon}_{it}\Delta\hat{\boldsymbol\varepsilon}_{it}&#39;</span>,
+where the 2 in the denominator is there because the variance of the
+differenced error is <span class="math inline">2\boldsymbol\Sigma</span>
+(Section 3.3). For the routines in common use in Stata, see Love and
+Zicchino (2006) and Abrigo and Love (2016). Routines of this kind often
+replace differencing with forward orthogonal deviations (Arellano and
+Bover 1995): from each observation subtract the mean over the later
+periods of the same merchant and multiply by a constant that keeps the
+variance unchanged, and the transformed errors are uncorrelated with one
+another. In a balanced panel with every lag in use, forward orthogonal
+deviations with the weight <span
+class="math inline">\big(\sum_i\mathbf{Z}_i&#39;\mathbf{Z}_i\big)^{-1}</span>
+and differences with the <span class="math inline">\mathbf{H}</span>
+weight of Section 3.3 give the same estimate; once the lag depth is
+limited or the instruments are collapsed, the two differ slightly. The
+estimates of this chapter are computed by <code>pvar_gmm</code> of
+Section 6.7, each equation of which equals the one-step estimate of
+<code>pgmm</code>.</p>
+<p>To choose the order <span class="math inline">p</span>, start from a
+<span class="math inline">p</span> that is too large, run a joint Wald
+test on the <span class="math inline">M^2</span> coefficients of the
+last lag, and drop that lag if the test does not reject, while requiring
+that the <span class="math inline">m_2</span> and two-step Hansen J of
+every equation do not reject. Each additional lag adds <span
+class="math inline">M</span> coefficients to every equation and costs
+one regression period per merchant; comparisons across values of <span
+class="math inline">p</span> must use the same months. <span
+class="math inline">T</span> has to be at least <span
+class="math inline">p + 1</span>, that is, at least <span
+class="math inline">p + 2</span> months per merchant, and testing the
+dynamic specification takes more. When <span
+class="math inline">T</span> runs to several dozen periods, FE equation
+by equation can replace GMM, for the reason given in Section 4.1.</p>
+<p>A VAR requires stability. A unit root, or something close to it, has
+two consequences. First, past levels hardly predict the next change, the
+instruments become weak (Section 3.5), and the impulse response no
+longer fades. Second, in data with a long <span
+class="math inline">T</span>, a Wald test on the coefficients of
+variables in levels in general no longer follows a <span
+class="math inline">\chi^2</span> distribution. The usual remedy is to
+difference the variables (growth rates, if they are in logs) before
+building the system, at the price of losing the long-run relation
+between the levels. To test Granger causality between variables in
+levels, one can follow Toda and Yamamoto (1995): add extra lags to the
+chosen <span class="math inline">p</span>, as many as the highest order
+of integration, and test only the coefficients of the first <span
+class="math inline">p</span> lags. The latter method is meant for long
+series and does not solve the weak instruments of a short panel. Month
+effects absorb only shocks that affect all merchants equally; if
+merchants respond differently to a common shock, the errors are
+correlated across merchants, and the remedy is the factor structure of
+Section 3.5 of Chapter 24 or clustering at a higher level (Section 3.4
+of Chapter 10).</p>
+<p>Bands for impulse responses come from resampling: draw whole
+merchants with replacement, repeat every step in each sample, from
+removing the month means to GMM, <span
+class="math inline">\hat{\boldsymbol\Sigma}</span>, and the ordering,
+and take quantiles of the responses (the percentile interval of Section
+3.3 of Chapter 10, with merchants as the blocks). A percentile band does
+not correct a bias of the estimator. The percentile band counts the bias
+twice: every resample is biased once more in the same direction, so the
+band is centered farther from the truth than the estimate is. Percentile
+bands are therefore more sensitive to many instruments than intervals
+centered on the estimate. In the Monte Carlo of Section 6.7, the 95%
+bands of the response computed with 42 instruments per equation cover
+the truth in fewer than 90% of the samples from month 3 on, and those
+computed with 6 collapsed instruments in about 95%.</p>
+<p>Examples of studies in marketing and information systems that use
+VARs are Trusov, Bucklin and Pauwels (2009), Adomavicius, Bockstedt and
+Gupta (2012), Luo, Zhang and Duan (2013), and Dewan and Ramaprasad
+(2014). Three questions to ask when reading a study of this kind: which
+factor that could move all the variables is missing from the system,
+what supports the ordering within the period, and whether the
+conclusions are worded as prediction or as intervention.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Each of the three anchoring papers corresponds to one thread of the
 chapter: where difference GMM and its specification tests come from, how
@@ -3330,6 +3946,481 @@ highest when <span class="math inline">\rho</span> is close to 1; system
 GMM restores the precision, provided the initial conditions are right;
 and with many instruments the estimate is pulled back toward the biased
 side while the Hansen test still waves it through.</p>
+<h3 id="block-d6-a-panel-var">6.7 Block D6: A Panel VAR</h3>
+<p>The three designs of block D6 share one generating function. The
+coefficient matrix and the within-month structure of the main design
+are</p>
+<p><span class="math display">\mathbf{A}_1 = \begin{pmatrix} 0.5 &amp;
+0.2 \\ 0.3 &amp; 0.6 \end{pmatrix}, \qquad \mathbf{B} = \begin{pmatrix}
+1 &amp; 0 \\ 0.5 &amp; 1 \end{pmatrix},</span></p>
+<p>with promotion in the first row and GMV in the second. USD 1,000 more
+GMV last month raises this month’s budget by USD 20; the budget is set
+at the start of the month, and each extra USD 100 of promotion brings
+USD 500 more GMV in the same month, as in block D3. The “no effect”
+variant sets the lower-left element of both <span
+class="math inline">\mathbf{A}_1</span> and <span
+class="math inline">\mathbf{B}</span> to zero: the budget still follows
+GMV, and promotion has no effect on GMV at all. The “common driver”
+variant is the case <span class="math inline">a = 0</span>, <span
+class="math inline">c_X = 1</span>, and <span class="math inline">c_Y =
+\rho = 0.6</span> of Theorem 10 (i); the code carries one more state
+variable, F, which is not written to the data. All three designs have
+merchant-specific long-run levels (promotion averages USD 1,000 and GMV
+USD 20,000) and month shocks common to all merchants, and start from the
+stationary distribution. <code>pvar_array</code> arranges the data in a
+three-dimensional array of merchants, months, and variables,
+<code>pvar_fe</code> is FE, and <code>pvar_gmm</code> is the one-step
+estimator of Theorem 9 (ii); all standard errors are clustered by
+merchant. The seeds are 1171 (the sample), 1172 (resampling), 1181 to
+1183 (the Monte Carlo of the tests), and 1191 (the Monte Carlo of the
+bands).</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>P_D6 <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">N =</span> <span class="dv">1000</span>, <span class="at">T =</span> <span class="dv">10</span>, <span class="at">mu =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>), <span class="at">sd_m =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>), <span class="at">cor_m =</span> <span class="fl">0.5</span>, <span class="at">sd_lambda =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">worlds =</span> <span class="fu">list</span>(<span class="at">main =</span> <span class="fu">list</span>(<span class="at">A =</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.2</span>), <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="fl">0.6</span>)), <span class="at">B =</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">1</span>))),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                           <span class="at">null =</span> <span class="fu">list</span>(<span class="at">A =</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.2</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.6</span>)), <span class="at">B =</span> <span class="fu">diag</span>(<span class="dv">2</span>)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                           <span class="at">driver =</span> <span class="fu">list</span>(<span class="at">A =</span> <span class="fu">rbind</span>(<span class="dv">0</span>, <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.6</span>, <span class="fl">0.6</span>), <span class="dv">0</span>),                    <span class="co"># state (X, Y, F)</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                                         <span class="at">B =</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>)))))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>lyap <span class="ot">&lt;-</span> <span class="cf">function</span>(A, S) <span class="fu">matrix</span>(<span class="fu">solve</span>(<span class="fu">diag</span>(<span class="fu">length</span>(A)) <span class="sc">-</span> <span class="fu">kronecker</span>(A, A), <span class="fu">as.vector</span>(S)), <span class="fu">nrow</span>(A))</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>gen_D6 <span class="ot">&lt;-</span> <span class="cf">function</span>(P, <span class="at">world =</span> <span class="st">&quot;main&quot;</span>) {</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> P<span class="sc">$</span>worlds[[world]]<span class="sc">$</span>A; B <span class="ot">&lt;-</span> P<span class="sc">$</span>worlds[[world]]<span class="sc">$</span>B; K <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A); N <span class="ot">&lt;-</span> P<span class="sc">$</span>N</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="cf">function</span>(n, k) <span class="fu">matrix</span>(stats<span class="sc">::</span><span class="fu">rnorm</span>(n <span class="sc">*</span> k), n)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">sweep</span>(<span class="fu">z</span>(N, <span class="dv">2</span>) <span class="sc">%*%</span> <span class="fu">chol</span>(<span class="fu">diag</span>(P<span class="sc">$</span>sd_m) <span class="sc">%*%</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, P<span class="sc">$</span>cor_m, P<span class="sc">$</span>cor_m, <span class="dv">1</span>), <span class="dv">2</span>) <span class="sc">%*%</span> <span class="fu">diag</span>(P<span class="sc">$</span>sd_m)), <span class="dv">2</span>, P<span class="sc">$</span>mu, <span class="st">&quot;+&quot;</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  D <span class="ot">&lt;-</span> <span class="fu">z</span>(N, K) <span class="sc">%*%</span> <span class="fu">chol</span>(<span class="fu">lyap</span>(A, B <span class="sc">%*%</span> <span class="fu">t</span>(B)))                         <span class="co"># deviations from the long-run level</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> Y <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, N, P<span class="sc">$</span>T); X[, <span class="dv">1</span>] <span class="ot">&lt;-</span> D[, <span class="dv">1</span>]; Y[, <span class="dv">1</span>] <span class="ot">&lt;-</span> D[, <span class="dv">2</span>]</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (s <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>P<span class="sc">$</span>T) { D <span class="ot">&lt;-</span> D <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">+</span> <span class="fu">z</span>(N, K) <span class="sc">%*%</span> <span class="fu">t</span>(B); X[, s] <span class="ot">&lt;-</span> D[, <span class="dv">1</span>]; Y[, s] <span class="ot">&lt;-</span> D[, <span class="dv">2</span>] }</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  lam <span class="ot">&lt;-</span> <span class="fu">sweep</span>(<span class="fu">z</span>(P<span class="sc">$</span>T, <span class="dv">2</span>), <span class="dv">2</span>, P<span class="sc">$</span>sd_lambda, <span class="st">&quot;*&quot;</span>); f <span class="ot">&lt;-</span> lam             <span class="co"># f: the month component, f_t = A f_{t-1} + lambda_t</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (s <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>P<span class="sc">$</span>T) f[s, ] <span class="ot">&lt;-</span> A[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">%*%</span> f[s <span class="sc">-</span> <span class="dv">1</span>, ] <span class="sc">+</span> lam[s, ]</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">.stack</span>(N, P<span class="sc">$</span>T, <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">sweep</span>(X <span class="sc">+</span> m[, <span class="dv">1</span>], <span class="dv">2</span>, f[, <span class="dv">1</span>], <span class="st">&quot;+&quot;</span>), <span class="at">y =</span> <span class="fu">sweep</span>(Y <span class="sc">+</span> m[, <span class="dv">2</span>], <span class="dv">2</span>, f[, <span class="dv">2</span>], <span class="st">&quot;+&quot;</span>)))</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>pvar_array <span class="ot">&lt;-</span> <span class="cf">function</span>(d, vars) {</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> d[<span class="fu">order</span>(d<span class="sc">$</span>id, d<span class="sc">$</span>t), ]; N <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(d<span class="sc">$</span>id)); Tobs <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(d<span class="sc">$</span>t))</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(d) <span class="sc">!=</span> N <span class="sc">*</span> Tobs <span class="sc">||</span> <span class="fu">anyDuplicated</span>(<span class="fu">.panel_key</span>(d<span class="sc">$</span>id, d<span class="sc">$</span>t))) <span class="fu">stop</span>(<span class="st">&quot;pvar_array: the panel must be balanced&quot;</span>)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">0</span>, <span class="fu">c</span>(N, Tobs, <span class="fu">length</span>(vars)), <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, <span class="cn">NULL</span>, vars))</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (v <span class="cf">in</span> vars) V[, , v] <span class="ot">&lt;-</span> <span class="fu">matrix</span>(d[[v]], N, Tobs, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  V</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>.month_demean <span class="ot">&lt;-</span> <span class="cf">function</span>(V) <span class="fu">sweep</span>(V, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">colMeans</span>(V))               <span class="co"># subtract the mean over merchants, month by month</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>.pvar_fit <span class="ot">&lt;-</span> <span class="cf">function</span>(coef, psi, Sigma, vars, p, r) {</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="fu">length</span>(vars)</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dimnames</span>(coef) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">paste0</span>(vars, <span class="st">&quot;_l&quot;</span>, <span class="fu">rep</span>(<span class="fu">seq_len</span>(p), <span class="at">each =</span> M)), vars); <span class="fu">dimnames</span>(Sigma) <span class="ot">&lt;-</span> <span class="fu">list</span>(vars, vars)</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  Vc <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(psi); nm <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">rep</span>(vars, <span class="at">each =</span> M <span class="sc">*</span> p), <span class="fu">rownames</span>(coef), <span class="at">sep =</span> <span class="st">&quot;:&quot;</span>); <span class="fu">dimnames</span>(Vc) <span class="ot">&lt;-</span> <span class="fu">list</span>(nm, nm)</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">coef =</span> coef, <span class="at">se =</span> <span class="fu">matrix</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(Vc)), M <span class="sc">*</span> p, M, <span class="at">dimnames =</span> <span class="fu">dimnames</span>(coef)), <span class="at">vcov =</span> Vc,</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">Sigma =</span> Sigma, <span class="at">p =</span> p, <span class="at">r =</span> r)</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>pvar_fe <span class="ot">&lt;-</span> <span class="cf">function</span>(V, <span class="at">p =</span> <span class="dv">1</span><span class="dt">L</span>) {</span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">.month_demean</span>(V); N <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">1</span>]; S <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">2</span>]; M <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">3</span>]; tt <span class="ot">&lt;-</span> (p <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>S; g <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(N), S <span class="sc">-</span> p)</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>  lagk <span class="ot">&lt;-</span> <span class="cf">function</span>(k) <span class="fu">.demean</span>(<span class="fu">matrix</span>(V[, tt <span class="sc">-</span> k, ], <span class="at">ncol =</span> M), g)</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> <span class="fu">lagk</span>(<span class="dv">0</span>); R <span class="ot">&lt;-</span> <span class="fu">do.call</span>(cbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(p), lagk))</span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(R)); b <span class="ot">&lt;-</span> Q <span class="sc">%*%</span> <span class="fu">crossprod</span>(R, Y); E <span class="ot">&lt;-</span> Y <span class="sc">-</span> R <span class="sc">%*%</span> b</span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>  psi <span class="ot">&lt;-</span> <span class="fu">do.call</span>(cbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(M), <span class="cf">function</span>(m) <span class="fu">rowsum</span>(R <span class="sc">*</span> E[, m], g) <span class="sc">%*%</span> Q))</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">.pvar_fit</span>(b, psi, <span class="fu">crossprod</span>(E) <span class="sc">/</span> (N <span class="sc">*</span> (S <span class="sc">-</span> p <span class="sc">-</span> <span class="dv">1</span>)), <span class="fu">dimnames</span>(V)[[<span class="dv">3</span>]], p, <span class="cn">NA</span>)</span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>pvar_gmm <span class="ot">&lt;-</span> <span class="cf">function</span>(V, <span class="at">p =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">max_lag =</span> <span class="cn">Inf</span>, <span class="at">collapse =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> <span class="fu">.month_demean</span>(V); N <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">1</span>]; S <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">2</span>]; M <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">3</span>]</span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>  D <span class="ot">&lt;-</span> V[, <span class="sc">-</span><span class="dv">1</span>, , drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="sc">-</span> V[, <span class="sc">-</span>S, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]                <span class="co"># D[, s, ]: change from month s to month s + 1</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>  tt <span class="ot">&lt;-</span> (p <span class="sc">+</span> <span class="dv">2</span>)<span class="sc">:</span>S; lags <span class="ot">&lt;-</span> <span class="fu">lapply</span>(tt, <span class="cf">function</span>(s) <span class="dv">2</span><span class="sc">:</span><span class="fu">min</span>(max_lag, s <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>  Z <span class="ot">&lt;-</span> <span class="fu">Map</span>(<span class="cf">function</span>(s, l) <span class="fu">matrix</span>(V[, s <span class="sc">-</span> l, ], N), tt, lags)              <span class="co"># columns: variable by variable, lags within</span></span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> <span class="fu">lapply</span>(tt, <span class="cf">function</span>(s) <span class="fu">matrix</span>(D[, s <span class="sc">-</span> <span class="dv">1</span>, ], N))</span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>  R <span class="ot">&lt;-</span> <span class="fu">lapply</span>(tt, <span class="cf">function</span>(s) <span class="fu">do.call</span>(cbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(p), <span class="cf">function</span>(k) <span class="fu">matrix</span>(D[, s <span class="sc">-</span> <span class="dv">1</span> <span class="sc">-</span> k, ], N))))</span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">lengths</span>(lags); L <span class="ot">&lt;-</span> <span class="cf">if</span> (collapse) <span class="fu">max</span>(n) <span class="cf">else</span> <span class="fu">sum</span>(n)</span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a>  cols <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_along</span>(tt), <span class="cf">function</span>(k) {                             <span class="co"># month k&#39;s instruments among the r columns</span></span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a>    first <span class="ot">&lt;-</span> <span class="cf">if</span> (collapse) <span class="dv">0</span> <span class="cf">else</span> <span class="fu">sum</span>(n[<span class="fu">seq_len</span>(k <span class="sc">-</span> <span class="dv">1</span>)])</span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.vector</span>(<span class="fu">outer</span>(first <span class="sc">+</span> <span class="fu">seq_len</span>(n[k]), L <span class="sc">*</span> (<span class="fu">seq_len</span>(M) <span class="sc">-</span> <span class="dv">1</span>), <span class="st">&quot;+&quot;</span>))</span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> L <span class="sc">*</span> M; ZHZ <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, r, r); ZR <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, r, M <span class="sc">*</span> p); ZY <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, r, M)</span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(tt)) {</span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a>    a <span class="ot">&lt;-</span> cols[[k]]; ZHZ[a, a] <span class="ot">&lt;-</span> ZHZ[a, a] <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">crossprod</span>(Z[[k]])</span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a>    ZR[a, ] <span class="ot">&lt;-</span> ZR[a, ] <span class="sc">+</span> <span class="fu">crossprod</span>(Z[[k]], R[[k]]); ZY[a, ] <span class="ot">&lt;-</span> ZY[a, ] <span class="sc">+</span> <span class="fu">crossprod</span>(Z[[k]], Y[[k]])</span>
+<span id="cb15-57"><a href="#cb15-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (k <span class="sc">&lt;</span> <span class="fu">length</span>(tt)) {</span>
+<span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a>      b <span class="ot">&lt;-</span> cols[[k <span class="sc">+</span> <span class="dv">1</span>]]; off <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(Z[[k]], Z[[k <span class="sc">+</span> <span class="dv">1</span>]])</span>
+<span id="cb15-59"><a href="#cb15-59" aria-hidden="true" tabindex="-1"></a>      ZHZ[a, b] <span class="ot">&lt;-</span> ZHZ[a, b] <span class="sc">-</span> off; ZHZ[b, a] <span class="ot">&lt;-</span> ZHZ[b, a] <span class="sc">-</span> <span class="fu">t</span>(off)</span>
+<span id="cb15-60"><a href="#cb15-60" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb15-61"><a href="#cb15-61" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb15-62"><a href="#cb15-62" aria-hidden="true" tabindex="-1"></a>  WZR <span class="ot">&lt;-</span> <span class="fu">solve</span>(ZHZ, ZR); Q <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(ZR, WZR)); b <span class="ot">&lt;-</span> Q <span class="sc">%*%</span> <span class="fu">crossprod</span>(WZR, ZY)</span>
+<span id="cb15-63"><a href="#cb15-63" aria-hidden="true" tabindex="-1"></a>  E <span class="ot">&lt;-</span> <span class="fu">Map</span>(<span class="cf">function</span>(y, x) y <span class="sc">-</span> x <span class="sc">%*%</span> b, Y, R)                              <span class="co"># differenced residuals, month by month</span></span>
+<span id="cb15-64"><a href="#cb15-64" aria-hidden="true" tabindex="-1"></a>  ZP <span class="ot">&lt;-</span> <span class="fu">Map</span>(<span class="cf">function</span>(z, a) z <span class="sc">%*%</span> WZR[a, , <span class="at">drop =</span> <span class="cn">FALSE</span>] <span class="sc">%*%</span> Q, Z, cols)   <span class="co"># projected instruments: b - truth = sum ZP * error</span></span>
+<span id="cb15-65"><a href="#cb15-65" aria-hidden="true" tabindex="-1"></a>  psi <span class="ot">&lt;-</span> <span class="fu">do.call</span>(cbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(M), <span class="cf">function</span>(m) <span class="fu">Reduce</span>(<span class="st">&quot;+&quot;</span>, <span class="fu">Map</span>(<span class="cf">function</span>(z, e) z <span class="sc">*</span> e[, m], ZP, E))))</span>
+<span id="cb15-66"><a href="#cb15-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">.pvar_fit</span>(b, psi, <span class="fu">Reduce</span>(<span class="st">&quot;+&quot;</span>, <span class="fu">lapply</span>(E, crossprod)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> N <span class="sc">*</span> <span class="fu">length</span>(tt)), <span class="fu">dimnames</span>(V)[[<span class="dv">3</span>]], p, r)</span>
+<span id="cb15-67"><a href="#cb15-67" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The tests and the limit of FE are written as three functions,
+followed by the estimates on one sample. <code>GMM42</code> uses the
+levels of both variables at lags 2 to 4, 42 instruments per equation;
+<code>GMM6</code> collapses this set to 6.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>wald_zero <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, k) {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">setNames</span>(<span class="fu">as.vector</span>(fit<span class="sc">$</span>coef), <span class="fu">colnames</span>(fit<span class="sc">$</span>vcov))[k]; w <span class="ot">&lt;-</span> <span class="fu">drop</span>(b <span class="sc">%*%</span> <span class="fu">solve</span>(fit<span class="sc">$</span>vcov[k, k], b))</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">wald =</span> w, <span class="at">df =</span> <span class="fu">length</span>(k), <span class="at">p =</span> stats<span class="sc">::</span><span class="fu">pchisq</span>(w, <span class="fu">length</span>(k), <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>granger <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, cause, eq) <span class="fu">wald_zero</span>(fit, <span class="fu">paste0</span>(eq, <span class="st">&quot;:&quot;</span>, cause, <span class="st">&quot;_l&quot;</span>, <span class="fu">seq_len</span>(fit<span class="sc">$</span>p)))</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>fe_plim_var <span class="ot">&lt;-</span> <span class="cf">function</span>(A, Sigma, T) {</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A); I <span class="ot">&lt;-</span> <span class="fu">diag</span>(M); G <span class="ot">&lt;-</span> <span class="fu">lyap</span>(A, Sigma); IA <span class="ot">&lt;-</span> <span class="fu">solve</span>(I <span class="sc">-</span> A); Ak <span class="ot">&lt;-</span> I; Q <span class="ot">&lt;-</span> (T <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> G</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_len</span>(T <span class="sc">-</span> <span class="dv">1</span>)) { Ak <span class="ot">&lt;-</span> Ak <span class="sc">%*%</span> A; Q <span class="ot">&lt;-</span> Q <span class="sc">-</span> (T <span class="sc">-</span> k) <span class="sc">/</span> T <span class="sc">*</span> (Ak <span class="sc">%*%</span> G <span class="sc">+</span> G <span class="sc">%*%</span> <span class="fu">t</span>(Ak)) }</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  zeta <span class="ot">&lt;-</span> (I <span class="sc">-</span> Ak <span class="sc">%*%</span> A) <span class="sc">%*%</span> IA</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> A <span class="sc">-</span> Sigma <span class="sc">%*%</span> <span class="fu">t</span>((I <span class="sc">-</span> zeta <span class="sc">/</span> T) <span class="sc">%*%</span> IA) <span class="sc">%*%</span> <span class="fu">solve</span>(Q); <span class="fu">dimnames</span>(out) <span class="ot">&lt;-</span> <span class="fu">dimnames</span>(A)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  out</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1171</span>); d6 <span class="ot">&lt;-</span> <span class="fu">gen_D6</span>(P_D6); V6 <span class="ot">&lt;-</span> <span class="fu">pvar_array</span>(d6, <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>))</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">FE =</span> <span class="fu">pvar_fe</span>(V6), <span class="at">GMM42 =</span> <span class="fu">pvar_gmm</span>(V6, <span class="at">max_lag =</span> <span class="dv">4</span>), <span class="at">GMM6 =</span> <span class="fu">pvar_gmm</span>(V6, <span class="at">max_lag =</span> <span class="dv">4</span>, <span class="at">collapse =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>A1 <span class="ot">&lt;-</span> P_D6<span class="sc">$</span>worlds<span class="sc">$</span>main<span class="sc">$</span>A; S1 <span class="ot">&lt;-</span> <span class="fu">tcrossprod</span>(P_D6<span class="sc">$</span>worlds<span class="sc">$</span>main<span class="sc">$</span>B); lim <span class="ot">&lt;-</span> <span class="fu">fe_plim_var</span>(A1, S1, <span class="dv">9</span>)      <span class="co"># T = 9</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;          a_XX            a_XY            a_YX            a_YY            X -&gt; Y</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;truth    &quot;</span>, <span class="fu">sprintf</span>(<span class="st">&quot;%-15.2f&quot;</span>, <span class="fu">t</span>(A1)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">FE limit &quot;</span>, <span class="fu">sprintf</span>(<span class="st">&quot;%-15.4f&quot;</span>, <span class="fu">t</span>(lim)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(fit)) {</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> fit[[k]]; w <span class="ot">&lt;-</span> <span class="fu">granger</span>(f, <span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%-9s&quot;</span>, k), <span class="fu">sprintf</span>(<span class="st">&quot;%.4f (%.4f)&quot;</span>, f<span class="sc">$</span>coef, f<span class="sc">$</span>se), <span class="fu">sprintf</span>(<span class="st">&quot;Wald %.1f</span><span class="sc">\n</span><span class="st">&quot;</span>, w[[<span class="st">&quot;wald&quot;</span>]]))</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="fu">pvar_gmm</span>(V6, <span class="at">p =</span> <span class="dv">2</span>, <span class="at">max_lag =</span> <span class="dv">4</span>, <span class="at">collapse =</span> <span class="cn">TRUE</span>)                 <span class="co"># one more lag, r = 6 instruments per equation</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>w2 <span class="ot">&lt;-</span> <span class="fu">wald_zero</span>(f2, <span class="fu">grep</span>(<span class="st">&quot;_l2$&quot;</span>, <span class="fu">colnames</span>(f2<span class="sc">$</span>vcov), <span class="at">value =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;second lag zero: Wald %.2f on %d df, p %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>, w2[[<span class="st">&quot;wald&quot;</span>]], <span class="fu">as.integer</span>(w2[[<span class="st">&quot;df&quot;</span>]]), w2[[<span class="st">&quot;p&quot;</span>]]))</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>dm <span class="ot">&lt;-</span> d6; <span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)) dm[[v]] <span class="ot">&lt;-</span> d6[[v]] <span class="sc">-</span> <span class="fu">ave</span>(d6[[v]], d6<span class="sc">$</span>t)          <span class="co"># month means removed</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)) {</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">&quot;onestep&quot;</span>, <span class="st">&quot;twosteps&quot;</span>), <span class="cf">function</span>(model) <span class="fu">gmm_summary</span>(<span class="fu">pgmm</span>(</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.formula</span>(<span class="fu">paste</span>(v, <span class="st">&quot;~ lag(x, 1) + lag(y, 1) | lag(x, 2:4) + lag(y, 2:4)&quot;</span>)),</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pdata.frame</span>(dm, <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;t&quot;</span>)), <span class="at">effect =</span> <span class="st">&quot;individual&quot;</span>, <span class="at">model =</span> model, <span class="at">transformation =</span> <span class="st">&quot;d&quot;</span>,</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">collapse =</span> <span class="cn">TRUE</span>), <span class="st">&quot;lag(x, 1)&quot;</span>))</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;equation %s: m2 %.3f (p %.3f), two-step Hansen J %.2f on %d df (p %.3f)</span><span class="sc">\n</span><span class="st">&quot;</span>, v, g[[<span class="dv">1</span>]]<span class="sc">$</span>m2, g[[<span class="dv">1</span>]]<span class="sc">$</span>m2_p,</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>              g[[<span class="dv">2</span>]]<span class="sc">$</span>J, <span class="fu">as.integer</span>(g[[<span class="dv">2</span>]]<span class="sc">$</span>J_df), g[[<span class="dv">2</span>]]<span class="sc">$</span>J_p))</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="co">#           a_XX            a_XY            a_YX            a_YY            X -&gt; Y</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a><span class="co"># truth     0.50            0.20            0.30            0.60</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a><span class="co"># FE limit  0.3172          0.1440          0.2657          0.3928</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a><span class="co"># FE        0.3177 (0.0120) 0.1450 (0.0104) 0.2565 (0.0141) 0.4029 (0.0113) Wald 331.4</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a><span class="co"># GMM42     0.4835 (0.0242) 0.1863 (0.0242) 0.3096 (0.0275) 0.6051 (0.0273) Wald 126.4</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a><span class="co"># GMM6      0.4939 (0.0276) 0.2051 (0.0291) 0.3139 (0.0321) 0.6343 (0.0337) Wald 95.4</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a><span class="co"># second lag zero: Wald 2.35 on 4 df, p 0.671</span></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a><span class="co"># equation x: m2 0.557 (p 0.577), two-step Hansen J 0.86 on 4 df (p 0.930)</span></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a><span class="co"># equation y: m2 0.351 (p 0.726), two-step Hansen J 6.11 on 4 df (p 0.191)</span></span></code></pre></div>
+<p>The four FE coefficients are within one standard error of their
+limits and 3 to 17 standard errors from the truth. The estimates of both
+GMM versions are within 1.1 standard errors of the truth; going from 42
+instruments to 6 raises the standard errors by 14% to 23%. When a second
+lag is added, its four coefficients are jointly insignificant, and
+neither the <span class="math inline">m_2</span> nor the two-step Hansen
+J of either equation rejects, in line with a specification of order
+one.</p>
+<p>The impulse responses use the <code>GMM6</code> estimates, once for
+each ordering, with bands from 50,000 resamples.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>chol_B <span class="ot">&lt;-</span> <span class="cf">function</span>(Sigma, <span class="at">order =</span> <span class="fu">colnames</span>(Sigma)) {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  B <span class="ot">&lt;-</span> Sigma; B[order, order] <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">chol</span>(Sigma[order, order])); B</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>irf <span class="ot">&lt;-</span> <span class="cf">function</span>(coef, B, <span class="at">H =</span> <span class="dv">12</span><span class="dt">L</span>) {</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="fu">ncol</span>(coef); k <span class="ot">&lt;-</span> <span class="fu">nrow</span>(coef); A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">t</span>(coef), <span class="fu">diag</span>(k)[<span class="fu">seq_len</span>(k <span class="sc">-</span> M), , <span class="at">drop =</span> <span class="cn">FALSE</span>]); P <span class="ot">&lt;-</span> <span class="fu">diag</span>(k)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  resp <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">0</span>, <span class="fu">c</span>(H <span class="sc">+</span> <span class="dv">1</span>, M, M), <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="dv">0</span><span class="sc">:</span>H, <span class="fu">colnames</span>(coef), <span class="fu">colnames</span>(coef)))</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (h <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span>H) { resp[h <span class="sc">+</span> <span class="dv">1</span>, , ] <span class="ot">&lt;-</span> P[<span class="dv">1</span><span class="sc">:</span>M, <span class="dv">1</span><span class="sc">:</span>M] <span class="sc">%*%</span> B; P <span class="ot">&lt;-</span> A <span class="sc">%*%</span> P }</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  resp</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>fevd <span class="ot">&lt;-</span> <span class="cf">function</span>(resp) {</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  cum <span class="ot">&lt;-</span> <span class="fu">apply</span>(resp<span class="sc">^</span><span class="dv">2</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, cumsum); <span class="fu">sweep</span>(cum, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">apply</span>(cum, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, sum), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>boot_irf <span class="ot">&lt;-</span> <span class="cf">function</span>(V, orders, <span class="at">H =</span> <span class="dv">12</span><span class="dt">L</span>, <span class="at">R =</span> <span class="dv">1000</span><span class="dt">L</span>, <span class="at">p =</span> <span class="dv">1</span><span class="dt">L</span>, <span class="at">max_lag =</span> <span class="cn">Inf</span>, <span class="at">collapse =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">1</span>]; M <span class="ot">&lt;-</span> <span class="fu">dim</span>(V)[<span class="dv">3</span>]</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">replicate</span>(R, {</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    f <span class="ot">&lt;-</span> <span class="fu">pvar_gmm</span>(V[<span class="fu">sample.int</span>(N, N, <span class="at">replace =</span> <span class="cn">TRUE</span>), , ], p, max_lag, collapse)</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">vapply</span>(orders, <span class="cf">function</span>(o) <span class="fu">irf</span>(f<span class="sc">$</span>coef, <span class="fu">chol_B</span>(f<span class="sc">$</span>Sigma, o), H), <span class="fu">array</span>(<span class="dv">0</span>, <span class="fu">c</span>(H <span class="sc">+</span> <span class="dv">1</span>, M, M)))</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>g6 <span class="ot">&lt;-</span> fit<span class="sc">$</span>GMM6; ord <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">xy =</span> <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>), <span class="at">yx =</span> <span class="fu">c</span>(<span class="st">&quot;y&quot;</span>, <span class="st">&quot;x&quot;</span>))</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="fu">dimnames</span>(A1) <span class="ot">&lt;-</span> <span class="fu">dimnames</span>(S1) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)); true <span class="ot">&lt;-</span> <span class="fu">irf</span>(<span class="fu">t</span>(A1), <span class="fu">chol_B</span>(S1, ord<span class="sc">$</span>xy))</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>resp <span class="ot">&lt;-</span> <span class="fu">lapply</span>(ord, <span class="cf">function</span>(o) <span class="fu">irf</span>(g6<span class="sc">$</span>coef, <span class="fu">chol_B</span>(g6<span class="sc">$</span>Sigma, o)))</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1172</span>)                                  <span class="co"># draws[month, variable, shock, ordering, draw]; about four minutes</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>draws <span class="ot">&lt;-</span> <span class="fu">boot_irf</span>(V6, ord, <span class="at">R =</span> <span class="dv">50000</span>, <span class="at">max_lag =</span> <span class="dv">4</span>, <span class="at">collapse =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">apply</span>(draws[, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;x&quot;</span>, , ], <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, quantile, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;largest eigenvalue %.3f; correlation of the errors %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">max</span>(<span class="fu">Mod</span>(<span class="fu">eigen</span>(<span class="fu">t</span>(g6<span class="sc">$</span>coef))<span class="sc">$</span>values)),</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>            <span class="fu">cov2cor</span>(g6<span class="sc">$</span>Sigma)[<span class="dv">1</span>, <span class="dv">2</span>]))</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;months  truth   promotion first        GMV first</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">12</span>) <span class="sc">+</span> <span class="dv">1</span>) {</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">names</span>(ord), <span class="cf">function</span>(o) <span class="fu">sprintf</span>(<span class="st">&quot;%.2f [%.2f, %.2f]&quot;</span>, resp[[o]][j, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;x&quot;</span>], q[<span class="dv">1</span>, j, o], q[<span class="dv">2</span>, j, o]))</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%6d  %5.2f   %s</span><span class="sc">\n</span><span class="st">&quot;</span>, j <span class="sc">-</span> <span class="dv">1</span><span class="dt">L</span>, true[j, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;x&quot;</span>], <span class="fu">paste</span>(b, <span class="at">collapse =</span> <span class="st">&quot;    &quot;</span>)))</span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>share <span class="ot">&lt;-</span> <span class="cf">function</span>(r) <span class="fu">fevd</span>(r)[<span class="dv">12</span>, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;x&quot;</span>]       <span class="co"># promotion shocks in the 12-month forecast-error variance of GMV</span></span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;share of promotion shocks: promotion first %.3f, GMV first %.3f, truth %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">share</span>(resp<span class="sc">$</span>xy),</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>            <span class="fu">share</span>(resp<span class="sc">$</span>yx), <span class="fu">share</span>(true)))</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a><span class="co"># largest eigenvalue 0.827; correlation of the errors 0.454</span></span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a><span class="co"># months  truth   promotion first        GMV first</span></span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a><span class="co">#      0   0.50   0.52 [0.46, 0.57]    0.00 [0.00, 0.00]</span></span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a><span class="co">#      1   0.60   0.64 [0.54, 0.74]    0.28 [0.22, 0.33]</span></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a><span class="co">#      2   0.54   0.59 [0.47, 0.73]    0.31 [0.24, 0.39]</span></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a><span class="co">#      3   0.45   0.51 [0.37, 0.68]    0.29 [0.21, 0.37]</span></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a><span class="co">#      4   0.37   0.43 [0.29, 0.61]    0.24 [0.17, 0.34]</span></span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a><span class="co">#     12   0.06   0.09 [0.03, 0.26]    0.05 [0.02, 0.14]</span></span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a><span class="co"># share of promotion shocks: promotion first 0.471, GMV first 0.112, truth 0.449</span></span></code></pre></div>
+<p>With promotion first, the point estimates are within one bootstrap
+standard deviation of the truth in every month, and all the bands cover
+the truth. With GMV first, the bands for months 0 to 4 lie entirely
+below the truth. The two orderings use the same coefficients and the
+same <span class="math inline">\hat{\boldsymbol\Sigma}</span> and differ
+only in <span class="math inline">\mathbf{B}</span>. The figure below
+shows all 13 months. The triangles in the left panel are the responses
+computed from the FE estimates with the same ordering: FE underestimates
+persistence, so the response fades too fast, and after 6 months GMV is
+only USD 27 higher, against a true value of USD 236.</p>
+<figure>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 684.00 331.20' role="img" aria-label="Block D6 (1,000 merchants, 10 months): response of GMV, in USD, in each month after a promotion shock of one standard deviation. The left panel orders promotion first, as in the design, and the true size of the shock is USD 100; the right panel orders GMV first, which removes from the promotion shock the part correlated with the GMV error of the same month, and the true size is USD 89. The dashed line is the true structural response, the same in both panels; dots joined by lines are the one-step GMM estimates with 6 collapsed instruments, and the shaded area is the 95% percentile band from 50,000 resamples of the merchants; triangles joined by lines in the left panel are the responses computed from the FE estimates with the same ordering." style="max-width:100%;height:auto;display:block;margin:0 auto">
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='g4_cpMC4wMHw2ODQuMDB8MC4wMHwzMzEuMjA='>
+    <rect x='0.00' y='0.00' width='684.00' height='331.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#g4_cpMC4wMHw2ODQuMDB8MC4wMHwzMzEuMjA=)'>
+<rect x='-0.000000000000064' y='0.000000000000057' width='684.00' height='331.20' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='g4_cpMzguMDJ8MzU1LjUzfDIyLjQwfDI2MC41MQ=='>
+    <rect x='38.02' y='22.40' width='317.51' height='238.11' />
+  </clipPath>
+</defs>
+<g clip-path='url(#g4_cpMzguMDJ8MzU1LjUzfDIyLjQwfDI2MC41MQ==)'>
+<polyline points='38.02,249.68 355.53,249.68 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='38.02,191.28 355.53,191.28 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='38.02,132.88 355.53,132.88 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='38.02,74.48 355.53,74.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='52.45,260.51 52.45,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='100.56,260.51 100.56,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='148.67,260.51 148.67,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='196.77,260.51 196.77,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='244.88,260.51 244.88,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='292.99,260.51 292.99,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='341.10,260.51 341.10,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<line x1='38.02' y1='249.68' x2='355.53' y2='249.68' style='stroke-width: 0.64; stroke: #999999; stroke-linecap: butt;' />
+<polygon points='52.45,84.31 76.50,33.22 100.56,35.84 124.61,52.04 148.67,70.89 172.72,88.84 196.77,105.21 220.83,119.89 244.88,133.03 268.94,144.88 292.99,155.73 317.04,165.26 341.10,173.87 341.10,240.75 317.04,237.82 292.99,233.92 268.94,228.77 244.88,222.04 220.83,213.03 196.77,201.19 172.72,185.71 148.67,165.74 124.61,140.84 100.56,112.87 76.50,91.63 52.45,114.44 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0072B2; fill-opacity: 0.15;' />
+<polyline points='52.45,84.31 76.50,33.22 100.56,35.84 124.61,52.04 148.67,70.89 172.72,88.84 196.77,105.21 220.83,119.89 244.88,133.03 268.94,144.88 292.99,155.73 317.04,165.26 341.10,173.87 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='341.10,240.75 317.04,237.82 292.99,233.92 268.94,228.77 244.88,222.04 220.83,213.03 196.77,201.19 172.72,185.71 148.67,165.74 124.61,140.84 100.56,112.87 76.50,91.63 52.45,114.44 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='52.45,103.68 76.50,74.48 100.56,92.00 124.61,118.28 148.67,142.99 172.72,163.85 196.77,180.88 220.83,194.60 244.88,205.60 268.94,214.41 292.99,221.47 317.04,227.11 341.10,231.62 ' style='stroke-width: 1.28; stroke: #404040; stroke-dasharray: 6.83,6.83; stroke-linecap: butt;' />
+<polyline points='52.45,99.10 76.50,62.87 100.56,76.40 124.61,100.68 148.67,124.71 172.72,145.77 196.77,163.56 220.83,178.38 244.88,190.67 268.94,200.86 292.99,209.28 317.04,216.26 341.10,222.03 ' style='stroke-width: 1.28; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='52.45,118.72 76.50,124.47 100.56,171.34 124.61,204.60 148.67,224.31 172.72,235.49 196.77,241.76 220.83,245.26 244.88,247.22 268.94,248.31 292.99,248.92 317.04,249.25 341.10,249.44 ' style='stroke-width: 1.28; stroke: #D55E00; stroke-dasharray: 1.71,5.12; stroke-linecap: butt;' />
+<circle cx='52.45' cy='99.10' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='76.50' cy='62.87' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='100.56' cy='76.40' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='124.61' cy='100.68' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='148.67' cy='124.71' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='172.72' cy='145.77' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='196.77' cy='163.56' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='220.83' cy='178.38' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='244.88' cy='190.67' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='268.94' cy='200.86' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='292.99' cy='209.28' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='317.04' cy='216.26' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='341.10' cy='222.03' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<polygon points='52.45,115.18 55.51,120.49 49.39,120.49 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='76.50,120.93 79.57,126.24 73.44,126.24 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='100.56,167.80 103.62,173.11 97.49,173.11 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='124.61,201.06 127.68,206.37 121.55,206.37 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='148.67,220.77 151.73,226.08 145.60,226.08 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='172.72,231.95 175.78,237.26 169.66,237.26 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='196.77,238.22 199.84,243.53 193.71,243.53 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='220.83,241.72 223.89,247.03 217.76,247.03 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='244.88,243.68 247.95,248.99 241.82,248.99 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='268.94,244.77 272.00,250.08 265.87,250.08 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='292.99,245.38 296.05,250.68 289.93,250.68 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='317.04,245.72 320.11,251.02 313.98,251.02 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<polygon points='341.10,245.91 344.16,251.21 338.03,251.21 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+</g>
+<g clip-path='url(#g4_cpMC4wMHw2ODQuMDB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='g4_cpMzYxLjAxfDY3OC41MnwyMi40MHwyNjAuNTE='>
+    <rect x='361.01' y='22.40' width='317.51' height='238.11' />
+  </clipPath>
+</defs>
+<g clip-path='url(#g4_cpMzYxLjAxfDY3OC41MnwyMi40MHwyNjAuNTE=)'>
+<polyline points='361.01,249.68 678.52,249.68 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='361.01,191.28 678.52,191.28 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='361.01,132.88 678.52,132.88 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='361.01,74.48 678.52,74.48 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='375.44,260.51 375.44,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='423.55,260.51 423.55,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='471.66,260.51 471.66,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='519.76,260.51 519.76,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='567.87,260.51 567.87,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='615.98,260.51 615.98,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='664.09,260.51 664.09,22.40 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<line x1='361.01' y1='249.68' x2='678.52' y2='249.68' style='stroke-width: 0.64; stroke: #999999; stroke-linecap: butt;' />
+<polygon points='375.44,249.68 399.50,151.93 423.55,135.84 447.60,140.84 471.66,150.46 495.71,160.52 519.76,169.94 543.82,178.26 567.87,185.72 591.93,192.34 615.98,198.36 640.03,203.57 664.09,208.22 664.09,244.31 640.03,242.56 615.98,240.23 591.93,237.16 567.87,233.17 543.82,227.90 519.76,220.98 495.71,212.15 471.66,201.10 447.60,188.72 423.55,178.71 399.50,184.61 375.44,249.68 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0072B2; fill-opacity: 0.15;' />
+<polyline points='375.44,249.68 399.50,151.93 423.55,135.84 447.60,140.84 471.66,150.46 495.71,160.52 519.76,169.94 543.82,178.26 567.87,185.72 591.93,192.34 615.98,198.36 640.03,203.57 664.09,208.22 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='664.09,244.31 640.03,242.56 615.98,240.23 591.93,237.16 567.87,233.17 543.82,227.90 519.76,220.98 495.71,212.15 471.66,201.10 447.60,188.72 423.55,178.71 399.50,184.61 375.44,249.68 ' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt;' />
+<polyline points='375.44,103.68 399.50,74.48 423.55,92.00 447.60,118.28 471.66,142.99 495.71,163.85 519.76,180.88 543.82,194.60 567.87,205.60 591.93,214.41 615.98,221.47 640.03,227.11 664.09,231.62 ' style='stroke-width: 1.28; stroke: #404040; stroke-dasharray: 6.83,6.83; stroke-linecap: butt;' />
+<polyline points='375.44,249.68 399.50,168.32 423.55,157.89 447.60,166.38 471.66,178.54 495.71,190.16 519.76,200.23 543.82,208.71 567.87,215.76 591.93,221.61 615.98,226.46 640.03,230.47 664.09,233.78 ' style='stroke-width: 1.28; stroke: #0072B2; stroke-linecap: butt;' />
+<circle cx='375.44' cy='249.68' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='399.50' cy='168.32' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='423.55' cy='157.89' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='447.60' cy='166.38' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='471.66' cy='178.54' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='495.71' cy='190.16' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='519.76' cy='200.23' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='543.82' cy='208.71' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='567.87' cy='215.76' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='591.93' cy='221.61' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='615.98' cy='226.46' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='640.03' cy='230.47' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<circle cx='664.09' cy='233.78' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+</g>
+<g clip-path='url(#g4_cpMC4wMHw2ODQuMDB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='g4_cpMzguMDJ8MzU1LjUzfDUuNDh8MjIuNDA='>
+    <rect x='38.02' y='5.48' width='317.51' height='16.92' />
+  </clipPath>
+</defs>
+<g clip-path='url(#g4_cpMzguMDJ8MzU1LjUzfDUuNDh8MjIuNDA=)'>
+<text x='196.77' y='17.09' text-anchor='middle' style='font-size: 8.80px;fill: #1A1A1A; font-family: "Arial";' textLength='231.09px' lengthAdjust='spacingAndGlyphs'>Promotion ordered first (the budget is set before the month)</text>
+</g>
+<g clip-path='url(#g4_cpMC4wMHw2ODQuMDB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='g4_cpMzYxLjAxfDY3OC41Mnw1LjQ4fDIyLjQw'>
+    <rect x='361.01' y='5.48' width='317.51' height='16.92' />
+  </clipPath>
+</defs>
+<g clip-path='url(#g4_cpMzYxLjAxfDY3OC41Mnw1LjQ4fDIyLjQw)'>
+<text x='519.76' y='17.09' text-anchor='middle' style='font-size: 8.80px;fill: #1A1A1A; font-family: "Arial";' textLength='69.38px' lengthAdjust='spacingAndGlyphs'>GMV ordered first</text>
+</g>
+<g clip-path='url(#g4_cpMC4wMHw2ODQuMDB8MC4wMHwzMzEuMjA=)'>
+<text x='52.45' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='100.56' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='148.67' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='196.77' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='244.88' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='292.99' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='341.10' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='375.44' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='423.55' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='471.66' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='519.76' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='567.87' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='615.98' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='664.09' y='271.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='33.09' y='252.83' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='33.09' y='194.43' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>200</text>
+<text x='33.09' y='136.03' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>400</text>
+<text x='33.09' y='77.63' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>600</text>
+<text x='358.27' y='284.20' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='163.38px' lengthAdjust='spacingAndGlyphs'>Months after the promotion shock</text>
+<text transform='translate(13.36,141.45) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='165.12px' lengthAdjust='spacingAndGlyphs'>Response of monthly GMV (USD)</text>
+<line x1='111.03' y1='311.60' x2='124.86' y2='311.60' style='stroke-width: 1.28; stroke: #404040; stroke-dasharray: 6.83,6.83; stroke-linecap: butt;' />
+<line x1='234.24' y1='311.60' x2='248.07' y2='311.60' style='stroke-width: 1.28; stroke: #0072B2; stroke-linecap: butt;' />
+<circle cx='241.15' cy='311.60' r='2.27' style='stroke-width: 0.71; stroke: none; fill: #0072B2;' />
+<line x1='462.59' y1='311.60' x2='476.41' y2='311.60' style='stroke-width: 1.28; stroke: #D55E00; stroke-dasharray: 1.71,5.12; stroke-linecap: butt;' />
+<polygon points='469.50,308.06 472.57,313.37 466.44,313.37 ' style='stroke-width: 0.71; stroke: none; fill: #D55E00;' />
+<text x='132.07' y='314.75' style='font-size: 8.80px; font-family: "Arial";' textLength='94.97px' lengthAdjust='spacingAndGlyphs'>True structural response</text>
+<text x='255.27' y='314.75' style='font-size: 8.80px; font-family: "Arial";' textLength='200.11px' lengthAdjust='spacingAndGlyphs'>GMM, collapsed instruments (r = 6), with 95% band</text>
+<text x='483.62' y='314.75' style='font-size: 8.80px; font-family: "Arial";' textLength='123.61px' lengthAdjust='spacingAndGlyphs'>Within estimator, same ordering</text>
+</g>
+</g>
+</svg>
+<figcaption aria-hidden="true">Block D6 (1,000 merchants, 10 months):
+response of GMV, in USD, in each month after a promotion shock of one
+standard deviation. The left panel orders promotion first, as in the
+design, and the true size of the shock is USD 100; the right panel
+orders GMV first, which removes from the promotion shock the part
+correlated with the GMV error of the same month, and the true size is
+USD 89. The dashed line is the true structural response, the same in
+both panels; dots joined by lines are the one-step GMM estimates with 6
+collapsed instruments, and the shaded area is the 95% percentile band
+from 50,000 resamples of the merchants; triangles joined by lines in the
+left panel are the responses computed from the FE estimates with the
+same ordering.</figcaption>
+</figure>
+<p>A single sample says nothing about the size of a test. The code below
+repeats each of the three designs 40,000 times and records the rejection
+rate of the Granger test at the 5% level (the null hypothesis is that
+promotion does not help predict GMV).</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (w <span class="cf">in</span> <span class="fu">names</span>(P_D6<span class="sc">$</span>worlds)) {                                 <span class="co"># 40,000 samples per design, about ten minutes each</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="fu">c</span>(<span class="at">main =</span> <span class="dv">1181</span>, <span class="at">null =</span> <span class="dv">1182</span>, <span class="at">driver =</span> <span class="dv">1183</span>)[[w]])</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">40000</span>, {</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    V <span class="ot">&lt;-</span> <span class="fu">pvar_array</span>(<span class="fu">gen_D6</span>(P_D6, w), <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>))</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sapply</span>(<span class="fu">list</span>(<span class="fu">pvar_fe</span>(V), <span class="fu">pvar_gmm</span>(V, <span class="at">max_lag =</span> <span class="dv">4</span>), <span class="fu">pvar_gmm</span>(V, <span class="at">max_lag =</span> <span class="dv">4</span>, <span class="at">collapse =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>           <span class="cf">function</span>(f) <span class="fu">granger</span>(f, <span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)[[<span class="st">&quot;p&quot;</span>]])</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%-6s X -&gt; Y rejected at 5%%: FE %.2f, GMM r = 42 %.2f, GMM r = 6 %.2f</span><span class="sc">\n</span><span class="st">&quot;</span>, w, <span class="fu">mean</span>(p[<span class="dv">1</span>, ] <span class="sc">&lt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>              <span class="fu">mean</span>(p[<span class="dv">2</span>, ] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="fu">mean</span>(p[<span class="dv">3</span>, ] <span class="sc">&lt;</span> <span class="fl">0.05</span>)))</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co"># main   X -&gt; Y rejected at 5%: FE 1.00, GMM r = 42 1.00, GMM r = 6 1.00</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co"># null   X -&gt; Y rejected at 5%: FE 0.96, GMM r = 42 0.05, GMM r = 6 0.05</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="co"># driver X -&gt; Y rejected at 5%: FE 1.00, GMM r = 42 1.00, GMM r = 6 1.00</span></span></code></pre></div>
+<p>In the “no effect” variant promotion does nothing to GMV. The tests
+based on GMM reject in about 5% of the samples, in line with the nominal
+level; the test based on FE rejects in about 96%, because the FE
+estimates of <span class="math inline">a_{YX}</span> center on <span
+class="math inline">-0.041</span> with a standard error of about 0.011,
+and with more merchants the wrong rejection only becomes more certain.
+In the “common driver” variant promotion has no effect either, yet all
+three tests reject in every sample, and the average estimate of both GMM
+versions is 0.30, the coefficient derived in Theorem 10. The rejection
+here is not an error of the test: the past of promotion does help
+predict GMV. The error is to read prediction as effect, and a better
+estimator cannot change that.</p>
+<p>A separate Monte Carlo checks the estimates and bands of the impulse
+response: 10,000 samples of the main design, promotion first, with the
+merchants of each sample resampled 199 times. The table gives the
+average estimates of the response of GMV.</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Months after the promotion shock</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>True response (thousands of USD)</td>
+<td>0.50</td>
+<td>0.60</td>
+<td>0.54</td>
+<td>0.45</td>
+<td>0.24</td>
+</tr>
+<tr>
+<td>Average estimate, 42 instruments</td>
+<td>0.49</td>
+<td>0.59</td>
+<td>0.52</td>
+<td>0.43</td>
+<td>0.22</td>
+</tr>
+<tr>
+<td>Average estimate, 6 instruments</td>
+<td>0.50</td>
+<td>0.60</td>
+<td>0.54</td>
+<td>0.45</td>
+<td>0.24</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The 42 instruments are only 4% of the number of merchants, and the
+95% intervals of the single coefficients, which are centered on the
+estimate, have coverage between 0.93 and 0.95. The bias of less than
+half a standard error in the coefficients carries over to the responses,
+also at less than half of their standard deviation, and a percentile
+band counts a bias twice, because every resample is biased once more in
+the same direction; so from month 3 on the 95% bands of the response
+cover the truth in fewer than 90% of the samples. With the set collapsed
+to 6 instruments, the average estimates sit close to the truth and
+coverage is about 95% in every month, at the price of somewhat larger
+standard errors. The impulse responses of this section therefore use 6
+instruments.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>The problems in the simulation are manufactured, and in real panels
@@ -3401,6 +4492,20 @@ two-step estimates; <span class="math inline">m_l</span> and <span
 class="math inline">J</span> both assume independence across merchants,
 and time effects can absorb shocks common to all merchants; when
 merchants are few, these asymptotic tests are themselves unreliable.</p>
+<p>A panel VAR brings the problems above into every equation and adds
+three misreadings of its own. First, a Granger test based on FE in a
+short panel: the bias of Section 3.9 enters the cross coefficients, and
+in the “no effect” variant of D6, where promotion does nothing to GMV,
+the FE test rejects in about 96% of the samples. Second, reading Granger
+causality as causation: the variable that moves first may only reflect
+earlier an unrecorded common factor, or the decision maker’s view of the
+future. Third, taking results that do not change with the ordering as
+evidence of identification: when the two errors are uncorrelated, every
+ordering gives the same result, as in the “common driver” variant, and
+promotion has no effect there at all. The response is to include the
+possible common factors in the system, argue for the ordering from
+institutional detail, and limit the conclusion to prediction; for the
+consequences of an intervention, look for a design.</p>
 <p>Put these failure modes together, and the robustness of dynamic
 panels comes down to three judgments: whether the dynamics are fully
 specified, that is, whether the error is still serially correlated; what
@@ -3461,10 +4566,46 @@ Economics</em>). Maximum likelihood for dynamic panels, an alternative
 to Arellano-Bond.</li>
 <li>Hansen (2014) §19.3 (p. 329). A concise treatment of dynamic panel
 regression in less than a page.</li>
+<li>Sims (1980, <em>Econometrica</em>), Granger (1969,
+<em>Econometrica</em>), and Holtz-Eakin, Newey and Rosen (1988,
+<em>Econometrica</em>). The VAR that treats all variables as endogenous,
+the definition of Granger causality, and the panel VAR with individual
+effects.</li>
+<li>Lütkepohl (2005, <em>New Introduction to Multiple Time Series
+Analysis</em>) and Kilian and Lütkepohl (2017, <em>Structural Vector
+Autoregressive Analysis</em>). Two textbooks on VARs, the second devoted
+to the identification of structural shocks and impulse responses; for a
+survey of panel VARs, see Canova and Ciccarelli (2013).</li>
+<li>Pesaran and Shin (1998, <em>Economics Letters</em>) and Jordà (2005,
+<em>American Economic Review</em>). Generalized impulse responses and
+local projections.</li>
+<li>Pesaran and Smith (1995, <em>Journal of Econometrics</em>),
+Dumitrescu and Hurlin (2012, <em>Economic Modelling</em>), and Toda and
+Yamamoto (1995, <em>Journal of Econometrics</em>). Pooled estimation and
+Granger tests when coefficients differ across units, and testing when
+there may be unit roots.</li>
+<li>Love and Zicchino (2006, <em>The Quarterly Review of Economics and
+Finance</em>) and Abrigo and Love (2016, <em>Stata Journal</em>). The
+estimation routines in common use for panel VARs.</li>
+<li>Trusov, Bucklin and Pauwels (2009, <em>Journal of Marketing</em>),
+Adomavicius, Bockstedt and Gupta (2012, <em>Information Systems
+Research</em>), Luo, Zhang and Duan (2013, <em>Information Systems
+Research</em>), and Dewan and Ramaprasad (2014, <em>MIS Quarterly</em>).
+Examples of VARs in marketing and information systems research.</li>
 </ul>
 </div>
 <div class="apa-refs">
 <ul>
+<li>Abrigo, M. R. M., &amp; Love, I. (2016). Estimation of panel vector
+autoregression in Stata. <em>The Stata Journal, 16</em>(3), 778-804. <a
+href="https://doi.org/10.1177/1536867X1601600314"
+class="uri">https://doi.org/10.1177/1536867X1601600314</a></li>
+<li>Adomavicius, G., Bockstedt, J., &amp; Gupta, A. (2012). Modeling
+supply-side dynamics of IT components, products, and infrastructure: An
+empirical analysis using vector autoregression. <em>Information Systems
+Research, 23</em>(2), 397-417. <a
+href="https://doi.org/10.1287/isre.1120.0418"
+class="uri">https://doi.org/10.1287/isre.1120.0418</a></li>
 <li>Anderson, T. W., &amp; Hsiao, C. (1981). Estimation of dynamic
 models with error components. <em>Journal of the American Statistical
 Association, 76</em>(375), 598-606. <a
@@ -3499,19 +4640,39 @@ problem of the system GMM estimator in dynamic panel data models.
 <em>The Econometrics Journal, 13</em>(1), 95-126. <a
 href="https://doi.org/10.1111/j.1368-423X.2009.00299.x"
 class="uri">https://doi.org/10.1111/j.1368-423X.2009.00299.x</a></li>
+<li>Canova, F., &amp; Ciccarelli, M. (2013). Panel vector autoregressive
+models: A survey. In T. B. Fomby, L. Kilian, &amp; A. Murphy (Eds.),
+<em>VAR models in macroeconomics: New developments and applications.
+Essays in honor of Christopher A. Sims</em> (Advances in Econometrics,
+Vol. 32, pp. 205-246). Emerald. <a
+href="https://doi.org/10.1108/S0731-9053(2013)0000031006"
+class="uri">https://doi.org/10.1108/S0731-9053(2013)0000031006</a></li>
 <li>Chung, D. J., Kim, B., &amp; Park, B. G. (2019). How do sales
 efforts pay off? Dynamic panel data analysis in the Nerlove-Arrow
 framework. <em>Management Science, 65</em>(11), 5197-5218. <a
 href="https://doi.org/10.1287/mnsc.2018.3189"
 class="uri">https://doi.org/10.1287/mnsc.2018.3189</a></li>
+<li>Dewan, S., &amp; Ramaprasad, J. (2014). Social media, traditional
+media, and music sales. <em>MIS Quarterly, 38</em>(1), 101-122. <a
+href="https://doi.org/10.25300/MISQ/2014/38.1.05"
+class="uri">https://doi.org/10.25300/MISQ/2014/38.1.05</a></li>
 <li>Dhaene, G., &amp; Jochmans, K. (2015). Split-panel jackknife
 estimation of fixed-effect models. <em>The Review of Economic Studies,
 82</em>(3), 991-1030. <a href="https://doi.org/10.1093/restud/rdv007"
 class="uri">https://doi.org/10.1093/restud/rdv007</a></li>
+<li>Dumitrescu, E.-I., &amp; Hurlin, C. (2012). Testing for Granger
+non-causality in heterogeneous panels. <em>Economic Modelling,
+29</em>(4), 1450-1460. <a
+href="https://doi.org/10.1016/j.econmod.2012.02.014"
+class="uri">https://doi.org/10.1016/j.econmod.2012.02.014</a></li>
 <li>Forbes, K. J. (2000). A reassessment of the relationship between
 inequality and growth. <em>American Economic Review, 90</em>(4),
 869-887. <a href="https://doi.org/10.1257/aer.90.4.869"
 class="uri">https://doi.org/10.1257/aer.90.4.869</a></li>
+<li>Granger, C. W. J. (1969). Investigating causal relations by
+econometric models and cross-spectral methods. <em>Econometrica,
+37</em>(3), 424-438. <a href="https://doi.org/10.2307/1912791"
+class="uri">https://doi.org/10.2307/1912791</a></li>
 <li>Hahn, J., &amp; Kuersteiner, G. (2002). Asymptotically unbiased
 inference for a dynamic panel model with fixed effects when both n and T
 are large. <em>Econometrica, 70</em>(4), 1639-1657. <a
@@ -3519,6 +4680,18 @@ href="https://doi.org/10.1111/1468-0262.00344"
 class="uri">https://doi.org/10.1111/1468-0262.00344</a></li>
 <li>Hansen, B. E. (2014). <em>Econometrics</em> [Unpublished
 manuscript]. Department of Economics, University of Wisconsin.</li>
+<li>Holtz-Eakin, D., Newey, W., &amp; Rosen, H. S. (1988). Estimating
+vector autoregressions with panel data. <em>Econometrica, 56</em>(6),
+1371-1395. <a href="https://doi.org/10.2307/1913103"
+class="uri">https://doi.org/10.2307/1913103</a></li>
+<li>Jordà, Ò. (2005). Estimation and inference of impulse responses by
+local projections. <em>American Economic Review, 95</em>(1), 161-182. <a
+href="https://doi.org/10.1257/0002828053828518"
+class="uri">https://doi.org/10.1257/0002828053828518</a></li>
+<li>Kilian, L., &amp; Lütkepohl, H. (2017). <em>Structural vector
+autoregressive analysis</em>. Cambridge University Press. <a
+href="https://doi.org/10.1017/9781108164818"
+class="uri">https://doi.org/10.1017/9781108164818</a></li>
 <li>Kiviet, J. F. (1995). On bias, inconsistency, and efficiency of
 various estimators in dynamic panel data models. <em>Journal of
 Econometrics, 68</em>(1), 53-78. <a
@@ -3529,6 +4702,19 @@ intermediation and growth: Causality and causes. <em>Journal of Monetary
 Economics, 46</em>(1), 31-77. <a
 href="https://doi.org/10.1016/S0304-3932(00)00017-9"
 class="uri">https://doi.org/10.1016/S0304-3932(00)00017-9</a></li>
+<li>Love, I., &amp; Zicchino, L. (2006). Financial development and
+dynamic investment behavior: Evidence from panel VAR. <em>The Quarterly
+Review of Economics and Finance, 46</em>(2), 190-210. <a
+href="https://doi.org/10.1016/j.qref.2005.11.007"
+class="uri">https://doi.org/10.1016/j.qref.2005.11.007</a></li>
+<li>Luo, X., Zhang, J., &amp; Duan, W. (2013). Social media and firm
+equity value. <em>Information Systems Research, 24</em>(1), 146-163. <a
+href="https://doi.org/10.1287/isre.1120.0462"
+class="uri">https://doi.org/10.1287/isre.1120.0462</a></li>
+<li>Lütkepohl, H. (2005). <em>New introduction to multiple time series
+analysis</em>. Springer. <a
+href="https://doi.org/10.1007/978-3-540-27752-1"
+class="uri">https://doi.org/10.1007/978-3-540-27752-1</a></li>
 <li>Moral-Benito, E., Allison, P., &amp; Williams, R. (2019). Dynamic
 panel data modelling using maximum likelihood: An alternative to
 Arellano-Bond. <em>Applied Economics, 51</em>(20), 2221-2232. <a
@@ -3538,6 +4724,16 @@ class="uri">https://doi.org/10.1080/00036846.2018.1540854</a></li>
 <em>Econometrica, 49</em>(6), 1417-1426. <a
 href="https://doi.org/10.2307/1911408"
 class="uri">https://doi.org/10.2307/1911408</a></li>
+<li>Pesaran, M. H., &amp; Shin, Y. (1998). Generalized impulse response
+analysis in linear multivariate models. <em>Economics Letters,
+58</em>(1), 17-29. <a
+href="https://doi.org/10.1016/S0165-1765(97)00214-0"
+class="uri">https://doi.org/10.1016/S0165-1765(97)00214-0</a></li>
+<li>Pesaran, M. H., &amp; Smith, R. (1995). Estimating long-run
+relationships from dynamic heterogeneous panels. <em>Journal of
+Econometrics, 68</em>(1), 79-113. <a
+href="https://doi.org/10.1016/0304-4076(94)01644-F"
+class="uri">https://doi.org/10.1016/0304-4076(94)01644-F</a></li>
 <li>Roodman, D. (2009a). How to do xtabond2: An introduction to
 difference and system GMM in Stata. <em>The Stata Journal, 9</em>(1),
 86-136. <a href="https://doi.org/10.1177/1536867X0900900106"
@@ -3546,6 +4742,19 @@ class="uri">https://doi.org/10.1177/1536867X0900900106</a></li>
 <em>Oxford Bulletin of Economics and Statistics, 71</em>(1), 135-158. <a
 href="https://doi.org/10.1111/j.1468-0084.2008.00542.x"
 class="uri">https://doi.org/10.1111/j.1468-0084.2008.00542.x</a></li>
+<li>Sims, C. A. (1980). Macroeconomics and reality. <em>Econometrica,
+48</em>(1), 1-48. <a href="https://doi.org/10.2307/1912017"
+class="uri">https://doi.org/10.2307/1912017</a></li>
+<li>Toda, H. Y., &amp; Yamamoto, T. (1995). Statistical inference in
+vector autoregressions with possibly integrated processes. <em>Journal
+of Econometrics, 66</em>(1-2), 225-250. <a
+href="https://doi.org/10.1016/0304-4076(94)01616-8"
+class="uri">https://doi.org/10.1016/0304-4076(94)01616-8</a></li>
+<li>Trusov, M., Bucklin, R. E., &amp; Pauwels, K. (2009). Effects of
+word-of-mouth versus traditional marketing: Findings from an internet
+social networking site. <em>Journal of Marketing, 73</em>(5), 90-102. <a
+href="https://doi.org/10.1509/jmkg.73.5.90"
+class="uri">https://doi.org/10.1509/jmkg.73.5.90</a></li>
 <li>Windmeijer, F. (2005). A finite sample correction for the variance
 of linear efficient two-step GMM estimators. <em>Journal of
 Econometrics, 126</em>(1), 25-51. <a
@@ -3564,16 +4773,19 @@ for Information Systems Economics</span>
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.file-nav a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('current');});})();
 
-/* Preserve complete formulas without internal scrollbars. Only formulas whose
-   natural width exceeds their text column are reduced, and resize restores the
-   largest size that fits. */
+/* Formulas wider than their text column. Inline math is reduced until it fits.
+   A display formula is reduced only down to a floor (0.9em on a phone, 0.8em
+   otherwise) and beyond that scrolls sideways inside its own box, so that it
+   stays readable on a narrow screen. Resize restores the largest size that fits. */
 (function () {
   function fitMath() {
+    var displayFloor = window.innerWidth <= 720 ? 0.9 : 0.8;
     document.querySelectorAll('span.math').forEach(function (host) {
       var katex = host.querySelector('.katex');
       if (!katex) return;
       katex.style.fontSize = '';
-      var parent = host.classList.contains('display') ? host : host.parentElement;
+      var display = host.classList.contains('display');
+      var parent = display ? host : host.parentElement;
       /* An inline parent such as <strong> in a box title reports clientWidth 0;
          measure inline math against the nearest non-inline ancestor instead. */
       while (parent !== host && parent.parentElement &&
@@ -3586,7 +4798,7 @@ for Information Systems Economics</span>
          sub-pixel rounding, so the last radical/bar is never clipped. */
       var target = available * 0.98;
       if (needed > target) {
-        katex.style.fontSize = Math.max(0.34, target / needed) + 'em';
+        katex.style.fontSize = Math.max(display ? displayFloor : 0.34, target / needed) + 'em';
       }
     });
   }
@@ -3597,6 +4809,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261218"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
 </body>
 </html>

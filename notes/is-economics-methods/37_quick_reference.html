@@ -7,7 +7,7 @@
   <title>Quick Reference &amp; Tools | Foundations of Information
 Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261218" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -507,9 +507,13 @@ time among contributors, when no one loses more than her original
 contribution, leaves the public good and everyone’s consumption
 unchanged (Theorem 8, CA.4; see Bergstrom, Blume and Varian 1986). The
 formula on the right is the symmetric equilibrium for <span
-class="math inline">n</span> identical users whose utility includes a
-warm-glow term <span class="math inline">\psi\ln z_i</span>: as the
-group grows, the contribution per person tends to a positive floor <span
+class="math inline">n</span> identical users, each with <span
+class="math inline">w</span> hours and utility <span
+class="math inline">(1 - \nu)\ln(w - z_i) + \nu\ln Z + \psi\ln
+z_i</span>, where <span class="math inline">Z = \sum_j z_j</span> is the
+public good, <span class="math inline">\nu</span> its weight, and <span
+class="math inline">\psi\ln z_i</span> the warm-glow term: as the group
+grows, the contribution per person tends to a positive floor <span
 class="math inline">w\psi/(1 - \nu + \psi)</span>, while under pure
 altruism (<span class="math inline">\psi = 0</span>) it goes to zero at
 the rate <span class="math inline">1/n</span> (see Andreoni 1990).</p>
@@ -598,6 +602,34 @@ class="math inline">\hat\gamma</span> as known; otherwise, use this
 correction or bootstrap the whole two-step procedure.</p>
 </div>
 <div class="theorem"
+data-label="Count models: the negative binomial and two processes · Chapter 7 §3.9">
+<p><span class="math display">s(w,\theta,\eta^2) = \frac{\mu - y}{1 +
+\eta^2\mu}\,x, \qquad \mathbb{E}_{\mathrm{ZI}}[y \mid x] =
+\Lambda(x&#39;\kappa)\,\mu</span></p>
+<p>In words: the left formula is the score of the negative binomial
+regression (NB2, with variance <span class="math inline">\mu +
+\eta^2\mu^2</span> and <span class="math inline">\mu =
+\exp(x&#39;\theta)</span>), which differs from the Poisson score only by
+a weight that depends on <span class="math inline">x</span>; under PML.1
+and PML.2, whatever the value of <span class="math inline">\eta^2</span>
+and the shape of the variance, the negative binomial regression
+estimates the same <span class="math inline">\theta_0</span> as PPML,
+and only the precision changes (Theorem 9). NB1, whose variance is
+proportional to the mean, does not have this property and needs the
+whole distribution to be correctly specified. The right formula is the
+conditional mean of the zero-inflated model (see Lambert 1992), where
+<span class="math inline">\Lambda(x&#39;\kappa)</span> is the
+probability that the unit enters the count process and <span
+class="math inline">\mu = \exp(x&#39;\beta)</span>; the zero-inflated
+model, too, needs the whole count distribution to be correctly
+specified, and for a variable that enters both parts, the effect on the
+mean equals neither coefficient. When a binary treatment <span
+class="math inline">D</span> is randomly assigned and independent of the
+other covariates, the coefficient of <span class="math inline">D</span>
+in PPML converges to the log ratio of the average outcomes of the two
+groups even if the mean is not exponential (Theorem 10 (i)).</p>
+</div>
+<div class="theorem"
 data-label="MLE and the information matrix equality · Chapter 8 §3.3">
 <p><span class="math display">A_0 = B_0 \equiv I(\theta_0), \qquad
 \sqrt{n}(\hat\theta_{MLE} - \theta_0) \xrightarrow{d}
@@ -682,10 +714,10 @@ g_n(\hat\theta^{(2)})&#39;\,\hat S^{-1}\,\bar g_n(\hat\theta^{(2)})
 <p>In words: with more moments than parameters (<span
 class="math inline">r &gt; k</span>), it tests whether the moment
 conditions are mutually compatible (Theorem 4); it can only detect
-contradictions and has no power when all moments are wrong in the same
-direction. Use the Windmeijer correction for two-step standard errors
-(Chapter 9 §3.5), and switch to the S confidence set under weak moments
-(Chapter 9 §3.6).</p>
+contradictions and has no power when the moments are all wrong yet still
+agree on one value of <span class="math inline">\theta</span>. Use the
+Windmeijer correction for two-step standard errors (Chapter 9 §3.5), and
+switch to the S confidence set under weak moments (Chapter 9 §3.6).</p>
 </div>
 <div class="theorem"
 data-label="Classical minimum distance · Chapter 9 §3.7">
@@ -865,6 +897,40 @@ class="math inline">N</span> (Chapter 13 §3.6), so collapse the
 instruments and report their number.</p>
 </div>
 <div class="theorem"
+data-label="Panel VAR, Granger causality, and impulse responses · Chapter 13 §3.9">
+<p><span class="math display">\mathbf{V}_{it} =
+\mathbf{A}_1\mathbf{V}_{i,t-1} + \cdots + \mathbf{A}_p\mathbf{V}_{i,t-p}
++ \boldsymbol\alpha_i + \boldsymbol\lambda_t +
+\boldsymbol\varepsilon_{it}</span></p>
+<p><span class="math display">\mathbf{V}_{it} = \boldsymbol\mu_{it} +
+\sum_{h=0}^{\infty}\boldsymbol\Psi_h\,\boldsymbol\varepsilon_{i,t-h},
+\qquad \boldsymbol\varepsilon_{it} = \mathbf{B}\mathbf{e}_{it}, \qquad
+\mathbf{B}\mathbf{B}&#39; = \boldsymbol\Sigma</span></p>
+<p>In words: each variable has its own equation, with the lags of all
+variables on the right-hand side (see Holtz-Eakin, Newey and Rosen
+1988). Under VAR.1 and a rank condition, GMM equation by equation on the
+differenced system, with levels two or more periods back as instruments,
+is consistent; FE has a bias of order <span
+class="math inline">1/T</span>, which also enters the cross coefficients
+(Theorem 9). When the lags of one variable improve the prediction of
+another beyond what the past of the second already gives, the first is
+said to Granger-cause the second (see Granger 1969); Granger causality
+and causal effects do not imply each other (Theorem 10). The matrices
+<span class="math inline">\boldsymbol\Psi_h</span> follow from <span
+class="math inline">\mathbf{A}_1, \ldots, \mathbf{A}_p</span> (when
+<span class="math inline">p = 1</span>, <span
+class="math inline">\boldsymbol\Psi_h = \mathbf{A}_1^h</span>), and the
+impulse responses to the structural shocks <span
+class="math inline">\mathbf{e}_{it}</span> are <span
+class="math inline">\boldsymbol\Psi_h\mathbf{B}</span>; SV.1 makes <span
+class="math inline">\mathbf{B}</span> lower triangular, that is, the
+shock of a later variable does not affect an earlier variable in the
+same period. When the errors of the equations are correlated, another
+ordering gives other responses, and the second moments of the errors
+cannot test the ordering (Theorem 11), so the case for an ordering has
+to rest on institutions.</p>
+</div>
+<div class="theorem"
 data-label="APE and interaction terms · Chapter 14 §3.3">
 <p><span class="math display">\widehat{\mathrm{APE}}_j =
 \frac{1}{n}\sum_{i=1}^n F&#39;(X_i&#39;\hat\beta)\,\hat\beta_j, \qquad
@@ -975,14 +1041,20 @@ data-label="Bias-variance and the optimal bandwidth · Chapter 16 §3.2">
 m&#39;&#39;(x_0)\!\int\! u^2 K(u)\, du, \quad \text{Var} \approx
 \frac{1}{nh}\, \frac{\sigma^2}{f(x_0)}\!\int\! K(u)^2 du, \quad h^\ast
 \propto n^{-1/5}</span></p>
-<p>In words: the bias grows with <span class="math inline">h^2</span>
-and the variance is of order <span class="math inline">1/(nh)</span>, so
-the MSE is U-shaped, and the optimal one-dimensional rate <span
-class="math inline">n^{-4/5}</span> is slower than the parametric <span
-class="math inline">n^{-1}</span>; at the optimal bandwidth, the bias
-and the standard deviation are of the same order, so you must
-undersmooth or correct the bias explicitly for the confidence interval
-to cover correctly (Chapter 16 §4.1 to §4.2).</p>
+<p>In words: the two formulas hold at an interior point for the local
+linear fit (for Nadaraya-Watson the bias formula holds only where the
+density of <span class="math inline">x</span> is flat), with <span
+class="math inline">\sigma^2 = \mathrm{Var}(y \mid x)</span> constant
+and <span class="math inline">f</span> the density of <span
+class="math inline">x</span>; the bias grows with <span
+class="math inline">h^2</span> and the variance is of order <span
+class="math inline">1/(nh)</span>, so the MSE is U-shaped, and the
+optimal one-dimensional rate <span class="math inline">n^{-4/5}</span>
+is slower than the parametric <span class="math inline">n^{-1}</span>;
+at the optimal bandwidth, the bias and the standard deviation are of the
+same order, so you must undersmooth or correct the bias explicitly for
+the confidence interval to cover correctly (Chapter 16 §4.1 to
+§4.2).</p>
 </div>
 <div class="theorem"
 data-label="Robinson partially linear (double residual) · Chapter 16 §4.3">
@@ -999,8 +1071,14 @@ convergence of <span class="math inline">g</span> does not drag down
 class="math inline">\sqrt{n}</span> rate. Here <span
 class="math inline">V = \mathbb{E}[\varepsilon^2
 e_z^2]/(\mathbb{E}[e_z^2])^2</span> and <span class="math inline">e_z =
-z - \mathbb{E}[z \mid x]</span>. This double-residual regression is
-precisely the forerunner of DML in Chapter 26.</p>
+z - \mathbb{E}[z \mid x]</span>; the result assumes <span
+class="math inline">\mathbb{E}[\varepsilon \mid x, z] = 0</span>, <span
+class="math inline">\mathbb{E}[e_z^2] &gt; 0</span>, and first-step
+estimates of <span class="math inline">\mathbb{E}[y \mid x]</span> and
+<span class="math inline">\mathbb{E}[z \mid x]</span> whose errors
+vanish faster than <span class="math inline">n^{-1/4}</span>. This
+double-residual regression is precisely the forerunner of DML in Chapter
+26.</p>
 </div>
 <h3 id="part-iii-causal-identification-toolbox">Part III Causal
 Identification Toolbox</h3>
@@ -1075,6 +1153,57 @@ and in particular distinguish assignment, actual adoption, and
 algorithmic exposure; when adding a control, recheck whether the
 estimand has changed and whether the variable is realized after
 treatment.</p>
+</div>
+<div class="theorem"
+data-label="The marginal effect in the linear interaction model · Chapter 18 §3.10, §4.9">
+<p><span class="math display">Y_i = \beta_0 + \beta_1 D_i + \beta_2 X_i
++ \beta_3 D_iX_i + \varepsilon_i</span></p>
+<p><span class="math display">\widehat{\mathrm{Var}}(\hat\beta_1 +
+\hat\beta_3 x) = \hat V_{11} + x^2\,\hat V_{33} + 2x\,\hat
+V_{13}</span></p>
+<p>In words: the effect of the treatment at <span
+class="math inline">x</span> (the marginal effect) is <span
+class="math inline">\beta_1 + \beta_3 x</span>, and <span
+class="math inline">\beta_1</span> is only the effect at <span
+class="math inline">x = 0</span>; the separate terms <span
+class="math inline">D_i</span> and <span class="math inline">X_i</span>
+must both stay in the model (see Brambor, Clark and Golder 2006), and
+the variance must not leave out the covariance <span
+class="math inline">\hat V_{13}</span>. When <span
+class="math inline">X_i</span> is a pre-treatment characteristic and the
+treatment is randomly assigned with a probability that does not vary
+with <span class="math inline">X_i</span>, the line is the best linear
+approximation to the conditional effect <span
+class="math inline">\tau(x)</span>; when the distribution of <span
+class="math inline">X_i</span> differs between the two groups and <span
+class="math inline">\mu_0(x) = \mathbb{E}[Y_i(0) \mid X_i = x]</span> is
+not linear, then even if the effect is the same at every <span
+class="math inline">x</span>, <span class="math inline">\beta_3</span>
+is generally not zero (Theorem 5). Randomizing the treatment identifies
+how the effect differs across types of units, not what changing <span
+class="math inline">X_i</span> would do (Theorem 4).</p>
+</div>
+<div class="theorem"
+data-label="Missing data: the combining rules of multiple imputation · Chapter 18 §3.11, §4.10">
+<p><span class="math display">\bar\beta_1 =
+\frac{1}{L}\sum_{l=1}^{L}\hat\beta_1^{(l)}, \qquad V_{\mathrm{tot}} =
+\bar V_{\mathrm{w}} + (1 + 1/L)\,V_{\mathrm{b}}</span></p>
+<p>In words: complete the missing covariate <span
+class="math inline">L</span> times, analyze each completed dataset as
+usual, and average the estimates; the total variance is the average of
+the variance estimates, <span class="math inline">\bar
+V_{\mathrm{w}}</span>, plus the sample variance of the estimates across
+the completed datasets, <span class="math inline">V_{\mathrm{b}}</span>,
+multiplied by <span class="math inline">1 + 1/L</span> (Theorem 8, see
+Rubin 1987). Multiple imputation rests on A6 (given the recorded
+variables, whether a value is recorded is unrelated to the missing
+value, and the recording probability is positive) and on a correctly
+specified imputation model that includes the outcome; A6 cannot be
+tested. The condition for complete-case regression is different: with a
+correctly specified conditional mean, complete-case regression is
+consistent when, given the regressors, whether a value is recorded is
+unrelated to the outcome, even if missingness depends on the values that
+were not recorded (Theorem 6 (i)).</p>
 </div>
 <div class="theorem"
 data-label="Prediction-powered rectification · Chapter 19 §3.3">
@@ -1158,8 +1287,8 @@ holds, so a non-rejection is not evidence that they hold.</p>
 </div>
 <div class="theorem" data-label="2×2 DiD · Chapter 21 §3.1">
 <p><span class="math display">\Delta_{DD} = \big(\mathbb{E}[Y_{i2} \mid
-D=1] - \mathbb{E}[Y_{i1} \mid D=1]\big) - \big(\mathbb{E}[Y_{i2} \mid
-D=0] - \mathbb{E}[Y_{i1} \mid D=0]\big) = ATT</span></p>
+D_i = 1] - \mathbb{E}[Y_{i1} \mid D_i = 1]\big) - \big(\mathbb{E}[Y_{i2}
+\mid D_i = 0] - \mathbb{E}[Y_{i1} \mid D_i = 0]\big) = ATT</span></p>
 <p>In words: the before-after change in the treated group minus the
 contemporaneous change in the control group identifies the ATT under
 parallel trends (A1), no anticipation (A2), and SUTVA (A3) (Theorem 1),
@@ -1441,10 +1570,12 @@ Y_{it}(0)</span>: IFE is consistent under A8 as <span
 class="math inline">N</span> and <span
 class="math inline">\mathcal{T}</span> grow (Theorem 5); MC replaces the
 choice of the number of factors with a nuclear-norm penalty, and its
-error bound requires that each unit’s probability of still being
-untreated in the last period not be too small (Theorem 6, A9). For IFE,
-report the selected <span class="math inline">r</span> and re-estimate
-at neighboring values of <span class="math inline">r</span>.</p>
+error bound, stated for the problem with the added constraint <span
+class="math inline">\|\mathbf{L}\|_{\max} \leq L_{\max}</span>, requires
+that each unit’s probability of still being untreated in the last period
+not be too small (Theorem 6, A9). For IFE, report the selected <span
+class="math inline">r</span> and re-estimate at neighboring values of
+<span class="math inline">r</span>.</p>
 </div>
 <div class="theorem"
 data-label="Synthetic control under staggered adoption · Chapter 24 §3.6, §7">
@@ -1665,6 +1796,33 @@ sandwich standard error is consistent or asymptotically conservative
 effects are uncorrelated with the covariates, CUPED is asymptotically as
 precise; designs with unequal groups, such as a holdout, call for the
 interactions.</p>
+</div>
+<div class="theorem"
+data-label="Off-policy evaluation: inverse probability and doubly robust · Chapter 27 §3.10">
+<p><span class="math display">\hat V_{\mathrm{IPW}} =
+\frac{1}{N}\sum_{i} w_i Y_i, \qquad \hat V_{\mathrm{DR}} =
+\frac{1}{N}\sum_i \hat\Gamma_i(\pi), \qquad w_i = \frac{\mathbf{1}\{D_i
+= \pi(X_i)\}}{e(D_i \mid X_i)}</span></p>
+<p><span class="math display">\hat\Gamma_i(\pi) =
+\hat\mu_{\pi(X_i)}(X_i) + w_i\big(Y_i -
+\hat\mu_{D_i}(X_i)\big)</span></p>
+<p>In words: the data left by a logging policy are used to estimate the
+value of a target policy <span class="math inline">\pi</span>, <span
+class="math inline">V(\pi) = \mathbb{E}\big[Y_i(\pi(X_i))\big]</span>,
+where <span class="math inline">e(d \mid x)</span> is the probability
+with which the logging policy assigns arm <span
+class="math inline">d</span>. Under A3, when the logging policy does not
+depend on the history, the arm that the target policy wants always has
+positive probability, and the probabilities are recorded correctly, both
+estimators are unbiased (with <span class="math inline">\hat\mu_d</span>
+fitted on a separate sample); when the outcome model roughly follows the
+level of the outcome, the doubly robust estimator has the smaller
+variance. The doubly robust estimator is consistent when either the
+probabilities or the outcome model is right (Theorem 4, see Dudík et
+al. 2014). In an adaptive experiment, the assignment probabilities
+change with the data, the sample means of the arms are biased, and the
+usual <span class="math inline">t</span> statistic need not be
+asymptotically normal (Theorem 3).</p>
 </div>
 <div class="theorem"
 data-label="Direct and indirect effects under interference · Chapter 28 §2.2, §3.2 to §3.5, §4.3">
@@ -2003,6 +2161,12 @@ used by every design)
 <li>The mean is a nonlinear function of the parameters → NLS (Chapter 7
 §3.5); non-negative outcomes with many zeros → Poisson PML rather than
 log(1+y) (Chapter 7 §3.7 to §3.8)</li>
+<li>The outcome is a count, with a variance above the mean or many zeros
+→ when the average outcome is of interest, still PPML with robust
+standard errors, with a negative binomial regression beside it; when the
+question itself is about the two margins, whether there is any and how
+much → a zero-inflated or hurdle model, reported together with the
+combined effect on the mean (Chapter 7 §3.9, §4.4)</li>
 <li>Censored, truncated, or duration data → MLE that writes the
 observation mechanism into the likelihood, with QMLE and the sandwich
 when the specification is in doubt (Chapter 8 §3.2, §3.6)</li>
@@ -2011,6 +2175,12 @@ choice determines whether it is recorded → with an excluded variable,
 the selection model, reporting the two-step method and MLE side by side
 (Chapter 8 §3.10, §4.3); treatment randomly assigned but some outcomes
 missing → Lee bounds (Chapter 25 §3.5)</li>
+<li>A covariate or the outcome has missing values → first argue what
+determines whether a value is recorded: unrelated to the outcome given
+the regressors → the complete cases; for a covariate, related to the
+outcome but unrelated to the missing value given the recorded variables
+→ weighting by the recording probability or multiple imputation (Chapter
+18 §3.11, §4.10)</li>
 <li>Several moment conditions restricting a few parameters → GMM and the
 J test (Chapter 9 §3.3 to §3.4); reduced-form estimates already in hand
 → minimum distance (Chapter 9 §3.7)</li>
@@ -2020,6 +2190,9 @@ J test (Chapter 9 §3.3 to §3.4); reduced-form estimates already in hand
 FD, or Mundlak (CRE) with a robust Hausman test (Chapter 12 §3.2 to
 §3.6); a lagged dependent variable on the right-hand side →
 Arellano-Bond or Blundell-Bond (Chapter 13 §3.3, §3.5)</li>
+<li>Several variables in a panel affect one another, or the question is
+whether one variable leads another → a panel VAR, with GMM equation by
+equation rather than FE in a short panel (Chapter 13 §3.9, §4.4)</li>
 <li>A binary, ordered, or multinomial outcome → probit and logit with
 APEs, a control function for an endogenous regressor, FE logit or CRE
 probit for panels (Chapter 14 §3.3, §3.5, §3.7 to §3.9)</li>
@@ -2066,6 +2239,11 @@ the instrument to estimate the LATE of compliers (Chapter 20 §3.4)</li>
 stratification or rerandomization, with inference that follows the
 assignment (Chapter 27 §3.7); covariates for precision → the Lin
 estimator (Chapter 27 §3.8)</li>
+<li>You want to lose less while the experiment is running, and the
+outcome is visible before the next assignment → adaptive assignment (a
+multi-armed bandit), with a probability floor fixed in advance, every
+assignment probability recorded, and inference weighted by the recorded
+probabilities (Chapter 27 §3.10, §4.5)</li>
 </ul></li>
 <li>Observational data with non-random treatment; next, look for the
 source of identification:
@@ -2154,9 +2332,17 @@ from the market model and needs no untreated comparison units (Chapter
 24 §3.9); many firms announce on the same day → the portfolio test or a
 test adjusted for the correlation (Chapter 24 §4.4)</li>
 </ul></li>
+<li>You want to know whether the effect varies with a pre-treatment
+characteristic named in advance → the linear interaction model,
+reporting the whole marginal-effect curve and checking linearity and
+common support with bins (Chapter 18 §3.10, §4.9)</li>
 <li>You care about heterogeneous effects (who benefits most) or the
 optimal assignment policy (whom to treat) → causal forest / GATES /
 policy tree (Chapter 26 §3.4 to §3.6)</li>
+<li>A policy has never been deployed, and only the log left by another
+policy is at hand → off-policy evaluation: check the mean of the weights
+and overlap first, then report the inverse probability and the doubly
+robust estimates side by side (Chapter 27 §3.10, §4.5)</li>
 <li>The core identifying assumption holds only approximately and you
 want to quantify how large a departure would overturn the conclusion →
 sensitivity, negative controls, bounds, and the breakdown frontier
@@ -2244,9 +2430,21 @@ consumer surplus, CV/EV, and market power (Chapter 1 §4.1, Chapter 4
 <td>Chapters 7, 8</td>
 </tr>
 <tr>
+<td>Count outcome, variance above the mean or many zeros</td>
+<td>PPML with robust standard errors, negative binomial beside it;
+zero-inflated, hurdle for the two margins</td>
+<td>Chapter 7</td>
+</tr>
+<tr>
 <td>Outcome recorded only for a self-selected part of the units</td>
 <td>selection model (needs an excluded variable); Lee bounds</td>
 <td>Chapters 8, 25</td>
+</tr>
+<tr>
+<td>Missing values in a covariate or the outcome</td>
+<td>complete cases, weighting, or multiple imputation, depending on what
+determines missingness</td>
+<td>Chapter 18</td>
 </tr>
 <tr>
 <td>Several moment conditions; simultaneous equations</td>
@@ -2259,6 +2457,12 @@ consumer surplus, CV/EV, and market power (Chapter 1 §4.1, Chapter 4
 <td>Chapters 12, 13</td>
 </tr>
 <tr>
+<td>Several variables in a panel that affect one another, which one
+leads</td>
+<td>panel VAR, Granger test, impulse responses</td>
+<td>Chapter 13</td>
+</tr>
+<tr>
 <td>Binary or multinomial outcomes; distributional effects</td>
 <td>APE, control function; QR, QTE, RIF</td>
 <td>Chapters 14, 15</td>
@@ -2268,6 +2472,13 @@ consumer surplus, CV/EV, and market power (Chapter 1 §4.1, Chapter 4
 <td>difference in means + randomization inference; power, CUPED,
 sequential testing</td>
 <td>Chapters 17, 27</td>
+</tr>
+<tr>
+<td>Experiment whose assignment probabilities adapt; a new policy
+evaluated on logs</td>
+<td>probability floor, weighting by the recorded probabilities; inverse
+probability and doubly robust</td>
+<td>Chapter 27</td>
 </tr>
 <tr>
 <td>Platform logs / machine labels</td>
@@ -2332,6 +2543,11 @@ d)</span>, HAD; <span class="math inline">DID_\ell</span></td>
 <td>Assumptions hold only approximately / hidden bias</td>
 <td>sensitivity, negative controls, partial ID</td>
 <td>Chapter 25</td>
+</tr>
+<tr>
+<td>Does the effect vary with a characteristic named in advance</td>
+<td>linear interaction model: marginal-effect curve, bins</td>
+<td>Chapter 18</td>
 </tr>
 <tr>
 <td>Want heterogeneous effects / policy</td>
@@ -2429,6 +2645,14 @@ watts_strogatz_graph, average_shortest_path_length, transitivity</td>
 <td><code>ppmlhdfe</code>, <code>poisson</code></td>
 </tr>
 <tr>
+<td>Negative binomial, zero-inflated, and hurdle models (7)</td>
+<td><code>MASS::glm.nb</code>, <code>pscl::zeroinfl</code>,
+<code>pscl::hurdle</code></td>
+<td><code>statsmodels</code> NegativeBinomial, ZeroInflatedPoisson,
+ZeroInflatedNegativeBinomialP</td>
+<td><code>nbreg</code>, <code>zip</code>, <code>zinb</code></td>
+</tr>
+<tr>
 <td>Two-step M-estimation, bootstrap both steps together (7)</td>
 <td><code>boot::boot</code></td>
 <td><code>scipy.stats.bootstrap</code></td>
@@ -2524,6 +2748,16 @@ system GMM: Chapter 13 §4.3)</td>
 <code>xtdpdsys</code></td>
 </tr>
 <tr>
+<td>Panel VAR and Granger tests (13)</td>
+<td><code>plm::pgmm</code> (equation by equation),
+<code>plm::pgrangertest</code> (Dumitrescu-Hurlin test, unit by unit,
+needs a long <span class="math inline">T</span>; not the Wald test on
+GMM estimates of Chapter 13 §3.9)</td>
+<td></td>
+<td><code>xtvar</code> (Stata 19), <code>pvar</code>,
+<code>pvargranger</code>, <code>pvarirf</code></td>
+</tr>
+<tr>
 <td>Binary response and APEs (14)</td>
 <td><code>glm</code>, <code>marginaleffects::avg_slopes</code></td>
 <td><code>statsmodels</code> Probit, get_margeff</td>
@@ -2587,6 +2821,21 @@ system GMM: Chapter 13 §4.3)</td>
 <td><code>ebal::ebalance</code>, <code>WeightIt::weightit</code></td>
 <td></td>
 <td><code>ebalance</code></td>
+</tr>
+<tr>
+<td>Marginal effects and checks of an interaction (18)</td>
+<td><code>marginaleffects::slopes</code>,
+<code>marginaleffects::plot_slopes</code></td>
+<td></td>
+<td><code>margins</code>, <code>marginsplot</code>,
+<code>interflex</code></td>
+</tr>
+<tr>
+<td>Multiple imputation and combining (18)</td>
+<td><code>Hmisc::aregImpute</code>,
+<code>Hmisc::fit.mult.impute</code></td>
+<td><code>statsmodels</code> MICE</td>
+<td><code>mi impute</code>, <code>mi estimate</code></td>
 </tr>
 <tr>
 <td>Validation / PPI (19, 36)</td>
@@ -2762,6 +3011,13 @@ class="math inline">DID_\ell</span> (21)</td>
 <td></td>
 </tr>
 <tr>
+<td>Adaptive assignment and off-policy evaluation (27)</td>
+<td><code>grf::multi_arm_causal_forest</code>,
+<code>policytree::double_robust_scores</code></td>
+<td><code>obp</code>, <code>vowpalwabbit</code></td>
+<td></td>
+</tr>
+<tr>
 <td>Marketplace / switchback (28)</td>
 <td><code>DeclareDesign::declare_model</code>,
 <code>DeclareDesign::diagnose_design</code></td>
@@ -2835,7 +3091,12 @@ class="math inline">DID_\ell</span> (21)</td>
 <p>The R cell for corrections without an instrument is blank: the R
 package REndo (Gui et al. 2023) implements the methods of Chapter 25
 §3.10, but its functions were not checked in R 4.6.1, and the table
-lists only functions that were.</p>
+lists only functions that were. The functions of three more R packages
+were not checked in R 4.6.1 either and are therefore not in the table:
+panelvar (panel VAR), interflex (binning and kernel estimates of the
+marginal effect; Hainmueller, Mummolo and Xu 2019), and mice (multiple
+imputation by chained equations; van Buuren and Groothuis-Oudshoorn
+2011).</p>
 <h2 id="common-pitfalls-checklist">4 Common Pitfalls Checklist</h2>
 <p>Below we gather the most common errors from each chapter’s “failure
 modes” section, grouped by method, for an item-by-item self-check before
@@ -2896,8 +3157,17 @@ up”; it targets the best approximation picked by the loss. Make the mean
 more flexible, run a RESET-type test, and put NLS and PPML side by side
 (a large gap between them is an alarm); base inference on the fully
 robust variance with the sample Hessian as bread. Report the units
-behind any log(1+y) coefficient, and do not read it as a
-percentage.</li>
+behind any log(1+y) coefficient, and do not read it as a percentage.
+With count outcomes, neither overdispersion nor a large share of zeros
+is a reason to give up PPML: the former only calls for robust standard
+errors, and the latter calls for a second process only when the question
+itself is about the two margins; the coefficients of a zero-inflated or
+hurdle model each describe one part, so report the coefficients together
+with the combined effect on the mean; reading the coefficient of the
+count part as a causal effect of the treatment also needs an argument
+that the two processes are independent given the covariates (Chapter 7
+§3.9); the Vuong test cannot be used to decide whether there is zero
+inflation.</li>
 <li>Wrong standard errors (Chapters 7 and 8): the model’s default
 standard errors are right only when <span class="math inline">B_0 =
 \sigma^2 A_0</span> or the whole likelihood is correctly specified, so
@@ -2967,7 +3237,13 @@ and with more instruments than units, the <span
 class="math inline">J</span> of a one-step fit equals the number of
 units and the two-step <span class="math inline">J</span> cannot exceed
 it, so a <span class="math inline">p</span>-value near 1 is an alarm:
-collapse, limit the lag depth, and report the instrument count.</li>
+collapse, limit the lag depth, and report the instrument count. In a
+panel VAR, a Granger test based on FE in a short panel carries the bias
+into the cross coefficients, so even a variable that does nothing
+appears to help prediction; Granger causality is a statement about
+prediction, not about a causal effect; results that do not change with
+the ordering do not prove that a response is causal, and the ordering
+has to be argued from institutional detail.</li>
 <li>Binary and multinomial response (Chapter 14): complete separation
 makes the MLE diverge, and the software may not warn you; the scale of
 the coefficients is set by the latent variance, so comparing
@@ -3008,7 +3284,17 @@ downstream variables that respond to treatment (bad controls).</li>
 version, timing, exposure, outcome, population, and assignment;
 post-treatment controls can both change the estimand and open a collider
 path; the arrows in a DAG come from institutional assumptions, not from
-facts that a correlation matrix verifies automatically.</li>
+facts that a correlation matrix verifies automatically. The coefficient
+on a product term is not the whole answer about effect modification:
+when the effect first rises and then falls, or when a stretch has no
+treated units, the line still delivers coefficients and a confidence
+band; when only the treatment was randomized, the conclusion cannot be
+that the moderator changes the effect. Every way of handling missing
+values corresponds to an assumption about the missing-data mechanism,
+and the assumption has to be written down and argued; when the covariate
+is a confounder, mean imputation and the missing-data indicator are
+biased even if values are missing completely at random (Chapter 18
+§3.11).</li>
 <li>Measurement (Chapter 19): high predictive accuracy does not
 guarantee downstream inference; the gold sample must represent the
 target population and carry reliable labels; the bias of a machine
@@ -3126,7 +3412,14 @@ p-value looks fine, yet the experiment precisely estimates a quantity
 you did not want), and the fix is to change the design (cluster,
 switchback) rather than to test; use an SRM chi-square test as the first
 guardrail; handle multiple comparisons with Bonferroni or FDR and
-pre-register; ex-post observed power carries no information.</li>
+pre-register; ex-post observed power carries no information. An adaptive
+experiment must not be analyzed as if it had a fixed split: the sample
+means of the arms are too low and the intervals cover too little, so fix
+the probability floor, the batch size, and the held-out users before the
+experiment starts, and weight by the recorded probabilities in the
+analysis; when the probabilities in the log are wrong, the doubly robust
+estimator is consistent only if the outcome model is right, so an
+off-policy evaluation starts by checking the mean of the weights.</li>
 <li>Interference / marketplace experiments (Chapter 28): an individual
 A/B test may correctly estimate the direct effect yet cannot recover the
 rollout effect; cluster leakage, carryover, and the wrong level of
@@ -3419,6 +3712,11 @@ as-treated comparisons give the CACE (Section 3.9 of Chapter 27).</li>
 <li>No peeking: continuous monitoring needs a sequential test such as an
 always-valid one (Section 3.3 of Chapter 27); correct for multiple
 testing across metrics and subgroups (Section 3.4 of Chapter 27).</li>
+<li>With adaptive assignment, fix in advance the primary outcome, the
+probability floor, the batch size, and the share of users held out with
+a fixed split; write the assignment probabilities of every batch into
+the log, and weight by the recorded probabilities in the analysis
+(Sections 3.10 and 4.5 of Chapter 27).</li>
 <li>Run the experiment over at least one full weekly cycle and watch for
 novelty and primacy effects (Section 7 of Chapter 27).</li>
 <li>When you suspect interference through shared capacity or inventory,
@@ -3499,6 +3797,16 @@ its use as an instrument to undo the attenuation from classical error,
 which requires the two measures to err independently (Section 2.3 of
 Chapter 19).</li>
 </ul>
+<p>An interaction and missing values can come up in any design. For an
+interaction, report the whole marginal-effect curve with its confidence
+band over the range where the moderator has data, the distribution of
+the moderator in the two groups, the scale on which the effect is
+measured, and the estimates by bin (Sections 3.10 and 4.9 of Chapter
+18). For missing values, report how many values of each variable are
+missing in the treated and the control group, which missing-data
+mechanism is claimed and why, the complete-case estimate side by side
+with the estimate of the chosen approach, and the imputation model and
+the number of imputations (Section 4.10 of Chapter 18).</p>
 <h2 id="references">6 References</h2>
 <div class="apa-refs">
 <ul>
@@ -3547,6 +3855,11 @@ When is TSLS actually LATE? <em>The Review of Economic Studies</em>.
 Advance online publication. <a
 href="https://doi.org/10.1093/restud/rdag029"
 class="uri">https://doi.org/10.1093/restud/rdag029</a></li>
+<li>Brambor, T., Clark, W. R., &amp; Golder, M. (2006). Understanding
+interaction models: Improving empirical analyses. <em>Political
+Analysis, 14</em>(1), 63-82. <a
+href="https://doi.org/10.1093/pan/mpi014"
+class="uri">https://doi.org/10.1093/pan/mpi014</a></li>
 <li>Chouldechova, A. (2017). Fair prediction with disparate impact: A
 study of bias in recidivism prediction instruments. <em>Big Data,
 5</em>(2), 153-163. <a href="https://doi.org/10.1089/big.2016.0047"
@@ -3559,6 +3872,14 @@ class="uri">https://doi.org/10.1111/1467-937x.00227</a></li>
 online labor markets. <em>American Economic Review: Insights, 2</em>(1),
 33-46. <a href="https://doi.org/10.1257/aeri.20180150"
 class="uri">https://doi.org/10.1257/aeri.20180150</a></li>
+<li>Dudík, M., Erhan, D., Langford, J., &amp; Li, L. (2014). Doubly
+robust policy evaluation and optimization. <em>Statistical Science,
+29</em>(4), 485-511. <a href="https://doi.org/10.1214/14-STS500"
+class="uri">https://doi.org/10.1214/14-STS500</a></li>
+<li>Granger, C. W. J. (1969). Investigating causal relations by
+econometric models and cross-spectral methods. <em>Econometrica,
+37</em>(3), 424-438. <a href="https://doi.org/10.2307/1912791"
+class="uri">https://doi.org/10.2307/1912791</a></li>
 <li>Grembi, V., Nannicini, T., &amp; Troiano, U. (2016). Do fiscal rules
 matter? <em>American Economic Journal: Applied Economics, 8</em>(3),
 1-30. <a href="https://doi.org/10.1257/app.20150076"
@@ -3573,6 +3894,11 @@ multivariate reweighting method to produce balanced samples in
 observational studies. <em>Political Analysis, 20</em>(1), 25-46. <a
 href="https://doi.org/10.1093/pan/mpr025"
 class="uri">https://doi.org/10.1093/pan/mpr025</a></li>
+<li>Hainmueller, J., Mummolo, J., &amp; Xu, Y. (2019). How much should
+we trust estimates from multiplicative interaction models? Simple tools
+to improve empirical practice. <em>Political Analysis, 27</em>(2),
+163-192. <a href="https://doi.org/10.1017/pan.2018.46"
+class="uri">https://doi.org/10.1017/pan.2018.46</a></li>
 <li>Heckman, J. J. (1979). Sample selection bias as a specification
 error. <em>Econometrica, 47</em>(1), 153-161. <a
 href="https://doi.org/10.2307/1912352"
@@ -3582,6 +3908,10 @@ analyses: Incentive contracts, asset ownership, and job design. <em>The
 Journal of Law, Economics, and Organization, 7</em>(special issue),
 24-52. <a href="https://doi.org/10.1093/jleo/7.special_issue.24"
 class="uri">https://doi.org/10.1093/jleo/7.special_issue.24</a></li>
+<li>Holtz-Eakin, D., Newey, W., &amp; Rosen, H. S. (1988). Estimating
+vector autoregressions with panel data. <em>Econometrica, 56</em>(6),
+1371-1395. <a href="https://doi.org/10.2307/1913103"
+class="uri">https://doi.org/10.2307/1913103</a></li>
 <li>Kitagawa, T. (2015). A test for instrument validity.
 <em>Econometrica, 83</em>(5), 2043-2063. <a
 href="https://doi.org/10.3982/ECTA11974"
@@ -3593,6 +3923,10 @@ Conference (ITCS 2017)</em> (LIPIcs, Vol. 67, Article 43,
 pp. 43:1-43:23). Schloss Dagstuhl - Leibniz-Zentrum für Informatik. <a
 href="https://doi.org/10.4230/lipics.itcs.2017.43"
 class="uri">https://doi.org/10.4230/lipics.itcs.2017.43</a></li>
+<li>Lambert, D. (1992). Zero-inflated Poisson regression, with an
+application to defects in manufacturing. <em>Technometrics, 34</em>(1),
+1-14. <a href="https://doi.org/10.2307/1269547"
+class="uri">https://doi.org/10.2307/1269547</a></li>
 <li>Lewbel, A. (2012). Using heteroscedasticity to identify and estimate
 mismeasured and endogenous regressor models. <em>Journal of Business
 &amp; Economic Statistics, 30</em>(1), 67-80. <a
@@ -3623,11 +3957,19 @@ joint estimation using copulas. <em>Marketing Science, 31</em>(4),
 class="uri">https://doi.org/10.1287/mksc.1120.0718</a></li>
 <li>Phelps, E. S. (1972). The statistical theory of racism and sexism.
 <em>American Economic Review, 62</em>(4), 659-661.</li>
+<li>Rubin, D. B. (1987). <em>Multiple imputation for nonresponse in
+surveys</em>. Wiley. <a href="https://doi.org/10.1002/9780470316696"
+class="uri">https://doi.org/10.1002/9780470316696</a></li>
 <li>Sant’Anna, P. H. C., &amp; Zhao, J. (2020). Doubly robust
 difference-in-differences estimators. <em>Journal of Econometrics,
 219</em>(1), 101-122. <a
 href="https://doi.org/10.1016/j.jeconom.2020.06.003"
 class="uri">https://doi.org/10.1016/j.jeconom.2020.06.003</a></li>
+<li>van Buuren, S., &amp; Groothuis-Oudshoorn, K. (2011). mice:
+Multivariate imputation by chained equations in R. <em>Journal of
+Statistical Software, 45</em>(3), 1-67. <a
+href="https://doi.org/10.18637/jss.v045.i03"
+class="uri">https://doi.org/10.18637/jss.v045.i03</a></li>
 </ul>
 </div>
     <footer class="page-footer">
@@ -3639,16 +3981,19 @@ for Information Systems Economics</span>
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.file-nav a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('current');});})();
 
-/* Preserve complete formulas without internal scrollbars. Only formulas whose
-   natural width exceeds their text column are reduced, and resize restores the
-   largest size that fits. */
+/* Formulas wider than their text column. Inline math is reduced until it fits.
+   A display formula is reduced only down to a floor (0.9em on a phone, 0.8em
+   otherwise) and beyond that scrolls sideways inside its own box, so that it
+   stays readable on a narrow screen. Resize restores the largest size that fits. */
 (function () {
   function fitMath() {
+    var displayFloor = window.innerWidth <= 720 ? 0.9 : 0.8;
     document.querySelectorAll('span.math').forEach(function (host) {
       var katex = host.querySelector('.katex');
       if (!katex) return;
       katex.style.fontSize = '';
-      var parent = host.classList.contains('display') ? host : host.parentElement;
+      var display = host.classList.contains('display');
+      var parent = display ? host : host.parentElement;
       /* An inline parent such as <strong> in a box title reports clientWidth 0;
          measure inline math against the nearest non-inline ancestor instead. */
       while (parent !== host && parent.parentElement &&
@@ -3661,7 +4006,7 @@ for Information Systems Economics</span>
          sub-pixel rounding, so the last radical/bar is never clipped. */
       var target = available * 0.98;
       if (needed > target) {
-        katex.style.fontSize = Math.max(0.34, target / needed) + 'em';
+        katex.style.fontSize = Math.max(display ? displayFloor : 0.34, target / needed) + 'em';
       }
     });
   }
@@ -3672,6 +4017,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261218"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
 </body>
 </html>

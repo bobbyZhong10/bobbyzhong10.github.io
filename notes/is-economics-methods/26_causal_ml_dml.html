@@ -7,7 +7,7 @@
   <title>Causal ML: DML, Causal Forests &amp; Policy
 Learning | Foundations of Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261218" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -647,12 +647,15 @@ cannot remove the harm when the nuisances simply cannot be learned.</p>
 CATE: The Idea of the Causal Forest</h3>
 <p>DML gives us the average effect. But Halcyon’s effect is
 heterogeneous, and what management really wants to know is whom the tool
-helps. Estimating the CATE <span class="math inline">\tau(x)</span>
-needs an estimator that can vary with <span
-class="math inline">x</span>, and the causal forest (Wager and Athey
-2018; the generalized random forest of Athey, Tibshirani, and Wager
-2019) is the most mature answer so far. Its idea can be pushed all the
-way from the matching of Chapter 17.</p>
+helps. When only one characteristic named in advance is of interest, a
+regression with a product term is the simpler choice; what the product
+term estimates and how to check it are covered in Sections 3.10 and 4.9
+of Chapter 18. Estimating the CATE <span
+class="math inline">\tau(x)</span> needs an estimator that can vary with
+<span class="math inline">x</span>, and the causal forest (Wager and
+Athey 2018; the generalized random forest of Athey, Tibshirani, and
+Wager 2019) is the most mature answer so far. Its idea can be pushed all
+the way from the matching of Chapter 17.</p>
 <p>To estimate the CATE at <span class="math inline">x</span>, the most
 naive way is to find a bunch of merchants whose covariates are close to
 <span class="math inline">x</span> and compare the outcome difference
@@ -855,7 +858,9 @@ relative to the best policy in that class converges to zero at the rate
 <span class="math inline">n^{-1/2}</span>, provided that the complexity
 of the class is fixed, as with trees of a given depth on a given set of
 covariates, and that the nuisances are estimated well enough (arXiv
-version v6, pp. 11-12).</p>
+version v6, pp. 11-12). For evaluating a policy on the log left by
+another policy, and for adaptive experiments, whose assignment
+probabilities change with the data, see Section 3.10 of Chapter 27.</p>
 <p>Section 6 learns a depth-2 policy tree on the Halcyon data. The rule
 it gives can be stated in one sentence: switch the tool on first for
 small merchants with short tenure, and for merchants with long tenure
@@ -3192,16 +3197,19 @@ for Information Systems Economics</span>
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.file-nav a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('current');});})();
 
-/* Preserve complete formulas without internal scrollbars. Only formulas whose
-   natural width exceeds their text column are reduced, and resize restores the
-   largest size that fits. */
+/* Formulas wider than their text column. Inline math is reduced until it fits.
+   A display formula is reduced only down to a floor (0.9em on a phone, 0.8em
+   otherwise) and beyond that scrolls sideways inside its own box, so that it
+   stays readable on a narrow screen. Resize restores the largest size that fits. */
 (function () {
   function fitMath() {
+    var displayFloor = window.innerWidth <= 720 ? 0.9 : 0.8;
     document.querySelectorAll('span.math').forEach(function (host) {
       var katex = host.querySelector('.katex');
       if (!katex) return;
       katex.style.fontSize = '';
-      var parent = host.classList.contains('display') ? host : host.parentElement;
+      var display = host.classList.contains('display');
+      var parent = display ? host : host.parentElement;
       /* An inline parent such as <strong> in a box title reports clientWidth 0;
          measure inline math against the nearest non-inline ancestor instead. */
       while (parent !== host && parent.parentElement &&
@@ -3214,7 +3222,7 @@ for Information Systems Economics</span>
          sub-pixel rounding, so the last radical/bar is never clipped. */
       var target = available * 0.98;
       if (needed > target) {
-        katex.style.fontSize = Math.max(0.34, target / needed) + 'em';
+        katex.style.fontSize = Math.max(display ? displayFloor : 0.34, target / needed) + 'em';
       }
     });
   }
@@ -3225,6 +3233,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261218"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
 </body>
 </html>

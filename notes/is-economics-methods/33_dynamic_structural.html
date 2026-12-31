@@ -7,7 +7,7 @@
   <title>Dynamic Structural Models | Foundations of Information Systems
 Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261218" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -1493,16 +1493,19 @@ for Information Systems Economics</span>
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.file-nav a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('current');});})();
 
-/* Preserve complete formulas without internal scrollbars. Only formulas whose
-   natural width exceeds their text column are reduced, and resize restores the
-   largest size that fits. */
+/* Formulas wider than their text column. Inline math is reduced until it fits.
+   A display formula is reduced only down to a floor (0.9em on a phone, 0.8em
+   otherwise) and beyond that scrolls sideways inside its own box, so that it
+   stays readable on a narrow screen. Resize restores the largest size that fits. */
 (function () {
   function fitMath() {
+    var displayFloor = window.innerWidth <= 720 ? 0.9 : 0.8;
     document.querySelectorAll('span.math').forEach(function (host) {
       var katex = host.querySelector('.katex');
       if (!katex) return;
       katex.style.fontSize = '';
-      var parent = host.classList.contains('display') ? host : host.parentElement;
+      var display = host.classList.contains('display');
+      var parent = display ? host : host.parentElement;
       /* An inline parent such as <strong> in a box title reports clientWidth 0;
          measure inline math against the nearest non-inline ancestor instead. */
       while (parent !== host && parent.parentElement &&
@@ -1515,7 +1518,7 @@ for Information Systems Economics</span>
          sub-pixel rounding, so the last radical/bar is never clipped. */
       var target = available * 0.98;
       if (needed > target) {
-        katex.style.fontSize = Math.max(0.34, target / needed) + 'em';
+        katex.style.fontSize = Math.max(display ? displayFloor : 0.34, target / needed) + 'em';
       }
     });
   }
@@ -1526,6 +1529,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261218"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
 </body>
 </html>

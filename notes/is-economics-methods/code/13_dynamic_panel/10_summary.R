@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------
 # 10_summary.R -- numbers.json and sessionInfo.txt for chapter 13; also prints the results of
 # 03_dynamic_nickell.R.
-# Run LAST, after 01 to 09: numbers.json = collect_numbers() (numbers_def.R), written by
+# Run LAST, after 01 to 09 and 11 to 13: numbers.json = collect_numbers() (numbers_def.R), written by
 # chapter_kit.R's write_numbers_json (full precision, keys sorted); sessionInfo.txt lists every
 # package the chapter's scripts and tests use.
 # ------------------------------------------------------------------
@@ -36,6 +36,6 @@ cat(sprintf("Saved numbers.json (%d numbers)\n", length(nums)))
 
 # stats: lm, model.matrix, rnorm; plm: plm, pgmm, pdata.frame, sargan, mtest, vcovHC (01 to 07, tests);
 # sandwich: vcovCL (tests); AER: ivreg (tests); tools: md5sum (tests); ggplot2 + svglite: figures (09);
-# jsonlite: numbers.json (chapter_kit, tests)
+# jsonlite: numbers.json (chapter_kit, tests); the panel VAR (11 to 13) uses stats, plm, ggplot2 and svglite
 write_session_info(".", c("stats", "tools", "plm", "sandwich", "AER", "ggplot2", "svglite", "jsonlite"))
 cat("Saved sessionInfo.txt\n")

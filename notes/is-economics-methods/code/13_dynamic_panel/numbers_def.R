@@ -3,11 +3,11 @@
 # of finite numeric scalars (10_summary.R writes it to numbers.json with chapter_kit.R's
 # write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth.rds, res_dynamic.rds (03) and res_extra.rds (08) in `dir`.
+# Reads truth.rds, res_dynamic.rds (03), res_extra.rds (08), res_d6.rds (11) and res_d6_mc.rds (12) in `dir`.
 #
 # Name scheme: <prefix>_<object>_<field>. Prefixes: dgp (01_dgp.R: seeds, parameters, truth, exact and
 # closed-form limits, large-sample checks), d1 and d1p (blocks D1, D1p: 02 and 03), d1t (the
-# Nickell Monte Carlo of 03), d2 (04), d3 (05), d4 (06), d5 (07). Conventions:
+# Nickell Monte Carlo of 03), d2 (04), d3 (05), d4 (06), d5 (07), d6 (11, 12: the panel VAR). Conventions:
 #   T_obs, T          months observed per merchant; T = T_obs - 1 regression periods
 #   *_est, *_se       estimate and its SE: CR0 clustered by merchant (pooled OLS, FE, Anderson-Hsiao), the
 #                     robust one-step SE (GMM "ab1", D2 to D4 one-step), the Windmeijer-corrected two-step SE
@@ -38,6 +38,14 @@
 #   d2_mc_*J2_*, d2_ma_rej2_*, d2_ma_mean_J2_*  the two-step Hansen J of chapter Theorem 4 (iv) (sargan() of the
 #                     two-step fit; J2 <= J in every sample: flags d2_mc_J2_le_J, d2_ma_J2_le_J; d2_mc_J2_full_max
 #                     is the largest J2 of the full set, at most N: flag d2_mc_J2_full_le_N)
+#   d6_<world>_*      block D6, worlds main, null, driver: a_xx, a_xy, a_yx, a_yy the VAR(1) coefficients (equation first), *_fe_plim
+#                     the exact limits of the within estimator, *_asd42 the exact asymptotic SDs of GMM with r = 42
+#   d6_fe_*, d6_gmm42_*, d6_gmm6_*   the sample: within, one-step GMM with 42 and with 6 (collapsed) instruments per equation
+#   d6_irf_<ordering>_h<h>_*   response of GMV (thousands of USD) to a one-SD promotion shock, h months after it: ordering xy
+#                     (promotion first, the design) or yx (GMV first); true (the limit under that ordering; under xy the true
+#                     structural response), est, lb and ub (percentile band), sd (bootstrap SD); *_usd the same in USD
+#   d6_mc_<world>_<estimator>_*   Monte Carlo: reject (Granger test X -> Y at 5%), mean, sd, cover per coefficient
+#   d6_band_h<h>_*    Monte Carlo of the percentile band under xy: cover, mean and sd of the estimate, 42 and 6 instruments
 # P-values (every key that ends in _p, or in _p_full or _p_collapsed, apart from means and shares): one rule.
 # A p-value of 1e-4 or more is stored as is. A p-value below 1e-4 is stored as the flag <key>_lt_0001 = 1
 # (<key>_p_lt_0001 when the key does not end in _p) and, when it is positive, as log10 of the p-value in
@@ -238,6 +246,54 @@ collect_numbers <- function(dir = ".") {
     for (k in c("fe", "hk", "spj")) put(paste0(nm, "_bias_", k), D5[[k]][j] - tr$rho)
   }
   put("d5_mcse_coverage_R1000", sqrt(0.95 * 0.05 / D5$R))
+
+  ## ---- d6: the panel VAR (11, 12) ----------------------------------------------------------------------
+  r6 <- rd("res_d6.rds"); mc6 <- rd("res_d6_mc.rds"); P6 <- r6$P; run6 <- r6$run; ex6 <- r6$exact; v6 <- c("x", "y")
+  usd <- function(name, value) { put(name, value); put(paste0(name, "_usd"), 1000 * value) }          # GMV in thousands of USD
+  put_list("d6", P6, c("N", "T", "cor_m")); put_list("d6", run6, c("max_lag", "R_boot", "R_mc", "R_band", "B_band"))
+  for (k in 1:2) { put(paste0("d6_mu_", v6[k]), P6$mu[k]); put(paste0("d6_sd_m_", v6[k]), P6$sd_m[k]); put(paste0("d6_sd_lambda_", v6[k]), P6$sd_lambda[k]) }
+  for (k in names(run6$seed)) put(paste0("d6_seed_", k), run6$seed[[k]])
+  put("d6_r_all_lags", 2 * (P6$T - 2) * (P6$T - 1) / 2)                                                       # M (T - p)(T + p - 1)/2, T = 9, p = 1
+  put("d6_main_beta", P6$worlds$main$B[2, 1])
+  put("d6_shock_x_first_usd", 100 * ex6$irf$xy["0", "x", "x"]); put("d6_shock_y_first_usd", 100 * ex6$irf$yx["0", "x", "x"])   # one SD, USD
+  for (w in c("main", "null", "driver")) {
+    z <- ex6[[w]]; put_list(paste0("d6_", w), list(corr = z$corr, eigen1 = z$eigen[1], eigen2 = z$eigen[2]))
+    for (e in v6) for (j in v6) {
+      nm <- paste0("d6_", w, "_a_", e, j)
+      put(nm, z$A[e, j]); put(paste0(nm, "_fe_plim"), z$fe_plim[e, j]); put(paste0(nm, "_fe_bias"), z$fe_plim[e, j] - z$A[e, j])
+      put(paste0(nm, "_asd42"), z$gmm_asd[e, j])
+    }
+  }
+  for (e in v6) for (j in v6) put(paste0("d6_het_a_", e, j), ex6$het[e, j])
+  put("d6_long_run_x_usd", 100 * ex6$long_run["x", 1]); put("d6_long_run_y_usd", 1000 * ex6$long_run["y", 1])
+  for (k in names(r6$fit)) {
+    f <- r6$fit[[k]]; pre <- paste0("d6_", tolower(k))
+    for (e in v6) for (j in v6) { nm <- paste0(pre, "_a_", e, j); b <- f$coef[paste0(j, "_l1"), e]; s <- f$se[paste0(j, "_l1"), e]
+      put(paste0(nm, "_est"), b); put(paste0(nm, "_se"), s); put(paste0(nm, "_z_truth"), (b - ex6$main$A[e, j]) / s) }
+    put(paste0(pre, "_eigen1"), r6$eigen[[k]][1]); put(paste0(pre, "_corr"), stats::cov2cor(f$Sigma)[1, 2])
+    put(paste0(pre, "_granger_xy_wald"), r6$tests[[k]][["wald"]]); put(paste0(pre, "_granger_xy_p"), r6$tests[[k]][["p"]])
+    if (k != "FE") { put(paste0(pre, "_r"), f$r)
+      for (e in v6) put_list(paste0(pre, "_eq_", e), r6$diag_eq[[k]][[e]], c("m1", "m1_p", "m2", "m2_p", "J", "J_df", "J_p")) }
+  }
+  for (e in v6) for (j in v6) put(paste0("d6_se6_over_se42_a_", e, j), r6$fit$GMM6$se[paste0(j, "_l1"), e] / r6$fit$GMM42$se[paste0(j, "_l1"), e])
+  for (k in c("GMM6_yx", "VAR2_xy", "VAR2_lag2")) { put(paste0("d6_", tolower(k), "_wald"), r6$tests[[k]][["wald"]])
+    put(paste0("d6_", tolower(k), "_df"), r6$tests[[k]][["df"]]); put(paste0("d6_", tolower(k), "_p"), r6$tests[[k]][["p"]]) }
+  for (o in c("xy", "yx")) {
+    for (h in as.character(0:run6$H)) {
+      nm <- paste0("d6_irf_", o, "_h", h)
+      usd(paste0(nm, "_true"), ex6$irf[[o]][h, "y", "x"]); usd(paste0(nm, "_est"), r6$irf[[o]][h, "y", "x"])
+      put(paste0(nm, "_lb"), r6$band[1, h, "y", "x", o]); put(paste0(nm, "_ub"), r6$band[2, h, "y", "x", o]); put(paste0(nm, "_sd"), r6$bsd[h, "y", "x", o])
+    }
+    put(paste0("d6_fevd12_", o, "_true"), ex6$fevd[[o]]["11", "y", "x"]); put(paste0("d6_fevd12_", o, "_est"), r6$fevd[[o]]["11", "y", "x"])
+  }
+  for (h in as.character(0:run6$H)) { usd(paste0("d6_irf_fe_h", h, "_est"), r6$irf_fe[h, "y", "x"]); usd(paste0("d6_irf_fe_h", h, "_plim"), ex6$irf_fe[h, "y", "x"])
+    usd(paste0("d6_irf_driver_h", h), ex6$irf_driver$xy[h, "y", "x"]) }
+  for (w in c("main", "null", "driver")) for (k in names(mc6[[w]])) {
+    z <- mc6[[w]][[k]]; pre <- paste0("d6_mc_", w, "_", tolower(k)); put(paste0(pre, "_reject"), z$reject)
+    for (i in seq_len(nrow(z$coef))) for (q in c("mean", "sd", "mean_se", "cover")) put(paste0(pre, "_", z$coef$coef[i], "_", q), z$coef[[q]][i])
+  }
+  for (i in seq_len(nrow(mc6$band))) for (q in c("mean_42", "sd_42", "mean_6", "sd_6", "cover_42", "cover_6"))
+    put(paste0("d6_band_h", mc6$band$h[i], "_", q), mc6$band[[q]][i])
 
   nums
 }

@@ -820,7 +820,7 @@ figure { margin: 26px 0; text-align: center; }
 figure img, .main-content img { max-width: 100%; height: auto; }
 figcaption { margin-top: 10px; font-size: 13px; color: var(--text-light); line-height: 1.6; }
 
-/* KaTeX：完整公式由模板脚本按可用宽度等比例缩小；不使用内部滚动条。 */
+/* KaTeX: a display formula wider than its column is reduced by the page script down to a floor; beyond that it scrolls sideways (see the rules at the end of this file). */
 span.math.display, .katex-display {
   display: block;
   width: 100%;
@@ -977,3 +977,13 @@ body,.sidebar,.main-content,button,input,select,.main-content h1,.main-content h
    the width of its content, at least the width of the page and at most the cap below; a
    table whose longest words need more grows past the cap and still scrolls. */
 @media(max-width:720px){.table-scroll>table:has(tr>:nth-child(3)){width:max-content;min-width:100%;max-width:520px}.table-scroll>table:has(tr>:nth-child(4)){max-width:680px}.table-scroll>table:has(tr>:nth-child(3)) th,.table-scroll>table:has(tr>:nth-child(3)) td{overflow-wrap:normal}}
+
+/* A display formula wider than its column is reduced by the page script down to a floor and
+   beyond that scrolls sideways inside its own box (the rule above hides overflow for both the
+   pandoc span and KaTeX's own block; the two lines below reopen it for the outer one). */
+span.math.display{overflow-x:auto;overflow-y:hidden}
+span.math.display>.katex-display{overflow:visible}
+
+/* Dark mode: figures are drawn on white. Invert their lightness, keep their hues, and let the
+   black that results take the page colour, so that a figure reads as part of the dark page. */
+:root[data-theme="dark"] figure svg,:root[data-theme="dark"] figure img{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}

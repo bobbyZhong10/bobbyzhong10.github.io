@@ -149,6 +149,8 @@ The interaction coefficient speaks of complementarity in latent utility, the cro
 
 ![Block B2: the gray dots are the estimated cross-partial effects $\partial^2 P/\partial x_1\,\partial x_2$ for one firm in five (800 firms in all), plotted against the estimated probit index $X_i'\hat\beta$ on the horizontal axis; the blue solid line is the average cross-partial effect over the 4,000 firms, and the orange dashed line is the first term alone, $\hat\beta_{jj'}\,\phi(X_i'\hat\beta)$.](assets/fig/fig_14_cross_partial.svg)
 
+For what a product term estimates in a linear model, and what it can and cannot show when the treatment is randomly assigned, see Section 3.10 of Chapter 18.
+
 ### 3.4 Neglected Heterogeneity
 
 In block B4, budget flexibility $a_i$ is independent of engagement and unseen by the platform. A probit on engagement alone gives a coefficient of 0.638, whose interval $[0.590, 0.685]$ lies far from the structural coefficient 0.9; adding $a_i$ as well (possible only in a simulation) gives 0.908. It looks as if omitting a variable unrelated to the regressors can throw a probit off too, contrary to the intuition from linear regression. Yet the APEs of the two probits are 0.2135 and 0.2144, against a true value of 0.2127.

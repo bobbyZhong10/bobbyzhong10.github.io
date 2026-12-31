@@ -206,7 +206,7 @@ The first three conditions are often treated as the whole argument, yet the four
 
 Platform outcomes often become unobservable only after treatment. A merchant that exits has no sales, a user that uninstalls has no engagement, and a refused impression has no click. If we define $R_i(d)$ as whether the outcome is recorded under treatment status $d$, and write $R_i = R_i(D_i)$, what we actually observe is $R_i(D_i)Y_i(D_i)$. Even if $D$ is random, a complete-case comparison compares only populations that the treatment itself has selected.
 
-First distinguish three objects. A missing outcome is a unit still in the target population with $Y$ unrecorded; truncation by death is treatment changing whether the unit exists or has a well-defined outcome at all; a sample restriction is the researcher deleting the sample after the fact according to observed behavior. IPW or imputation requires the corresponding missing-at-random condition and cannot automatically handle the case where $R$ depends on the unobserved $Y$. The Lee bounds of Chapter 25 provide weaker conclusions under monotone selection. The recording rate is a quantity to check already at the design stage: comparing $\Pr(R_i = 1 \mid D_i = d)$ between the treated and control groups uses only "whether the outcome was recorded," not the values of the outcome; when the two groups' recording rates clearly differ, the problem with the complete-case comparison is exposed before the outcomes are opened.
+First distinguish three objects. A missing outcome is a unit still in the target population with $Y$ unrecorded; truncation by death is treatment changing whether the unit exists or has a well-defined outcome at all; a sample restriction is the researcher deleting the sample after the fact according to observed behavior. IPW or imputation requires the corresponding missing-at-random condition and cannot automatically handle the case where $R$ depends on the unobserved $Y$. The definitions of the missing-data mechanisms are in Section 3.11, and the handling of covariates with missing values is in Section 4.10. The Lee bounds of Chapter 25 provide weaker conclusions under monotone selection. The recording rate is a quantity to check already at the design stage: comparing $\Pr(R_i = 1 \mid D_i = d)$ between the treated and control groups uses only "whether the outcome was recorded," not the values of the outcome; when the two groups' recording rates clearly differ, the problem with the complete-case comparison is exposed before the outcomes are opened.
 
 ### 3.9 Internal Validity, External Validity, and Policy Transport
 
@@ -246,7 +246,101 @@ In words: $\tau^{\mathrm{smp}}$ is $\tau(x)$ weighted by the distribution of $X$
 
 Platform studies especially need to record the eligibility rule, invitation, consent, actual exposure, and analysis inclusion. The study sample is often active users, trackable devices, or firms willing to try AI, precisely the population least suited to unconditional extrapolation. A high-standard conclusion should be written as "valid for which units, which version, which horizon, and which rollout saturation," rather than merely stating in a limitations paragraph that external validity is limited.
 
-The key points of this section can be summarized as follows: identification comes from the assignment mechanism, and under stratified randomization the ITT is identified by the stratified comparison (Theorem 1); the same data correspond to different causal conclusions under different assignment mechanisms (Lord's paradox); potential outcomes fix the question and DAGs display the conditional structure; post-treatment controls can simultaneously change the estimand and open a collider path (Theorem 2); a good shock must satisfy strength, exogeneity, only-through, and pre-treatment balance; timing, versions, attrition, and implementation drift all need to enter the design audit; and transport from a pilot sample to a policy population is another set of assumptions (Theorem 3) that cannot be inferred automatically from internal validity.
+### 3.10 Interaction Terms: Effect Modification and Interaction
+
+For which merchants is a tool more useful? In the Aurora experiment of Section 6.8, a tool is given at random to half of the merchants, and its true effect first rises and then falls with time on the platform: merchants with 20 months on the platform sell USD 1,500 more per month, while merchants with 60 months sell USD 900 less. The usual regression adds the product of the treatment and months on the platform, and the coefficient on the product term is −31.02 (standard error 3.18), highly significant. The conclusion read from it is that the newest merchants benefit most and that merchants with 60 months lose nothing, and both parts are wrong. Two questions come before the use of a product term: what role the moderator plays in the design, and what a linear product term assumes.
+
+First distinguish two objects (see VanderWeele 2009). Effect modification means that the effect of the treatment varies with a pre-treatment characteristic that nobody has assigned. Interaction means that the joint effect of two interventions differs from the sum of their separate effects, and each of the two interventions needs its own counterfactual. Let $X_i$ be a scalar characteristic determined before treatment, and let $\tau(x)$ again be the conditional average effect of Section 3.9; effect modification says that $\tau(x)$ varies with $x$. To speak of interaction, one must imagine that the characteristic can be set as well: write $Y_i(d, x)$ for the outcome when treatment and characteristic are both set, $Y_i(d) = Y_i(d, X_i)$, and $\tau_i(x) \equiv Y_i(1, x) - Y_i(0, x)$ for the individual effect of the treatment when the characteristic is set to $x$. When $X_i$ takes only the values 0 and 1, the interaction is $\tau^{\mathrm{int}} \equiv \mathbb{E}[\tau_i(1) - \tau_i(0)]$.
+
+::: {.theorem}
+**Theorem 4 (effect modification and interaction)** Suppose that A2 holds and that treatment is randomly assigned within each value of $X_i$: $D_i \perp \{Y_i(0), Y_i(1)\} \mid X_i$, and for $X_i$ at each of its values $x$, $0 < \Pr(D_i = 1 \mid X_i = x) < 1$. (i) $\tau(x) = \mathbb{E}[Y_i \mid D_i = 1, X_i = x] - \mathbb{E}[Y_i \mid D_i = 0, X_i = x]$. (ii) When $X_i$ takes only the values 0 and 1,
+
+$$\begin{aligned}
+\tau(1) - \tau(0) &= \tau^{\mathrm{int}} \\
+&\quad + \big(\mathbb{E}[\tau_i(1) \mid X_i = 1] - \mathbb{E}[\tau_i(1)]\big) \\
+&\quad - \big(\mathbb{E}[\tau_i(0) \mid X_i = 0] - \mathbb{E}[\tau_i(0)]\big).
+\end{aligned}$$
+
+If $X_i$ is independent of $\{\tau_i(0), \tau_i(1)\}$, for example because $X_i$ is itself randomly assigned, both brackets are zero.
+:::
+
+The proof sketch has two steps. (i) is the first step of Theorem 1 with the stratum $B_i$ replaced by the value of $X_i$. (ii): because $Y_i(d) = Y_i(d, X_i)$, $\tau(x) = \mathbb{E}[Y_i(1, x) - Y_i(0, x) \mid X_i = x] = \mathbb{E}[\tau_i(x) \mid X_i = x]$; write this once for $x = 1$ and once for $x = 0$, subtract, and then add and subtract $\mathbb{E}[\tau_i(1)]$ and $\mathbb{E}[\tau_i(0)]$, and the decomposition follows. The decomposition is derived in this chapter.
+
+In words: randomizing the treatment identifies the effect for each type of merchant, and therefore also the difference between the effects for two types of merchants; whether turning a merchant from one type into the other would change the effect of the tool is another question, and identification has to be argued separately for $X_i$. Merchants with a long time on the platform may have smaller effects because they are larger, sell other categories, or have more experienced owners, and time on the platform itself need not do anything. To decide who gets the tool, knowing $\tau(x)$ is enough; to judge whether changing $X_i$ would change the effect of the tool, what is needed is $\tau^{\mathrm{int}}$. The moderator must also be measured before treatment. If merchants are grouped by engagement after launch, the treated-control difference within each group is the left side of Theorem 2, which contains selection bias.
+
+Now the product term. The common linear interaction model is
+
+$$Y_i = \beta_0 + \beta_1 D_i + \beta_2 X_i + \beta_3 D_iX_i + \varepsilon_i,$$
+
+where $X_i$ may be continuous. Under this model, the effect of the treatment at $x$ is $\beta_1 + \beta_3 x$, commonly called the marginal effect. Three rules for reading the model can all be derived directly (see Brambor, Clark and Golder 2006). First, $\beta_1$ is the effect at $x = 0$, not the average effect; when the sample has no units with $X_i$ near zero, $\beta_1$ is only an extrapolation. Second, centering changes only the meaning of the coefficient on $D_i$. Replace $X_i$ by $X_i - c$, and the same model reads
+
+$$\begin{aligned}
+Y_i &= (\beta_0 + \beta_2 c) + (\beta_1 + \beta_3 c)\,D_i \\
+&\quad + \beta_2 (X_i - c) + \beta_3 D_i (X_i - c) + \varepsilon_i,
+\end{aligned}$$
+
+so the coefficient on $D_i$ becomes the effect at $x = c$, $\beta_3$ does not change, and the effect at $x$, $(\beta_1 + \beta_3 c) + \beta_3 (x - c)$, still equals $\beta_1 + \beta_3 x$. The two sets of regressors span the same space, so the fitted values, the residuals, and the standard error of the effect at every $x$ do not change either; centering therefore adds no information and does not cure collinearity. Third, the separate terms $D_i$ and $X_i$ must both stay in the model. If $X_i$ is left out, the fitted line of the control group is forced to be flat, while the slope of the treated group is unrestricted and remains $\beta_2 + \beta_3$; the coefficient on the product term then converges to $\beta_2 + \beta_3$ and counts the relation between $X_i$ itself and the outcome as effect modification: in Section 6.8, leaving out months on the platform turns the coefficient on the product term from −31.02 into 29.24. If $D_i$ is left out, the effect at $x = 0$ is forced to be zero.
+
+::: {.theorem}
+**Theorem 5 (what the linear interaction model estimates)** Under the assumptions of Theorem 4, write $\mu_d(x) = \mathbb{E}[Y_i(d) \mid X_i = x]$, so that $\tau(x) = \mu_1(x) - \mu_0(x)$; suppose that the variance of $X_i$ is positive in both groups and that the second moments involved are finite. The OLS coefficients of the linear interaction model converge to limits, still written $\beta_0, \ldots, \beta_3$, with
+
+$$\begin{aligned}
+\beta_3 &= b_1 - b_0, \\
+b_d &= \frac{\mathrm{Cov}(X_i, \mu_d(X_i) \mid D_i = d)}{\mathrm{Var}(X_i \mid D_i = d)}.
+\end{aligned}$$
+
+(i) If the assignment probability does not vary with $X_i$, then $\beta_1 + \beta_3 x$ is the linear approximation to $\tau(x)$ with the smallest mean squared error under the distribution of $X_i$, $\beta_3 = \mathrm{Cov}(X_i, \tau(X_i))/\mathrm{Var}(X_i)$, and $\beta_1 + \beta_3\,\mathbb{E}[X_i] = \mathbb{E}[\tau(X_i)]$. (ii) If the distribution of $X_i$ differs between the two groups and $\mu_0(x)$ is not linear, then even when $\tau(x)$ is constant, $\beta_3$ is generally not zero.
+:::
+
+The proof sketch has three steps. Step one: the model contains $D_i$ and $D_iX_i$, so each group has its own intercept and slope, and OLS is the same as regressing $Y_i$ on $X_i$ separately in the two groups; in group $d$, $\mathbb{E}[Y_i \mid D_i = d, X_i] = \mu_d(X_i)$ (the assumptions of Theorem 4), so the slope converges to $b_d$. Step two: when the assignment probability does not vary with $X_i$, the two groups have the same distribution of $X_i$, and the two lines are the linear projections of $\mu_1$ and $\mu_0$ under one distribution; the difference of the two projections is the linear projection of $\mu_1 - \mu_0 = \tau$, and a linear projection is the linear approximation with the smallest mean squared error and equals the mean at $\mathbb{E}[X_i]$, which gives (i). Step three: when $\tau(x)$ is constant, $b_1$ and $b_0$ are the slopes of one curve, $\mu_0$, under two distributions. For example, let $\mu_0(x) = x^2$, and let $X_i$ follow $\mathcal{N}(0, 1)$ in the treated group and $\mathcal{N}(1, 1)$ in the control group; when a distribution is symmetric about its mean, $\mathrm{Cov}(X_i, X_i^2)$ equals twice the mean times the variance, so the slopes of the two groups are 0 and 2 and $\beta_3 = -2$, which gives (ii). The theorem is derived in this chapter.
+
+In words: randomization lets the line capture the average effect and the overall trend of the effect; it does not guarantee the effect at any particular $x$, and when the effect first rises and then falls, the line can be wrong at both ends. When the assignment probability varies with $X_i$ (as in most observational data), the product term also counts the curvature of $\mu_0$ as effect modification, so $X_i$ itself has to enter the model in a sufficiently flexible form first. The linear interaction model has one more implicit premise, common support: to estimate the effect at $x$, both groups must have units near $x$. Where a stretch has no treated units, the line still delivers a number and a confidence band, and the number and the band are only an extrapolation. Linearity and common support can both be checked (see Hainmueller, Mummolo and Xu 2019), and Section 4.9 shows how.
+
+Whether there is an interaction also depends on the scale. Suppose that without a tool two types of merchants have conversion rates of 4% and 20%, and with the tool 6% and 26%. In percentage points, the effect is larger for the second type (6 against 2); as a ratio, the effect is larger for the first type (1.5 times against 1.3 times). The interaction is positive on the additive scale and negative on the multiplicative scale. In general, if both types have the same ratio $r \neq 1$, the difference between their effects in percentage points is $(r - 1)$ times the difference between their baselines; when the treatment works and the baselines differ, the interaction cannot be absent on both scales at once. A report of effect modification must therefore state the scale, and the decision problem selects it: USD when total sales matter, logs when growth rates matter. In probit and logit models, the coefficient on the product term acts only on the index; the interaction in probabilities is the cross-partial effect, whose sign can be opposite to the sign of the coefficient; see Section 3.3 of Chapter 14 (Ai and Norton 2003).
+
+When there are many candidate moderators, testing the product terms one by one is multiple testing (Section 3.4 of Chapter 27). The moderators and the scale therefore go into the plan of Section 4.7, and differences found outside the plan count only as hypotheses (Section 4.5). If the goal from the start is to search many characteristics for differences in the effect, the methods of Sections 3.4 and 3.5 of Chapter 26 are the right ones, because they discipline the search with sample splitting and calibration tests.
+
+### 3.11 Missing Data: Whose Values Are Not Recorded
+
+The missing values of Section 3.8 are missing outcomes, and the treatment causes them. Covariates go missing too. In the Aurora data of Section 6.9, account managers pick merchants for the hands-on onboarding by operating capability; the capability score comes from a questionnaire, and only about six in ten merchants answer it. When the score is left out of the regression, the estimated effect of the onboarding converges in large samples to 2.60 thousand USD, while the truth is 1.00 thousand USD. When only the merchants that answered are used, whether the answer is right depends on who did not answer; when the merchants that did not answer are filled in, whether the answer is right depends on how they are filled in.
+
+Suppose that the outcome $Y_i$ and the treatment $D_i$ are recorded for every merchant, while the covariate $X_i$ has missing values. This subsection applies the $R_i$ of Section 3.8 to all variables of the analysis: $R_i = 1$ when every variable the analysis needs is recorded, and such a unit is called a complete case. Missing-data mechanisms fall into three classes according to what $R_i$ is related to (see Rubin 1976). Missing completely at random (MCAR) means that $R_i$ is independent of $(Y_i, D_i, X_i)$. Missing at random (MAR) means that, given the recorded variables, $R_i$ is independent of the values that were not recorded, which here is $R_i \perp X_i \mid (Y_i, D_i)$; the probability of answering may vary with $Y_i$ and $D_i$. Everything else is missing not at random (MNAR): among merchants with the same sales and the same onboarding status, whether a merchant answers is still related to its score.
+
+::: {.assumption}
+**A6 (missing at random with positive recording probability)** $R_i \perp X_i \mid (Y_i, D_i)$, and for $(Y_i, D_i)$ at every possible value $(y, d)$, the recording probability satisfies $e_R(y, d) \equiv \Pr(R_i = 1 \mid Y_i = y, D_i = d) > 0$.
+:::
+
+MCAR has a testable side: $Y_i$ and $D_i$ should have the same distribution among merchants that answered and merchants that did not. MAR cannot be tested, because the $X_i$ of the merchants that did not answer are not recorded, and any dataset is compatible with the statement "given $(Y_i, D_i)$, $X_i$ has the same distribution among merchants that did not answer as among those that did." Like the CIA, A6 therefore has to be argued: what determines whether a merchant answers, and are all of these factors recorded?
+
+::: {.theorem}
+**Theorem 6 (complete-case regression)** Suppose that $\mathbb{E}[Y_i \mid D_i, X_i] = \beta_0 + \beta_1D_i + \beta_2X_i$, with error $\varepsilon_i = Y_i - \beta_0 - \beta_1D_i - \beta_2X_i$; write $W_i = (1, D_i, X_i)'$ and $\beta = (\beta_0, \beta_1, \beta_2)'$, and suppose that $\mathbb{E}[R_iW_iW_i']$ is invertible. OLS on the units with $R_i = 1$ converges to
+
+$$\beta + \big(\mathbb{E}[R_iW_iW_i']\big)^{-1}\,\mathbb{E}[R_iW_i\varepsilon_i].$$
+
+(i) If missingness depends only on the regressors, that is, $R_i \perp Y_i \mid (D_i, X_i)$, the second term is zero and the complete-case regression is consistent; what $R_i$ depends on may be the very values of $X_i$ that were not recorded. (ii) If $R_i$ still depends on $Y_i$ given the regressors, the second term is generally not zero; whether $Y_i$ itself has missing values does not matter.
+:::
+
+The proof sketch has two steps. Step one: the normal equations on the complete cases converge to $\mathbb{E}[R_iW_iW_i']\,b = \mathbb{E}[R_iW_iY_i]$, and substituting $Y_i = W_i'\beta + \varepsilon_i$ gives the limit. Step two: under the condition of (i), $\mathbb{E}[R_i\varepsilon_i \mid D_i, X_i] = \Pr(R_i = 1 \mid D_i, X_i)\,\mathbb{E}[\varepsilon_i \mid D_i, X_i] = 0$, and taking expectations over $(D_i, X_i)$ makes the second term zero; under the condition of (ii), $\mathbb{E}[R_i\varepsilon_i \mid D_i, X_i]$ is the conditional covariance of $R_i$ and $Y_i$, which is generally not zero. The derivation uses only $R_i$, so it does not matter which variable is missing. The theorem is derived in this chapter.
+
+In words: whether the complete cases can be used is a question about whether missingness is still related to the outcome once the regressors are given, not about whether values are missing at random. When answering depends only on the score, MAR fails and yet the complete cases are consistent; when answering depends only on sales, MAR holds and yet the complete cases are biased. The second bias arises as follows. Merchants with high sales are more willing to answer, so merchants that took part and have high scores mostly answer, while merchants that did not take part and have low scores answer mainly when their error is high; the errors of the merchants that answered are therefore negatively correlated with $D_i$ and $X_i$, and in the design of Section 6.9 both coefficients are biased toward zero. Attrition in panel data follows the same logic; see Section 3.9 of Chapter 12. Part (i) also requires the conditional mean to be correctly specified. When the effect varies with $X_i$ and the model does not say so, the complete cases give an average weighted by the distribution of the merchants that answered, and generalizing it to all merchants requires the approach of Section 3.9.
+
+Researchers who do not want to drop the merchants that did not answer commonly fill the gaps in one of three ways: replace the missing scores by the average score of the merchants that answered (mean imputation); add a missing-data indicator $1 - R_i$ on top of mean imputation (the missing-indicator method); or draw a value from the conditional distribution of $X_i$ given $D_i$, without using $Y_i$. When the covariate is a confounder, all three are biased already under MCAR, the most harmless mechanism.
+
+::: {.theorem}
+**Theorem 7 (the bias of three repairs)** Suppose that the model of Theorem 6 holds, $D_i$ is binary, and values are missing completely at random, with $q = \Pr(R_i = 1)$. Write $\gamma = \mathbb{E}[X_i \mid D_i = 1] - \mathbb{E}[X_i \mid D_i = 0]$ and let $\rho$ be the correlation of $D_i$ and $X_i$, $|\rho| < 1$; in the regression without $X_i$, the coefficient on $D_i$ converges to $\beta_1 + \beta_2\gamma$. (i) In the regressions with mean imputation, with or without the missing-data indicator, the coefficient on $D_i$ converges to
+
+$$\beta_1 + \beta_2\gamma\,\frac{1 - q}{1 - q\rho^2}.$$
+
+(ii) When the missing values are drawn from the conditional distribution of $X_i$ given $D_i$, the coefficient on $D_i$ converges to $\beta_1 + \beta_2\gamma(1 - q)$ and the coefficient on $X_i$ converges to $q\beta_2$.
+:::
+
+The proof sketch has two steps. (i): subtract the mean from $X_i$, which leaves the coefficient on $D_i$ unchanged. The regressor after imputation is then $R_iX_i$, and $Y_i$ equals a constant plus $\beta_1D_i + \beta_2R_iX_i + \beta_2(1 - R_i)X_i + \varepsilon_i$, so the regression omits $\beta_2(1 - R_i)X_i$. Under MCAR, $(1 - R_i)X_i$ is uncorrelated with $R_iX_i$, and its covariance with $D_i$ is $(1 - q)\mathrm{Cov}(D_i, X_i)$; moreover, $\mathrm{Var}(R_iX_i) = q\,\mathrm{Var}(X_i)$ and $\mathrm{Cov}(D_i, R_iX_i) = q\,\mathrm{Cov}(D_i, X_i)$. In the projection of $(1 - R_i)X_i$ on $D_i$ and $R_iX_i$, the coefficient on $D_i$ is therefore $\gamma(1 - q)/(1 - q\rho^2)$, and multiplying by $\beta_2$ gives the bias. The indicator $1 - R_i$ is uncorrelated with $D_i$, $R_iX_i$, and $(1 - R_i)X_i$, so adding it to the regression changes nothing. (ii): write $X_i^{*}$ for the variable after imputation. $(D_i, X_i^{*})$ has the same distribution as $(D_i, X_i)$, so the left side of the normal equations does not change; on the right side only $\mathbb{E}[X_i^{*}Y_i]$ changes, because, given $D_i$, an imputed value is unrelated to $Y_i$, and the expectation falls by $(1 - q)\beta_2 s^2$ with $s^2 = \mathbb{E}[\mathrm{Var}(X_i \mid D_i)]$. By the partitioned inverse, in the column of $(\mathbb{E}[W_iW_i'])^{-1}$ that belongs to $X_i$, the rows of $D_i$ and $X_i$ are $-\gamma/s^2$ and $1/s^2$, so the coefficient on $D_i$ rises by $(1 - q)\beta_2\gamma$ and the coefficient on $X_i$ falls by $(1 - q)\beta_2$. The derivations are given by this chapter; on the bias of the missing-indicator method, see Jones (1996).
+
+In words: $X_i$ enters the regression in order to remove the confounding bias $\beta_2\gamma$, and the three repairs put at least a share $1 - q$ of this bias, the share of missing values, back in. The reason is the same each time: the values filled in do not carry the relation between $X_i$ and $Y_i$. There is one exception: the treatment is randomly assigned, and missingness is settled before assignment. $R_iX_i$ and $1 - R_i$ are then both pre-treatment variables, adding them to the regression is only the baseline adjustment of Section 4.2, and the identification of the treatment effect is not affected.
+
+Section 4.10 gives two approaches that are correct under A6. When A6 fails, neither approach has a guarantee, and the data give no warning. If missingness depends only on the regressors, the complete cases remain usable (Theorem 6 (i)); if missingness depends both on the values that were not recorded and on the outcome, further assumptions have to be paid for: either write a model of the missingness process, such as the selection model of Section 3.10 of Chapter 8 for missing outcomes, whose credibility comes from an excluded variable, or give up point identification and bound the answer, as Section 3.5 of Chapter 25 does for missing outcomes. Missing outcomes caused by the treatment itself are treated in Section 3.8.
+
+The key points of this section can be summarized as follows: identification comes from the assignment mechanism, and under stratified randomization the ITT is identified by the stratified comparison (Theorem 1); the same data correspond to different causal conclusions under different assignment mechanisms (Lord's paradox); potential outcomes fix the question and DAGs display the conditional structure; post-treatment controls can simultaneously change the estimand and open a collider path (Theorem 2); a good shock must satisfy strength, exogeneity, only-through, and pre-treatment balance; timing, versions, attrition, and implementation drift all need to enter the design audit; and transport from a pilot sample to a policy population is another set of assumptions (Theorem 3) that cannot be inferred automatically from internal validity. A product term estimates a linear approximation to the conditional effect, and randomizing the treatment does not identify what the moderator itself does (Theorems 4 and 5); whether the complete cases can be used depends on whether missingness is related to the outcome given the regressors, and when a confounder has missing values, three common repairs are biased even if the values are missing completely at random (Theorems 6 and 7).
 
 ## 4 Estimation: Choose the Estimator Only After the Design Is Fixed
 
@@ -317,7 +411,57 @@ Stringing Sections 2 through 4 together, one can write a one-page design plan be
 
 The point of this plan is not to claim that all assumptions can be tested, but to separate design facts, diagnostic evidence, and untestable assumptions. Randomization probabilities, stratification rules, sample exclusions, treatment crossover, and logging completeness can be audited; the independence of unobserved potential outcomes cannot be fully verified from outcome data. Balance checks are an execution diagnostic, not an item-by-item significance exam. More valuable is reconstructing the assignment code, reconciling exposure timestamps, checking whether attrition is affected by treatment, and locking in the primary estimand while still blind to the outcome. Rigor comes from exposing the untestable part and stating within what range of deviation the conclusion still holds.
 
-The route of this section can be summarized as follows: in a randomized experiment the difference in means is enough, weighted by stratum when randomization is stratified, and baseline adjustment only improves precision; access, adoption, and exposure correspond to three different effects; swapping specifications cannot replace design; mechanisms need distinguishable predictions derived in advance; and in an observational study, the design stage does not see outcomes, the primary analysis plan is fixed in advance, and the two are organized into a one-page design plan.
+### 4.9 Confidence Bands for the Marginal Effect and the Binning Estimator
+
+The estimated effect of the linear interaction model at $x$, $\hat\beta_1 + \hat\beta_3 x$, is a linear combination of two coefficients, and its variance estimate follows from the variance formula for a linear combination:
+
+$$\widehat{\mathrm{Var}}(\hat\beta_1 + \hat\beta_3 x) = \hat V_{11} + x^2\,\hat V_{33} + 2x\,\hat V_{13},$$
+
+where $\hat V_{11}$ and $\hat V_{33}$ are the robust variance estimates of $\hat\beta_1$ and $\hat\beta_3$, and $\hat V_{13}$ is the estimate of their covariance. A regression table usually does not print the covariance, and piecing the variance together from the two standard errors alone goes wrong: in Section 6.8, the standard error of the effect at 30 months on the platform is USD 54.81, and leaving out the covariance turns it into USD 145.82. The effect at $x$ is the difference between the fitted lines of the two groups; when the error variance does not vary with $X_i$, a fitted line becomes less precise with the distance from the mean of $X_i$ in its own group. In a randomized experiment the two groups have similar means of $X_i$, so the confidence band is narrowest near the mean and widens toward both ends.
+
+What should be reported is the whole marginal-effect curve with its confidence band, drawn over the range where $X_i$ has data and accompanied by the distribution of $X_i$ in the two groups, rather than the significance of the product term alone (see Brambor, Clark and Golder 2006). When the product term is not significant, the effect at some $x$ can still be significant; when the product term is significant, one still has to see over which range the effect is positive and over which it is negative. A pointwise 95% interval has its 95% meaning only for one $x$ specified in advance and does not guarantee that the whole curve lies inside the band at once.
+
+The binning estimator checks linearity and common support (see Hainmueller, Mummolo and Xu 2019). Divide the range of $X_i$ into $J$ bins in advance, give bin $j$ a center $c_j$, and, using only the units in that bin, estimate the linear interaction model after centering $X_i$ at $c_j$. By the centering of Section 3.10, the coefficient on $D_i$ is the effect at $c_j$. The bins do not constrain one another: if the estimates all fall near the line, the linear approximation is usable; if they clearly depart from it, report the results by bin or switch to a more flexible model. The formal test gives the control group its own line in each bin and then asks whether the effects of the bins lie on a single line. With $J$ bins the effect has $2J$ parameters and a single line has only two, so there are $2(J - 1)$ restrictions, tested with a Wald test based on the robust covariance matrix. Common support is visible at a glance: when a bin has no treated units or no control units, the effect in that bin has no estimate. The binning estimator has an approximation error too, because a line is still used within the bin (Theorem 5 applied inside one bin); the narrower the bin, the smaller the approximation error and the larger the variance. The boundaries of the bins belong to the design and are fixed before the outcomes are opened.
+
+### 4.10 Covariates with Missing Values: Weighting, Multiple Imputation, and the Combining Rules
+
+The notation is that of Section 3.11. Weighting uses only the complete cases and gives each unit the weight $1/e_R(Y_i, D_i)$ (see Wooldridge 2007; Seaman and White 2013). A6 says that $\mathbb{E}[R_i \mid Y_i, D_i, X_i] = e_R(Y_i, D_i)$, and $W_i\varepsilon_i$ is a function of $(Y_i, D_i, X_i)$, so by iterated expectations
+
+$$\begin{aligned}
+\mathbb{E}\Big[\frac{R_i}{e_R(Y_i, D_i)}\,W_i\varepsilon_i\Big]
+&= \mathbb{E}\Big[\frac{\mathbb{E}[R_i \mid Y_i, D_i, X_i]}{e_R(Y_i, D_i)}\,W_i\varepsilon_i\Big] \\
+&= \mathbb{E}[W_i\varepsilon_i] = 0,
+\end{aligned}$$
+
+and the solution of the weighted normal equations converges to $\beta$. The derivation is the same as for the IPW of Section 4.4 of Chapter 17 and for the weighting form of Theorem 3 in this chapter, with the probability replaced by the probability of being recorded. One point is the opposite of the propensity score: the propensity score of a treatment may not use the outcome, whereas the model for $e_R$ must include $Y_i$ whenever answering may be related to sales, or weighting does not remove the bias of Theorem 6 (ii). When $e_R$ is estimated by a logit, the standard error has to account for the estimation error. Write the contribution of unit $i$ to the weighted normal equations as $g_i = \{R_i/e_R(Y_i, D_i)\}W_i\varepsilon_i$, the coefficients of the logit as $\gamma_R$, and the score of the logit as $s_i$. Differentiating with respect to $\gamma_R$ gives $\mathbb{E}[\partial g_i/\partial\gamma_R'] = -\mathbb{E}[g_is_i']$, and $\hat\gamma_R - \gamma_R$ is approximately $(\mathbb{E}[s_is_i'])^{-1}$ times the sample mean of $s_i$; putting the two together replaces $g_i$ by the residual from the regression of $g_i$ on $s_i$, which then enters the sandwich formula. The variance of the residual is no larger than the variance of $g_i$ itself, so when the model for $e_R$ is correct, treating the estimated weights as known can, in large samples, make the standard error only too large, never too small.
+
+Multiple imputation (see Rubin 1987) keeps all units and has three steps. Step one: on the complete cases, fit a predictive model for $X_i$ given $(D_i, Y_i)$; A6 guarantees that the model holds for the units with missing values as well. Step two: first draw a set of parameters from the posterior distribution of the parameters of the predictive model, then draw a value from the predictive distribution for each missing $X_i$, which gives one completed dataset; repeat independently $L$ times. Step three: run the analysis as usual on completed dataset $l$ to obtain $\hat\beta_1^{(l)}$ and the variance estimate $\hat V^{(l)}$, and then combine.
+
+::: {.theorem}
+**Theorem 8 (combining rules)** Write $\mathcal{O}$ for all recorded data. Suppose that the draws used for completion come from the conditional distribution of the missing values given $\mathcal{O}$ and are independent of one another, and that, without missing values, the posterior mean and variance of $\beta_1$ are $\hat\beta_1$ and $\hat V$ (approximately given by OLS in large samples). Define
+
+$$\begin{aligned}
+\bar\beta_1 &= \frac{1}{L}\sum_{l=1}^{L}\hat\beta_1^{(l)}, \qquad
+\bar V_{\mathrm{w}} = \frac{1}{L}\sum_{l=1}^{L}\hat V^{(l)}, \\
+V_{\mathrm{b}} &= \frac{1}{L - 1}\sum_{l=1}^{L}\big(\hat\beta_1^{(l)} - \bar\beta_1\big)^2.
+\end{aligned}$$
+
+As $L \to \infty$, $\bar\beta_1 \to \mathbb{E}[\beta_1 \mid \mathcal{O}]$ and $\bar V_{\mathrm{w}} + V_{\mathrm{b}} \to \mathrm{Var}(\beta_1 \mid \mathcal{O})$; for finite $L$, the total variance used is $V_{\mathrm{tot}} = \bar V_{\mathrm{w}} + (1 + 1/L)\,V_{\mathrm{b}}$.
+:::
+
+The proof sketch has two steps. Step one: conditional on the completed data, the posterior mean and variance of $\beta_1$ are $\hat\beta_1$ and $\hat V$; iterated expectations give $\mathbb{E}[\beta_1 \mid \mathcal{O}] = \mathbb{E}[\hat\beta_1 \mid \mathcal{O}]$, and the law of total variance gives
+
+$$\mathrm{Var}(\beta_1 \mid \mathcal{O}) = \mathbb{E}[\hat V \mid \mathcal{O}] + \mathrm{Var}(\hat\beta_1 \mid \mathcal{O}).$$
+
+The expectations and the variance on the right are taken over the draws of the missing values; $\bar\beta_1$, $\bar V_{\mathrm{w}}$, and $V_{\mathrm{b}}$ are the corresponding sample means and sample variance and converge by the law of large numbers. Step two: for finite $L$, $\bar\beta_1$ still varies around $\mathbb{E}[\hat\beta_1 \mid \mathcal{O}]$ with variance $V_{\mathrm{b}}/L$, and adding it gives $V_{\mathrm{tot}}$. The combining rules are due to Rubin (1987); the derivation is given by this chapter.
+
+In words: $\bar V_{\mathrm{w}}$ is the sampling error that would be there without missing values, and $V_{\mathrm{b}}$ is the additional error from not knowing the missing values. When a single imputation is analyzed as if it were real data, only the first term is left in the standard error. The 95% interval is centered at $\bar\beta_1$ and uses the square root of $V_{\mathrm{tot}}$ as the standard error; when $L$ is very small, the normal quantile should be replaced by a t quantile, with degrees of freedom given in Rubin (1987). The theorem is about the posterior mean and variance; whether the interval has 95% coverage in repeated samples depends on whether the imputation model is correct, and Section 6.9 checks the coverage by Monte Carlo. Drawing the parameters before drawing the missing values is also a necessary step: without it, the estimation error of the predictive model does not enter $V_{\mathrm{b}}$.
+
+The imputation model must contain at least every relation in the analysis model (see Meng 1994). Leaving out $Y_i$ is case (ii) of Theorem 7. When the analysis model has $D_iX_i$ or $X_i^2$ and the imputation model has no corresponding term, the completed units do not carry this relation, and the coefficient on the product term is generally pulled toward zero; to test the effect modification of Section 3.10, one can impute separately in the treated and the control group. Variables outside the analysis model that predict the missing values, or predict whether a value is missing, should also enter the imputation model, and A6 becomes more credible as a result. When several variables have missing values, the usual approach is chained equations: impute each variable in turn conditional on the others (van Buuren and Groothuis-Oudshoorn 2011). When only the outcome is missing and the imputation uses only the regressors of the analysis model, multiple imputation adds no information to the complete cases; it adds only simulation error.
+
+Weighting and multiple imputation both rest on A6 and divide the work differently: weighting needs a model only for $R_i$, but it uses only the complete cases, and units with a very small $e_R$ get extremely large weights; multiple imputation uses all units and is usually more precise, at the price of a model for $X_i$. Regressors with missing values can also be handled by GMM; see Abrevaya and Donald (2017). A report should state how many values are missing for each variable and how many in the treated and the control group; how $R_i$ is related to the recorded variables; which mechanism is claimed and why; the complete-case estimate side by side with the estimate of the chosen approach; and the specification of the imputation model and $L$. When A6 is claimed, add a sensitivity analysis: shift all imputed values up or down by a constant and see at what departure the conclusion changes, in the spirit of Chapter 25. How missing values are handled belongs to the analysis plan and is fixed before the outcomes are opened (Section 4.7).
+
+The route of this section can be summarized as follows: in a randomized experiment the difference in means is enough, weighted by stratum when randomization is stratified, and baseline adjustment only improves precision; access, adoption, and exposure correspond to three different effects; swapping specifications cannot replace design; mechanisms need distinguishable predictions derived in advance; and in an observational study, the design stage does not see outcomes, the primary analysis plan is fixed in advance, and the two are organized into a one-page design plan. For an interaction term, report the whole marginal-effect curve with its confidence band and use bins to check linearity and common support; when a covariate has missing values, first argue what determines whether a value is recorded: if missingness depends only on the regressors, use the complete cases; if missingness depends on the outcome and A6 holds, weight by the recording probability, or use multiple imputation and combine by Theorem 8, and in both cases let the outcome enter the model of missingness or of imputation.
 
 ## 5 Anchor Papers
 
@@ -365,7 +509,7 @@ Limitation: any representation relies on substantive assumptions. Drawing the gr
 
 ## 6 A Complete Walkthrough on Aurora Data
 
-This section first reruns the randomized experiment of Section 1 (Sections 6.1 to 6.3), then switches to the observational arm in which account managers pick merchants and works through it in two steps, the design stage and the analysis stage (Sections 6.4 and 6.5), and ends with the two estimates of Lord's paradox (Section 6.6) and the magnitude check (Section 6.7). The code blocks run in order, and later blocks overwrite earlier objects of the same name.
+This section first reruns the randomized experiment of Section 1 (Sections 6.1 to 6.3), then switches to the observational arm in which account managers pick merchants and works through it in two steps, the design stage and the analysis stage (Sections 6.4 and 6.5), continues with the two estimates of Lord's paradox (Section 6.6) and the magnitude check (Section 6.7), and ends with interaction terms (Section 6.8) and a covariate with missing values (Section 6.9). The code blocks run in order, and later blocks overwrite earlier objects of the same name.
 
 ### 6.1 The DGP
 
@@ -544,7 +688,7 @@ The average month-1 sales of the two tiers are about USD 19,817 and USD 28,720, 
 
 ### 6.7 A Magnitude Check
 
-The last code block demonstrates the magnitude check of Section 7. Aurora offers an AI product-description assistant to a randomly chosen half of its merchants (10,000 of 20,000); only some of the invited merchants actually switch it on, and larger merchants switch it on more often; merchants not invited cannot use it. Switching the assistant on raises a merchant's monthly sales by USD 1,200 on average, and the invitation has no effect at all on merchants who do not switch it on.
+The code block below demonstrates the magnitude check of Section 7. Aurora offers an AI product-description assistant to a randomly chosen half of its merchants (10,000 of 20,000); only some of the invited merchants actually switch it on, and larger merchants switch it on more often; merchants not invited cannot use it. Switching the assistant on raises a merchant's monthly sales by USD 1,200 on average, and the invitation has no effect at all on merchants who do not switch it on.
 
 ```r
 set.seed(161301)
@@ -575,6 +719,155 @@ round(c(itt = itt, itt_se = itt_se, share = share, implied = implied, se = impli
 
 The share of invited merchants who switch the assistant on is 13.5% (0.1353). Controlling for month-1 sales, the ITT of the invitation is USD 176.04 (SE 43.01); without the control it is USD 157.08 (SE 116.10), with an interval wide enough to cover zero: month-1 sales absorb most of the outcome noise, for the same reason as in Section 4.2. The implied effect on users is $176.04/0.1353$, that is, USD 1,301.13 (standard error 316.42 by the delta method, which includes the covariance of the ITT and the share, because both are computed from the same invited merchants; 95% interval [680.95, 1,921.30]), about 5.40% of the users' average month-1 sales. In the DGP the mean effect on users is USD 1,200. This ratio is the ITT divided by the share of adopters described in Section 4.3: merchants not invited cannot use the assistant, so the invited merchants who switch it on are the compliers, and the ratio has the same form as the Wald estimate with the invitation as the instrument and use as the treatment, except that the numerator is replaced by the ITT controlling for month-1 sales. Under one-sided noncompliance, the LATE of Chapter 20 is exactly the average effect on users.
 
+### 6.8 Interaction Terms: the Linear Model, Bins, and Common Support
+
+Aurora gives a sales-analytics tool at random to half of 12,000 merchants, recruited evenly over 0 to 60 months on the platform. The true effect of the tool on next-month sales depends only on months on the platform $x$: $\tau(x) = 1500 - 1.5(x - 20)^2$ USD, which averages USD 900, is largest at 20 months, and turns negative after about 52 months. The analyst divides time on the platform into three bins in advance, with boundaries at 20 and 40 months. The code block below first estimates the linear interaction model and then computes the binning estimates; it ends with a variant in which the merchants, the sales noise, and the random draw are the same, but merchants with 40 months or more are not eligible for the tool.
+
+```r
+tau_x <- function(x) 1500 - 1.5 * (x - 20)^2             # true effect at tenure x, USD
+gen_X <- function(N = 12000) {
+  tenure <- runif(N, 0, 60)                              # months on the platform
+  tool   <- sample(rep(0:1, N / 2))                      # half get the tool, at random
+  y0     <- 18000 + 60 * tenure + rnorm(N, sd = 3000)    # monthly sales without the tool, USD
+  data.frame(tenure, tool, y0, sales = y0 + tool * tau_x(tenure))
+}
+effect_at <- function(f, x) {                            # b1 + b3 x and its standard error
+  b <- coef(f); V <- sandwich::vcovHC(f, type = "HC2"); d <- "tool"; dx <- "tool:tenure"
+  data.frame(x, est = b[[d]] + b[[dx]] * x,
+             se = sqrt(V[d, d] + x^2 * V[dx, dx] + 2 * x * V[d, dx]))
+}
+bin_effects <- function(y, d, x, breaks) {
+  k <- cut(x, breaks, include.lowest = TRUE, labels = FALSE)
+  t(sapply(seq_len(length(breaks) - 1), function(q) {
+    s <- k == q; mid <- mean(breaks[q + 0:1]); n <- c(sum(d[s]), sum(1 - d[s]))
+    if (min(n) < 2) return(c(mid = mid, treated = n[1], control = n[2], est = NA, se = NA))
+    f <- lm(y ~ d * z, data = data.frame(y = y[s], d = d[s], z = x[s] - mid))
+    c(mid = mid, treated = n[1], control = n[2], est = coef(f)[["d"]],
+      se = sqrt(sandwich::vcovHC(f, type = "HC2")["d", "d"]))
+  }))
+}
+set.seed(161401); X <- gen_X()
+fit <- lm(sales ~ tool * tenure, data = X)               # tool, tenure and their product
+coef(fit); effect_at(fit, c(0, 10, 30, 50, 60))
+coef(lm(sales ~ tool * I(tenure - 30), data = X))        # tenure centred at 30 months
+coef(lm(sales ~ tool + tool:tenure, data = X))           # the term tenure left out
+br <- c(0, 20, 40, 60)                                   # bins fixed in advance
+bin_effects(X$sales, X$tool, X$tenure, br)
+linearity_test(X$sales, X$tool, X$tenure, br)            # Wald test of a linear effect
+# variant: merchants with 40 months or more cannot get the tool
+V <- data.frame(tenure = X$tenure, tool = ifelse(X$tenure < 40, X$tool, 0))
+V$sales <- X$y0 + V$tool * tau_x(V$tenure)
+effect_at(lm(sales ~ tool * tenure, data = V), c(0, 10, 30, 50, 60))
+bin_effects(V$sales, V$tool, V$tenure, br)
+```
+
+`linearity_test` is the Wald test of Section 4.9, a helper function not listed here. In the linear interaction model, the coefficient on the tool is 1,897.68 (SE 110.20), the coefficient on months on the platform is 60.25 (SE 2.19), and the coefficient on the product term is −31.02 (SE 3.18). The effects at different points are as follows, in USD; the probability limits are computed exactly from Theorem 5.
+
+| Months on the platform | True effect | Probability limit of the linear model | Linear model (SE) | Bin estimate (SE) | Variant: linear model (SE) | Variant: bin estimate (SE) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 900 | 1,800 | 1,897.68 (110.20) | | 1,425.60 (120.81) | |
+| 10 | 1,350 | 1,500 | 1,587.52 (84.09) | 1,321.74 (94.57) | 1,385.18 (85.78) | 1,321.74 (94.57) |
+| 30 | 1,350 | 900 | 967.20 (54.81) | 1,460.66 (94.37) | 1,304.35 (70.64) | 1,460.66 (94.37) |
+| 50 | 150 | 300 | 346.88 (83.93) | 110.04 (94.53) | 1,223.52 (136.97) | No treated merchants |
+| 60 | −900 | 0 | 36.72 (110.02) | | 1,183.10 (178.04) | |
+
+![The effect of the tool on next-month sales against months on the platform. Left panel: every merchant can get the tool; right panel: merchants with 40 months or more cannot get it. The black solid line is the true effect, the navy dashed line and the shaded band are the linear interaction model with its pointwise 95% confidence band, and the orange points and vertical bars are the estimates of the three bins with 95% intervals. The bars at the bottom count the merchants in each 5-month interval, with the tool in the upper row and without the tool in the lower row; in the shaded area of the right panel, no merchant has the tool.](assets/fig/fig_18_marginal_effect.svg)
+
+Take first the case in which every merchant can get the tool. Every estimate is within two standard errors of its own probability limit, so the problem is not sampling error but the line itself. The 95% interval at 0 months is [1,681.70, 2,113.67] and excludes the truth of 900; at 60 months it is [−178.91, 252.35] and excludes the truth of −900. A platform guided by the line would put the newest merchants first and would not see that the oldest merchants lose, and both judgments are wrong. All three bin estimates are within two standard errors of the truth; their probability limits are USD 1,300, 1,300, and 100, each USD 50 away from the truth, which is the approximation error of a line within a bin. The Wald statistic of the linearity test is 85.22 (4 restrictions), and a linear effect is rejected.
+
+The rules of Section 3.10 can also be checked one by one. With months on the platform centered at 30, the coefficient on the tool becomes 967.20 (SE 54.81), exactly the effect at 30 months in the table, and the coefficient on the product term is still −31.02. Without the separate term for months on the platform, the coefficient on the product term becomes 29.24 (SE 2.31), which equals the sum of the coefficients on months on the platform and on the product term (the difference in the last digit from 60.25 minus 31.02 is rounding), with exactly the opposite sign.
+
+The variant changes only the eligibility rule, yet the line gives a different answer: the coefficient on the product term is −4.04 (SE 4.49), not significant, and the tool appears to bring every merchant about USD 1,300. The estimate at 60 months is USD 1,183.10 with a 95% interval of [834.16, 1,532.05], and the truth is USD −900. The interval reflects only the sampling error of the line itself, not the extrapolation: none of the 4,025 merchants with 40 months or more received the tool, and the fitted line of the treated group comes entirely from merchants with less than 40 months. The binning estimator reports no number in the third bin, and the reader sees at a glance where the data stop.
+
+### 6.9 A Covariate with Missing Values: Several Approaches against the Truth
+
+Return to the hands-on onboarding, with a smaller dataset and a single confounder. Of 2,000 merchants, about half took part in the onboarding. Next-month sales $Y_i$ (thousand USD) depend on participation $D_i$ and on the operating-capability score $X_i$: the true effect of the onboarding is 1.00, and each additional point of the score raises sales by 2.00. The account managers favor merchants with high scores: the average score of participants is 0.8 higher than that of non-participants, which is equivalent to a probability of being picked that is a logit function of the score. The regression without the score therefore converges to $1 + 2\times0.8$, that is, 2.60. The score comes from a questionnaire that is sent out at the end of the next month and asks about the situation before the onboarding began. In the code, `miss` lists four answering rules: every merchant answers with the same probability, six in ten (`mcar`); the probability rises with sales only (`mar`); with the score only (`on_x`); with both sales and the score (`both`). The first two satisfy A6, and the last two do not.
+
+```r
+miss <- list(mcar = function(y, x) rep(0.6, length(y)),              # Pr(r = 1 | y, d, x)
+             mar  = function(y, x) plogis(0.5 + 0.4 * (y - 20.5)),
+             on_x = function(y, x) plogis(0.5 + x),
+             both = function(y, x) plogis(0.5 + 0.4 * (y - 20.5) + x))
+gen_R <- function(n, pr) {
+  d <- rbinom(n, 1, 0.5)                                 # took part in the onboarding
+  x <- 0.8 * (d - 0.5) + rnorm(n)                        # score; equivalent to Pr(d = 1 | x) = plogis(0.8 * x)
+  y <- 20 + 1 * d + 2 * x + rnorm(n, sd = 3)             # sales in the month after, thousand USD
+  r <- rbinom(n, 1, pr(y, x))
+  data.frame(y, d, x = ifelse(r == 1, x, NA), r, x_full = x)
+}
+ols <- function(y, X) {                                  # coefficient of column 2 and its HC2 standard error
+  A <- solve(crossprod(X)); b <- drop(A %*% crossprod(X, y)); e <- drop(y - X %*% b)
+  h <- rowSums((X %*% A) * X)
+  c(est = b[2], se = sqrt((A %*% crossprod(X * (e / sqrt(1 - h))) %*% A)[2, 2]))
+}
+simple_fits <- function(z) {
+  k <- z$r == 1; xm <- ifelse(k, z$x, mean(z$x[k]))
+  rbind(full = ols(z$y, cbind(1, z$d, z$x_full)), no_x = ols(z$y, cbind(1, z$d)),
+        cc = ols(z$y[k], cbind(1, z$d, z$x)[k, ]), mean = ols(z$y, cbind(1, z$d, xm)),
+        indicator = ols(z$y, cbind(1, z$d, xm, !k)))
+}
+```
+
+`simple_fits` returns, in this order, the regression when every score is recorded, the regression without the score, the complete cases, mean imputation, and the missing-data indicator. The functions `ipw` and `mi` below implement the weighting and the multiple imputation of Section 4.10: in `ipw`, `g` and `u` are $g_i$ and the residual from the regression of $g_i$ on the score of the logit; `mi` first draws the parameters, then the missing scores, and finally combines by Theorem 8. The predictive model is a normal linear model; in the design of this example, $X_i$ given $(D_i, Y_i)$ follows exactly such a model.
+
+```r
+ipw <- function(z) {
+  Q <- cbind(1, z$y, z$d); p <- glm.fit(Q, z$r, family = binomial())$fitted.values   # Pr(r = 1 | y, d)
+  w <- z$r / p; X <- cbind(1, z$d, ifelse(z$r == 1, z$x, 0))
+  A <- solve(crossprod(X * w, X)); b <- drop(A %*% crossprod(X * w, z$y))
+  g <- X * (w * drop(z$y - X %*% b))                     # weighted normal equations, zero when r = 0
+  u <- lm.fit(Q * (z$r - p), g)$residuals                # residual on the score of the logit
+  V <- function(m) sqrt((A %*% crossprod(m) %*% A)[2, 2])
+  c(est = b[2], se = V(u), se_known = V(g))
+}
+mi <- function(z, M, use_y = TRUE) {
+  k <- z$r == 1; Q <- cbind(1, z$d, if (use_y) z$y)
+  G <- solve(crossprod(Q[k, ])); g <- drop(G %*% crossprod(Q[k, ], z$x[k]))
+  rss <- sum((z$x[k] - Q[k, ] %*% g)^2); C <- t(chol(G)); df <- sum(k) - ncol(Q)
+  one <- function(l) {
+    s <- sqrt(rss / rchisq(1, df)); gl <- g + s * drop(C %*% rnorm(ncol(Q)))   # draw the parameters
+    x <- z$x; x[!k] <- drop(Q[!k, ] %*% gl) + s * rnorm(sum(!k))               # then the missing scores
+    ols(z$y, cbind(1, z$d, x))
+  }
+  a <- sapply(seq_len(M), one); W <- mean(a["se", ]^2); B <- var(a["est", ])   # within, between
+  c(est = mean(a["est", ]), se = sqrt(W + (1 + 1 / M) * B), within = W, between = B,
+    single = a[["est", 1]], single_se = a[["se", 1]])
+}
+set.seed(161501); z <- gen_R(2000, miss$mar); sum(z$r)
+round(rbind(simple_fits(z), ipw = ipw(z)[1:2], mi_no_y = mi(z, 20, use_y = FALSE)[1:2],
+            mi = mi(z, 20)[1:2]), 3)
+```
+
+In one sample under the answering rule `mar`, 1,176 of the 2,000 merchants answer. The estimates of the onboarding effect are as follows; the truth is 1.00.
+
+| Approach | Estimate (thousand USD) | SE | 95% interval |
+|---|---:|---:|---|
+| Every score recorded (not available in practice) | 0.995 | 0.145 | [0.711, 1.279] |
+| Score left out | 2.634 | 0.161 | [2.319, 2.949] |
+| Complete cases | 0.859 | 0.174 | [0.519, 1.199] |
+| Mean imputation | 2.017 | 0.164 | [1.695, 2.339] |
+| Mean imputation plus missing-data indicator | 1.293 | 0.137 | [1.024, 1.561] |
+| Weighting by the recording probability | 0.858 | 0.278 | [0.314, 1.402] |
+| Multiple imputation, imputation model without $Y_i$ | 1.906 | 0.183 | [1.547, 2.265] |
+| Multiple imputation, imputation model with $Y_i$ | 0.934 | 0.167 | [0.608, 1.261] |
+
+One sample cannot separate bias from sampling error: the interval of the complete cases covers the truth as well. Where each approach converges in large samples can be computed exactly, by numerical integration over the two normal errors, with no simulation error.
+
+| Approach | `mcar` | `mar` | `on_x` | `both` |
+|---|---:|---:|---:|---:|
+| Score left out | 2.60 | 2.60 | 2.60 | 2.60 |
+| Complete cases | 1.00 | 0.81 | 1.00 | 0.83 |
+| Mean imputation | 1.70 | 2.03 | 1.87 | 2.27 |
+| Mean imputation plus missing-data indicator | 1.70 | 1.27 | 1.56 | 1.11 |
+| Weighting by the recording probability | 1.00 | 1.00 | 1.14 | 1.45 |
+| Multiple imputation, imputation model without $Y_i$ | 1.64 | 1.93 | 1.79 | 2.18 |
+| Multiple imputation, imputation model with $Y_i$ | 1.00 | 1.00 | 1.13 | 1.40 |
+| Multiple imputation with $Y_i$: coverage of the 95% interval | 0.95 | 0.95 | about 0.87 | below 0.4 |
+
+The last row comes from a Monte Carlo with 20,000 replications per rule, each with 2,000 merchants and 20 imputations. Four points can be read from the table. First, only the complete cases and the two methods that rely on A6 recover the truth under some of the rules, and each has its own condition. Under `mar`, the complete cases are too low while weighting and multiple imputation are correct; under `on_x` the reverse holds, the complete cases are correct while weighting and multiple imputation are too high, because A6 fails. No approach is correct under all four rules, and under `both` no approach is correct. Second, mean imputation, the missing-data indicator, and imputation without $Y_i$ are too high under all four rules, and the values 1.70, 1.70, and 1.64 under `mcar` are exactly those given by the formulas of Theorem 7. The 1.11 of the missing-data indicator under `both` is the closest to the truth, but only by coincidence: among the merchants that answered the bias is downward, among those that did not the omitted score biases the estimate upward, and the two offset each other; under `on_x` the value is 1.56. Third, weighting and multiple imputation are both correct under `mar`, but their precision differs a great deal: the Monte Carlo standard deviation is about 0.3 for the former and about 0.17 for the latter, because merchants with low sales rarely answer and the few that do get large weights. Fourth, the combining rule cannot be skipped: under `mar`, when a single imputation is analyzed as if it were real data, the coverage of the 95% interval is 0.88, and with the combination of Theorem 8 it is 0.95.
+
+A researcher has only one dataset and cannot see which column it belongs to. Both `mar` and `on_x` make answering correlated with sales, yet the two rules call for opposite methods. Before choosing a method, one must argue what determines whether a merchant answers.
+
 ## 7 Failure Modes and Robustness
 
 The first kind of failure is that the treatment is unclear. Gaining the tool, opening the tool, accepting a recommendation, and following a recommendation are different interventions. If a paper says "AI adoption" in its motivation while the variable only records access, the conclusion must narrow to an assignment effect.
@@ -592,6 +885,10 @@ The sixth kind of failure is settling the design after seeing the results. If, o
 The seventh kind of failure is not checking magnitudes. At the summary stage, divide the ITT by the share of the assigned units that are actually affected, $\pi_{\mathrm{aff}}$, and see whether the implied individual effect $\text{ITT}/\pi_{\mathrm{aff}}$ is absurd: if only a small fraction of units actually used the treatment, yet the ITT is of the same order of magnitude as these units' own outcomes, the first thing to suspect is the design; writing up a mechanism is not the answer. Because an IV design names the channel, it is easier to judge whether its magnitude is plausible; an IV coefficient too large to make economic sense, or far larger than the OLS coefficient, is a warning that the only-through condition may fail (see Atanasov and Black 2021, pp. 1273, 1298). The ratio of the ITT to the affected share is the average effect on the affected units only under two conditions: assignment affects the outcome only through use, and those not assigned cannot use the treatment; the simulation of Section 6.7 satisfies both by construction, and in a real study both have to be argued. The check in Section 6.7 passed, with an implied effect of about 5.40% of users' monthly sales; but the 95% interval from the same run runs from USD 680.95 to USD 1,921.30, so a magnitude check can only rule out absurdity in the order of magnitude and cannot pin the effect down. Section 6.7 also demonstrates only a check that passes, not a check that raises an alarm.
 
 The eighth kind of failure is a mismatch in the level of analysis. When a merchant-level experiment is used to answer a platform-level question, and part of the merchant-level gain consists of orders diverted from other merchants in the same category, the gain no longer holds once aggregated to the platform; conversely, a negative regional effect does not show that every adopting firm is cutting jobs (Section 2.1). Whatever level the estimate is made at, that is the only level at which the conclusion should be stated.
+
+The ninth kind of failure is taking the coefficient on a product term as the whole answer about effect modification. Three forms are common. The moderator is measured after treatment, and the comparison within groups becomes the bad control of Theorem 2. The effect first rises and then falls, or a stretch has no treated units, and the line still delivers coefficients and a confidence band (Section 6.8). Only the treatment was randomized, yet the conclusion says that the moderator changes the effect (Theorem 4). The remedy is to fix the moderators, the scale, and the bins in the plan, to report the whole marginal-effect curve, and to show the distribution of $X_i$ in the two groups.
+
+The tenth kind of failure is handling missing values without saying so. Many regression programs drop rows with missing values by default, and it is up to the researcher to report which units were dropped and how many. Mean imputation and the missing-data indicator preserve the sample size, but when the covariate is a confounder, the two approaches are biased even if values are missing completely at random (Theorem 7); an imputation model that omits the outcome has the same consequence; and when a single imputation is treated as real data, the interval is too narrow (Section 6.9). Each approach corresponds to an assumption about the missing-data mechanism, and the assumption has to be written down and argued, because the data cannot test MAR.
 
 Last is external validity. Aurora identifies the short-run effect for eligible pilot merchants; it does not automatically answer the equilibrium consequences of all merchants, a mature version, or a whole-market rollout. Population, version, and horizon are all part of the estimand, not a range that the last sentence of the results section may freely widen; generalizing to the target population requires the assumptions of Theorem 3 and a statement of which effect modifiers have been observed.
 
@@ -624,28 +921,49 @@ Further reading:
 - Acemoglu and Restrepo (2020, *JPE*) and Dixon, Hong and Wu (2021, *Management Science*). Robot studies at the regional and at the firm level, a contrast in the level of analysis; Section 2.1 of this chapter.
 - Baker et al. (2026, *JEL*). A practitioner's guide to DiD: fix the target parameter first, then choose the estimator.
 - Olken (2015, *JEP*). The promises and perils of pre-analysis plans.
+- VanderWeele (2009, *Epidemiology*). The distinction between effect modification and interaction; Section 3.10 of this chapter.
+- Brambor, Clark and Golder (2006, *Political Analysis*) and Hainmueller, Mummolo and Xu (2019, *Political Analysis*). How to specify and read the linear interaction model, and how to check linearity and common support; Sections 3.10 and 4.9 of this chapter.
+- Ai and Norton (2003, *Economics Letters*). Interaction terms in logit and probit models; Section 3.10 of this chapter and Section 3.3 of Chapter 14.
+- Rubin (1976, *Biometrika*) and Little and Rubin (2019). The definitions of the missing-data mechanisms, and the textbook on missing data; Section 3.11 of this chapter.
+- Jones (1996, *JASA*). The bias of the missing-indicator method; Section 3.11 of this chapter.
+- Wooldridge (2007, *Journal of Econometrics*) and Seaman and White (2013, *Statistical Methods in Medical Research*). Inverse probability weighting for missing data; Section 4.10 of this chapter.
+- Rubin (1987), Meng (1994, *Statistical Science*), and van Buuren and Groothuis-Oudshoorn (2011, *Journal of Statistical Software*). The combining rules of multiple imputation, the compatibility of the imputation model with the analysis model, and chained equations with the R package mice; Section 4.10 of this chapter.
+- Abrevaya and Donald (2017, *Review of Economics and Statistics*). A GMM approach to missing regressors; Section 4.10 of this chapter.
 :::
 
 ::: {.apa-refs}
+- Abrevaya, J., & Donald, S. G. (2017). A GMM approach for dealing with missing data on regressors. *The Review of Economics and Statistics, 99*(4), 657-662. https://doi.org/10.1162/REST_a_00645
 - Acemoglu, D., & Restrepo, P. (2020). Robots and jobs: Evidence from US labor markets. *Journal of Political Economy, 128*(6), 2188-2244. https://doi.org/10.1086/705716
+- Ai, C., & Norton, E. C. (2003). Interaction terms in logit and probit models. *Economics Letters, 80*(1), 123-129. https://doi.org/10.1016/S0165-1765(03)00032-6
 - Angrist, J. D., & Pischke, J.-S. (2009). *Mostly harmless econometrics: An empiricist's companion*. Princeton University Press. https://doi.org/10.1515/9781400829828
 - Atanasov, V., & Black, B. (2016). Shock-based causal inference in corporate finance and accounting research. *Critical Finance Review, 5*(2), 207-304. https://doi.org/10.1561/104.00000036
 - Atanasov, V., & Black, B. (2021). The trouble with instruments: The need for pretreatment balance in shock-based instrumental variable designs. *Management Science, 67*(2), 1270-1302. https://doi.org/10.1287/mnsc.2019.3510
 - Athey, S., & Imbens, G. W. (2017). The state of applied econometrics: Causality and policy evaluation. *Journal of Economic Perspectives, 31*(2), 3-32. https://doi.org/10.1257/jep.31.2.3
 - Baker, A., Callaway, B., Cunningham, S., Goodman-Bacon, A., & Sant'Anna, P. H. C. (2026). Difference-in-differences designs: A practitioner's guide. *Journal of Economic Literature, 64*(2), 498-557. https://doi.org/10.1257/jel.20251650
 - Bind, M.-A. C., & Rubin, D. B. (2019). Bridging observational studies and randomized experiments by embedding the former in the latter. *Statistical Methods in Medical Research, 28*(7), 1958-1978. https://doi.org/10.1177/0962280217740609
+- Brambor, T., Clark, W. R., & Golder, M. (2006). Understanding interaction models: Improving empirical analyses. *Political Analysis, 14*(1), 63-82. https://doi.org/10.1093/pan/mpi014
 - Cochran, W. G. (1965). The planning of observational studies of human populations. *Journal of the Royal Statistical Society: Series A (General), 128*(2), 234-266. https://doi.org/10.2307/2344179
 - Dixon, J., Hong, B., & Wu, L. (2021). The robot revolution: Managerial and employment consequences for firms. *Management Science, 67*(9), 5586-5605. https://doi.org/10.1287/mnsc.2020.3812
+- Hainmueller, J., Mummolo, J., & Xu, Y. (2019). How much should we trust estimates from multiplicative interaction models? Simple tools to improve empirical practice. *Political Analysis, 27*(2), 163-192. https://doi.org/10.1017/pan.2018.46
 - Hernán, M. A., & Robins, J. M. (2016). Using big data to emulate a target trial when a randomized trial is not available. *American Journal of Epidemiology, 183*(8), 758-764. https://doi.org/10.1093/aje/kwv254
 - Hernán, M. A., & Robins, J. M. (2020). *Causal inference: What if*. Chapman & Hall/CRC.
 - Holland, P. W., & Rubin, D. B. (1983). On Lord's paradox. In H. Wainer & S. Messick (Eds.), *Principals of modern psychological measurement: A festschrift for Frederic M. Lord* (pp. 3-25). Lawrence Erlbaum.
 - Imbens, G. W. (2020). Potential outcome and directed acyclic graph approaches to causality: Relevance for empirical practice in economics. *Journal of Economic Literature, 58*(4), 1129-1179. https://doi.org/10.1257/jel.20191597
 - Imbens, G. W., & Rubin, D. B. (2015). *Causal inference for statistics, social, and biomedical sciences: An introduction*. Cambridge University Press. https://doi.org/10.1017/CBO9781139025751
+- Jones, M. P. (1996). Indicator and stratification methods for missing explanatory variables in multiple linear regression. *Journal of the American Statistical Association, 91*(433), 222-230. https://doi.org/10.1080/01621459.1996.10476680
+- Little, R. J. A., & Rubin, D. B. (2019). *Statistical analysis with missing data* (3rd ed.). Wiley. https://doi.org/10.1002/9781119482260
 - Lord, F. M. (1967). A paradox in the interpretation of group comparisons. *Psychological Bulletin, 68*(5), 304-305. https://doi.org/10.1037/h0025105
+- Meng, X.-L. (1994). Multiple-imputation inferences with uncongenial sources of input. *Statistical Science, 9*(4), 538-558. https://doi.org/10.1214/ss/1177010269
 - Olken, B. A. (2015). Promises and perils of pre-analysis plans. *Journal of Economic Perspectives, 29*(3), 61-80. https://doi.org/10.1257/jep.29.3.61
 - Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and nonrandomized studies. *Journal of Educational Psychology, 66*(5), 688-701. https://doi.org/10.1037/h0037350
+- Rubin, D. B. (1976). Inference and missing data. *Biometrika, 63*(3), 581-592. https://doi.org/10.1093/biomet/63.3.581
+- Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*. Wiley. https://doi.org/10.1002/9780470316696
 - Rubin, D. B. (2005). Causal inference using potential outcomes: Design, modeling, decisions. *Journal of the American Statistical Association, 100*(469), 322-331. https://doi.org/10.1198/016214504000001880
 - Rubin, D. B. (2007). The design versus the analysis of observational studies for causal effects: Parallels with the design of randomized trials. *Statistics in Medicine, 26*(1), 20-36. https://doi.org/10.1002/sim.2739
 - Rubin, D. B. (2008). For objective causal inference, design trumps analysis. *The Annals of Applied Statistics, 2*(3), 808-840. https://doi.org/10.1214/08-aoas187
+- Seaman, S. R., & White, I. R. (2013). Review of inverse probability weighting for dealing with missing data. *Statistical Methods in Medical Research, 22*(3), 278-295. https://doi.org/10.1177/0962280210395740
 - Stuart, E. A., Cole, S. R., Bradshaw, C. P., & Leaf, P. J. (2011). The use of propensity scores to assess the generalizability of results from randomized trials. *Journal of the Royal Statistical Society: Series A, 174*(2), 369-386. https://doi.org/10.1111/j.1467-985x.2010.00673.x
+- van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate imputation by chained equations in R. *Journal of Statistical Software, 45*(3), 1-67. https://doi.org/10.18637/jss.v045.i03
+- VanderWeele, T. J. (2009). On the distinction between interaction and effect modification. *Epidemiology, 20*(6), 863-871. https://doi.org/10.1097/EDE.0b013e3181ba333c
+- Wooldridge, J. M. (2007). Inverse probability weighted estimation for general missing data problems. *Journal of Econometrics, 141*(2), 1281-1301. https://doi.org/10.1016/j.jeconom.2007.02.002
 :::

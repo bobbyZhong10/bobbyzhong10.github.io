@@ -7,16 +7,19 @@
 #   the total and direct effects), truth.rds, res_obs_design.rds, res_obs_analysis.rds,
 #   res_lord.rds, res_magnitude.rds, the block seeds read from the set.seed() lines of
 #   04_obs_dgp.R and 07_lord_magnitude.R, and the block parameters stored in truth.rds
-#   ($obs$par from 04, $lord$par and $magnitude$par from 07).
+#   ($obs$par from 04, $lord$par and $magnitude$par from 07); res_interaction.rds (10),
+#   res_missing.rds (11) and res_missing_mc.rds (12), with the seeds of 10 and 11.
 # Nothing is estimated here and no random numbers are drawn: the list is a pure function of
 # those files. 09_summary.R writes it to numbers.json; tests/test_numbers_fresh.R recomputes it.
 #
 # Key scheme: <block>_<object>_<field>, block in legacy (randomized Aurora experiment, seed
-# 1010), obs (block O, observational arm), lord (block L), mag (block M, magnitude check).
+# 1010), obs (block O, observational arm), lord (block L), mag (block M, magnitude check),
+# int (block X, interaction terms), mis (block R, missing data).
 #   *_est, *_se, *_lo, *_hi   estimate, standard error, 95% interval bounds
 #   *_truth_*                 simulation truth;  dgp_* / *_seed / *_n*   design facts
 #   *_in_se                   a distance divided by the relevant standard error
-# USD amounts are in dollars (not thousands). Integers (sample sizes, seeds) are registered too.
+#   *_lim*                    exact probability limit (int, mis);  *_cov coverage of the 95% interval
+# USD amounts are in dollars (not thousands), except block R (mis), in thousands. Integers (sample sizes, seeds) are registered too.
 # ------------------------------------------------------------------
 
 collect_numbers <- function(dir = ".") {
@@ -110,5 +113,47 @@ collect_numbers <- function(dir = ".") {
   put("mag_implied", mg$implied); put("mag_implied_se", mg$implied_se)
   put("mag_implied_lo", mg$implied_lo); put("mag_implied_hi", mg$implied_hi); put("mag_mean_sales_pre_users", mg$mean_sales_pre_users); put("mag_implied_rel", mg$implied_rel)
   put("mag_truth_effect_users", tr$magnitude$effect_users); put("mag_truth_effect_users_sample", mg$tau_users_sample)
+
+  ## ---- block X: interaction terms ---------------------------------------------------------
+  ix <- rd("res_interaction.rds"); IP <- ix$par; LX <- ix$limits
+  put("int_seed", code("10_interaction.R", "^set\\.seed\\(([0-9]+)\\) +# block X$"))
+  for (k in c("N", "max_tenure", "base", "slope", "sd", "top", "curve", "peak", "limit_tenure")) put(paste0("int_dgp_", k), IP[[k]])
+  cf <- function(tab, term, key) { put(paste0(key, "_est"), tab[term, "est"]); put(paste0(key, "_se"), tab[term, "se"]) }
+  cf(ix$main$coef, "tool", "int_main_tool"); cf(ix$main$coef, "tenure", "int_main_tenure"); cf(ix$main$coef, "tool:tenure", "int_main_product")
+  put("int_main_product_t", ix$main$coef["tool:tenure", "est"] / ix$main$coef["tool:tenure", "se"])
+  cf(ix$centred, "tool", "int_centred_tool"); cf(ix$centred, "tool:I(tenure - 30)", "int_centred_product")
+  cf(ix$no_tenure, "tool:tenure", "int_no_tenure_product")
+  cf(ix$variant$coef, "tool", "int_variant_tool"); cf(ix$variant$coef, "tool:tenure", "int_variant_product")
+  for (v in c("main", "variant")) {
+    e <- ix[[v]]$effects; b <- ix[[v]]$bins; l <- LX[[if (v == "main") "linear" else "variant"]]
+    for (i in seq_len(nrow(e))) {
+      for (f in c("est", "se", "lo", "hi")) put(sprintf("int_%s_at%d_%s", v, e$x[i], f), e[[f]][i])
+      put(sprintf("int_%s_at%d_lim", v, e$x[i]), l[["at0"]] + l[["slope"]] * e$x[i])
+    }
+    for (i in seq_len(nrow(b))) {
+      put(sprintf("int_%s_bin%d_treated", v, i), b[i, "treated"]); put(sprintf("int_%s_bin%d_control", v, i), b[i, "control"])
+      if (!is.na(b[i, "est"])) for (f in c("est", "se", "lo", "hi")) put(sprintf("int_%s_bin%d_%s", v, i, f), b[i, f])
+    }
+  }
+  for (i in seq_len(nrow(ix$main$effects))) put(sprintf("int_truth_at%d", ix$main$effects$x[i]), ix$main$effects$truth[i])
+  for (i in 1:3) put(sprintf("int_lim_bin%d", i), LX$bins[i])
+  put("int_lim_slope", LX$linear[["slope"]]); put("int_lim_no_tenure_product", LX$no_tenure_slope); put("int_truth_ate", LX$ate)
+  put("int_test_wald", ix$main$test[["wald"]]); put("int_test_df", ix$main$test[["df"]]); put("int_test_log10p", log10(ix$main$test[["p"]]))
+  # standard error of the effect at 30 months if the covariance of the two coefficients were left out
+  put("int_se30_nocov", sqrt(ix$main$coef["tool", "se"]^2 + 30^2 * ix$main$coef["tool:tenure", "se"]^2))
+
+  ## ---- block R: missing data (thousand USD) -------------------------------------------------
+  ms <- rd("res_missing.rds"); mc <- rd("res_missing_mc.rds"); MP <- ms$par
+  put("mis_seed", code("11_missing.R", "^set\\.seed\\(([0-9]+)\\) +# block R, sample$"))
+  for (k in names(mc$seeds)) put(paste0("mis_seed_mc_", k), mc$seeds[[k]])
+  put("mis_n", ms$n); put("mis_n_recorded", ms$n_recorded); put("mis_R", mc$R); put("mis_M", MP$M)
+  put("mis_dgp_gap", MP$gap); put("mis_truth", MP$bd); put("mis_dgp_bx", MP$bx); put("mis_dgp_sd", MP$sd)
+  for (e in rownames(ms$sample)) for (f in c("est", "se", "lo", "hi")) put(sprintf("mis_sample_%s_%s", e, f), ms$sample[e, f])
+  put("mis_sample_ipw_se_known", ms$ipw[["se_known"]]); put("mis_sample_mi_within", ms$mi[["within"]]); put("mis_sample_mi_between", ms$mi[["between"]])
+  for (k in rownames(ms$limits)) for (e in colnames(ms$limits)) put(sprintf("mis_%s_lim_%s", k, e), ms$limits[k, e])
+  for (k in names(ms$theorem7)) put(paste0("mis_theorem7_", k), ms$theorem7[[k]])
+  for (k in names(mc$table)) { a <- mc$table[[k]]
+    for (e in rownames(a)) for (f in c("mean", "sd", "mean_se", "coverage"))
+      put(sprintf("mis_%s_mc_%s_%s", k, e, c(coverage = "cov", mean = "mean", sd = "sd", mean_se = "mean_se")[[f]]), a[e, f]) }
   out
 }

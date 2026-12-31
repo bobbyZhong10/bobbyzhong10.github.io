@@ -14,7 +14,7 @@ Nimbus is the fictional online marketplace of Chapter 12. The question there was
 
 This chapter covers the problems that arise when a lagged dependent variable, or any other regressor that responds to past shocks, enters a panel model. The FE, FD, and strict exogeneity of Chapter 12 are the starting point: a lagged dependent variable violates strict exogeneity by its very nature, so in short panels FE has a bias that does not vanish as the number of merchants grows, known as Nickell bias. The main remedy differences the merchant effect away first and then uses earlier levels as instruments; these are the estimators of Anderson-Hsiao and Arellano-Bond. When persistence approaches 1 these instruments become weak, and Blundell and Bond add a levels equation, at the cost of an assumption about how merchants enter the sample. Dynamic panel GMM is not a push-button remedy either: the instruments can be too weak, or so numerous that they pull the estimate back toward the biased estimator it was meant to avoid, while leaving the overidentification test toothless. Serial correlation tests and overidentification tests are therefore part of the analysis. Panel data really do hand the researcher a second dimension, but time never gives away identification for free.
 
-The chapter proceeds as follows. Section 1 looks at the two wrong numbers that straddle the truth, and Section 2 writes down the estimand of the dynamic model and Nimbus's data blocks. Section 3, the most detailed in the chapter, takes up in turn sequential exogeneity and the lagged dependent variable, Nickell bias, Anderson-Hsiao and Arellano-Bond, inference and specification tests for two-step GMM, system GMM (a two-equation system, differences and levels, in the sense of Section 3.7 of Chapter 11) and the initial conditions, instrument proliferation, predetermined regressors, and bias-corrected FE. Section 4 covers the choice of estimator, a reporting checklist, and software; Section 5 reads three anchoring papers; Section 6 runs the whole toolkit on Nimbus; and Section 7 discusses failure modes. The chapter uses the sandwich of Section 3.4 of Chapter 7, the GMM theory of Chapter 9 (two-step GMM, the Hansen J test, the Windmeijer correction, and many-moment bias), the cluster-robust variance of Section 3.4 of Chapter 10, and the FE, FD, and strict exogeneity tests of Chapter 12.
+The chapter proceeds as follows. Section 1 looks at the two wrong numbers that straddle the truth, and Section 2 writes down the estimand of the dynamic model and Nimbus's data blocks. Section 3, the most detailed in the chapter, takes up in turn sequential exogeneity and the lagged dependent variable, Nickell bias, Anderson-Hsiao and Arellano-Bond, inference and specification tests for two-step GMM, system GMM (a two-equation system, differences and levels, in the sense of Section 3.7 of Chapter 11) and the initial conditions, instrument proliferation, predetermined regressors, bias-corrected FE, and the panel VAR, in which several variables affect one another (Section 3.9 introduces block D6 for it). Section 4 covers the choice of estimator, a reporting checklist, and software; Section 5 reads three anchoring papers; Section 6 runs the whole toolkit on Nimbus; and Section 7 discusses failure modes. The chapter uses the sandwich of Section 3.4 of Chapter 7, the GMM theory of Chapter 9 (two-step GMM, the Hansen J test, the Windmeijer correction, and many-moment bias), the cluster-robust variance of Section 3.4 of Chapter 10, and the FE, FD, and strict exogeneity tests of Chapter 12.
 
 ## 1 Two Wrong Numbers That Straddle the Truth
 
@@ -62,12 +62,13 @@ Picture two merchants, one with high talent and a high long-run GMV, the other w
 | D3 | 4,000, 8 | Lagged GMV plus promotion that responds to last month's shock | $\rho = 0.6$, $\beta = 0.5$ | Sections 3.1 and 3.7 |
 | D4 | 2,000, 8 | A cohort of merchants onboarded in the same month, starting at 80% of their long-run level | $\rho = 0.6$ | Sections 3.4 and 3.5 |
 | D5 | 500; 8, 16, 32 | The design of D1, 1,000 samples per length | $\rho = 0.70$ | Section 3.8 |
+| D6 | 1,000, 10 | A two-variable panel VAR of promotion and GMV, with a "no effect" and a "common driver" variant | $a_{YX} = 0.3$; in both variants promotion has no effect on GMV | Sections 3.9 and 4.4 |
 
 Blocks D1, D1p, D1T, and D5 use standardized units; in D2, D3, and D4 $Y_{it}$ is monthly GMV in thousands of USD and $X_{it}$ is monthly promotion spending in hundreds of USD. Each of D2, D3, and D4 changes one thing only, putting one assumption in the spotlight. D2 consists of Nimbus's key accounts: long-run monthly GMV averages USD 40,000, with a standard deviation of USD 5,000 across merchants and a standard deviation of USD 2,000 for the monthly shocks; few merchants and many months is the situation in which the number of instruments easily exceeds the number of merchants. Its twin uses the same design except that a shock carries over into the following month, $\varepsilon_{it} = e_{it} + 0.6\,e_{i,t-1}$, where $e_{it}$ is the innovation, so the level two periods back is no longer a valid instrument. A D3 merchant whose GMV comes in USD 1,000 below expectations in some month spends USD 60 more on promotion the next month; each extra USD 100 of promotion brings USD 500 more GMV that month and USD 1,250 more in the long run. D4 consists of 2,000 merchants onboarded in the same month, who reach only 80% of their long-run level in their first month (long-run monthly GMV averages USD 15,000, with a standard deviation of USD 3,000); the correlation between the first month's deviation from the long-run level and talent is $-0.433$, so the more talented the merchant, the farther it starts from its own target. D4 also has a twin sample: the same random draws, except that every merchant starts at its long-run level.
 
 ## 3 Identification and Large-Sample Theory
 
-This section first uses Nimbus's numbers to show what is to be proved, then states numbered assumptions and theorems, followed by proof sketches of two to six steps, each step naming the assumptions it uses. Finally, an "In words" paragraph answers four questions: under which assumptions it estimates which quantity, what it estimates when the specification is wrong, who sets the weights, and what Nimbus's numbers say. Theorem numbers are this chapter's own, and each theorem box names the Wooldridge (2010) equation numbers and pages it rests on (the theorem on instrument proliferation in Section 3.6 is this chapter's own, in statement and proof); the exact Nickell bias, the Windmeijer correction, the bias corrections, and the initial conditions of system GMM are not worked out in that book, so for these the boxes cite the original papers (see Wooldridge 2010, §10.7.1, p. 323, and §11.6.2, p. 374: the former gives only the order $O(1/T)$ and the sign of the Nickell bias, and the latter gives the initial conditions a single sentence). Except in Section 3.8, the large-sample theory is always $N \to \infty$ with $T$ fixed.
+This section first uses Nimbus's numbers to show what is to be proved, then states numbered assumptions and theorems, followed by proof sketches of two to six steps, each step naming the assumptions it uses. Finally, an "In words" paragraph answers four questions: under which assumptions it estimates which quantity, what it estimates when the specification is wrong, who sets the weights, and what Nimbus's numbers say. Theorem numbers are this chapter's own, and each theorem box names the Wooldridge (2010) equation numbers and pages it rests on (the theorem on instrument proliferation in Section 3.6 and the three theorems of Section 3.9 are this chapter's own, in statement and proof); the exact Nickell bias, the Windmeijer correction, the bias corrections, and the initial conditions of system GMM are not worked out in that book, so for these the boxes cite the original papers (see Wooldridge 2010, §10.7.1, p. 323, and §11.6.2, p. 374: the former gives only the order $O(1/T)$ and the sign of the Nickell bias, and the latter gives the initial conditions a single sentence). Except in Section 3.8, the large-sample theory is always $N \to \infty$ with $T$ fixed.
 
 ### 3.1 Why Strict Exogeneity Must Fail: Sequential Exogeneity and the Lagged Dependent Variable
 
@@ -303,6 +304,109 @@ The proof sketch has three steps. Step one (Theorem 2, HK.1): the bias of FE is 
 
 In words: both corrections still estimate $\rho$, but they remove the bias only under double asymptotics in which $N$ and $T$ grow at the same rate; with $T$ fixed they remove only the part of order $1/T$, and the remaining $O(T^{-2})$ can still be sizable in short panels. When the specification is wrong: the HK expression is that of an AR(1) with no other regressors, and with regressors the form of the bias changes. With regressors, the LSDVC of Kiviet (1995) can be used (corrected LSDV, where LSDV stands for least squares dummy variables, the regression on unit dummies, which is the FE of Theorem 3 (iii) of Chapter 12). Kiviet derives an approximation to the FE bias for balanced panels with strictly exogenous regressors; the unknown parameters in it are first replaced by a consistent initial estimate, Arellano-Bond for example, and the estimated bias is then subtracted. The jackknife requires the first and second halves to share the same bias structure, and in a panel with a nonstationary start, like D4, the two halves are not comparable. The weights are the same as those of FE: only within-unit variation is used. Back to Nimbus: at $T = 7$ the probability limit of HK is 0.6185 and that of the jackknife 0.6747. Block D5 repeats the design 1,000 times at each of 8, 16, and 32 months: the average HK estimates are 0.619, 0.677, and 0.694, and the jackknife's 0.675, 0.709, and 0.706; for nominal 95% intervals, the coverage of HK is only 2.2%, 46.9%, and 84.7%, that of the jackknife (with FE standard errors) 62.5%, 74.7%, and 79.0%, and that of FE zero at all three lengths. At 8 months the root mean squared error of the jackknife, 0.037, is clearly smaller than that of HK, 0.084, but its average estimate still falls 0.025 below 0.70, so the bias has not been removed completely; at 32 months the two have similar root mean squared errors. In short panels, bias correction can push the point estimate toward the truth, but it cannot deliver credible intervals.
 
+### 3.9 Panel VAR: Granger Causality and Impulse Responses
+
+Block D6 has 1,000 merchants and 10 months ($T = 9$); $X_{it}$ is promotion spending and $Y_{it}$ is GMV, in the units of block D3. Section 3.7 treated promotion as a predetermined regressor in the GMV equation, and how promotion is set did not have to be written down. Management now has two questions at once: how last month's promotion affects this month's GMV and how last month's GMV affects this month's promotion budget; and how the two variables move together in the months after an increase in promotion. So each variable gets its own equation, with the lagged values of all variables on the right-hand side. A system of this kind is a vector autoregression (VAR; Sims 1980), and Holtz-Eakin, Newey and Rosen (1988) apply the VAR to panels with individual effects. Every equation is a dynamic panel, and the problems of the earlier sections return unchanged: on one sample of D6, FE estimates the persistence of GMV at 0.403, against a true value of 0.60.
+
+Let $\mathbf{V}_{it}$ be the column vector of the $M$ variables; in D6, $M = 2$ and $\mathbf{V}_{it} = (X_{it}, Y_{it})'$. The panel VAR of order $p$ is
+
+$$\begin{aligned}
+\mathbf{V}_{it} &= \mathbf{A}_1\mathbf{V}_{i,t-1} + \cdots + \mathbf{A}_p\mathbf{V}_{i,t-p} \\
+&\quad + \boldsymbol\alpha_i + \boldsymbol\lambda_t + \boldsymbol\varepsilon_{it}, \\
+&\quad t = p, \ldots, T.
+\end{aligned}$$
+
+$\mathbf{A}_1, \ldots, \mathbf{A}_p$ are $M \times M$ coefficient matrices, $\boldsymbol\alpha_i$ is the merchant effect, $\boldsymbol\lambda_t$ the month effect common to all merchants, and $\boldsymbol\varepsilon_{it}$ the error. The subscripts of a coefficient name the equation first and the regressor second: $a_{YX,l}$ is the coefficient on promotion $l$ months ago in the GMV equation, and when $p = 1$ the $l$ is dropped. Stacking $\mathbf{V}_{it}, \ldots, \mathbf{V}_{i,t-p+1}$ into one vector of length $Mp$ turns the system of order $p$ into a system of order one, whose coefficient matrix is called the companion matrix:
+
+$$\mathbf{A} = \begin{pmatrix} \mathbf{A}_1 \ \cdots \ \mathbf{A}_{p-1} & \mathbf{A}_p \\ I_{M(p-1)} & \mathbf{0} \end{pmatrix},$$
+
+and when $p = 1$, $\mathbf{A} = \mathbf{A}_1$.
+
+::: {.assumption}
+**VAR.1 (panel VAR)** (a) Dynamic completeness: $\mathbb{E}[\boldsymbol\varepsilon_{it} \mid \mathbf{V}_{i,t-1}, \ldots, \mathbf{V}_{i0}, \boldsymbol\alpha_i] = \mathbf{0}$, $t = p, \ldots, T$; (b) under the same conditioning set, the variance matrix of $\boldsymbol\varepsilon_{it}$ is a constant positive definite matrix $\boldsymbol\Sigma$; (c) stability: every eigenvalue of $\mathbf{A}$ has modulus below 1; (d) $\mathbf{A}_1, \ldots, \mathbf{A}_p$ are the same for all merchants, merchants are independent, and fourth moments are finite.
+:::
+
+VAR.1(a) is the vector version of DC.1, with the history of all variables in the conditioning set. Part (c) plays the role of $|\rho| < 1$: the effect of a shock fades month by month. The two eigenvalues of D6 are 0.8 and 0.3. Month effects are handled by subtracting the mean over all merchants from each variable in each month, which removes $\boldsymbol\lambda_t$ and leaves the limits below unchanged as $N \to \infty$.
+
+::: {.theorem}
+**Theorem 9 (estimating a panel VAR; for GMM estimation of panel VARs see Holtz-Eakin, Newey and Rosen 1988; the statement and derivation below are this chapter's own)** Under VAR.1:
+
+\(i) Let $p = 1$, let the errors be independent and identically distributed across $i$ and $t$ and independent of $\boldsymbol\alpha_i$, and let the start be stationary (the vector version of NK.1), with the month effects already removed from $\mathbf{V}_{it}$. Write $\boldsymbol\zeta_T = \sum_{j=0}^{T-1}\mathbf{A}_1^j$ and $\mathbf{Q}_T = \mathbb{E}\big[\sum_{t=1}^T(\mathbf{V}_{i,t-1} - \bar{\mathbf{V}}_{i,-1})(\mathbf{V}_{i,t-1} - \bar{\mathbf{V}}_{i,-1})'\big]$, where $\bar{\mathbf{V}}_{i,-1}$ is the mean of the lag over the $T$ periods. FE, equation by equation, satisfies
+
+$$\begin{aligned}
+&\mathrm{plim}_{N \to \infty}(\hat{\mathbf{A}}_{FE} - \mathbf{A}_1) \\
+&\quad = -\boldsymbol\Sigma\big[(I_M - T^{-1}\boldsymbol\zeta_T)(I_M - \mathbf{A}_1)^{-1}\big]'\,\mathbf{Q}_T^{-1}.
+\end{aligned}$$
+
+As $T \to \infty$, $T$ times this limit tends to $-\boldsymbol\Sigma(I_M - \mathbf{A}_1')^{-1}\boldsymbol\Gamma^{-1}$, where $\boldsymbol\Gamma$ is the stationary variance of $\mathbf{V}_{it}$ around the merchant's long-run level and satisfies $\boldsymbol\Gamma = \mathbf{A}_1\boldsymbol\Gamma\mathbf{A}_1' + \boldsymbol\Sigma$. The case $M = 1$ is Theorem 2.
+
+\(ii) The moment conditions $\mathbb{E}[\mathbf{V}_{ij}\,\Delta\boldsymbol\varepsilon_{it}'] = \mathbf{0}$ hold for $j \le t - 2$ and $t = p + 1, \ldots, T$; under the rank condition (the cross-product matrix of the instruments with the $Mp$ differenced regressors has full column rank), GMM based on them is consistent and asymptotically normal. With every lag in use, each equation has $r = M(T - p)(T + p - 1)/2$ instruments. All equations have the same regressors and the same instruments, so when the weight matrix of the system is $\boldsymbol\Omega^{-1} \otimes W$, the system estimate equals the estimate of each equation on its own with weight $W$; $\boldsymbol\Omega$ can be any positive definite $M \times M$ matrix.
+:::
+
+The proof sketch has four steps. Step one (VAR.1(a), stationary start): $\hat{\mathbf{A}}_{FE} - \mathbf{A}_1$ is $N^{-1}\sum_i\sum_t\boldsymbol\varepsilon_{it}(\mathbf{V}_{i,t-1} - \bar{\mathbf{V}}_{i,-1})'$ times the inverse of the matrix of sums of squares of the demeaned lag. Since $\mathbb{E}[\boldsymbol\varepsilon_{it}\mathbf{V}_{i,t-1}'] = \mathbf{0}$, what remains is $-T\,\mathbb{E}[\bar{\boldsymbol\varepsilon}_i\bar{\mathbf{V}}_{i,-1}']$; for $j \le t - 1$, $\mathbb{E}[\boldsymbol\varepsilon_{ij}\mathbf{V}_{i,t-1}'] = \boldsymbol\Sigma(\mathbf{A}_1')^{t-1-j}$, and otherwise it is zero, and summing over $t$ and $j$ gives $-\boldsymbol\Sigma[(I_M - T^{-1}\boldsymbol\zeta_T)(I_M - \mathbf{A}_1)^{-1}]'$. Step two (law of large numbers): the matrix of sums of squares, divided by $N$, converges to the positive definite $\mathbf{Q}_T$; as $T \to \infty$, $\mathbf{Q}_T/T \to \boldsymbol\Gamma$ and $\boldsymbol\zeta_T/T \to \mathbf{0}$, which gives the term of order $1/T$. Step three (VAR.1(a)): for $j \le t - 2$, $\mathbf{V}_{ij}$ lies in the conditioning sets of both $\boldsymbol\varepsilon_{it}$ and $\boldsymbol\varepsilon_{i,t-1}$, so the moment conditions hold, and the rest is as in Theorem 3; period $t$ has $M(t-1)$ instruments, and summing over $t = p+1, \ldots, T$ gives $r$. Step four (algebra): let $\mathbf{C} = (\mathbf{A}_1, \ldots, \mathbf{A}_p)'$, and let $\mathbf{S}_{ZY}$ and $\mathbf{S}_{ZX}$ be the cross products of the instruments with the differenced dependent variables and regressors. The objective equals $\mathrm{tr}\{\boldsymbol\Omega^{-1}(\mathbf{S}_{ZY} - \mathbf{S}_{ZX}\mathbf{C})'W(\mathbf{S}_{ZY} - \mathbf{S}_{ZX}\mathbf{C})\}$, with first-order condition $\mathbf{S}_{ZX}'W(\mathbf{S}_{ZY} - \mathbf{S}_{ZX}\mathbf{C})\boldsymbol\Omega^{-1} = \mathbf{0}$; $\boldsymbol\Omega^{-1}$ is invertible and drops out, and each column of $\mathbf{C}$ uses only the dependent variable of its own equation.
+
+In words: under VAR.1, GMM equation by equation estimates the coefficients of the conditional mean given the history of all variables and the merchant effect, and FE estimates the same coefficients plus a bias determined by $\mathbf{A}_1$, $\boldsymbol\Sigma$, and $T$. The vector case has one consequence that Theorem 2 does not show: $\boldsymbol\Sigma(I_M - \mathbf{A}_1')^{-1}\boldsymbol\Gamma^{-1}$ is in general not diagonal, so the bias enters the cross coefficients, and a coefficient whose true value is zero generally has a nonzero limit under FE (one exception is when $\mathbf{A}_1$ and $\boldsymbol\Sigma$ are both diagonal). A wrong specification has the consequences described in Section 3.1: when $p$ is too small, the errors are serially correlated and the levels two periods back are no longer valid. The weights are set by $W$, and the one-step estimator takes the $\big(\sum_i\mathbf{Z}_i'\mathbf{H}\mathbf{Z}_i\big)^{-1}$ of Section 3.3. The number of instruments is multiplied by the number of variables, so the problem of Section 3.6 arrives earlier: with every lag, each equation of D6 has 72 instruments; with lags 2 to 4 only, 42; and with those collapsed, 6. Back to Nimbus: the coefficients $a_{XX}$, $a_{XY}$, $a_{YX}$, and $a_{YY}$ of D6 are 0.5, 0.2, 0.3, and 0.6, and the limits of FE are 0.317, 0.144, 0.266, and 0.393. D6 has a "no effect" variant in which promotion does nothing to GMV and $a_{YX} = 0$, yet the limit of FE is $-0.041$.
+
+The most common use of a VAR is to test whether the past of one variable helps predict another. If, given the past of GMV itself and the merchant and month effects, the past of promotion still improves the prediction of this month's GMV, promotion is said to Granger-cause GMV (Granger causality; Granger 1969). In a VAR with two variables, promotion does not Granger-cause GMV if and only if $a_{YX,1} = \cdots = a_{YX,p} = 0$. The test is a Wald test on these $p$ coefficients, based on the GMM estimates of Theorem 9 (ii) with the variance clustered by merchant, and under the null hypothesis the asymptotic distribution of the statistic is $\chi^2_p$. The definition is about prediction only, and it is relative to the variables included in the system. How far prediction is from a causal effect is the subject of the next theorem.
+
+::: {.theorem}
+**Theorem 10 (Granger causality and causal effects do not imply each other; the statement and derivation are this chapter's own)** (i) Let $f_{it}$, $e^X_{it}$, and $e^Y_{it}$ have mean zero and variance 1, independent and identically distributed across $i$ and $t$, independent of one another and of the merchant effects, with $|a| < 1$, $|\rho| < 1$, and processes that have been running for a long time,
+
+$$\begin{aligned}
+X_{it} &= a\,X_{i,t-1} + c_X f_{it} + \alpha^X_i + e^X_{it}, \\
+Y_{it} &= \rho\,Y_{i,t-1} + c_Y f_{i,t-1} + \alpha^Y_i + e^Y_{it}.
+\end{aligned}$$
+
+Promotion does not appear in the GMV equation, and changing promotion does not change GMV in any month. When $f_{it}$ is not recorded, the GMV equation of the VAR in the two variables is
+
+$$\begin{aligned}
+Y_{it} &= \rho\,Y_{i,t-1} + c_Y\pi\,X_{i,t-1} - a\,c_Y\pi\,X_{i,t-2} \\
+&\quad + \tilde\alpha_i + \varepsilon^Y_{it}, \qquad \pi = \frac{c_X}{1 + c_X^2},
+\end{aligned}$$
+
+where $\tilde\alpha_i$ is a merchant effect and $\varepsilon^Y_{it}$ is uncorrelated with all past values of the two variables. So as long as $c_X c_Y \neq 0$, the past of promotion improves the linear prediction of GMV.
+
+\(ii) Let the structural equation of GMV be $Y_{it} = \beta X_{it} + b_X X_{i,t-1} + b_Y Y_{i,t-1} + \alpha^Y_i + e^Y_{it}$ and the promotion equation be $X_{it} = a_{XX}X_{i,t-1} + a_{XY}Y_{i,t-1} + \alpha^X_i + e^X_{it}$. The coefficient on last month's promotion in the VAR is $a_{YX} = \beta a_{XX} + b_X$; when $a_{XX} = b_X = 0$, promotion does not Granger-cause GMV, even though $\beta \neq 0$.
+:::
+
+The proof sketch has three steps. Step one (the independence in (i)): the error of the promotion equation is $\varepsilon^X_{it} = c_X f_{it} + e^X_{it}$, the coefficient of the linear projection of $f_{it}$ on $\varepsilon^X_{it}$ is $\pi$, and the projection error $f_{it} - \pi\varepsilon^X_{it}$ is uncorrelated with $\varepsilon^X_{it}$ and unrelated to everything earlier and to $Y_{it}$, because $Y_{it}$ contains only $f_{i,t-1}$ and earlier values. Step two (step one): substitute $f_{i,t-1} = \pi(X_{i,t-1} - a\,X_{i,t-2} - \alpha^X_i) + (f_{i,t-1} - \pi\varepsilon^X_{i,t-1})$ into the GMV equation to obtain the expression in the theorem, with $\varepsilon^Y_{it} = e^Y_{it} + c_Y(f_{i,t-1} - \pi\varepsilon^X_{i,t-1})$. Step three (algebra): substitute the promotion equation into the structural equation of GMV, and the coefficient on $X_{i,t-1}$ is $\beta a_{XX} + b_X$.
+
+In words: $f_{it}$ can be read in two ways, and the data are the same in both. One is a common driver: a product goes viral on social media, the merchant raises promotion in the same month, and the buyers' orders arrive a month later. The other is forward-looking behavior: the merchant has a view of next month's demand that the data do not record, and raises the budget in advance; promotion comes first in time, but the causal direction runs from expected GMV to promotion. Each merchant has its own $f_{it}$, which month effects cannot remove; only when $f_{it}$ is recorded and included in the system does the coefficient on promotion return to zero. Part (ii) shows that the converse fails as well: promotion that has no persistence of its own and no direct effect after the month in which it is spent leaves no trace in the lag coefficients, even when its same-month effect carries into later months through the persistence of GMV. The "common driver" variant of D6 takes $a = 0$, $c_X = 1$, and $c_Y = \rho = 0.6$; promotion does nothing at all, yet $a_{YX}$ is 0.3, the same as in D6, where promotion does work. This coefficient and its test alone cannot tell the two worlds apart.
+
+VAR.1(d) gives all merchants the same coefficients, which is a substantive assumption too. Let $p = 1$, let merchant $i$ have the coefficient matrix $\mathbf{A}_{1i}$, and let $\boldsymbol\Gamma_i$ be the variance of merchant $i$ around its own long-run level. When $N$ and $T$ are both large, FE pooled over all merchants converges to $\mathbb{E}[\mathbf{A}_{1i}\boldsymbol\Gamma_i]\,(\mathbb{E}[\boldsymbol\Gamma_i])^{-1}$: merchants with strong persistence and large fluctuations get large weights, and the limit is in general not the average of the coefficients. Using lagged levels as instruments does not solve the problem, because $(\mathbf{A}_{1i} - \mathbb{E}[\mathbf{A}_{1i}])\mathbf{V}_{i,t-1}$ goes into the error, and this term is generally correlated with every lag (see Pesaran and Smith 1995). Take the "no effect" variant and let the persistence of GMV be 0.4 for half of the merchants and 0.8 for the other half: $a_{YX}$ is zero for every merchant, but the pooled limits are $a_{YX} = 0.019$ and $a_{YY} = 0.676$, and with enough merchants the Granger test rejects. Dumitrescu and Hurlin (2012) give a test that lets the coefficients differ across units; tests of this kind need a $T$ long enough to estimate each unit separately.
+
+The second use is the impulse response, that is, how the variables move in later periods after a single shock. A stable system can be written as a weighted sum of past errors, its moving-average representation:
+
+$$\mathbf{V}_{it} = \boldsymbol\mu_{it} + \sum_{h=0}^{\infty}\boldsymbol\Psi_h\,\boldsymbol\varepsilon_{i,t-h},$$
+
+where $\boldsymbol\mu_{it}$ collects the merchant and month effects and $\boldsymbol\Psi_h$ is the upper-left $M \times M$ block of $\mathbf{A}^h$, with $\boldsymbol\Psi_0 = I_M$ and, for $p = 1$, $\boldsymbol\Psi_h = \mathbf{A}_1^h$. The elements of $\boldsymbol\Psi_h$ describe what changes $h$ months later when the error of one equation is one unit higher and the other errors do not move. But the errors of the two equations are correlated within the month, with a correlation of 0.447 in D6, and when the error of promotion moves, the error of GMV usually moves too. Before speaking of "a shock to promotion," one has to say who affects whom within the month.
+
+::: {.assumption}
+**SV.1 (structural shocks and a recursive ordering)** (a) $\boldsymbol\varepsilon_{it} = \mathbf{B}\mathbf{e}_{it}$, where the elements of $\mathbf{e}_{it}$ are mutually uncorrelated structural shocks with variance 1; (b) with the variables in a given order, $\mathbf{B}$ is lower triangular with a positive diagonal, that is, the shock of a later variable does not affect an earlier variable in the same month.
+:::
+
+SV.1(a) gives $\mathbf{B}\mathbf{B}' = \boldsymbol\Sigma$: there are $M^2$ unknowns but only $M(M+1)/2$ equations, so $M(M-1)/2$ restrictions are missing. The zeros in (b) fill this gap exactly, and the only $\mathbf{B}$ that satisfies (b) is the Cholesky factor of $\boldsymbol\Sigma$. The impulse responses of the variables to structural shock $n$ are given by $\boldsymbol\Psi_h\mathbf{B}$, column $n$, as a function of $h$.
+
+::: {.theorem}
+**Theorem 11 (the ordering determines the impulse response; the statement and derivation are this chapter's own)** Let $M = 2$ and let VAR.1 and SV.1(a) hold. Write the elements of $\boldsymbol\Sigma$ as $\sigma_X^2$, $\sigma_{XY}$, and $\sigma_Y^2$, and the elements of the GMV row of $\boldsymbol\Psi_h$ as $\psi_{YX,h}$ and $\psi_{YY,h}$. With identification by SV.1(b), the response of GMV $h$ months after a promotion shock of one standard deviation
+
+\(i) is $\psi_{YX,h}\,\sigma_X + \psi_{YY,h}\,\sigma_{XY}/\sigma_X$ when promotion is ordered first;
+
+\(ii) is $\psi_{YX,h}\,\big(\sigma_X^2 - \sigma_{XY}^2/\sigma_Y^2\big)^{1/2}$ when GMV is ordered first, and is then zero in the month of the shock.
+
+\(iii) The $\mathbf{B}$ of either ordering satisfies $\mathbf{B}\mathbf{B}' = \boldsymbol\Sigma$, and still does after multiplication from the right by any orthogonal matrix. The second moments of the errors determine only $\boldsymbol\Sigma$ and cannot choose among these $\mathbf{B}$.
+:::
+
+The proof sketch has two steps. Step one (SV.1(b)): with promotion first, the promotion shock is the standardized $\varepsilon^X_{it}$, and a shock of one standard deviation raises the two errors by $\sigma_X$ and $\sigma_{XY}/\sigma_X$; with GMV first, the promotion shock is the part of $\varepsilon^X_{it}$ that $\varepsilon^Y_{it}$ does not explain linearly, with standard deviation $(\sigma_X^2 - \sigma_{XY}^2/\sigma_Y^2)^{1/2}$, and GMV does not move in the same month. Multiplying these two vectors by the GMV row of $\boldsymbol\Psi_h$ gives (i) and (ii). Step two (algebra): for orthogonal $\mathbf{R}$, $(\mathbf{B}\mathbf{R})(\mathbf{B}\mathbf{R})' = \mathbf{B}\mathbf{B}'$, and the second moments of the errors depend on $\mathbf{B}$ only through this product, which gives (iii).
+
+In words: an ordering is an exclusion restriction, of the same kind as the exclusion restriction of an instrument; the second moments of the data cannot test an ordering, and the case for one has to rest on institutions (for methods that replace the exclusion restriction with heteroskedasticity or higher moments, at the price of assumptions on distributions, see Section 3.10 of Chapter 25). In D6 the budget is set at the start of the month, and a shock to this month's GMV cannot change this month's promotion, so ordering promotion first is right: a promotion shock of one standard deviation (USD 100) raises GMV by USD 500 in the same month and by USD 600 one month later, after which the response fades; with GMV first, one standard deviation is USD 89, and the two numbers are USD 0 and USD 268. If merchants watched sales and raised budgets in the middle of the month, both directions would be open within the month and neither ordering would be right; the coarser the time unit of the data, the harder this situation is to rule out. When the two errors are uncorrelated, the two orderings give the same answer, but the agreement does not prove the response causal: in the "common driver" variant $\sigma_{XY} = 0$, and both orderings say that GMV is USD 424 higher one month after a promotion shock of one standard deviation (USD 141 in this variant), while the true effect is zero.
+
+Reports often show two more quantities computed from the same parameters. The forecast-error variance decomposition asks how much of the forecast error $h$ months ahead comes from each structural shock: the share of shock $n$ is the sum over periods $0$ to $h - 1$ of the squared responses to shock $n$, divided by the sum of the squared responses to all shocks. The shares depend on the ordering as well: in D6, promotion shocks account for 44.9% of the forecast-error variance of GMV 12 months ahead, and for only 10.8% with GMV first. The generalized impulse response (Pesaran and Shin 1998) needs no ordering: raise one error by one standard deviation and let the other errors move with it according to their linear projections on that error. The generalized response to an error equals the recursive response with that variable ordered first: for the promotion error, the response with promotion first, and for the GMV error, the response with GMV first. The price of not depending on an ordering is that the two "shocks" are correlated with each other and cannot both be structural shocks; a generalized response describes how the errors usually move together, not the consequence of an intervention.
+
+A local projection (Jordà 2005) bypasses $\mathbf{A}^h$ and, for each $h$, regresses $Y_{i,t+h}$ directly on $X_{it}$ and the lags $\mathbf{V}_{i,t-1}, \ldots, \mathbf{V}_{i,t-p}$. Leave aside for the moment how the merchant effect is removed. Under VAR.1, the part of $Y_{i,t+h}$ that depends on the errors of period $t$ is $\psi_{YX,h}\varepsilon^X_{it} + \psi_{YY,h}\varepsilon^Y_{it}$, and the variation left in $X_{it}$ once the lags are controlled for is $\varepsilon^X_{it}$, so the coefficient on $X_{it}$ is $\psi_{YX,h} + \psi_{YY,h}\sigma_{XY}/\sigma_X^2$, which is the response with promotion first divided by $\sigma_X$. If $Y_{it}$ of the same month is added to the controls, the coefficient becomes $\psi_{YX,h}$, which corresponds to GMV first. The ordering assumption has not disappeared; the assumption has become a choice of controls. A local projection does not require the dynamics of order $p$ to be right at every $h$, and pays for that with precision; in a short panel the merchant effect still has to be removed, $\mathbf{V}_{i,t-1}$ is not strictly exogenous, and the bias of FE of order $1/T$ is still there. The LP-DiD of Section 4.8 of Chapter 21 also runs one regression for each $h$, but its identification differs: the shock is the adoption of a policy, the comparison group contains only units not yet treated, and identification comes from the design, not from an ordering within the month.
+
+Even with the right ordering, an impulse response answers one specific question: if promotion in some month is USD 100 above what the promotion equation predicts, and the budget rule and the dynamics of GMV then continue as before, what path do the two variables follow? Promotion itself moves along that path: summed over all periods in D6, promotion is USD 357 higher and GMV USD 3,929 higher. If the platform changes the budget rule itself, the promotion row of $\mathbf{A}_1$ changes; if subsidies rise permanently, merchants may respond differently as well; coefficients estimated under the old rule need not apply. The effect of a policy has to be identified by a design, such as random assignment, an instrument, or difference-in-differences; Part III covers these designs.
+
 ## 4 Estimation and Practice
 
 ### 4.1 The Estimators at a Glance
@@ -330,12 +434,28 @@ Which to choose depends first on two questions: is the error still serially corr
 6. Report difference GMM and system GMM side by side; when they differ by more than sampling error, go back and examine the initial conditions.
 7. Include time effects to absorb shocks common to all merchants; otherwise the "independence across merchants" on which $m_l$ and $J$ rely does not hold.
 8. For each regressor, state whether it is strictly exogenous, predetermined, or endogenous, and which instruments were chosen on that basis.
+9. For a panel VAR, also state the variables, the order $p$ and how it was chosen, and the transformation that removes the merchant and month effects; report the modulus of the largest eigenvalue of the companion matrix, the $r$, $m_2$, and Hansen J of each equation, and the estimates after instruments are cut.
+10. For a Granger test, state which variables are in the conditioning set; in a short panel use the GMM coefficients with the variance clustered by merchant, not FE; word the conclusion as a statement about prediction.
+11. For impulse responses, state the ordering within the month and the institutional reason for it, and report the correlation of the errors of the equations, the size and unit of the shock, and the results under another ordering; for the bands, state the unit of resampling and the number of draws.
+12. State which question the impulse response answers; when a policy would change the rules or run for a long time, do not present the impulse response as the effect of the policy.
 
 The many-moment bias of Chapter 9 matters especially here: the number of instruments grows quadratically with $T$, and when merchants are few, even a moderate $T$ brings $r$ to the order of $N$.
 
 ### 4.3 Software
 
 In R, `plm` 2.6-7 provides `pgmm`, which covers the GMM estimators of this chapter: `pgmm(y ~ lag(y, 1) | lag(y, 2:99), data, effect = "individual", model = "onestep", transformation = "d")` is one-step difference GMM, `model = "twosteps"` gives two-step, `transformation = "ld"` gives system GMM, `collapse = TRUE` collapses the instruments, and `lag(y, 2:4)` limits the lag depth. Note that the default of `effect` is `"twoways"`, that is, with time effects; `vcovHC(fit)` gives the Windmeijer variance for a two-step estimate and the robust variance for a one-step estimate; `sargan(fit)` (the name is inherited from Sargan) gives the Hansen J of Theorem 4 (iv) for a fit with `model = "twosteps"` and the $J$ of Theorem 6 for a fit with `model = "onestep"`. The latter is too large for one-step system GMM (Section 3.6), so when the main estimate is one-step, take the Hansen J from a fit with `model = "twosteps"`. For difference GMM, `mtest(fit, order = 2, vcov = vcovHC(fit))` is the $m_2$ of Theorem 4 (iii). For system GMM, the variance of $m_l$ must include the covariance of the residual autocovariance with all the moments, those of the levels equation included, because the estimate depends on all of them (Roodman 2009a §3.5, pp. 120-121); `mtest` sets the residuals of the levels equation to zero in that covariance and so leaves out the part that comes from the level moments. The $m_1$ and $m_2$ that this chapter reports for system GMM are therefore computed by `ab_mtest` of Section 6.1, which uses the residuals of both equations. `sargan(fit, "onestep")` returns a quadratic form that is not scaled by the error variance and cannot be read as a Sargan statistic, so this chapter does not use it. FE and pooled OLS use `plm` with the `within` and `pooling` models, and cluster variances use `vcovHC(fit, method = "arellano", type = "HC0", cluster = "group")`. The Stata counterparts are `xtabond2` (Roodman 2009a) and the official `xtabond` and `xtdpdsys`. Alternative estimators include the LSDVC of Kiviet (1995) and the maximum likelihood estimator of Moral-Benito, Allison and Williams (2019). The latter writes the dynamic equation of every period, together with equations for the initial value $Y_{i0}$ and for the regressor in each period, as a system of simultaneous equations and writes down its likelihood under joint normality; the restrictions of SX.2 go into the covariance matrix of the errors (no serial correlation in the errors, while the current error may be correlated with later regressors), and the correlation of $\alpha_i$ with the initial value and the regressors is left unrestricted, so BB.1 is not needed. It is asymptotically equivalent to Arellano-Bond augmented with the moment conditions from the absence of serial correlation in the errors, and it remains consistent when the errors are not normal; in the paper's simulations its bias is far smaller than that of Arellano-Bond when $N$ is small, its advantage in root mean square error grows as the series becomes more persistent, and the two are close when $N$ is very large (see Moral-Benito, Allison and Williams 2019, Sections 2 and 3, following its 2018 author version).
+
+### 4.4 Panel VAR: Estimation and Practice
+
+Estimation follows the steps of Section 3.9: subtract the mean over all merchants from each variable in each month, difference, run one-step GMM equation by equation, and cluster the variance by merchant; to test restrictions across equations, use the joint variance of all coefficients. The variance matrix of the errors comes from the differenced residuals, $\hat{\boldsymbol\Sigma} = \big(2N(T-p)\big)^{-1}\sum_i\sum_{t=p+1}^T\Delta\hat{\boldsymbol\varepsilon}_{it}\Delta\hat{\boldsymbol\varepsilon}_{it}'$, where the 2 in the denominator is there because the variance of the differenced error is $2\boldsymbol\Sigma$ (Section 3.3). For the routines in common use in Stata, see Love and Zicchino (2006) and Abrigo and Love (2016). Routines of this kind often replace differencing with forward orthogonal deviations (Arellano and Bover 1995): from each observation subtract the mean over the later periods of the same merchant and multiply by a constant that keeps the variance unchanged, and the transformed errors are uncorrelated with one another. In a balanced panel with every lag in use, forward orthogonal deviations with the weight $\big(\sum_i\mathbf{Z}_i'\mathbf{Z}_i\big)^{-1}$ and differences with the $\mathbf{H}$ weight of Section 3.3 give the same estimate; once the lag depth is limited or the instruments are collapsed, the two differ slightly. The estimates of this chapter are computed by `pvar_gmm` of Section 6.7, each equation of which equals the one-step estimate of `pgmm`.
+
+To choose the order $p$, start from a $p$ that is too large, run a joint Wald test on the $M^2$ coefficients of the last lag, and drop that lag if the test does not reject, while requiring that the $m_2$ and two-step Hansen J of every equation do not reject. Each additional lag adds $M$ coefficients to every equation and costs one regression period per merchant; comparisons across values of $p$ must use the same months. $T$ has to be at least $p + 1$, that is, at least $p + 2$ months per merchant, and testing the dynamic specification takes more. When $T$ runs to several dozen periods, FE equation by equation can replace GMM, for the reason given in Section 4.1.
+
+A VAR requires stability. A unit root, or something close to it, has two consequences. First, past levels hardly predict the next change, the instruments become weak (Section 3.5), and the impulse response no longer fades. Second, in data with a long $T$, a Wald test on the coefficients of variables in levels in general no longer follows a $\chi^2$ distribution. The usual remedy is to difference the variables (growth rates, if they are in logs) before building the system, at the price of losing the long-run relation between the levels. To test Granger causality between variables in levels, one can follow Toda and Yamamoto (1995): add extra lags to the chosen $p$, as many as the highest order of integration, and test only the coefficients of the first $p$ lags. The latter method is meant for long series and does not solve the weak instruments of a short panel. Month effects absorb only shocks that affect all merchants equally; if merchants respond differently to a common shock, the errors are correlated across merchants, and the remedy is the factor structure of Section 3.5 of Chapter 24 or clustering at a higher level (Section 3.4 of Chapter 10).
+
+Bands for impulse responses come from resampling: draw whole merchants with replacement, repeat every step in each sample, from removing the month means to GMM, $\hat{\boldsymbol\Sigma}$, and the ordering, and take quantiles of the responses (the percentile interval of Section 3.3 of Chapter 10, with merchants as the blocks). A percentile band does not correct a bias of the estimator. The percentile band counts the bias twice: every resample is biased once more in the same direction, so the band is centered farther from the truth than the estimate is. Percentile bands are therefore more sensitive to many instruments than intervals centered on the estimate. In the Monte Carlo of Section 6.7, the 95% bands of the response computed with 42 instruments per equation cover the truth in fewer than 90% of the samples from month 3 on, and those computed with 6 collapsed instruments in about 95%.
+
+Examples of studies in marketing and information systems that use VARs are Trusov, Bucklin and Pauwels (2009), Adomavicius, Bockstedt and Gupta (2012), Luo, Zhang and Duan (2013), and Dewan and Ramaprasad (2014). Three questions to ask when reading a study of this kind: which factor that could move all the variables is missing from the system, what supports the ordering within the period, and whether the conclusions are worded as prediction or as intervention.
 
 ## 5 Anchoring Papers
 
@@ -882,6 +1002,216 @@ Almost every row of the table that fails to cover the truth does so by design: p
 
 The reconciliation of this section can be summed up as follows: the FE that recovered the true promotion effect in Chapter 12 is pressed down to 0.425 by Nickell bias in the dynamic panel, and together with pooled OLS, inflated to 0.946, it straddles the true persistence; GMM with differencing plus lagged levels recovers $\rho$ at 0.70, at a cost in precision that is highest when $\rho$ is close to 1; system GMM restores the precision, provided the initial conditions are right; and with many instruments the estimate is pulled back toward the biased side while the Hansen test still waves it through.
 
+### 6.7 Block D6: A Panel VAR
+
+The three designs of block D6 share one generating function. The coefficient matrix and the within-month structure of the main design are
+
+$$\mathbf{A}_1 = \begin{pmatrix} 0.5 & 0.2 \\ 0.3 & 0.6 \end{pmatrix}, \qquad \mathbf{B} = \begin{pmatrix} 1 & 0 \\ 0.5 & 1 \end{pmatrix},$$
+
+with promotion in the first row and GMV in the second. USD 1,000 more GMV last month raises this month's budget by USD 20; the budget is set at the start of the month, and each extra USD 100 of promotion brings USD 500 more GMV in the same month, as in block D3. The "no effect" variant sets the lower-left element of both $\mathbf{A}_1$ and $\mathbf{B}$ to zero: the budget still follows GMV, and promotion has no effect on GMV at all. The "common driver" variant is the case $a = 0$, $c_X = 1$, and $c_Y = \rho = 0.6$ of Theorem 10 (i); the code carries one more state variable, F, which is not written to the data. All three designs have merchant-specific long-run levels (promotion averages USD 1,000 and GMV USD 20,000) and month shocks common to all merchants, and start from the stationary distribution. `pvar_array` arranges the data in a three-dimensional array of merchants, months, and variables, `pvar_fe` is FE, and `pvar_gmm` is the one-step estimator of Theorem 9 (ii); all standard errors are clustered by merchant. The seeds are 1171 (the sample), 1172 (resampling), 1181 to 1183 (the Monte Carlo of the tests), and 1191 (the Monte Carlo of the bands).
+
+```r
+P_D6 <- list(N = 1000, T = 10, mu = c(10, 20), sd_m = c(2, 3), cor_m = 0.5, sd_lambda = c(1, 2),
+             worlds = list(main = list(A = rbind(c(0.5, 0.2), c(0.3, 0.6)), B = rbind(c(1, 0), c(0.5, 1))),
+                           null = list(A = rbind(c(0.5, 0.2), c(0, 0.6)), B = diag(2)),
+                           driver = list(A = rbind(0, c(0, 0.6, 0.6), 0),                    # state (X, Y, F)
+                                         B = rbind(c(1, 0, 1), c(0, 1, 0), c(0, 0, 1)))))
+lyap <- function(A, S) matrix(solve(diag(length(A)) - kronecker(A, A), as.vector(S)), nrow(A))
+gen_D6 <- function(P, world = "main") {
+  A <- P$worlds[[world]]$A; B <- P$worlds[[world]]$B; K <- nrow(A); N <- P$N
+  z <- function(n, k) matrix(stats::rnorm(n * k), n)
+  m <- sweep(z(N, 2) %*% chol(diag(P$sd_m) %*% matrix(c(1, P$cor_m, P$cor_m, 1), 2) %*% diag(P$sd_m)), 2, P$mu, "+")
+  D <- z(N, K) %*% chol(lyap(A, B %*% t(B)))                         # deviations from the long-run level
+  X <- Y <- matrix(0, N, P$T); X[, 1] <- D[, 1]; Y[, 1] <- D[, 2]
+  for (s in 2:P$T) { D <- D %*% t(A) + z(N, K) %*% t(B); X[, s] <- D[, 1]; Y[, s] <- D[, 2] }
+  lam <- sweep(z(P$T, 2), 2, P$sd_lambda, "*"); f <- lam             # f: the month component, f_t = A f_{t-1} + lambda_t
+  for (s in 2:P$T) f[s, ] <- A[1:2, 1:2] %*% f[s - 1, ] + lam[s, ]
+  .stack(N, P$T, list(x = sweep(X + m[, 1], 2, f[, 1], "+"), y = sweep(Y + m[, 2], 2, f[, 2], "+")))
+}
+pvar_array <- function(d, vars) {
+  d <- d[order(d$id, d$t), ]; N <- length(unique(d$id)); Tobs <- length(unique(d$t))
+  if (nrow(d) != N * Tobs || anyDuplicated(.panel_key(d$id, d$t))) stop("pvar_array: the panel must be balanced")
+  V <- array(0, c(N, Tobs, length(vars)), dimnames = list(NULL, NULL, vars))
+  for (v in vars) V[, , v] <- matrix(d[[v]], N, Tobs, byrow = TRUE)
+  V
+}
+.month_demean <- function(V) sweep(V, 2:3, colMeans(V))               # subtract the mean over merchants, month by month
+.pvar_fit <- function(coef, psi, Sigma, vars, p, r) {
+  M <- length(vars)
+  dimnames(coef) <- list(paste0(vars, "_l", rep(seq_len(p), each = M)), vars); dimnames(Sigma) <- list(vars, vars)
+  Vc <- crossprod(psi); nm <- paste(rep(vars, each = M * p), rownames(coef), sep = ":"); dimnames(Vc) <- list(nm, nm)
+  list(coef = coef, se = matrix(sqrt(diag(Vc)), M * p, M, dimnames = dimnames(coef)), vcov = Vc,
+       Sigma = Sigma, p = p, r = r)
+}
+pvar_fe <- function(V, p = 1L) {
+  V <- .month_demean(V); N <- dim(V)[1]; S <- dim(V)[2]; M <- dim(V)[3]; tt <- (p + 1):S; g <- rep(seq_len(N), S - p)
+  lagk <- function(k) .demean(matrix(V[, tt - k, ], ncol = M), g)
+  Y <- lagk(0); R <- do.call(cbind, lapply(seq_len(p), lagk))
+  Q <- solve(crossprod(R)); b <- Q %*% crossprod(R, Y); E <- Y - R %*% b
+  psi <- do.call(cbind, lapply(seq_len(M), function(m) rowsum(R * E[, m], g) %*% Q))
+  .pvar_fit(b, psi, crossprod(E) / (N * (S - p - 1)), dimnames(V)[[3]], p, NA)
+}
+pvar_gmm <- function(V, p = 1L, max_lag = Inf, collapse = FALSE) {
+  V <- .month_demean(V); N <- dim(V)[1]; S <- dim(V)[2]; M <- dim(V)[3]
+  D <- V[, -1, , drop = FALSE] - V[, -S, , drop = FALSE]                # D[, s, ]: change from month s to month s + 1
+  tt <- (p + 2):S; lags <- lapply(tt, function(s) 2:min(max_lag, s - 1))
+  Z <- Map(function(s, l) matrix(V[, s - l, ], N), tt, lags)              # columns: variable by variable, lags within
+  Y <- lapply(tt, function(s) matrix(D[, s - 1, ], N))
+  R <- lapply(tt, function(s) do.call(cbind, lapply(seq_len(p), function(k) matrix(D[, s - 1 - k, ], N))))
+  n <- lengths(lags); L <- if (collapse) max(n) else sum(n)
+  cols <- lapply(seq_along(tt), function(k) {                             # month k's instruments among the r columns
+    first <- if (collapse) 0 else sum(n[seq_len(k - 1)])
+    as.vector(outer(first + seq_len(n[k]), L * (seq_len(M) - 1), "+"))
+  })
+  r <- L * M; ZHZ <- matrix(0, r, r); ZR <- matrix(0, r, M * p); ZY <- matrix(0, r, M)
+  for (k in seq_along(tt)) {
+    a <- cols[[k]]; ZHZ[a, a] <- ZHZ[a, a] + 2 * crossprod(Z[[k]])
+    ZR[a, ] <- ZR[a, ] + crossprod(Z[[k]], R[[k]]); ZY[a, ] <- ZY[a, ] + crossprod(Z[[k]], Y[[k]])
+    if (k < length(tt)) {
+      b <- cols[[k + 1]]; off <- crossprod(Z[[k]], Z[[k + 1]])
+      ZHZ[a, b] <- ZHZ[a, b] - off; ZHZ[b, a] <- ZHZ[b, a] - t(off)
+    }
+  }
+  WZR <- solve(ZHZ, ZR); Q <- solve(crossprod(ZR, WZR)); b <- Q %*% crossprod(WZR, ZY)
+  E <- Map(function(y, x) y - x %*% b, Y, R)                              # differenced residuals, month by month
+  ZP <- Map(function(z, a) z %*% WZR[a, , drop = FALSE] %*% Q, Z, cols)   # projected instruments: b - truth = sum ZP * error
+  psi <- do.call(cbind, lapply(seq_len(M), function(m) Reduce("+", Map(function(z, e) z * e[, m], ZP, E))))
+  .pvar_fit(b, psi, Reduce("+", lapply(E, crossprod)) / (2 * N * length(tt)), dimnames(V)[[3]], p, r)
+}
+```
+
+The tests and the limit of FE are written as three functions, followed by the estimates on one sample. `GMM42` uses the levels of both variables at lags 2 to 4, 42 instruments per equation; `GMM6` collapses this set to 6.
+
+```r
+wald_zero <- function(fit, k) {
+  b <- stats::setNames(as.vector(fit$coef), colnames(fit$vcov))[k]; w <- drop(b %*% solve(fit$vcov[k, k], b))
+  c(wald = w, df = length(k), p = stats::pchisq(w, length(k), lower.tail = FALSE))
+}
+granger <- function(fit, cause, eq) wald_zero(fit, paste0(eq, ":", cause, "_l", seq_len(fit$p)))
+fe_plim_var <- function(A, Sigma, T) {
+  M <- nrow(A); I <- diag(M); G <- lyap(A, Sigma); IA <- solve(I - A); Ak <- I; Q <- (T - 1) * G
+  for (k in seq_len(T - 1)) { Ak <- Ak %*% A; Q <- Q - (T - k) / T * (Ak %*% G + G %*% t(Ak)) }
+  zeta <- (I - Ak %*% A) %*% IA
+  out <- A - Sigma %*% t((I - zeta / T) %*% IA) %*% solve(Q); dimnames(out) <- dimnames(A)
+  out
+}
+set.seed(1171); d6 <- gen_D6(P_D6); V6 <- pvar_array(d6, c("x", "y"))
+fit <- list(FE = pvar_fe(V6), GMM42 = pvar_gmm(V6, max_lag = 4), GMM6 = pvar_gmm(V6, max_lag = 4, collapse = TRUE))
+A1 <- P_D6$worlds$main$A; S1 <- tcrossprod(P_D6$worlds$main$B); lim <- fe_plim_var(A1, S1, 9)      # T = 9
+cat("          a_XX            a_XY            a_YX            a_YY            X -> Y\n")
+cat("truth    ", sprintf("%-15.2f", t(A1)), "\nFE limit ", sprintf("%-15.4f", t(lim)), "\n")
+for (k in names(fit)) {
+  f <- fit[[k]]; w <- granger(f, "x", "y")
+  cat(sprintf("%-9s", k), sprintf("%.4f (%.4f)", f$coef, f$se), sprintf("Wald %.1f\n", w[["wald"]]))
+}
+f2 <- pvar_gmm(V6, p = 2, max_lag = 4, collapse = TRUE)                 # one more lag, r = 6 instruments per equation
+w2 <- wald_zero(f2, grep("_l2$", colnames(f2$vcov), value = TRUE))
+cat(sprintf("second lag zero: Wald %.2f on %d df, p %.3f\n", w2[["wald"]], as.integer(w2[["df"]]), w2[["p"]]))
+dm <- d6; for (v in c("x", "y")) dm[[v]] <- d6[[v]] - ave(d6[[v]], d6$t)          # month means removed
+for (v in c("x", "y")) {
+  g <- lapply(c("onestep", "twosteps"), function(model) gmm_summary(pgmm(
+    as.formula(paste(v, "~ lag(x, 1) + lag(y, 1) | lag(x, 2:4) + lag(y, 2:4)")),
+    pdata.frame(dm, index = c("id", "t")), effect = "individual", model = model, transformation = "d",
+    collapse = TRUE), "lag(x, 1)"))
+  cat(sprintf("equation %s: m2 %.3f (p %.3f), two-step Hansen J %.2f on %d df (p %.3f)\n", v, g[[1]]$m2, g[[1]]$m2_p,
+              g[[2]]$J, as.integer(g[[2]]$J_df), g[[2]]$J_p))
+}
+#           a_XX            a_XY            a_YX            a_YY            X -> Y
+# truth     0.50            0.20            0.30            0.60
+# FE limit  0.3172          0.1440          0.2657          0.3928
+# FE        0.3177 (0.0120) 0.1450 (0.0104) 0.2565 (0.0141) 0.4029 (0.0113) Wald 331.4
+# GMM42     0.4835 (0.0242) 0.1863 (0.0242) 0.3096 (0.0275) 0.6051 (0.0273) Wald 126.4
+# GMM6      0.4939 (0.0276) 0.2051 (0.0291) 0.3139 (0.0321) 0.6343 (0.0337) Wald 95.4
+# second lag zero: Wald 2.35 on 4 df, p 0.671
+# equation x: m2 0.557 (p 0.577), two-step Hansen J 0.86 on 4 df (p 0.930)
+# equation y: m2 0.351 (p 0.726), two-step Hansen J 6.11 on 4 df (p 0.191)
+```
+
+The four FE coefficients are within one standard error of their limits and 3 to 17 standard errors from the truth. The estimates of both GMM versions are within 1.1 standard errors of the truth; going from 42 instruments to 6 raises the standard errors by 14% to 23%. When a second lag is added, its four coefficients are jointly insignificant, and neither the $m_2$ nor the two-step Hansen J of either equation rejects, in line with a specification of order one.
+
+The impulse responses use the `GMM6` estimates, once for each ordering, with bands from 50,000 resamples.
+
+```r
+chol_B <- function(Sigma, order = colnames(Sigma)) {
+  B <- Sigma; B[order, order] <- t(chol(Sigma[order, order])); B
+}
+irf <- function(coef, B, H = 12L) {
+  M <- ncol(coef); k <- nrow(coef); A <- rbind(t(coef), diag(k)[seq_len(k - M), , drop = FALSE]); P <- diag(k)
+  resp <- array(0, c(H + 1, M, M), dimnames = list(0:H, colnames(coef), colnames(coef)))
+  for (h in 0:H) { resp[h + 1, , ] <- P[1:M, 1:M] %*% B; P <- A %*% P }
+  resp
+}
+fevd <- function(resp) {
+  cum <- apply(resp^2, 2:3, cumsum); sweep(cum, 1:2, apply(cum, 1:2, sum), "/")
+}
+boot_irf <- function(V, orders, H = 12L, R = 1000L, p = 1L, max_lag = Inf, collapse = FALSE) {
+  N <- dim(V)[1]; M <- dim(V)[3]
+  replicate(R, {
+    f <- pvar_gmm(V[sample.int(N, N, replace = TRUE), , ], p, max_lag, collapse)
+    vapply(orders, function(o) irf(f$coef, chol_B(f$Sigma, o), H), array(0, c(H + 1, M, M)))
+  })
+}
+g6 <- fit$GMM6; ord <- list(xy = c("x", "y"), yx = c("y", "x"))
+dimnames(A1) <- dimnames(S1) <- list(c("x", "y"), c("x", "y")); true <- irf(t(A1), chol_B(S1, ord$xy))
+resp <- lapply(ord, function(o) irf(g6$coef, chol_B(g6$Sigma, o)))
+set.seed(1172)                                  # draws[month, variable, shock, ordering, draw]; about four minutes
+draws <- boot_irf(V6, ord, R = 50000, max_lag = 4, collapse = TRUE)
+q <- apply(draws[, "y", "x", , ], 1:2, quantile, probs = c(0.025, 0.975))
+cat(sprintf("largest eigenvalue %.3f; correlation of the errors %.3f\n", max(Mod(eigen(t(g6$coef))$values)),
+            cov2cor(g6$Sigma)[1, 2]))
+cat("months  truth   promotion first        GMV first\n")
+for (j in c(0:4, 12) + 1) {
+  b <- sapply(names(ord), function(o) sprintf("%.2f [%.2f, %.2f]", resp[[o]][j, "y", "x"], q[1, j, o], q[2, j, o]))
+  cat(sprintf("%6d  %5.2f   %s\n", j - 1L, true[j, "y", "x"], paste(b, collapse = "    ")))
+}
+share <- function(r) fevd(r)[12, "y", "x"]       # promotion shocks in the 12-month forecast-error variance of GMV
+cat(sprintf("share of promotion shocks: promotion first %.3f, GMV first %.3f, truth %.3f\n", share(resp$xy),
+            share(resp$yx), share(true)))
+# largest eigenvalue 0.827; correlation of the errors 0.454
+# months  truth   promotion first        GMV first
+#      0   0.50   0.52 [0.46, 0.57]    0.00 [0.00, 0.00]
+#      1   0.60   0.64 [0.54, 0.74]    0.28 [0.22, 0.33]
+#      2   0.54   0.59 [0.47, 0.73]    0.31 [0.24, 0.39]
+#      3   0.45   0.51 [0.37, 0.68]    0.29 [0.21, 0.37]
+#      4   0.37   0.43 [0.29, 0.61]    0.24 [0.17, 0.34]
+#     12   0.06   0.09 [0.03, 0.26]    0.05 [0.02, 0.14]
+# share of promotion shocks: promotion first 0.471, GMV first 0.112, truth 0.449
+```
+
+With promotion first, the point estimates are within one bootstrap standard deviation of the truth in every month, and all the bands cover the truth. With GMV first, the bands for months 0 to 4 lie entirely below the truth. The two orderings use the same coefficients and the same $\hat{\boldsymbol\Sigma}$ and differ only in $\mathbf{B}$. The figure below shows all 13 months. The triangles in the left panel are the responses computed from the FE estimates with the same ordering: FE underestimates persistence, so the response fades too fast, and after 6 months GMV is only USD 27 higher, against a true value of USD 236.
+
+![Block D6 (1,000 merchants, 10 months): response of GMV, in USD, in each month after a promotion shock of one standard deviation. The left panel orders promotion first, as in the design, and the true size of the shock is USD 100; the right panel orders GMV first, which removes from the promotion shock the part correlated with the GMV error of the same month, and the true size is USD 89. The dashed line is the true structural response, the same in both panels; dots joined by lines are the one-step GMM estimates with 6 collapsed instruments, and the shaded area is the 95% percentile band from 50,000 resamples of the merchants; triangles joined by lines in the left panel are the responses computed from the FE estimates with the same ordering.](assets/fig/fig_13_irf.svg)
+
+A single sample says nothing about the size of a test. The code below repeats each of the three designs 40,000 times and records the rejection rate of the Granger test at the 5% level (the null hypothesis is that promotion does not help predict GMV).
+
+```r
+for (w in names(P_D6$worlds)) {                                 # 40,000 samples per design, about ten minutes each
+  set.seed(c(main = 1181, null = 1182, driver = 1183)[[w]])
+  p <- replicate(40000, {
+    V <- pvar_array(gen_D6(P_D6, w), c("x", "y"))
+    sapply(list(pvar_fe(V), pvar_gmm(V, max_lag = 4), pvar_gmm(V, max_lag = 4, collapse = TRUE)),
+           function(f) granger(f, "x", "y")[["p"]])
+  })
+  cat(sprintf("%-6s X -> Y rejected at 5%%: FE %.2f, GMM r = 42 %.2f, GMM r = 6 %.2f\n", w, mean(p[1, ] < 0.05),
+              mean(p[2, ] < 0.05), mean(p[3, ] < 0.05)))
+}
+# main   X -> Y rejected at 5%: FE 1.00, GMM r = 42 1.00, GMM r = 6 1.00
+# null   X -> Y rejected at 5%: FE 0.96, GMM r = 42 0.05, GMM r = 6 0.05
+# driver X -> Y rejected at 5%: FE 1.00, GMM r = 42 1.00, GMM r = 6 1.00
+```
+
+In the "no effect" variant promotion does nothing to GMV. The tests based on GMM reject in about 5% of the samples, in line with the nominal level; the test based on FE rejects in about 96%, because the FE estimates of $a_{YX}$ center on $-0.041$ with a standard error of about 0.011, and with more merchants the wrong rejection only becomes more certain. In the "common driver" variant promotion has no effect either, yet all three tests reject in every sample, and the average estimate of both GMM versions is 0.30, the coefficient derived in Theorem 10. The rejection here is not an error of the test: the past of promotion does help predict GMV. The error is to read prediction as effect, and a better estimator cannot change that.
+
+A separate Monte Carlo checks the estimates and bands of the impulse response: 10,000 samples of the main design, promotion first, with the merchants of each sample resampled 199 times. The table gives the average estimates of the response of GMV.
+
+| Months after the promotion shock | 0 | 1 | 2 | 3 | 6 |
+|---|---|---|---|---|---|
+| True response (thousands of USD) | 0.50 | 0.60 | 0.54 | 0.45 | 0.24 |
+| Average estimate, 42 instruments | 0.49 | 0.59 | 0.52 | 0.43 | 0.22 |
+| Average estimate, 6 instruments | 0.50 | 0.60 | 0.54 | 0.45 | 0.24 |
+
+The 42 instruments are only 4% of the number of merchants, and the 95% intervals of the single coefficients, which are centered on the estimate, have coverage between 0.93 and 0.95. The bias of less than half a standard error in the coefficients carries over to the responses, also at less than half of their standard deviation, and a percentile band counts a bias twice, because every resample is biased once more in the same direction; so from month 3 on the 95% bands of the response cover the truth in fewer than 90% of the samples. With the set collapsed to 6 instruments, the average estimates sit close to the truth and coverage is about 95% in every month, at the price of somewhat larger standard errors. The impulse responses of this section therefore use 6 instruments.
+
 ## 7 Failure Modes and Robustness
 
 The problems in the simulation are manufactured, and in real panels they are better hidden. Below we lay out the most common failure modes and the responses to them.
@@ -899,6 +1229,8 @@ The classification of regressors decides whether the instruments are valid. Trea
 Bias-corrected FE is a useful complement when $T$ is moderate, but in short panels it removes only part of the bias and its intervals cannot be trusted; the corrections rely on the AR(1) bias structure or on the stationarity of the panel, and call for caution when there are other regressors or the start is nonstationary.
 
 Finally, inference. Always use Windmeijer standard errors for two-step estimates; $m_l$ and $J$ both assume independence across merchants, and time effects can absorb shocks common to all merchants; when merchants are few, these asymptotic tests are themselves unreliable.
+
+A panel VAR brings the problems above into every equation and adds three misreadings of its own. First, a Granger test based on FE in a short panel: the bias of Section 3.9 enters the cross coefficients, and in the "no effect" variant of D6, where promotion does nothing to GMV, the FE test rejects in about 96% of the samples. Second, reading Granger causality as causation: the variable that moves first may only reflect earlier an unrecorded common factor, or the decision maker's view of the future. Third, taking results that do not change with the ordering as evidence of identification: when the two errors are uncorrelated, every ordering gives the same result, as in the "common driver" variant, and promotion has no effect there at all. The response is to include the possible common factors in the system, argue for the ordering from institutional detail, and limit the conclusion to prediction; for the consequences of an intervention, look for a design.
 
 Put these failure modes together, and the robustness of dynamic panels comes down to three judgments: whether the dynamics are fully specified, that is, whether the error is still serially correlated; what exogeneity the regressors and the initial conditions satisfy, which decides which moments are valid; and how many instruments are used, which decides how far the estimate is from the biased estimator that uses no instruments and whether the tests still have power. Once these three judgments are thought through clearly, the panel's gift of differencing out heterogeneity is truly in hand; if they are not, demeaning and differencing, the two knives that scrub out contamination for you, will also quietly wound the dynamic parameter.
 
@@ -923,9 +1255,17 @@ Further reading:
 - Chung, Kim and Park (2019, *Management Science*). More robust moment conditions under predetermined regressors and serial correlation, with a marketing application.
 - Moral-Benito, Allison and Williams (2019, *Applied Economics*). Maximum likelihood for dynamic panels, an alternative to Arellano-Bond.
 - Hansen (2014) §19.3 (p. 329). A concise treatment of dynamic panel regression in less than a page.
+- Sims (1980, *Econometrica*), Granger (1969, *Econometrica*), and Holtz-Eakin, Newey and Rosen (1988, *Econometrica*). The VAR that treats all variables as endogenous, the definition of Granger causality, and the panel VAR with individual effects.
+- Lütkepohl (2005, *New Introduction to Multiple Time Series Analysis*) and Kilian and Lütkepohl (2017, *Structural Vector Autoregressive Analysis*). Two textbooks on VARs, the second devoted to the identification of structural shocks and impulse responses; for a survey of panel VARs, see Canova and Ciccarelli (2013).
+- Pesaran and Shin (1998, *Economics Letters*) and Jordà (2005, *American Economic Review*). Generalized impulse responses and local projections.
+- Pesaran and Smith (1995, *Journal of Econometrics*), Dumitrescu and Hurlin (2012, *Economic Modelling*), and Toda and Yamamoto (1995, *Journal of Econometrics*). Pooled estimation and Granger tests when coefficients differ across units, and testing when there may be unit roots.
+- Love and Zicchino (2006, *The Quarterly Review of Economics and Finance*) and Abrigo and Love (2016, *Stata Journal*). The estimation routines in common use for panel VARs.
+- Trusov, Bucklin and Pauwels (2009, *Journal of Marketing*), Adomavicius, Bockstedt and Gupta (2012, *Information Systems Research*), Luo, Zhang and Duan (2013, *Information Systems Research*), and Dewan and Ramaprasad (2014, *MIS Quarterly*). Examples of VARs in marketing and information systems research.
 :::
 
 ::: {.apa-refs}
+- Abrigo, M. R. M., & Love, I. (2016). Estimation of panel vector autoregression in Stata. *The Stata Journal, 16*(3), 778-804. https://doi.org/10.1177/1536867X1601600314
+- Adomavicius, G., Bockstedt, J., & Gupta, A. (2012). Modeling supply-side dynamics of IT components, products, and infrastructure: An empirical analysis using vector autoregression. *Information Systems Research, 23*(2), 397-417. https://doi.org/10.1287/isre.1120.0418
 - Anderson, T. W., & Hsiao, C. (1981). Estimation of dynamic models with error components. *Journal of the American Statistical Association, 76*(375), 598-606. https://doi.org/10.1080/01621459.1981.10477691
 - Anderson, T. W., & Hsiao, C. (1982). Formulation and estimation of dynamic models using panel data. *Journal of Econometrics, 18*(1), 47-82. https://doi.org/10.1016/0304-4076(82)90095-1
 - Arellano, M., & Bond, S. (1991). Some tests of specification for panel data: Monte Carlo evidence and an application to employment equations. *The Review of Economic Studies, 58*(2), 277-297. https://doi.org/10.2307/2297968
@@ -933,17 +1273,32 @@ Further reading:
 - Blundell, R., & Bond, S. (1998). Initial conditions and moment restrictions in dynamic panel data models. *Journal of Econometrics, 87*(1), 115-143. https://doi.org/10.1016/S0304-4076(98)00009-8
 - Bowsher, C. G. (2002). On testing overidentifying restrictions in dynamic panel data models. *Economics Letters, 77*(2), 211-220. https://doi.org/10.1016/S0165-1765(02)00130-1
 - Bun, M. J. G., & Windmeijer, F. (2010). The weak instrument problem of the system GMM estimator in dynamic panel data models. *The Econometrics Journal, 13*(1), 95-126. https://doi.org/10.1111/j.1368-423X.2009.00299.x
+- Canova, F., & Ciccarelli, M. (2013). Panel vector autoregressive models: A survey. In T. B. Fomby, L. Kilian, & A. Murphy (Eds.), *VAR models in macroeconomics: New developments and applications. Essays in honor of Christopher A. Sims* (Advances in Econometrics, Vol. 32, pp. 205-246). Emerald. https://doi.org/10.1108/S0731-9053(2013)0000031006
 - Chung, D. J., Kim, B., & Park, B. G. (2019). How do sales efforts pay off? Dynamic panel data analysis in the Nerlove-Arrow framework. *Management Science, 65*(11), 5197-5218. https://doi.org/10.1287/mnsc.2018.3189
+- Dewan, S., & Ramaprasad, J. (2014). Social media, traditional media, and music sales. *MIS Quarterly, 38*(1), 101-122. https://doi.org/10.25300/MISQ/2014/38.1.05
 - Dhaene, G., & Jochmans, K. (2015). Split-panel jackknife estimation of fixed-effect models. *The Review of Economic Studies, 82*(3), 991-1030. https://doi.org/10.1093/restud/rdv007
+- Dumitrescu, E.-I., & Hurlin, C. (2012). Testing for Granger non-causality in heterogeneous panels. *Economic Modelling, 29*(4), 1450-1460. https://doi.org/10.1016/j.econmod.2012.02.014
 - Forbes, K. J. (2000). A reassessment of the relationship between inequality and growth. *American Economic Review, 90*(4), 869-887. https://doi.org/10.1257/aer.90.4.869
+- Granger, C. W. J. (1969). Investigating causal relations by econometric models and cross-spectral methods. *Econometrica, 37*(3), 424-438. https://doi.org/10.2307/1912791
 - Hahn, J., & Kuersteiner, G. (2002). Asymptotically unbiased inference for a dynamic panel model with fixed effects when both n and T are large. *Econometrica, 70*(4), 1639-1657. https://doi.org/10.1111/1468-0262.00344
 - Hansen, B. E. (2014). *Econometrics* [Unpublished manuscript]. Department of Economics, University of Wisconsin.
+- Holtz-Eakin, D., Newey, W., & Rosen, H. S. (1988). Estimating vector autoregressions with panel data. *Econometrica, 56*(6), 1371-1395. https://doi.org/10.2307/1913103
+- Jordà, Ò. (2005). Estimation and inference of impulse responses by local projections. *American Economic Review, 95*(1), 161-182. https://doi.org/10.1257/0002828053828518
+- Kilian, L., & Lütkepohl, H. (2017). *Structural vector autoregressive analysis*. Cambridge University Press. https://doi.org/10.1017/9781108164818
 - Kiviet, J. F. (1995). On bias, inconsistency, and efficiency of various estimators in dynamic panel data models. *Journal of Econometrics, 68*(1), 53-78. https://doi.org/10.1016/0304-4076(94)01643-E
 - Levine, R., Loayza, N., & Beck, T. (2000). Financial intermediation and growth: Causality and causes. *Journal of Monetary Economics, 46*(1), 31-77. https://doi.org/10.1016/S0304-3932(00)00017-9
+- Love, I., & Zicchino, L. (2006). Financial development and dynamic investment behavior: Evidence from panel VAR. *The Quarterly Review of Economics and Finance, 46*(2), 190-210. https://doi.org/10.1016/j.qref.2005.11.007
+- Luo, X., Zhang, J., & Duan, W. (2013). Social media and firm equity value. *Information Systems Research, 24*(1), 146-163. https://doi.org/10.1287/isre.1120.0462
+- Lütkepohl, H. (2005). *New introduction to multiple time series analysis*. Springer. https://doi.org/10.1007/978-3-540-27752-1
 - Moral-Benito, E., Allison, P., & Williams, R. (2019). Dynamic panel data modelling using maximum likelihood: An alternative to Arellano-Bond. *Applied Economics, 51*(20), 2221-2232. https://doi.org/10.1080/00036846.2018.1540854
 - Nickell, S. (1981). Biases in dynamic models with fixed effects. *Econometrica, 49*(6), 1417-1426. https://doi.org/10.2307/1911408
+- Pesaran, M. H., & Shin, Y. (1998). Generalized impulse response analysis in linear multivariate models. *Economics Letters, 58*(1), 17-29. https://doi.org/10.1016/S0165-1765(97)00214-0
+- Pesaran, M. H., & Smith, R. (1995). Estimating long-run relationships from dynamic heterogeneous panels. *Journal of Econometrics, 68*(1), 79-113. https://doi.org/10.1016/0304-4076(94)01644-F
 - Roodman, D. (2009a). How to do xtabond2: An introduction to difference and system GMM in Stata. *The Stata Journal, 9*(1), 86-136. https://doi.org/10.1177/1536867X0900900106
 - Roodman, D. (2009b). A note on the theme of too many instruments. *Oxford Bulletin of Economics and Statistics, 71*(1), 135-158. https://doi.org/10.1111/j.1468-0084.2008.00542.x
+- Sims, C. A. (1980). Macroeconomics and reality. *Econometrica, 48*(1), 1-48. https://doi.org/10.2307/1912017
+- Toda, H. Y., & Yamamoto, T. (1995). Statistical inference in vector autoregressions with possibly integrated processes. *Journal of Econometrics, 66*(1-2), 225-250. https://doi.org/10.1016/0304-4076(94)01616-8
+- Trusov, M., Bucklin, R. E., & Pauwels, K. (2009). Effects of word-of-mouth versus traditional marketing: Findings from an internet social networking site. *Journal of Marketing, 73*(5), 90-102. https://doi.org/10.1509/jmkg.73.5.90
 - Windmeijer, F. (2005). A finite sample correction for the variance of linear efficient two-step GMM estimators. *Journal of Econometrics, 126*(1), 25-51. https://doi.org/10.1016/j.jeconom.2004.02.005
 - Wooldridge, J. M. (2010). *Econometric analysis of cross section and panel data* (2nd ed.). MIT Press.
 :::

@@ -7,7 +7,7 @@
   <title>Introduction &amp; How to Use These Notes | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261218" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -189,7 +189,7 @@ chapters.</p>
 <li>Chapter 7, M-Estimation and Nonlinear Regression. The unified
 M-estimation framework, consistency and asymptotic normality, the
 sandwich variance, NLS (nonlinear least squares) and Gauss-Newton,
-two-step M-estimation, log(1+y), and Poisson PML.</li>
+two-step M-estimation, log(1+y) and Poisson PML, and count models.</li>
 <li>Chapter 8, Maximum Likelihood. The information matrix equality;
 conditional, partial, and two-step MLE (maximum likelihood estimation);
 QMLE (quasi-maximum likelihood estimation) and the sandwich; the theory
@@ -219,7 +219,8 @@ and FD; tests of strict exogeneity; the robust Hausman test and Mundlak;
 Hausman-Taylor; random slopes; and unbalanced panels and attrition.</li>
 <li>Chapter 13, Dynamic Panels. Sequential exogeneity, Nickell bias,
 Anderson-Hsiao, Arellano-Bond and Blundell-Bond, instrument
-proliferation, and bias-corrected FE.</li>
+proliferation, bias-corrected FE, and panel VAR (vector autoregression)
+with impulse responses.</li>
 <li>Chapter 14, Binary and Multinomial Response Models. LPM (the linear
 probability model), probit and logit, APE (average partial effects) and
 the marginal effects of interaction terms, endogenous regressors and the
@@ -244,7 +245,8 @@ and randomization inference, matching, IPW/AIPW (inverse probability
 weighting and its augmented form), and Roy selection.</li>
 <li>Chapter 18, From an Economic Question to a Research Design.
 Four-stage design, unit and estimand, the assignment mechanism, bad
-controls, transport, and the design plan.</li>
+controls, transport, interaction terms, missing data, and the design
+plan.</li>
 <li>Chapter 19, Measurement, Digital Traces, and Algorithm-Generated
 Data. Construct validity, logging, selective labels, secondary data and
 common proxies, the validation sample, and prediction-powered
@@ -288,7 +290,8 @@ bias, Neyman orthogonality, cross-fitting, GATES/CLAN, and policy
 learning.</li>
 <li>Chapter 27, Digital Experimentation. Power/MDE (minimum detectable
 effect), CUPED, sequential testing, multiple testing, the assignment
-mechanism, covariate adjustment, and the pre-analysis plan.</li>
+mechanism, covariate adjustment, the pre-analysis plan, adaptive
+experiments, and off-policy evaluation.</li>
 <li>Chapter 28, Interference, Marketplace Experiments, and Equilibrium
 Effects. Exposure mappings; two-stage, cluster, and switchback designs;
 the level of analysis; and rollout effects.</li>
@@ -544,16 +547,19 @@ for Information Systems Economics</span>
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.file-nav a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('current');});})();
 
-/* Preserve complete formulas without internal scrollbars. Only formulas whose
-   natural width exceeds their text column are reduced, and resize restores the
-   largest size that fits. */
+/* Formulas wider than their text column. Inline math is reduced until it fits.
+   A display formula is reduced only down to a floor (0.9em on a phone, 0.8em
+   otherwise) and beyond that scrolls sideways inside its own box, so that it
+   stays readable on a narrow screen. Resize restores the largest size that fits. */
 (function () {
   function fitMath() {
+    var displayFloor = window.innerWidth <= 720 ? 0.9 : 0.8;
     document.querySelectorAll('span.math').forEach(function (host) {
       var katex = host.querySelector('.katex');
       if (!katex) return;
       katex.style.fontSize = '';
-      var parent = host.classList.contains('display') ? host : host.parentElement;
+      var display = host.classList.contains('display');
+      var parent = display ? host : host.parentElement;
       /* An inline parent such as <strong> in a box title reports clientWidth 0;
          measure inline math against the nearest non-inline ancestor instead. */
       while (parent !== host && parent.parentElement &&
@@ -566,7 +572,7 @@ for Information Systems Economics</span>
          sub-pixel rounding, so the last radical/bar is never clipped. */
       var target = available * 0.98;
       if (needed > target) {
-        katex.style.fontSize = Math.max(0.34, target / needed) + 'em';
+        katex.style.fontSize = Math.max(display ? displayFloor : 0.34, target / needed) + 'em';
       }
     });
   }
@@ -577,6 +583,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261218"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
 </body>
 </html>

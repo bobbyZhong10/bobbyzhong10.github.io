@@ -2,17 +2,17 @@
 # 18_research_design_architecture / 09_summary.R
 # Write the number registry and the session record of chapter 18, and print a summary:
 #   numbers.json      write_numbers_json(collect_numbers(), ".") (numbers_def.R): every number
-#                     the chapter may print, the randomized experiment (legacy_*) and blocks O, L, M, at full
-#                     precision
+#                     the chapter may print, the randomized experiment (legacy_*) and blocks O, L, M, X, R,
+#                     at full precision
 #   sessionInfo.txt   write_session_info() after attaching every package the scripts use
-# Seeds: none.  Run LAST (after 01 to 08), from this directory:  Rscript 09_summary.R
+# Seeds: none.  Run LAST (after 01 to 08 and 10 to 13), from this directory:  Rscript 09_summary.R
 # =====================================================================
 source("../../tools/R/chapter_kit.R")
 source("numbers_def.R")
 
 nums <- collect_numbers(".")
 write_numbers_json(nums, ".")
-# WeightIt, cobalt: 05/06; randomizr: block M assignment; sandwich: HC2 se in 06/07; digest:
+# WeightIt, cobalt: 05/06; randomizr: block M assignment; sandwich: HC2 se in 06/07/10; digest:
 # sha256 of the plan in 06 and the tests; jsonlite:
 # chapter_kit.R; stats, grDevices: lm(), svg(). MatchIt and DeclareDesign are not used.
 write_session_info(".", c("WeightIt", "cobalt", "randomizr", "sandwich", "digest", "jsonlite", "stats", "grDevices"))
@@ -31,4 +31,8 @@ cat("--- block L: gain", f1(n$lord_gain_est), "(se", f1(n$lord_gain_se), ") trut
     f1(n$lord_ancova_est), "(se", f1(n$lord_ancova_se), ") truth", f1(n$lord_truth_ancova), "\n")
 cat("--- block M: ITT", f1(n$mag_itt_est), "(se", f1(n$mag_itt_se), ") share", sprintf("%.4f", n$mag_share), "implied", f1(n$mag_implied),
     sprintf("(se %.1f, [%.1f, %.1f]; %.2f%% of users' sales)", n$mag_implied_se, n$mag_implied_lo, n$mag_implied_hi, 100 * n$mag_implied_rel), "truth", f1(n$mag_truth_effect_users), "\n")
+cat("--- block X: product", sprintf("%.2f", n$int_main_product_est), "(se", sprintf("%.2f", n$int_main_product_se), ") | effect at 60 months", f1(n$int_main_at60_est),
+    "truth", f1(n$int_truth_at60), "| variant", f1(n$int_variant_at60_est), "\n")
+cat("--- block R, limits under mar: complete cases", f3(n$mis_mar_lim_cc), "weighting", f3(n$mis_mar_lim_ipw), "imputation", f3(n$mis_mar_lim_mi),
+    "| coverage of multiple imputation", f3(n$mis_mar_mc_mi_cov), "truth", f1(n$mis_truth), "\n")
 cat("####################################################################\n")

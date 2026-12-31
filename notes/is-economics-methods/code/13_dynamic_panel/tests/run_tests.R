@@ -20,7 +20,7 @@ local({
 })
 source("../../tools/R/chapter_kit.R")
 
-known <- c("test_fns.R", "test_dgp.R", "test_reproduce.R", "test_conclusions.R", "test_numbers_fresh.R")
+known <- c("test_fns.R", "test_dgp.R", "test_reproduce.R", "test_conclusions.R", "test_panel_var.R", "test_numbers_fresh.R")
 found <- sort(list.files("tests", pattern = "^test_.*\\.R$"))
 files <- c(intersect(known, found), setdiff(found, known))
 missing <- setdiff(known, found)

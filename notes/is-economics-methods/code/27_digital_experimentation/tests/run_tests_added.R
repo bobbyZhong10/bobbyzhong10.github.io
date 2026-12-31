@@ -5,7 +5,8 @@
 if (!file.exists("01_dgp.R") || !dir.exists("tests"))
   stop("run_tests_added.R: run it from the chapter 27 code directory", call. = FALSE)
 
-tests <- c("test_added_fns.R", "test_reproduce.R", "test_added.R", "test_numbers_added_fresh.R")
+tests <- c("test_added_fns.R", "test_reproduce.R", "test_added.R", "test_numbers_added_fresh.R",
+           "test_adaptive_fns.R", "test_adaptive.R", "test_numbers_adaptive_fresh.R")
 rscript <- file.path(R.home("bin"), "Rscript")
 status <- integer(0)
 for (t in tests) {

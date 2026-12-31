@@ -3,11 +3,11 @@
 # flat named list of finite numeric scalars (07_summary.R writes it to numbers.json with
 # chapter_kit.R's write_numbers_json; tests/test_numbers_fresh.R checks the file against it).
 #
-# Reads truth.rds and res_logs.rds, res_nls.rds, res_twostep.rds, res_mc.rds in `dir`.
+# Reads truth.rds and res_logs.rds, res_nls.rds, res_twostep.rds, res_mc.rds, res_counts.rds, res_counts_mc.rds in `dir`.
 #
 # Name scheme: <prefix>_<block or object>_<field>. Prefixes: dgp (01_dgp.R: parameters, truth,
 # realised sample facts), logs (02, block M1), nls (03, blocks M2 and M2m), twostep (04, block M3),
-# mc (05, block M4). Conventions:
+# mc (05, block M4), cnt (08 and 09, block M5). Conventions:
 #   *_est, *_se          point estimate and HC0 sandwich standard error (unless named otherwise:
 #                        *_se_model, *_se_naive, *_se_semi, *_se_quasi, *_se_hetero)
 #   *_lb, *_ub           95% interval est -/+ qnorm(0.975) se of the same row
@@ -19,12 +19,17 @@
 #   M4 overdispersion    avg_cond_var_to_mean = E[Var(y | x)] / E[y]; pearson_dispersion = the Pearson
 #                        statistic and its target E[Var(y | x) / E[y | x]]; marginal_var_to_mean = Var(y) / E[y]
 #                        (includes Var(mu) from x). Three different quantities: never compare across them.
+#   cnt_<design>_...     design M5a to M5d; sample_ = one sample, lim_ = probability limit, asd_ = asymptotic standard
+#                        deviation at the sample size of the design (both exact), def_ = limit of the default standard
+#                        error, mc_ = Monte Carlo (09); estimators pois, ppml, nb2, nb1, zip, zinb, hurdle;
+#                        k and b: coefficients of the open (or positive) part and of the count part, 0 intercept,
+#                        D Quick Open, x rating; effect = log(E[y | D = 1] / E[y | D = 0])
 # A non-finite value is an error (put() stops), as in chapter_kit.R's write_numbers_json.
 # ------------------------------------------------------------------
 collect_numbers <- function(dir = ".") {
   rd <- function(f) {
     p <- file.path(dir, f)
-    if (!file.exists(p)) stop(f, " is missing: run 01 to 05 first")
+    if (!file.exists(p)) stop(f, " is missing: run 01 to 05, 08 and 09 first")
     readRDS(p)
   }
   tr <- rd("truth.rds"); lg <- rd("res_logs.rds"); nl <- rd("res_nls.rds")
@@ -191,7 +196,74 @@ collect_numbers <- function(dir = ".") {
   for (k in c("pearson_dispersion", "se_ratio", "marginal_var_to_mean", "mean_y", "share_zero")) put(paste0("mc_sample_", k), s[[k]])
   put("mc_mcse_coverage_R1000", sqrt(0.95 * 0.05 / 1000)); put("mc_mcse_coverage_R2000", sqrt(0.95 * 0.05 / 2000))
 
+  ## ---- cnt: block M5 (count outcomes) -------------------------------------------------------------
+  rc <- rd("res_counts.rds"); rm5 <- rd("res_counts_mc.rds"); PC <- rc$params
+  for (nm in names(PC)) { put(paste0("cnt_", nm, "_n"), PC[[nm]]$n); put(paste0("cnt_", nm, "_seed"), PC[[nm]]$seed)
+                          put(paste0("cnt_", nm, "_seed_mc"), PC[[nm]]$seed_mc); put(paste0("cnt_", nm, "_mc_R"), rm5[[nm]]$R) }
+  put("cnt_M5b_d", PC$M5b$d); put("cnt_M5b_var_to_mean", 1 + PC$M5b$d); put("cnt_M5c_c", PC$M5c$c); put("cnt_zero_nb2_mu1_eta4", rc$zero_nb2)
+  put_mc5 <- function(prefix, l) for (k in c("mean", "sd", "mean_se", "cover")) put(paste0(prefix, "_", k), l[[k]])
+  for (nm in c("M5a", "M5b", "M5c")) {
+    pre <- paste0("cnt_", nm, "_"); s <- rc$sample[[nm]]; p <- rc$pop[[nm]]; m <- rm5[[nm]]
+    for (e in c("pois", "nb2")) {
+      for (j in 1:2) {
+        put(paste0(pre, "sample_", e, "_b", j - 1, "_est"), s[[e]]$est[j]); put(paste0(pre, "sample_", e, "_b", j - 1, "_se_default"), s[[e]]$se_default[j])
+        put(paste0(pre, "sample_", e, "_b", j - 1, "_se_robust"), s[[e]]$se_robust[j]); put(paste0(pre, "lim_", e, "_b", j - 1), p[[e]]$limit[j])
+        put(paste0(pre, "asd_", e, "_b", j - 1), p[[e]]$sd[j]); put(paste0(pre, "def_", e, "_b", j - 1), p[[e]]$default[j])
+      }
+      ci <- ci95_num(s[[e]]$est[2], s[[e]]$se_robust[2]); put(paste0(pre, "sample_", e, "_b1_lb"), ci[1]); put(paste0(pre, "sample_", e, "_b1_ub"), ci[2])
+      put(paste0(pre, "def_", e, "_b1_cover"), p[[e]]$cover_default[2])
+      put_mc5(paste0(pre, "mc_", e, "_default"), m[[paste0(e, "_default")]]); put_mc5(paste0(pre, "mc_", e, "_robust"), m[[paste0(e, "_robust")]])
+    }
+    put(paste0(pre, "sample_nb2_eta2"), exp(s$nb2$est[3])); put(paste0(pre, "lim_nb2_eta2"), p$nb2$eta2)
+    put(paste0(pre, "lim_nb1_b1"), p$nb1$limit[2]); put(paste0(pre, "asd_bound_b1"), p$bound[2]); put(paste0(pre, "var_ratio_pois_nb2"), p$var_ratio[2])
+    put(paste0(pre, "avg_cond_var_to_mean"), p$avg_cond_var_to_mean); put(paste0(pre, "lim_share_zero"), p$share_zero)
+    put(paste0(pre, "lim_share_zero_poisson"), p$share_zero_poisson); put(paste0(pre, "sample_share_zero"), s$share_zero); put(paste0(pre, "sample_mean_y"), s$mean_y)
+  }
+  TT <- rc$truth
+  for (k in names(TT)) put(paste0("cnt_M5d_truth_", k), TT[[k]])
+  put("cnt_M5d_truth_pct_effect", exp(TT$effect) - 1); put("cnt_M5d_truth_diff_mean", TT$mean1 - TT$mean0)
+  for (k in c("mean1", "mean0", "zero1", "zero0", "open1", "open0")) put(paste0("cnt_M5d_sample_", k), rc$sample$M5d[[k]])
+  for (k in c("zero1", "zero0", "zero", "nb2_zero", "pois_zero")) put(paste0("cnt_M5d_lim_", k), rc$popd$more[[k]])
+  coefs <- list(ppml = c("b0", "bD", "bx"), nb2 = c("b0", "bD", "bx", "a"), zip = c("k0", "kD", "kx", "b0", "bD", "bx"),
+                zinb = c("k0", "kD", "kx", "b0", "bD", "bx", "a"), hurdle = c("k0", "kD", "kx", "b0", "bD", "bx", "a"))
+  for (e in names(coefs)) {
+    s <- rc$sample$M5d[[e]]; p <- rc$popd[[e]]; q <- coefs[[e]]
+    for (j in seq_along(q)) {
+      put(paste0("cnt_M5d_sample_", e, "_", q[j], "_est"), s$est[j]); put(paste0("cnt_M5d_sample_", e, "_", q[j], "_se"), s$se[j])
+      put(paste0("cnt_M5d_lim_", e, "_", q[j]), p$est[j]); put(paste0("cnt_M5d_asd_", e, "_", q[j]), p$se[j])
+      if (!is.null(p$se_default)) put(paste0("cnt_M5d_def_", e, "_", q[j]), p$se_default[j])
+    }
+    eff <- function(o) if (is.null(o$effect)) list(est = o$est[2], se = o$se[2]) else o$effect
+    es <- eff(s); ep <- eff(p); ci <- ci95_num(es$est, es$se)
+    put(paste0("cnt_M5d_sample_", e, "_effect_est"), es$est); put(paste0("cnt_M5d_sample_", e, "_effect_se"), es$se)
+    put(paste0("cnt_M5d_sample_", e, "_effect_lb"), ci[1]); put(paste0("cnt_M5d_sample_", e, "_effect_ub"), ci[2])
+    put(paste0("cnt_M5d_sample_", e, "_effect_dev_in_se"), (es$est - TT$effect) / es$se)
+    put(paste0("cnt_M5d_lim_", e, "_effect"), ep$est); put(paste0("cnt_M5d_asd_", e, "_effect"), ep$se)
+    put(paste0("cnt_M5d_lim_", e, "_effect_over_truth"), ep$est / TT$effect); put(paste0("cnt_M5d_lim_", e, "_effect_bias"), ep$est - TT$effect)
+    put_mc5(paste0("cnt_M5d_mc_", e, "_effect"), rm5$M5d$effect[[e]])
+  }
+  for (e in c("zip", "zinb", "hurdle")) for (k in c("k", "b", "k_default", "b_default")) put_mc5(paste0("cnt_M5d_mc_", e, "_", sub("^(k|b)", "\\1D", k)), rm5$M5d[[e]][[k]])
+  # exact coverage of the nominal 95% interval for the true effect: the limit misses the truth by `bias`, sd as above
+  z95 <- qnorm(0.975); gap <- c()
+  for (e in names(coefs)) {
+    ep <- if (is.null(rc$popd[[e]]$effect)) list(est = rc$popd[[e]]$est[2], se = rc$popd[[e]]$se[2]) else rc$popd[[e]]$effect
+    b <- (ep$est - TT$effect) / ep$se; cv <- pnorm(z95 - b) - pnorm(-z95 - b)
+    put(paste0("cnt_M5d_lim_", e, "_effect_cover"), cv); gap <- c(gap, rm5$M5d$effect[[e]]$cover - cv)
+  }
+  # largest distance between a Monte Carlo coverage rate and its exact asymptotic value, all designs
+  rob <- c()
+  for (nm in c("M5a", "M5b", "M5c")) for (e in c("pois", "nb2")) {
+    rob <- c(rob, rm5[[nm]][[paste0(e, "_robust")]]$cover); gap <- c(gap, rm5[[nm]][[paste0(e, "_default")]]$cover - rc$pop[[nm]][[e]]$cover_default[2])
+  }
+  put("cnt_mc_max_cover_gap", max(abs(c(gap, rob - 0.95)))); put("cnt_mc_min_cover_robust_abc", min(rob)); put("cnt_mc_max_cover_robust_abc", max(rob))
+  put("cnt_M5d_var_ratio_ppml_zinb", (rc$popd$ppml$se[2] / rc$popd$zinb$effect$se)^2)
+  put("cnt_M5d_sample_nb2_eta2", exp(rc$sample$M5d$nb2$est[4])); put("cnt_M5d_lim_nb2_eta2", exp(rc$popd$nb2$est[4]))
+  put("cnt_M5d_sample_zinb_eta2", exp(rc$sample$M5d$zinb$est[7])); put("cnt_M5d_sample_hurdle_eta2", exp(rc$sample$M5d$hurdle$est[7]))
+  for (k in names(rc$skew)) put(paste0("cnt_skew_", k), rc$skew[[k]])
+  put("cnt_skew_skewness", 2 / sqrt(2))
+
   nums
 }
 
 covers_num <- function(ci, v) as.numeric(ci[1] <= v && v <= ci[2])
+ci95_num <- function(est, se) c(est - qnorm(0.975) * se, est + qnorm(0.975) * se)

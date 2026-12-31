@@ -7,7 +7,7 @@
   <title>M-Estimation &amp; Nonlinear Regression | Foundations of
 Information Systems Economics</title>
 <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261218" />
+  <link rel="stylesheet" href="assets/style.css?v=notes-ui-20261231" />
   <script defer="" src="assets/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
@@ -156,7 +156,9 @@ identification, consistency, and asymptotic normality theorems of
 M-estimation, then applies them to three concrete estimators: NLS,
 two-step estimation, and Poisson PML (Poisson pseudo maximum likelihood,
 PPML from here on). It also explains why the coefficient of log(1+y) is
-not a percentage effect. Section 4 covers algorithms and the choice of
+not a percentage effect, and what negative binomial, zero-inflated, and
+hurdle models assume beyond PPML (Section 3.9 introduces a fifth data
+block, M5, for them). Section 4 covers algorithms and the choice of
 variance estimator, Section 5 examines three anchoring papers, Section 6
 runs the whole toolkit on Larkspur, and Section 7 discusses failure
 modes. The objective function <span class="math inline">q</span>, the
@@ -418,8 +420,9 @@ the specification is wrong, who sets the weights, and what Larkspur’s
 numbers say. Assumptions and theorems are numbered within this chapter;
 the parentheses give the theorem numbers, equation numbers, and page
 numbers of Wooldridge (2010). Sections 3.1 to 3.4 are general theory,
-Sections 3.5 to 3.7 cover three concrete estimators, and Section 3.8
-discusses log(1+y) and transformations like it.</p>
+Sections 3.5 to 3.7 cover three concrete estimators, Section 3.8
+discusses log(1+y) and transformations like it, and Section 3.9
+discusses negative binomial, zero-inflated, and hurdle models.</p>
 <h3 id="m-estimation-a-unified-framework">3.1 M-Estimation: A Unified
 Framework</h3>
 <p>Start with the intuition. Imagine a rolling terrain whose height at
@@ -2810,6 +2813,442 @@ unit. Under the three units, thousands of dollars, dollars, and cents,
 the coefficients 0.041, 0.593, and 1.058 each correctly estimate their
 own population ATE, yet none of them is the proportional effect of
 38.1%.</p>
+<h3
+id="count-outcomes-negative-binomial-zero-inflated-and-hurdle-models">3.9
+Count Outcomes: Negative Binomial, Zero-Inflated, and Hurdle Models</h3>
+<p>When the outcome is a count, applied papers often set PPML aside and
+use a negative binomial regression; when there are many zeros, they turn
+to a zero-inflated or a hurdle model. This section states what the three
+models assume beyond PPML, what the extra assumptions buy, and what they
+make fragile. The data for the comparison are the four designs of block
+M5 (Section 6.7). M5a to M5c have 2,000 merchants each, and the
+conditional mean of monthly orders is the same as in M4, <span
+class="math inline">\exp(1.4 + 0.45x)</span>; the ratio of the average
+conditional variance to the average mean is 2.83 in all three as well,
+and only the way the variance changes with the mean differs: M5a has the
+quadratic form of M4, the variance in M5b is proportional to the mean,
+and the variance in M5c contains the cube of the mean. In all three
+designs, the rating coefficients of the Poisson and the negative
+binomial regression aim at 0.45. The asymptotic standard deviations of
+the two are 0.0189 and 0.0175 on M5a, and 0.0178 and 0.0192 on M5b. The
+negative binomial regression does not change what is estimated; only the
+precision changes, and not always for the better. The zeros of M5d come
+from two processes, and the second half of this section takes them
+up.</p>
+<p>The negative binomial model is a mixture of Poisson models. Given
+<span class="math inline">x</span> and an unseen multiplier <span
+class="math inline">\nu</span>, <span class="math inline">y</span> is
+Poisson with mean <span class="math inline">\mu\nu</span>, <span
+class="math inline">\mu = \exp(x&#39;\theta)</span>; <span
+class="math inline">\nu</span> is independent of <span
+class="math inline">x</span> and has a gamma distribution with mean 1
+and variance <span class="math inline">\eta^2</span>. Hence <span
+class="math inline">\mathbb{E}[y \mid x] = \mu</span>, and by the law of
+total variance, <span class="math inline">\mathrm{Var}(y \mid x) =
+\mathbb{E}[\mu\nu \mid x] + \mathrm{Var}(\mu\nu \mid x) = \mu +
+\eta^2\mu^2</span>, the NB2 variance of Section 2.2. Integrating over
+<span class="math inline">\nu</span> gives the probability of a
+count,</p>
+<p><span class="math display">\Pr(y = j \mid x) = \frac{\Gamma(j +
+1/\eta^2)}{\Gamma(1/\eta^2)\,j!}\cdot\frac{(\eta^2\mu)^j}{(1 +
+\eta^2\mu)^{j + 1/\eta^2}},</span></p>
+<p>where <span class="math inline">\Gamma(\cdot)</span> is the gamma
+function, unrelated to the matrix <span
+class="math inline">\Gamma_0</span> of Section 3.6. Take the negative
+log and drop the terms that do not contain <span
+class="math inline">\theta</span>; the loss of a single observation and
+its score with respect to <span class="math inline">\theta</span>
+are</p>
+<p><span class="math display">\begin{aligned}
+q(w,\theta,\eta^2) &amp;= \Big(y + \frac{1}{\eta^2}\Big)\ln(1 +
+\eta^2\mu) - y\,x&#39;\theta, \\
+s(w,\theta,\eta^2) &amp;= \frac{\eta^2\mu\,(y + 1/\eta^2)}{1 +
+\eta^2\mu}\,x - y\,x = \frac{\mu - y}{1 + \eta^2\mu}\,x.
+\end{aligned}</span></p>
+<p>Compared with the Poisson score <span class="math inline">(\mu -
+y)\,x</span>, the NB2 score has only an extra weight, <span
+class="math inline">1/(1 + \eta^2\mu)</span>; as <span
+class="math inline">\eta^2 \to 0</span> the weight tends to 1 and the
+score returns to the Poisson one. The weight depends only on <span
+class="math inline">x</span>, so when the mean is correctly specified,
+whatever the value of <span class="math inline">\eta^2</span>, the score
+has expectation zero at <span class="math inline">\theta_0</span>.</p>
+<div class="theorem">
+<p><strong>Theorem 9 (NB2 pseudo maximum likelihood; general theory in
+Gourieroux, Monfort and Trognon 1984b, count models in 1984a and Cameron
+and Trivedi 2013)</strong> Write <span class="math inline">\mu_0 =
+\exp(x&#39;\theta_0)</span>. Let PML.1, PML.2, and the regularity
+conditions of M.2 and M.3 hold; let <span
+class="math inline">\hat\theta</span> minimize <span
+class="math inline">n^{-1}\sum_i q(w_i,\theta,\hat\eta^2)</span>, where
+<span class="math inline">\sqrt n(\hat\eta^2 - \eta_*^2)</span> is
+bounded in probability and <span class="math inline">0 \le \eta_*^2 &lt;
+\infty</span>.</p>
+<p>(i) <span class="math inline">\hat\theta \xrightarrow{p}
+\theta_0</span>, whatever the value of <span
+class="math inline">\eta_*^2</span>, and with no assumption at all about
+<span class="math inline">\mathrm{Var}(y \mid x)</span>;</p>
+<p>(ii) <span class="math inline">\sqrt n(\hat\theta - \theta_0)
+\xrightarrow{d} \mathcal{N}(0, A_0^{-1}B_0A_0^{-1})</span>, the same as
+if <span class="math inline">\eta_*^2</span> were known, where</p>
+<p><span class="math display">\begin{aligned}
+A_0 &amp;= \mathbb{E}\Big[\frac{\mu_0}{1 + \eta_*^2\mu_0}\,xx&#39;\Big],
+\\
+B_0 &amp;= \mathbb{E}\Big[\frac{\mathrm{Var}(y \mid x)}{(1 +
+\eta_*^2\mu_0)^2}\,xx&#39;\Big];
+\end{aligned}</span></p>
+<p>(iii) if <span class="math inline">\mathrm{Var}(y \mid x) = \mu_0 +
+\eta_*^2\mu_0^2</span>, then <span class="math inline">B_0 = A_0</span>
+and the asymptotic variance collapses to <span
+class="math inline">A_0^{-1}</span>; among all estimators defined by
+<span class="math inline">\sum_i g(x_i)\{y_i - \exp(x_i&#39;\theta)\} =
+0</span>, this variance is the smallest, where <span
+class="math inline">g(x)</span> is any <span
+class="math inline">k</span>-dimensional function for which <span
+class="math inline">\mathbb{E}[\mu_0\,g(x)x&#39;]</span> is invertible
+and the moments involved are finite.</p>
+</div>
+<p>The proof sketch has four steps. Step one (PML.1 and PML.2): given
+<span class="math inline">x</span>, the derivative of <span
+class="math inline">\mathbb{E}[q \mid x]</span> with respect to <span
+class="math inline">u = x&#39;\theta</span> is <span
+class="math inline">(e^u - \mu_0)/(1 + \eta^2e^u)</span>, negative for
+<span class="math inline">u &lt; x&#39;\theta_0</span> and positive for
+<span class="math inline">u &gt; x&#39;\theta_0</span>, so for every
+<span class="math inline">\eta^2</span>, <span
+class="math inline">\theta_0</span> is the unique minimizer of the
+population loss, and (i) follows from the consistency part of Theorem 6.
+Step two (M.3): treat <span class="math inline">\hat\eta^2</span> as a
+first-step estimate in the sense of Section 3.6. The derivative of the
+score with respect to <span class="math inline">\eta^2</span> is <span
+class="math inline">-(\mu - y)\,\mu\,x/(1 + \eta^2\mu)^2</span>, which
+has expectation zero at <span class="math inline">\theta_0</span>, so
+<span class="math inline">\Gamma_0 = 0</span>, the term of the expansion
+that contains <span class="math inline">\sqrt n(\hat\eta^2 -
+\eta_*^2)</span> tends to zero, and estimating <span
+class="math inline">\eta^2</span> does not affect the asymptotic
+variance of <span class="math inline">\hat\theta</span>; the Hessian is
+<span class="math inline">\mu(1 + \eta^2y)\,xx&#39;/(1 +
+\eta^2\mu)^2</span>, whose expectation is <span
+class="math inline">A_0</span>, and the expected outer product of the
+score is <span class="math inline">B_0</span>, which gives (ii). Step
+three: substitute the NB2 variance into <span
+class="math inline">B_0</span> and cancel one factor <span
+class="math inline">1 + \eta_*^2\mu_0</span> to get <span
+class="math inline">B_0 = A_0</span>. Step four: by the expansion of
+Theorem 3, the estimator with <span class="math inline">g</span> has
+asymptotic variance <span
+class="math inline">M^{-1}\,\mathbb{E}[\mathrm{Var}(y \mid
+x)\,gg&#39;]\,M&#39;^{-1}</span>, <span class="math inline">M =
+\mathbb{E}[\mu_0\,g\,x&#39;]</span>. Write <span class="math inline">g_*
+= \mu_0x/\mathrm{Var}(y \mid x)</span>, <span class="math inline">J =
+\mathbb{E}[\mu_0^2\,xx&#39;/\mathrm{Var}(y \mid x)]</span>, and <span
+class="math inline">c = M^{-1}g - J^{-1}g_*</span>; the positive
+semidefinite matrix <span class="math inline">\mathbb{E}[\mathrm{Var}(y
+\mid x)\,cc&#39;]</span> multiplies out to the asymptotic variance of
+the estimator with <span class="math inline">g</span> minus <span
+class="math inline">J^{-1}</span>, so <span
+class="math inline">J^{-1}</span> is a lower bound, attained at <span
+class="math inline">g = g_*</span>. Under the NB2 variance <span
+class="math inline">g_* = x/(1 + \eta_*^2\mu_0)</span>, which is exactly
+the weighting of the negative binomial regression, and <span
+class="math inline">J = A_0</span>, which gives (iii).</p>
+<p>In words: under PML.1 and PML.2, the negative binomial regression
+estimates the same <span class="math inline">\theta_0</span> that PPML
+estimates. The common practice of estimating <span
+class="math inline">\theta</span> and <span
+class="math inline">\eta^2</span> jointly is covered as well: the
+argument of step one holds for every <span
+class="math inline">\eta^2</span>, so in the population minimizer of the
+joint loss, the part belonging to <span
+class="math inline">\theta</span> is still <span
+class="math inline">\theta_0</span>. Overdispersion does not bias PPML,
+so there is no bias for the negative binomial regression to correct;
+what the negative binomial regression changes is the weights. Who sets
+the weights: PPML treats the residuals of all observations alike, and
+the negative binomial regression discounts merchants with many orders by
+<span class="math inline">1/(1 + \eta_*^2\mu)</span>, because the NB2
+variance takes these merchants to be noisier. Step four puts several
+estimators into one framework: PPML uses <span class="math inline">g(x)
+= x</span> and is optimal when the variance is proportional to the mean;
+the negative binomial regression uses <span class="math inline">x/(1 +
+\eta_*^2\mu_0)</span> and is optimal under the NB2 variance; NLS with an
+exponential mean uses <span class="math inline">\mu_0x</span> and is
+optimal under homoskedasticity. Part (iii) also requires <span
+class="math inline">\eta_*^2</span> to be the <span
+class="math inline">\eta^2</span> of the true variance. Joint estimation
+meets this requirement when the data follow the NB2 distribution; when
+only the variance is quadratic and the distribution is not negative
+binomial, a moment estimate can be used instead, a regression of <span
+class="math inline">\hat u_i^2 - \hat\mu_i</span> on <span
+class="math inline">\hat\mu_i^2</span> without an intercept, where <span
+class="math inline">\hat\mu_i</span> and <span class="math inline">\hat
+u_i</span> are the fitted means and residuals of PPML. The numbers for
+Larkspur agree with these conclusions: the ratio of the asymptotic
+variance of PPML to that of the negative binomial regression is 1.17 on
+M5a and 0.86 on M5b; on M5c it is 1.52, where the NB2 variance is not
+correct, only closer to the true shape than “proportional to the mean,”
+and the asymptotic standard deviation of the negative binomial
+regression, 0.0178, is still above the lower bound of 0.0169. Standard
+errors are a separate matter: the default negative binomial standard
+error of the software comes from <span class="math inline">\hat
+A^{-1}/n</span> and is right only when the variance has the NB2 form. On
+M5b and M5c the asymptotic coverage of nominal 95% intervals is 0.944
+and 0.928; the error is much smaller than with the default Poisson
+standard error (0.756 and 0.655), but with the sandwich there is no such
+problem. When the mean is misspecified, the two estimators have
+different weights and hence different pseudo-true values, for the same
+reason as NLS and PPML in Section 3.5.</p>
+<p>Not every negative binomial model has the property above. Theorem 9
+depends on one fact: the shape parameter of the gamma distribution,
+<span class="math inline">1/\eta^2</span>, does not contain <span
+class="math inline">\theta</span>. If the shape parameter is instead set
+equal to <span class="math inline">\mu/\delta</span>, the variance
+becomes <span class="math inline">(1 + \delta)\mu</span>, proportional
+to the mean, and the model is usually called NB1. The derivative with
+respect to <span class="math inline">\theta</span> then also involves
+the ratio of two gamma functions, <span class="math inline">\Gamma(y +
+\mu/\delta)/\Gamma(\mu/\delta) = \prod_{j=0}^{y-1}(\mu/\delta +
+j)</span>, and the score becomes</p>
+<p><span class="math display">s(w,\theta,\delta) =
+\frac{\mu}{\delta}\Big[\ln(1 + \delta) -
+\sum_{j=0}^{y-1}\frac{1}{\mu/\delta + j}\Big]\,x,</span></p>
+<p>where the sum is zero when <span class="math inline">y = 0</span>.
+The sum is not linear in <span class="math inline">y</span>, and its
+expectation depends on the whole distribution of <span
+class="math inline">y</span>, so a correct mean is not enough to make
+the expected score zero. When the NB1 likelihood is fitted to M5a and
+M5c, the probability limits of the rating coefficient are 0.413 and
+0.394 rather than 0.45; only on M5b, where the data really come from
+NB1, is the limit 0.45.</p>
+<p>Now the zeros. Many zeros do not mean a misspecified mean: more than
+half of the merchants in M1 have no sales, and the conditional mean is
+exponential all the same (Section 2.1). An NB2 count with mean 1 and
+<span class="math inline">\eta^2 = 4</span> has only one process, and
+yet it is zero with probability <span class="math inline">5^{-1/4} =
+0.669</span>. M5a also has only one process; 0.093 of its counts are
+zero, against only 0.038 for a Poisson distribution with the same mean.
+Overdispersion alone is enough to explain more zeros than the Poisson
+distribution predicts; an excess of zeros is not evidence of a second
+process, and still less a reason why PPML cannot be used.</p>
+<p>Sometimes the zeros do come from another process. In M5d the platform
+draws lots for each of 5,000 merchants and with probability one half
+switches on Quick Open, a one-click way to open a shop (<span
+class="math inline">D = 1</span>): shops open more easily, but a shop
+opened with one click displays only a few items by default. A merchant
+with no orders in a month may not have opened a shop, or may have opened
+one that nobody ordered from, and the platform sees only the number of
+orders. The zero-inflated model (Lambert 1992) lets a merchant open a
+shop with probability <span
+class="math inline">\Lambda(x&#39;\kappa)</span>, where <span
+class="math inline">\Lambda(\cdot)</span> is the logistic function and
+<span class="math inline">x</span> contains a constant, <span
+class="math inline">D</span>, and the rating; the orders of an open shop
+follow a Poisson or NB2 distribution with mean <span
+class="math inline">\mu = \exp(x&#39;\beta)</span>, and merchants
+without an open shop have zero orders. The hurdle model (Mullahy 1986)
+sets the probability of <span class="math inline">y &gt; 0</span> equal
+to <span class="math inline">\Lambda(x&#39;\kappa)</span>, and positive
+<span class="math inline">y</span> follows a count distribution
+truncated at zero. Let <span class="math inline">f_0(\mu)</span> be the
+probability that the count distribution assigns to zero, <span
+class="math inline">e^{-\mu}</span> for the Poisson and <span
+class="math inline">(1 + \eta^2\mu)^{-1/\eta^2}</span> for NB2; the mean
+after truncation is <span class="math inline">\mu/\{1 -
+f_0(\mu)\}</span>. The conditional means of the two models are, in
+turn,</p>
+<p><span class="math display">\begin{aligned}
+\mathbb{E}_{\mathrm{ZI}}[y \mid x] &amp;= \Lambda(x&#39;\kappa)\,\mu, \\
+\mathbb{E}_{\mathrm{H}}[y \mid x] &amp;=
+\Lambda(x&#39;\kappa)\,\frac{\mu}{1 - f_0(\mu)}.
+\end{aligned}</span></p>
+<p>Differentiating the log mean with <span
+class="math inline">\Lambda&#39; = \Lambda(1 - \Lambda)</span> gives</p>
+<p><span class="math display">\begin{aligned}
+\frac{\partial\ln\mathbb{E}_{\mathrm{ZI}}[y \mid x]}{\partial x_k}
+&amp;= \beta_k + \{1 - \Lambda(x&#39;\kappa)\}\,\kappa_k, \\
+\frac{\partial\ln\mathbb{E}_{\mathrm{H}}[y \mid x]}{\partial x_k} &amp;=
+\beta_k\Big\{1 + \frac{\mu f_0&#39;(\mu)}{1 - f_0(\mu)}\Big\} \\
+&amp;\quad + \{1 - \Lambda(x&#39;\kappa)\}\,\kappa_k,
+\end{aligned}</span></p>
+<p>where <span class="math inline">f_0&#39;(\mu) &lt; 0</span>. For a
+variable that enters both parts, the effect on the mean equals neither
+coefficient, and it varies with <span class="math inline">x</span>. M5d
+is a zero-inflated NB2: Quick Open raises the probability of opening a
+shop (<span class="math inline">\kappa_D = 0.8</span>) and lowers the
+orders of open shops (<span class="math inline">\beta_D = -0.15</span>).
+For a binary variable, the difference in log means replaces the
+derivative: the log mean rises by 0.433 for merchants two standard
+deviations below the average rating, by 0.250 at the average rating, and
+by 0.067 two standard deviations above it. Over all merchants, average
+orders rise from 2.06 to 2.49, a log ratio of 0.1885, or an increase of
+20.7%.</p>
+<p>When the mean is a combination of two processes, the exponential mean
+is misspecified; what do the PPML coefficients then estimate? The
+theorem below gives two cases with a definite answer; in the theorem,
+<span class="math inline">x</span> contains only covariates other than
+<span class="math inline">D</span> and no constant.</p>
+<div class="theorem">
+<p><strong>Theorem 10 (PPML when the mean is not exponential)</strong>
+Let <span class="math inline">y \ge 0</span>, and let the regressors of
+PPML be <span class="math inline">(1, D, x&#39;)&#39;</span>, where
+<span class="math inline">D</span> takes only the values 0 and 1 and is
+independent of <span class="math inline">x</span>; let the pseudo-true
+value <span class="math inline">(a_*, b_*, c_*&#39;)&#39;</span> be the
+unique solution of the population first-order conditions, and let the
+expectations below be finite.</p>
+<p>(i) <span class="math inline">b_* = \ln\{\mathbb{E}[y \mid D =
+1]/\mathbb{E}[y \mid D = 0]\}</span>, whatever function <span
+class="math inline">\mathbb{E}[y \mid D, x]</span> is;</p>
+<p>(ii) if in addition <span class="math inline">x</span> is (jointly)
+normal with a covariance matrix of full rank and <span
+class="math inline">m(D, x) = \mathbb{E}[y \mid D, x]</span> is
+continuously differentiable in <span class="math inline">x</span>, then
+<span class="math inline">c_* = \mathbb{E}[\nabla_x m(D,
+x)&#39;]/\mathbb{E}[y]</span>, the average partial effect divided by the
+average outcome.</p>
+<p>Neither part is a new result: both follow directly from the
+first-order conditions of Poisson regression, together with the formula
+of integration by parts for normal variables in the second part; for a
+textbook treatment of Poisson regression, see Cameron and Trivedi
+(2013).</p>
+</div>
+<p>The proof sketch has two steps. Step one: the first-order conditions
+of the constant and of <span class="math inline">D</span> together say
+that in each of the groups <span class="math inline">D = 1</span> and
+<span class="math inline">D = 0</span> the mean of <span
+class="math inline">y</span> equals the average of the fitted means,
+<span class="math inline">\mathbb{E}[y \mid D = d] = e^{a_* +
+b_*d}\,\mathbb{E}[e^{x&#39;c_*} \mid D = d]</span>; since <span
+class="math inline">D</span> is independent of <span
+class="math inline">x</span>, the last factor is the same in both
+groups, and dividing and taking logs gives (i). Step two: the
+first-order condition of <span class="math inline">x</span> minus <span
+class="math inline">\mathbb{E}[x]</span> times that of the constant
+gives <span class="math inline">\mathrm{Cov}(x, y) = \mathrm{Cov}(x,
+e^{a_* + b_*D + x&#39;c_*})</span>. For normal <span
+class="math inline">x</span>, integration by parts gives <span
+class="math inline">\mathrm{Cov}(x, h(x)) =
+\mathrm{Var}(x)\,\mathbb{E}[\nabla h(x)&#39;]</span>; apply this formula
+to both sides given <span class="math inline">D</span> and then average
+over <span class="math inline">D</span>. The left side is <span
+class="math inline">\mathrm{Var}(x)\,\mathbb{E}[\nabla_x m(D,
+x)&#39;]</span>, the right side is <span
+class="math inline">\mathrm{Var}(x)\,c_*\,\mathbb{E}[e^{a_* + b_*D +
+x&#39;c_*}] = \mathrm{Var}(x)\,c_*\,\mathbb{E}[y]</span>, and cancelling
+<span class="math inline">\mathrm{Var}(x)</span> gives (ii).</p>
+<p>In words: with a randomly assigned treatment, PPML does not need an
+exponential mean to estimate the log ratio of average outcomes, with or
+without covariates; the result of Section 3.7 for PPML on <span
+class="math inline">D</span> alone generalizes in this way. On M5d the
+probability limit of the PPML coefficient of <span
+class="math inline">D</span> is exactly 0.1885, although the true model
+has two processes. The proof uses the fact that the first-order
+conditions of PPML make the fitted total equal the actual total in each
+group, with every order counting the same; the first-order conditions of
+the negative binomial regression carry weights and lack this property,
+and on M5d its probability limit is 0.2374, 26% above the truth. When
+the mean is in doubt, the weights of the negative binomial regression
+therefore affect more than precision: they also move what is estimated.
+The coefficient of the rating is 0.6582, which by (ii) is exactly the
+ratio of the average partial effect to average orders; if the rating is
+replaced by a standardized gamma variable with skewness 1.41, the
+coefficient is 0.597 and the ratio is 0.644, so the two are only close.
+What PPML does not give is how the effect varies with the rating and how
+much each margin contributes; for the former, an interaction of <span
+class="math inline">D</span> with the rating can be added to PPML.</p>
+<p>The question therefore comes first. If the question is about the two
+margins, for example how many more merchants open a shop because of
+Quick Open and how many fewer orders an open shop takes, a model of two
+processes is built for it. If the question is about the effect of a
+randomized treatment on the average outcome, PPML is enough, and a model
+of two processes adds something, such as the effect at a given rating,
+only when the means and the distributions of both parts are correctly
+specified. The price has three components. First, the count distribution
+must be correct as a whole, and the protection of Theorem 9 (i) is gone:
+the orders of open shops in M5d are NB2, and when a zero-inflated
+Poisson model is fitted to them, the probability limit of <span
+class="math inline">\kappa_D</span> is 0.726 rather than 0.8, and that
+of the rating coefficient in the order part is 0.418 rather than 0.45.
+Second, whether a shop is open is not recorded, and the data give only
+<span class="math inline">\Pr(y &gt; 0 \mid x) =
+\Lambda(x&#39;\kappa)\{1 - f_0(\mu)\}</span> and the distribution of
+positive orders; <span class="math inline">f_0(\mu)</span> is obtained
+by extrapolating the distribution of positive orders to zero, so the
+division between “no open shop” and “an open shop without orders” comes
+from the distributional assumption. Third, <span
+class="math inline">\kappa</span> means different things in the two
+models: in the hurdle model <span class="math inline">\kappa_D</span> is
+about having any orders, not about having an open shop, and its
+probability limit on M5d is 0.692. In addition, the warning of Section
+3.8 about comparisons among sellers applies here as well. The
+coefficient of <span class="math inline">D</span> in the order part
+compares merchants with an open shop (in the hurdle model, merchants
+with positive orders) across the two groups, and Quick Open changes
+which merchants are among them; in general, only if, given <span
+class="math inline">x</span>, what decides opening is independent of
+what decides orders is the coefficient the effect of Quick Open on the
+orders of open shops. M5d is generated with this independence, so <span
+class="math inline">\beta_D = -0.15</span> has that meaning; with real
+data, neither likelihood says anything about the orders that a merchant
+outside the order part would have had, so neither can test the
+independence.</p>
+<p>Applied papers also often use the Vuong test to choose between the
+Poisson and the zero-inflated Poisson model, and read a rejection as
+“there is zero inflation.” This use of the test is not valid (Wilson
+2015). The Poisson model is the special case of the zero-inflated
+Poisson model in which the probability of an open shop is 1 everywhere,
+where the constant in <span class="math inline">\kappa</span> goes to
+infinity; under the null hypothesis of no zero inflation the two models
+give the same likelihood, <span class="math inline">\Delta\ell_i</span>
+degenerates to zero, assumption VU.1 of Section 3.7 of Chapter 8 fails,
+and the standard normal limit fails with it. Moreover, the comparison is
+about the distribution and not about the mean: overdispersion makes the
+Poisson model lose as well.</p>
+<p>In panel data, the difference between PPML and the negative binomial
+models is larger. Let <span class="math inline">\mathbb{E}[y_{it} \mid
+x_{i1}, \dots, x_{iT}, c_i] = c_i\exp(x_{it}&#39;\theta_0)</span>, where
+<span class="math inline">c_i &gt; 0</span> is the unit effect. With
+<span class="math inline">p_{it}(\theta) =
+\exp(x_{it}&#39;\theta)/\sum_r \exp(x_{ir}&#39;\theta)</span>, the
+Poisson fixed effects estimator solves <span
+class="math inline">\sum_i\sum_t x_{it}\{y_{it} - p_{it}(\theta)\sum_r
+y_{ir}\} = 0</span>. At <span class="math inline">\theta_0</span> the
+conditional expectation of the term in braces is <span
+class="math inline">c_i\{\exp(x_{it}&#39;\theta_0) -
+p_{it}(\theta_0)\sum_r \exp(x_{ir}&#39;\theta_0)\} = 0</span>: <span
+class="math inline">c_i</span> need not be estimated, and neither a
+distributional assumption nor independence across periods is required
+(Wooldridge 1999). The conditional fixed effects negative binomial model
+(Hausman, Hall and Griliches 1984) does not have this property. In that
+model the gamma shape parameter of <span
+class="math inline">y_{it}</span> is <span
+class="math inline">\lambda_{it} = \exp(x_{it}&#39;\beta)</span>, a unit
+parameter <span class="math inline">\delta_i</span> makes the mean <span
+class="math inline">\delta_i\lambda_{it}</span> and the ratio of the
+variance to the mean <span class="math inline">1 + \delta_i</span>, and
+the periods are independent given <span
+class="math inline">\delta_i</span>; conditional on <span
+class="math inline">\sum_t y_{it}</span>, the likelihood is</p>
+<p><span
+class="math display">\frac{\Gamma\big(\sum_t\lambda_{it}\big)\,\big(\sum_t
+y_{it}\big)!}{\Gamma\big(\sum_t\lambda_{it} + \sum_t
+y_{it}\big)}\prod_t\frac{\Gamma(\lambda_{it} +
+y_{it})}{\Gamma(\lambda_{it})\,y_{it}!},</span></p>
+<p>and <span class="math inline">\delta_i</span> has indeed dropped out.
+But the <span class="math inline">\delta_i</span> that drops out
+determines the mean and the variance-to-mean ratio at the same time. If
+the unit effect moves only the mean, that is, if <span
+class="math inline">\lambda_{it}</span> becomes <span
+class="math inline">c_i\lambda_{it}</span>, the expression above still
+contains <span class="math inline">c_i</span>, and the unit effect has
+not been removed. One symptom is that variables that do not change over
+time receive estimable coefficients in this model, whereas true fixed
+effects would absorb such variables completely (Allison and Waterman
+2002). Cohn, Liu and Wardlaw (2022) also list the inability to
+accommodate separable fixed effects as the main limitation of the
+negative binomial and zero-inflated models: unit dummies used in their
+place create an incidental parameters problem.</p>
 <h2 id="estimation-algorithms-variances-and-the-choice-of-estimator">4
 Estimation: Algorithms, Variances, and the Choice of Estimator</h2>
 <h3 id="numerical-optimization">4.1 Numerical Optimization</h3>
@@ -3017,6 +3456,141 @@ regression runs. If you want a percentage effect, PPML gives the
 percentage change in the average; if what you really care about is the
 two margins, estimate them separately, and acknowledge that comparisons
 among sellers are generally not causal comparisons.</p>
+<h3 id="estimating-choosing-and-reporting-count-models">4.4 Estimating,
+Choosing, and Reporting Count Models</h3>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Assumptions needed for consistency</th>
+<th>What the coefficients mean</th>
+<th>When the default standard error is right</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PPML</td>
+<td>The mean is exponential</td>
+<td>Semi-elasticity of the mean; with <span class="math inline">D</span>
+randomly assigned, the log ratio of the averages</td>
+<td>The variance equals the mean</td>
+</tr>
+<tr>
+<td>Negative binomial (NB2)</td>
+<td>Same as PPML</td>
+<td>Semi-elasticity of the mean</td>
+<td>The variance is <span class="math inline">\mu +
+\eta^2\mu^2</span></td>
+</tr>
+<tr>
+<td>Negative binomial (NB1)</td>
+<td>The whole distribution</td>
+<td>Semi-elasticity of the mean</td>
+<td>The distribution is correct</td>
+</tr>
+<tr>
+<td>Zero-inflated</td>
+<td>The probability of an open shop and the count distribution</td>
+<td><span class="math inline">\kappa</span>: logit of the probability of
+an open shop; <span class="math inline">\beta</span>: log average orders
+of open shops</td>
+<td>The distribution is correct</td>
+</tr>
+<tr>
+<td>Hurdle</td>
+<td><span class="math inline">\Pr(y &gt; 0 \mid x)</span> and the
+truncated distribution of positive counts</td>
+<td><span class="math inline">\kappa</span>: logit of the probability of
+a positive count; <span class="math inline">\beta</span>: log mean
+before truncation</td>
+<td>The distribution is correct</td>
+</tr>
+<tr>
+<td>Poisson fixed effects</td>
+<td>The mean given the unit effect is exponential, and the regressors
+are strictly exogenous</td>
+<td>Semi-elasticity of the mean within units</td>
+<td>Almost never; cluster by unit</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For estimation, all of these models are M-estimation, and with a new
+<span class="math inline">q</span> and score the algorithms of Section
+4.1 carry over. NB2 uses <span class="math inline">\ln\eta^2</span> as
+the parameter, so <span class="math inline">\eta^2</span> is always
+positive; given <span class="math inline">\eta^2</span>, the weight in
+the Hessian, <span class="math inline">\mu(1 + \eta^2y)/(1 +
+\eta^2\mu)^2</span>, is always positive, the objective is convex in
+<span class="math inline">\theta</span>, and the Poisson estimates serve
+as the starting point. When the data are not overdispersed, <span
+class="math inline">\hat\eta^2</span> tends to zero and the estimates
+return to Poisson. The zero-inflated likelihood is not convex, so
+several starting points should be tried; <span
+class="math inline">\kappa</span> can start from a logit of <span
+class="math inline">\mathbf{1}\{y &gt; 0\}</span> and <span
+class="math inline">\beta</span> from a Poisson regression on the
+positive counts. The score of the zero-inflated model has an intuitive
+form. Let <span class="math inline">\hat r_i</span> be the probability
+that the merchant has an open shop given <span
+class="math inline">y_i</span>: for <span class="math inline">y_i &gt;
+0</span> the probability is 1, and for <span class="math inline">y_i =
+0</span> the probability is <span
+class="math inline">\Lambda(x_i&#39;\kappa)f_0(\mu_i)/\{1 -
+\Lambda(x_i&#39;\kappa) + \Lambda(x_i&#39;\kappa)f_0(\mu_i)\}</span>;
+the score of <span class="math inline">\kappa</span> is <span
+class="math inline">\{\Lambda(x_i&#39;\kappa) - \hat r_i\}x_i</span>,
+the score of <span class="math inline">\beta</span> is the score of the
+count model times <span class="math inline">\hat r_i</span>, and each
+zero counts in the order part with “the probability that it comes from
+an open shop.”</p>
+<p>Software packages write the parameters differently, so check the form
+before reading the output. In R, <code>MASS::glm.nb</code> reports
+<code>theta</code>, which is <span class="math inline">1/\eta^2</span>;
+in Stata, <code>nbreg</code> reports <code>alpha</code>, which is <span
+class="math inline">\eta^2</span>, and the option
+<code>dispersion(constant)</code> switches to NB1. In
+<code>pscl::zeroinfl</code> and in the Stata commands <code>zip</code>
+and <code>zinb</code>, the zero part is the probability of “always
+zero,” and its coefficients have the opposite sign to <span
+class="math inline">\kappa</span>; in <code>pscl::hurdle</code> the zero
+part is the probability of <span class="math inline">y &gt; 0</span>,
+with the same sign as <span class="math inline">\kappa</span>. For
+robust standard errors use <code>sandwich::sandwich()</code>, or
+<code>vce(robust)</code> in Stata. The Stata command
+<code>xtnbreg, fe</code> is the conditional fixed effects negative
+binomial model at the end of Section 3.9; to control for unit effects,
+use <code>fixest::fepois</code> or
+<code>xtpoisson, fe vce(robust)</code>.</p>
+<p>Choosing and reporting can follow this order. First, when the average
+outcome is of interest, the main result is PPML with robust standard
+errors. Second, put NB2 beside PPML: with a correct mean the two aim at
+the same parameter, and a gap beyond sampling error signals a problem
+with the mean; when the variance is roughly a quadratic function of the
+mean, NB2 is more precise, still with robust standard errors. Third,
+when the two margins are of interest, use a hurdle or a zero-inflated
+model to report them separately, and say which probability <span
+class="math inline">\kappa</span> refers to; a causal reading of the
+coefficient in the order part also needs an argument for the
+independence condition of Section 3.9. Compare the actual with the
+fitted frequencies at 0, 1, 2, and so on, to check the count
+distribution. Fourth, a model of two processes should not be reported
+through its two sets of coefficients alone; report the combined effect
+on the mean as well,</p>
+<p><span class="math display">\ln\frac{\sum_i \hat m(1, x_i)}{\sum_i
+\hat m(0, x_i)},</span></p>
+<p>where <span class="math inline">\hat m(D, x)</span> is the
+conditional mean implied by the model; the standard error of the
+combined effect comes from the Delta method of Chapter 10, taking into
+account that the <span class="math inline">x_i</span> are themselves a
+sample, or from the bootstrap.</p>
 <h2 id="anchoring-papers">5 Anchoring Papers</h2>
 <p>Each of the three anchoring papers corresponds to one thread of the
 chapter: the bias of log-linear regression under heteroskedasticity and
@@ -3761,6 +4335,328 @@ directly, by contrast, is bias and has nothing to do with luck.</p>
 estimator aims at the population quantity defined by its loss function,
 and when things go wrong, either that quantity was misread as something
 else or the variance was computed too small.</p>
+<h3 id="block-m5-the-variance-and-the-zeros-of-counts">6.7 Block M5: The
+Variance and the Zeros of Counts</h3>
+<p><code>gen_M5</code> generates M5a to M5c with a given shape of the
+variance: <span class="math inline">x</span> is standard normal, the
+mean is <span class="math inline">\exp(1.4 + 0.45x)</span>, and <span
+class="math inline">y</span> is negative binomial with gamma shape
+parameter <span class="math inline">1/\eta^2</span>, <span
+class="math inline">\mu/\delta</span>, and <span
+class="math inline">1/(c\mu)</span> in turn, so that the variance is
+<span class="math inline">\mu + \eta^2\mu^2</span>, <span
+class="math inline">(1 + \delta)\mu</span>, and <span
+class="math inline">\mu + c\mu^3</span>; <span
+class="math inline">\delta</span> and <span class="math inline">c</span>
+give the three designs the same <span
+class="math inline">\mathbb{E}[\mathrm{Var}(y \mid
+x)]/\mathbb{E}[y]</span>. <code>gen_M5d</code> generates the two
+processes of Section 3.9, and each merchant receives Quick Open
+independently with probability 1/2.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.4</span>, <span class="fl">0.45</span>); mom <span class="ot">&lt;-</span> <span class="cf">function</span>(k) <span class="fu">exp</span>(k <span class="sc">*</span> b[<span class="dv">1</span>] <span class="sc">+</span> k<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> b[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">2</span>)      <span class="co"># E[mu^k], mu = exp(1.4 + 0.45 x), x ~ N(0, 1)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>P5 <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">M5a =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">beta =</span> b, <span class="at">variance =</span> <span class="st">&quot;quadratic&quot;</span>, <span class="at">eta2 =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">3</span>),                     <span class="co"># mu + eta2 mu^2, as M4</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">M5b =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">beta =</span> b, <span class="at">variance =</span> <span class="st">&quot;linear&quot;</span>, <span class="at">d =</span> <span class="fu">mom</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="fu">mom</span>(<span class="dv">1</span>) <span class="sc">/</span> <span class="dv">3</span>),             <span class="co"># (1 + d) mu</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">M5c =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">beta =</span> b, <span class="at">variance =</span> <span class="st">&quot;cubic&quot;</span>, <span class="at">c =</span> <span class="fu">mom</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="fu">mom</span>(<span class="dv">3</span>) <span class="sc">/</span> <span class="dv">3</span>),              <span class="co"># mu + c mu^3</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">M5d =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">5000</span>, <span class="at">beta =</span> <span class="fu">c</span>(<span class="fl">1.4</span>, <span class="sc">-</span><span class="fl">0.15</span>, <span class="fl">0.45</span>), <span class="at">kappa =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">0.8</span>, <span class="fl">0.5</span>), <span class="at">eta2 =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">3</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>gen_M5d <span class="ot">&lt;-</span> <span class="cf">function</span>(par, <span class="at">n =</span> par<span class="sc">$</span>n) {</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n); D <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>); X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, D, x)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  open <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> par<span class="sc">$</span>kappa)))                       <span class="co"># a closed shop has no orders (the generator also returns open)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">D =</span> D, <span class="at">y =</span> open <span class="sc">*</span> <span class="fu">as.numeric</span>(<span class="fu">rnbinom</span>(n, <span class="at">size =</span> <span class="dv">1</span> <span class="sc">/</span> par<span class="sc">$</span>eta2, <span class="at">mu =</span> <span class="fu">exp_mean</span>(X, par<span class="sc">$</span>beta))))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">5106</span>); M5a <span class="ot">&lt;-</span> <span class="fu">gen_M5</span>(P5<span class="sc">$</span>M5a); <span class="fu">set.seed</span>(<span class="dv">5136</span>); M5d <span class="ot">&lt;-</span> <span class="fu">gen_M5d</span>(P5<span class="sc">$</span>M5d)</span></code></pre></div>
+<p>Section 3.1 says that M-estimators differ only in <span
+class="math inline">q</span>, and the code is arranged accordingly: each
+model is a function that returns the loss <code>q</code> of every
+observation and the score matrix <code>S</code>. <code>fit_q</code>
+finds the minimizer for any such function, first with BFGS and then with
+Newton-Raphson, where the Hessian is a numerical difference of the
+analytic score; <code>vcov_q</code> is the sandwich of Theorem 3,
+<code>nb2_se</code> gives the default and robust standard errors of the
+negative binomial regression, and <code>hurdle_parts</code> is the loss
+and score of the hurdle model. In <code>zi_parts</code>, the vector
+<code>r</code> is the <span class="math inline">\hat r_i</span> of
+Section 4.4.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>count_parts <span class="ot">&lt;-</span> <span class="cf">function</span>(y, m, a) {                 <span class="co"># q = -log f; m = log(mu), a = log(eta^2)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  mu <span class="ot">&lt;-</span> <span class="fu">exp</span>(m); at_y <span class="ot">&lt;-</span> <span class="cf">function</span>(f) <span class="fu">f</span>(<span class="dv">0</span><span class="sc">:</span><span class="fu">max</span>(y))[y <span class="sc">+</span> <span class="dv">1</span>]                      <span class="co"># gamma functions, once per distinct count</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (a <span class="sc">==</span> <span class="sc">-</span><span class="cn">Inf</span>) <span class="fu">return</span>(<span class="fu">list</span>(<span class="at">q =</span> mu <span class="sc">-</span> y <span class="sc">*</span> m <span class="sc">+</span> <span class="fu">at_y</span>(<span class="cf">function</span>(j) <span class="fu">lgamma</span>(j <span class="sc">+</span> <span class="dv">1</span>)), <span class="at">dm =</span> mu <span class="sc">-</span> y, <span class="at">da =</span> <span class="dv">0</span> <span class="sc">*</span> y))   <span class="co"># Poisson</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  h <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="sc">-</span>a); v <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">+</span> mu <span class="sc">/</span> h; dm <span class="ot">&lt;-</span> (mu <span class="sc">-</span> y) <span class="sc">/</span> v                         <span class="co"># h = 1 / eta^2</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">q =</span> <span class="fu">at_y</span>(<span class="cf">function</span>(j) <span class="fu">lgamma</span>(h) <span class="sc">-</span> <span class="fu">lgamma</span>(j <span class="sc">+</span> h) <span class="sc">+</span> <span class="fu">lgamma</span>(j <span class="sc">+</span> <span class="dv">1</span>)) <span class="sc">+</span> (y <span class="sc">+</span> h) <span class="sc">*</span> <span class="fu">log</span>(v) <span class="sc">-</span> y <span class="sc">*</span> (m <span class="sc">+</span> a),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">dm =</span> dm, <span class="at">da =</span> h <span class="sc">*</span> (<span class="fu">at_y</span>(<span class="cf">function</span>(j) <span class="fu">digamma</span>(j <span class="sc">+</span> h) <span class="sc">-</span> <span class="fu">digamma</span>(h)) <span class="sc">-</span> <span class="fu">log</span>(v)) <span class="sc">+</span> dm)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>nb2_parts <span class="ot">&lt;-</span> <span class="cf">function</span>(p, y, X) {                   <span class="co"># p = (theta, a)</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X); f <span class="ot">&lt;-</span> <span class="fu">count_parts</span>(y, <span class="fu">drop</span>(X <span class="sc">%*%</span> p[<span class="dv">1</span><span class="sc">:</span>k]), p[k <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">q =</span> f<span class="sc">$</span>q, <span class="at">S =</span> <span class="fu">cbind</span>(f<span class="sc">$</span>dm <span class="sc">*</span> X, f<span class="sc">$</span>da))</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>zi_parts <span class="ot">&lt;-</span> <span class="cf">function</span>(p, y, X, <span class="at">pois =</span> <span class="cn">FALSE</span>) {      <span class="co"># p = (kappa, beta, a); zero-inflated Poisson when pois = TRUE</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X); pr <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> p[<span class="dv">1</span><span class="sc">:</span>k]))                            <span class="co"># probability of being open</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">count_parts</span>(y, <span class="fu">drop</span>(X <span class="sc">%*%</span> p[k <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>k]), <span class="cf">if</span> (pois) <span class="sc">-</span><span class="cn">Inf</span> <span class="cf">else</span> p[<span class="dv">2</span> <span class="sc">*</span> k <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  l0 <span class="ot">&lt;-</span> <span class="fu">log1p</span>(pr <span class="sc">*</span> <span class="fu">expm1</span>(<span class="sc">-</span>f<span class="sc">$</span>q))                                             <span class="co"># y = 0: log(1 - pr + pr f(0))</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(y <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="dv">1</span>, pr <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>f<span class="sc">$</span>q <span class="sc">-</span> l0))                                <span class="co"># probability of being open given y</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">q =</span> <span class="fu">ifelse</span>(y <span class="sc">&gt;</span> <span class="dv">0</span>, f<span class="sc">$</span>q <span class="sc">-</span> <span class="fu">log</span>(pr), <span class="sc">-</span>l0), <span class="at">S =</span> <span class="fu">cbind</span>((pr <span class="sc">-</span> r) <span class="sc">*</span> X, r <span class="sc">*</span> f<span class="sc">$</span>dm <span class="sc">*</span> X, <span class="cf">if</span> (<span class="sc">!</span>pois) r <span class="sc">*</span> f<span class="sc">$</span>da))</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, M5a<span class="sc">$</span>x); w <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">nrow</span>(X), <span class="fu">nrow</span>(X))</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>bp <span class="ot">&lt;-</span> <span class="fu">glm.fit</span>(X, M5a<span class="sc">$</span>y, <span class="at">family =</span> <span class="fu">poisson</span>(), <span class="at">control =</span> <span class="fu">list</span>(<span class="at">epsilon =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">12</span>, <span class="at">maxit =</span> <span class="dv">100</span>))<span class="sc">$</span>coefficients</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>pp <span class="ot">&lt;-</span> <span class="fu">poisson_parts</span>(M5a<span class="sc">$</span>y, X, bp); nb <span class="ot">&lt;-</span> <span class="fu">fit_q</span>(<span class="cf">function</span>(p) <span class="fu">nb2_parts</span>(p, M5a<span class="sc">$</span>y, X), <span class="fu">c</span>(bp, <span class="dv">0</span>), w); se <span class="ot">&lt;-</span> <span class="fu">nb2_se</span>(M5a<span class="sc">$</span>y, X, nb<span class="sc">$</span>est)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">&quot;# M5a, slope (truth 0.45): Poisson %.4f (default SE %.4f, robust %.4f); NB2 %.4f (default %.4f, robust %.4f), eta2 %.3f</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>            bp[<span class="dv">2</span>], <span class="fu">sqrt</span>(<span class="fu">solve</span>(pp<span class="sc">$</span>A)[<span class="dv">2</span>, <span class="dv">2</span>] <span class="sc">/</span> <span class="fu">nrow</span>(X)), <span class="fu">sqrt</span>(<span class="fu">m_vcov</span>(pp<span class="sc">$</span>S, pp<span class="sc">$</span>A)[<span class="dv">2</span>, <span class="dv">2</span>]), nb<span class="sc">$</span>est[<span class="dv">2</span>], se<span class="sc">$</span>default[<span class="dv">2</span>], se<span class="sc">$</span>robust[<span class="dv">2</span>], <span class="fu">exp</span>(nb<span class="sc">$</span>est[<span class="dv">3</span>])))</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co"># M5a, slope (truth 0.45): Poisson 0.4321 (default SE 0.0109, robust 0.0196); NB2 0.4313 (default 0.0173, robust 0.0176), eta2 0.316</span></span></code></pre></div>
+<p><code>fit_d</code> applies five estimators to M5d, and
+<code>log_ratio</code> computes the effect on the mean implied by a
+model of two processes, with its standard error, by the formula of
+Section 4.4. In <code>fit_d</code> the argument <code>w</code> is the
+weight of each row: in a sample every weight is <span
+class="math inline">1/n</span>; <code>m5d_cells</code> writes the
+population as cells <span class="math inline">(x, D, y)</span>, with
+<span class="math inline">x</span> on a fine grid and <span
+class="math inline">y</span> equal to 0, 1, 2, and so on, and the
+weights are the probabilities of the cells. The same estimator applied
+to the population gives the probability limits and the asymptotic
+standard deviations, free of simulation error; <code>wglm</code> is PPML
+with weights.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit_d <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X, w, n, start, b0) {                     <span class="co"># the five estimators of M5d on data or cells with weights w</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  mu <span class="ot">&lt;-</span> <span class="fu">exp_mean</span>(X, b0); Ai <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X <span class="sc">*</span> (w <span class="sc">*</span> mu), X))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">ppml =</span> <span class="fu">c</span>(<span class="cn">NA</span>, b0[<span class="dv">2</span>], b0[<span class="dv">2</span>], <span class="fu">sqrt</span>((Ai <span class="sc">%*%</span> <span class="fu">crossprod</span>((mu <span class="sc">-</span> y) <span class="sc">*</span> X <span class="sc">*</span> <span class="fu">sqrt</span>(w)) <span class="sc">%*%</span> Ai)[<span class="dv">2</span>, <span class="dv">2</span>] <span class="sc">/</span> n)))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">fit_q</span>(<span class="cf">function</span>(p) <span class="fu">nb2_parts</span>(p, y, X), <span class="fu">c</span>(b0, <span class="dv">0</span>), w); out <span class="ot">&lt;-</span> <span class="fu">rbind</span>(out, <span class="at">nb2 =</span> <span class="fu">c</span>(<span class="cn">NA</span>, f<span class="sc">$</span>est[<span class="dv">2</span>], f<span class="sc">$</span>est[<span class="dv">2</span>], <span class="fu">sqrt</span>(<span class="fu">vcov_q</span>(f, n)[<span class="dv">2</span>, <span class="dv">2</span>])))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  parts <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">zip =</span> <span class="cf">function</span>(p) <span class="fu">zi_parts</span>(p, y, X, <span class="cn">TRUE</span>), <span class="at">zinb =</span> <span class="cf">function</span>(p) <span class="fu">zi_parts</span>(p, y, X), <span class="at">hurdle =</span> <span class="cf">function</span>(p) <span class="fu">hurdle_parts</span>(p, y, X))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (m <span class="cf">in</span> <span class="fu">names</span>(parts)) {</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    f <span class="ot">&lt;-</span> <span class="fu">fit_q</span>(parts[[m]], <span class="cf">if</span> (m <span class="sc">==</span> <span class="st">&quot;zip&quot;</span>) start[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>] <span class="cf">else</span> start, w); e <span class="ot">&lt;-</span> <span class="fu">log_ratio</span>(f, X, <span class="cf">if</span> (m <span class="sc">==</span> <span class="st">&quot;hurdle&quot;</span>) <span class="st">&quot;hurdle&quot;</span> <span class="cf">else</span> <span class="st">&quot;zi&quot;</span>, n)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    out <span class="ot">&lt;-</span> <span class="fu">rbind</span>(out, <span class="fu">c</span>(f<span class="sc">$</span>est[<span class="dv">2</span>], f<span class="sc">$</span>est[<span class="dv">5</span>], e<span class="sc">$</span>est, e<span class="sc">$</span>se)); <span class="fu">rownames</span>(out)[<span class="fu">nrow</span>(out)] <span class="ot">&lt;-</span> m</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(out) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;kappa_D&quot;</span>, <span class="st">&quot;beta_D&quot;</span>, <span class="st">&quot;effect&quot;</span>, <span class="st">&quot;se&quot;</span>); <span class="fu">round</span>(out, <span class="dv">4</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> M5d<span class="sc">$</span>y; X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, M5d<span class="sc">$</span>D, M5d<span class="sc">$</span>x); n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X); pos <span class="ot">&lt;-</span> y <span class="sc">&gt;</span> <span class="dv">0</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>pois <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X) <span class="fu">unname</span>(<span class="fu">glm.fit</span>(X, y, <span class="at">family =</span> <span class="fu">poisson</span>(), <span class="at">control =</span> <span class="fu">list</span>(<span class="at">epsilon =</span> <span class="dv">1</span>e<span class="sc">-</span><span class="dv">12</span>, <span class="at">maxit =</span> <span class="dv">100</span>))<span class="sc">$</span>coefficients)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">unname</span>(<span class="fu">glm.fit</span>(X, <span class="fu">as.numeric</span>(pos), <span class="at">family =</span> <span class="fu">binomial</span>())<span class="sc">$</span>coefficients), <span class="fu">pois</span>(y[pos], X[pos, ]), <span class="dv">0</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_d</span>(y, X, <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> n, n), n, start, <span class="fu">pois</span>(y, X))               <span class="co"># one sample</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co">#        kappa_D  beta_D effect     se</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># ppml        NA  0.2858 0.2858 0.0428</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co"># nb2         NA  0.3033 0.3033 0.0437</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co"># zip     0.7410 -0.0590 0.2714 0.0412</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="co"># zinb    0.8081 -0.0747 0.2627 0.0403</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co"># hurdle  0.7180 -0.0727 0.2597 0.0405</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">m5d_cells</span>(P5<span class="sc">$</span>M5d); w <span class="ot">&lt;-</span> g<span class="sc">$</span>w <span class="sc">/</span> <span class="fu">sum</span>(g<span class="sc">$</span>w); Xg <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, g<span class="sc">$</span>D, g<span class="sc">$</span>x)      <span class="co"># the population: cells (x, D, y) and their probabilities</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">log_ratio =</span> <span class="fu">log</span>(<span class="fu">weighted.mean</span>(g<span class="sc">$</span>y, w <span class="sc">*</span> (g<span class="sc">$</span>D <span class="sc">==</span> <span class="dv">1</span>)) <span class="sc">/</span> <span class="fu">weighted.mean</span>(g<span class="sc">$</span>y, w <span class="sc">*</span> (g<span class="sc">$</span>D <span class="sc">==</span> <span class="dv">0</span>))))</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_d</span>(g<span class="sc">$</span>y, Xg, w, <span class="dv">5000</span>, <span class="fu">with</span>(P5<span class="sc">$</span>M5d, <span class="fu">c</span>(kappa, beta, <span class="fu">log</span>(eta2))), <span class="fu">wglm</span>(g<span class="sc">$</span>y, Xg, w))</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="co"># log_ratio</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="co">#  0.188464</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="co">#        kappa_D  beta_D effect     se</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co"># ppml        NA  0.1885 0.1885 0.0427</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="co"># nb2         NA  0.2374 0.2374 0.0435</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="co"># zip     0.7256 -0.1393 0.1880 0.0410</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="co"># zinb    0.8000 -0.1500 0.1885 0.0403</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a><span class="co"># hurdle  0.6921 -0.1500 0.1829 0.0404</span></span></code></pre></div>
+<p>Start with M5a to M5c. All numbers in the table below are computed
+exactly from the population, with standard deviations for <span
+class="math inline">n = 2{,}000</span>; the last column is the
+asymptotic coverage of nominal 95% intervals built with the default
+standard error. The robust standard error has the asymptotic standard
+deviation as its limit, so its asymptotic coverage is always 0.95 and
+the table omits it.</p>
+<div class="table-scroll">
+<table style="width:99%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Design and variance</th>
+<th>Estimator</th>
+<th>Truth</th>
+<th>Probability limit</th>
+<th>Asymptotic standard deviation</th>
+<th>Limit of the default standard error</th>
+<th>Asymptotic coverage, default standard error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M5a, <span class="math inline">\mu + \eta^2\mu^2</span></td>
+<td>PPML</td>
+<td>0.45</td>
+<td>0.4500</td>
+<td>0.0189</td>
+<td>0.0106</td>
+<td>0.727</td>
+</tr>
+<tr>
+<td>M5a, <span class="math inline">\mu + \eta^2\mu^2</span></td>
+<td>Negative binomial (NB2)</td>
+<td>0.45</td>
+<td>0.4500</td>
+<td>0.0175</td>
+<td>0.0175</td>
+<td>0.950</td>
+</tr>
+<tr>
+<td>M5b, <span class="math inline">(1 + \delta)\mu</span></td>
+<td>PPML</td>
+<td>0.45</td>
+<td>0.4500</td>
+<td>0.0178</td>
+<td>0.0106</td>
+<td>0.756</td>
+</tr>
+<tr>
+<td>M5b, <span class="math inline">(1 + \delta)\mu</span></td>
+<td>Negative binomial (NB2)</td>
+<td>0.45</td>
+<td>0.4500</td>
+<td>0.0192</td>
+<td>0.0187</td>
+<td>0.944</td>
+</tr>
+<tr>
+<td>M5c, <span class="math inline">\mu + c\mu^3</span></td>
+<td>PPML</td>
+<td>0.45</td>
+<td>0.4500</td>
+<td>0.0219</td>
+<td>0.0106</td>
+<td>0.655</td>
+</tr>
+<tr>
+<td>M5c, <span class="math inline">\mu + c\mu^3</span></td>
+<td>Negative binomial (NB2)</td>
+<td>0.45</td>
+<td>0.4500</td>
+<td>0.0178</td>
+<td>0.0164</td>
+<td>0.928</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The probability limit is 0.45 in all six rows, and the negative
+binomial regression is no exception on M5b and M5c, where its variance
+is misspecified, as Theorem 9 (i) states. The ranking by precision
+changes with the shape of the variance: the negative binomial regression
+is more precise on M5a and M5c, and PPML is more precise on M5b. The
+differences between the estimators are small, and it is the differences
+between the default standard errors that are large: the default Poisson
+standard error has the limit 0.0106 in all three designs, because the
+mean alone determines it, and its coverage is only about two thirds to
+three quarters; the default standard error of the negative binomial
+regression is close to the true standard deviation, but exactly right
+only on M5a.</p>
+<p>Finite samples tell the same story. Each design, including M5d below,
+is replicated 50,000 times, with a loop written as in Section 6.5, which
+is not listed again. The standard deviations of the estimates are within
+3% of the asymptotic ones; on M5a to M5c the coverage with robust
+standard errors is between 0.94 and 0.95; and the asymptotic coverage
+rates in the two tables differ from the corresponding Monte Carlo rates
+by at most about 0.01.</p>
+<p>Now M5d.</p>
+<div class="table-scroll">
+<table style="width:99%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Estimator</th>
+<th><span class="math inline">\kappa_D</span> (truth 0.8)</th>
+<th><span class="math inline">\beta_D</span> (truth -0.15)</th>
+<th>Effect on the log mean (truth 0.1885)</th>
+<th>Asymptotic standard deviation</th>
+<th>Asymptotic coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PPML</td>
+<td>Not estimated</td>
+<td>Not estimated</td>
+<td>0.1885</td>
+<td>0.0427</td>
+<td>0.950</td>
+</tr>
+<tr>
+<td>Negative binomial (NB2)</td>
+<td>Not estimated</td>
+<td>Not estimated</td>
+<td>0.2374</td>
+<td>0.0435</td>
+<td>0.797</td>
+</tr>
+<tr>
+<td>Zero-inflated Poisson</td>
+<td>0.7256</td>
+<td>-0.1393</td>
+<td>0.1880</td>
+<td>0.0410</td>
+<td>0.950</td>
+</tr>
+<tr>
+<td>Zero-inflated NB2</td>
+<td>0.8000</td>
+<td>-0.1500</td>
+<td>0.1885</td>
+<td>0.0403</td>
+<td>0.950</td>
+</tr>
+<tr>
+<td>Hurdle, truncated NB2</td>
+<td>0.6921</td>
+<td>-0.1500</td>
+<td>0.1829</td>
+<td>0.0404</td>
+<td>0.948</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first three columns are probability limits; the standard
+deviation and the coverage refer to the effect on the log mean, with
+robust standard errors. The single-index PPML aims at the average
+effect. So does the zero-inflated NB2, the fully correct model, which is
+also more precise, but the advantage is limited: the asymptotic variance
+of PPML is 1.12 times that of the zero-inflated NB2. The zero-inflated
+Poisson model has the wrong count distribution, and the coefficients of
+both parts are biased, yet the implied effect on the mean has almost no
+bias, because the first-order conditions of the zero-inflated Poisson
+model make the average orders of each group equal to the average of
+<span class="math inline">\hat r_i\mu_i</span> and make the group
+averages of <span class="math inline">\hat r_i</span> and <span
+class="math inline">\Lambda(x_i&#39;\kappa)</span> equal. That the
+errors of the two parts largely cancel in the mean does not make the
+coefficients readable one by one: the default standard error of <span
+class="math inline">\beta_D</span> has the limit 0.0193, while the true
+asymptotic standard deviation is 0.0320, so the zero-inflated Poisson
+model also understates the fluctuation of overdispersed data. The
+negative binomial regression is the only row clearly off target: its
+first-order conditions differ from those of PPML, and the model has no
+second process. The effect of the hurdle model is 3% below the truth
+because of its first part: in M5d the probability of a positive count is
+<span class="math inline">\Lambda(x&#39;\kappa)\{1 - f_0(\mu)\}</span>,
+which is not a logistic function of a linear index in <span
+class="math inline">x</span>, so the logit is misspecified; the count
+part is correctly specified, and the probability limit of <span
+class="math inline">\beta_D</span> is exactly -0.1500.</p>
+<p>The sample itself is an unlucky one: the PPML estimate of 0.2858 is
+2.27 standard errors above the truth, the 95% interval [0.202, 0.370]
+does not cover 0.1885, and all five estimates are too high. As in
+Section 6.6, a hit or miss in one sample says nothing about the quality
+of a method; the conclusions come from the probability limits and the
+Monte Carlo.</p>
+<p>The share of zeros is worth a look as well. In the population of M5d,
+0.546 of the merchants have no orders, and a Poisson distribution with
+the fitted PPML means predicts only 0.203, which seems to demand a
+second process; yet the negative binomial regression, with one process
+only and <span class="math inline">\eta_*^2 = 2.47</span>, predicts
+0.509. The share of zeros alone can hardly tell two processes from
+strong overdispersion, and the two readings imply different effects of
+Quick Open.</p>
 <h2 id="failure-modes-and-robustness">7 Failure Modes and
 Robustness</h2>
 <p>Mean misspecification is the most fundamental threat to M-estimation,
@@ -3844,6 +4740,24 @@ fixed number of periods when the regressors are strictly exogenous
 conditional on the multiplicative individual effect; it again relies
 only on the conditional mean (Wooldridge 1999), which is one reason PPML
 is popular in applications with many fixed effects.</p>
+<p>Most mistakes with count models come from treating a question about
+the distribution as a question about the mean. Neither overdispersion
+nor a large share of zeros is a reason to give up PPML: the former only
+calls for robust standard errors, and the latter calls for a second
+process only when the question itself is about the two margins.
+Conversely, the negative binomial regression estimates the same
+parameter as PPML when the mean is correct, but when the mean is
+misspecified, the negative binomial regression lacks the protection that
+PPML gives to a randomly assigned treatment; on M5d the probability
+limits of the two are 0.2374 and 0.1885. When the two differ clearly in
+a sample, check the mean first rather than pick the one that fits
+better. The coefficients of a zero-inflated or a hurdle model each
+describe one part, and a paper that reports one of them without the
+combined effect on the mean leaves the wrong impression: in M5d the
+coefficient of the order part is -0.15, yet average orders rise by
+20.7%. Using the Vuong test to decide whether there is zero inflation,
+and using the conditional fixed effects negative binomial model to
+control for unit effects, are both invalid (Section 3.9).</p>
 <p>Finally, there are identification and numerical problems. A nearly
 singular Hessian, an iteration that does not converge, and an answer
 that changes with the starting point are often signs of weak
@@ -3912,12 +4826,26 @@ estimator.</li>
 <li>Cameron and Trivedi (2013, <em>Regression Analysis of Count
 Data</em>, 2nd ed.). The standard reference for count models,
 overdispersion, and NB2.</li>
+<li>Mullahy (1986, Journal of Econometrics) and Lambert (1992,
+Technometrics). The sources of the hurdle model and of the zero-inflated
+Poisson model.</li>
+<li>Hausman, Hall and Griliches (1984, Econometrica) and Allison and
+Waterman (2002, Sociological Methodology). The former extends the
+Poisson and negative binomial models to panel data; the latter shows why
+the conditional fixed effects negative binomial model does not control
+for unit effects.</li>
+<li>Wilson (2015, Economics Letters). Why the Vuong test cannot be used
+to test for zero inflation.</li>
 <li>Hansen (2014) §9.1. Another textbook treatment of the asymptotic
 distribution of NLS, with a proof sketch.</li>
 </ul>
 </div>
 <div class="apa-refs">
 <ul>
+<li>Allison, P. D., &amp; Waterman, R. P. (2002). Fixed-effects negative
+binomial regression models. <em>Sociological Methodology, 32</em>(1),
+247-265. <a href="https://doi.org/10.1111/1467-9531.00117"
+class="uri">https://doi.org/10.1111/1467-9531.00117</a></li>
 <li>Amemiya, T. (1985). <em>Advanced econometrics</em>. Harvard
 University Press.</li>
 <li>Bellemare, M. F., &amp; Wichman, C. J. (2020). Elasticities and the
@@ -3955,11 +4883,24 @@ maximum likelihood methods: Theory. <em>Econometrica, 52</em>(3),
 class="uri">https://doi.org/10.2307/1913471</a></li>
 <li>Hansen, B. E. (2014). <em>Econometrics</em> [Unpublished
 manuscript]. Department of Economics, University of Wisconsin.</li>
+<li>Hausman, J., Hall, B. H., &amp; Griliches, Z. (1984). Econometric
+models for count data with an application to the patents-R&amp;D
+relationship. <em>Econometrica, 52</em>(4), 909-938. <a
+href="https://doi.org/10.2307/1911191"
+class="uri">https://doi.org/10.2307/1911191</a></li>
 <li>Huber, P. J. (1967). The behavior of maximum likelihood estimates
 under nonstandard conditions. In L. M. Le Cam &amp; J. Neyman (Eds.),
 <em>Proceedings of the Fifth Berkeley Symposium on Mathematical
 Statistics and Probability</em> (Vol. 1, pp. 221-233). University of
 California Press.</li>
+<li>Lambert, D. (1992). Zero-inflated Poisson regression, with an
+application to defects in manufacturing. <em>Technometrics, 34</em>(1),
+1-14. <a href="https://doi.org/10.2307/1269547"
+class="uri">https://doi.org/10.2307/1269547</a></li>
+<li>Mullahy, J. (1986). Specification and testing of some modified count
+data models. <em>Journal of Econometrics, 33</em>(3), 341-365. <a
+href="https://doi.org/10.1016/0304-4076(86)90002-3"
+class="uri">https://doi.org/10.1016/0304-4076(86)90002-3</a></li>
 <li>Mullahy, J., &amp; Norton, E. C. (2024). Why transform Y? The
 pitfalls of transformed regressions with a mass at zero. <em>Oxford
 Bulletin of Economics and Statistics, 86</em>(2), 417-447. <a
@@ -4001,6 +4942,10 @@ nonlinear regression models. <em>Journal of the American Statistical
 Association, 76</em>(374), 419-433. <a
 href="https://doi.org/10.1080/01621459.1981.10477663"
 class="uri">https://doi.org/10.1080/01621459.1981.10477663</a></li>
+<li>Wilson, P. (2015). The misuse of the Vuong test for non-nested
+models to test for zero-inflation. <em>Economics Letters, 127</em>,
+51-53. <a href="https://doi.org/10.1016/j.econlet.2014.12.029"
+class="uri">https://doi.org/10.1016/j.econlet.2014.12.029</a></li>
 <li>Wooldridge, J. M. (1999). Distribution-free estimation of some
 nonlinear panel data models. <em>Journal of Econometrics, 90</em>(1),
 77-97. <a href="https://doi.org/10.1016/S0304-4076(98)00033-5"
@@ -4018,16 +4963,19 @@ for Information Systems Economics</span>
 <script>
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.file-nav a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('current');});})();
 
-/* Preserve complete formulas without internal scrollbars. Only formulas whose
-   natural width exceeds their text column are reduced, and resize restores the
-   largest size that fits. */
+/* Formulas wider than their text column. Inline math is reduced until it fits.
+   A display formula is reduced only down to a floor (0.9em on a phone, 0.8em
+   otherwise) and beyond that scrolls sideways inside its own box, so that it
+   stays readable on a narrow screen. Resize restores the largest size that fits. */
 (function () {
   function fitMath() {
+    var displayFloor = window.innerWidth <= 720 ? 0.9 : 0.8;
     document.querySelectorAll('span.math').forEach(function (host) {
       var katex = host.querySelector('.katex');
       if (!katex) return;
       katex.style.fontSize = '';
-      var parent = host.classList.contains('display') ? host : host.parentElement;
+      var display = host.classList.contains('display');
+      var parent = display ? host : host.parentElement;
       /* An inline parent such as <strong> in a box title reports clientWidth 0;
          measure inline math against the nearest non-inline ancestor instead. */
       while (parent !== host && parent.parentElement &&
@@ -4040,7 +4988,7 @@ for Information Systems Economics</span>
          sub-pixel rounding, so the last radical/bar is never clipped. */
       var target = available * 0.98;
       if (needed > target) {
-        katex.style.fontSize = Math.max(0.34, target / needed) + 'em';
+        katex.style.fontSize = Math.max(display ? displayFloor : 0.34, target / needed) + 'em';
       }
     });
   }
@@ -4051,6 +4999,6 @@ for Information Systems Economics</span>
   window.addEventListener('resize', fitMath);
 }());
 </script>
-<script defer src="assets/notes.js?v=notes-ui-20261218"></script>
+<script defer src="assets/notes.js?v=notes-ui-20261231"></script>
 </body>
 </html>

@@ -139,7 +139,7 @@ In words: when every non-adopter's hazard is $p_{\mathrm{inn}} + q_{\mathrm{imi}
 ::: {.theorem data-label="Public goods: the Samuelson condition, neutrality, and warm glow · Chapter 6 §4.3"}
 $$\sum_i \mathrm{MRS}_i = 1 \ \ (\text{Samuelson}), \qquad z^\ast = \frac{w(\nu + n\psi)}{n(1 - \nu + \psi) + \nu}$$
 
-In words: in the Nash equilibrium of voluntary contributions every contributor has $\mathrm{MRS}_i = 1$, so when someone contributes and $n \geq 2$, $\sum_i \mathrm{MRS}_i > 1$, the condition on the left fails, and the good is underprovided; transferring time among contributors, when no one loses more than her original contribution, leaves the public good and everyone's consumption unchanged (Theorem 8, CA.4; see Bergstrom, Blume and Varian 1986). The formula on the right is the symmetric equilibrium for $n$ identical users whose utility includes a warm-glow term $\psi\ln z_i$: as the group grows, the contribution per person tends to a positive floor $w\psi/(1 - \nu + \psi)$, while under pure altruism ($\psi = 0$) it goes to zero at the rate $1/n$ (see Andreoni 1990).
+In words: in the Nash equilibrium of voluntary contributions every contributor has $\mathrm{MRS}_i = 1$, so when someone contributes and $n \geq 2$, $\sum_i \mathrm{MRS}_i > 1$, the condition on the left fails, and the good is underprovided; transferring time among contributors, when no one loses more than her original contribution, leaves the public good and everyone's consumption unchanged (Theorem 8, CA.4; see Bergstrom, Blume and Varian 1986). The formula on the right is the symmetric equilibrium for $n$ identical users, each with $w$ hours and utility $(1 - \nu)\ln(w - z_i) + \nu\ln Z + \psi\ln z_i$, where $Z = \sum_j z_j$ is the public good, $\nu$ its weight, and $\psi\ln z_i$ the warm-glow term: as the group grows, the contribution per person tends to a positive floor $w\psi/(1 - \nu + \psi)$, while under pure altruism ($\psi = 0$) it goes to zero at the rate $1/n$ (see Andreoni 1990).
 :::
 
 ### Part II Econometric Core
@@ -178,6 +178,12 @@ $$\mathrm{Avar}\big(\sqrt n(\hat\theta - \theta_0)\big) = A_0^{-1}\,\mathrm{Var}
 In words: under TS.1 to TS.3, the first step's estimation error $\psi_i$ enters the second step's filling through $\Gamma_0$ (Theorem 6); when $\Gamma_0 = 0$ you may treat $\hat\gamma$ as known; otherwise, use this correction or bootstrap the whole two-step procedure.
 :::
 
+::: {.theorem data-label="Count models: the negative binomial and two processes · Chapter 7 §3.9"}
+$$s(w,\theta,\eta^2) = \frac{\mu - y}{1 + \eta^2\mu}\,x, \qquad \mathbb{E}_{\mathrm{ZI}}[y \mid x] = \Lambda(x'\kappa)\,\mu$$
+
+In words: the left formula is the score of the negative binomial regression (NB2, with variance $\mu + \eta^2\mu^2$ and $\mu = \exp(x'\theta)$), which differs from the Poisson score only by a weight that depends on $x$; under PML.1 and PML.2, whatever the value of $\eta^2$ and the shape of the variance, the negative binomial regression estimates the same $\theta_0$ as PPML, and only the precision changes (Theorem 9). NB1, whose variance is proportional to the mean, does not have this property and needs the whole distribution to be correctly specified. The right formula is the conditional mean of the zero-inflated model (see Lambert 1992), where $\Lambda(x'\kappa)$ is the probability that the unit enters the count process and $\mu = \exp(x'\beta)$; the zero-inflated model, too, needs the whole count distribution to be correctly specified, and for a variable that enters both parts, the effect on the mean equals neither coefficient. When a binary treatment $D$ is randomly assigned and independent of the other covariates, the coefficient of $D$ in PPML converges to the log ratio of the average outcomes of the two groups even if the mean is not exponential (Theorem 10 (i)).
+:::
+
 ::: {.theorem data-label="MLE and the information matrix equality · Chapter 8 §3.3"}
 $$A_0 = B_0 \equiv I(\theta_0), \qquad \sqrt{n}(\hat\theta_{MLE} - \theta_0) \xrightarrow{d} \mathcal{N}\big(0,\ I(\theta_0)^{-1}\big)$$
 
@@ -211,7 +217,7 @@ In words: the sandwich under GMM.1 to GMM.3 (Theorem 2) minus $(D_0'S_0^{-1}D_0)
 ::: {.theorem data-label="Hansen J test · Chapter 9 §3.4"}
 $$J = n\,\bar g_n(\hat\theta^{(2)})'\,\hat S^{-1}\,\bar g_n(\hat\theta^{(2)}) \xrightarrow{d} \chi^2_{r-k}$$
 
-In words: with more moments than parameters ($r > k$), it tests whether the moment conditions are mutually compatible (Theorem 4); it can only detect contradictions and has no power when all moments are wrong in the same direction. Use the Windmeijer correction for two-step standard errors (Chapter 9 §3.5), and switch to the S confidence set under weak moments (Chapter 9 §3.6).
+In words: with more moments than parameters ($r > k$), it tests whether the moment conditions are mutually compatible (Theorem 4); it can only detect contradictions and has no power when the moments are all wrong yet still agree on one value of $\theta$. Use the Windmeijer correction for two-step standard errors (Chapter 9 §3.5), and switch to the S confidence set under weak moments (Chapter 9 §3.6).
 :::
 
 ::: {.theorem data-label="Classical minimum distance · Chapter 9 §3.7"}
@@ -286,6 +292,14 @@ $$\hat V_c = \hat V_2 + \hat D_W\hat V_2 + \hat V_2\hat D_W' + \hat D_W\hat V_1\
 In words: the usual two-step variance treats $\hat S$ as known and is too small in finite samples, and the Windmeijer correction adds the term that arises because $\hat S$ depends on the one-step estimate (Theorem 4; the general formula is in Chapter 9 §3.5); $m_2$ should be insignificant and $m_1$ significantly negative. With $r \geq N$ instruments, a one-step fit gives $J = N$ regardless of the data, and the two-step $J$ is at most $N$ (Chapter 13 §3.6), so collapse the instruments and report their number.
 :::
 
+::: {.theorem data-label="Panel VAR, Granger causality, and impulse responses · Chapter 13 §3.9"}
+$$\mathbf{V}_{it} = \mathbf{A}_1\mathbf{V}_{i,t-1} + \cdots + \mathbf{A}_p\mathbf{V}_{i,t-p} + \boldsymbol\alpha_i + \boldsymbol\lambda_t + \boldsymbol\varepsilon_{it}$$
+
+$$\mathbf{V}_{it} = \boldsymbol\mu_{it} + \sum_{h=0}^{\infty}\boldsymbol\Psi_h\,\boldsymbol\varepsilon_{i,t-h}, \qquad \boldsymbol\varepsilon_{it} = \mathbf{B}\mathbf{e}_{it}, \qquad \mathbf{B}\mathbf{B}' = \boldsymbol\Sigma$$
+
+In words: each variable has its own equation, with the lags of all variables on the right-hand side (see Holtz-Eakin, Newey and Rosen 1988). Under VAR.1 and a rank condition, GMM equation by equation on the differenced system, with levels two or more periods back as instruments, is consistent; FE has a bias of order $1/T$, which also enters the cross coefficients (Theorem 9). When the lags of one variable improve the prediction of another beyond what the past of the second already gives, the first is said to Granger-cause the second (see Granger 1969); Granger causality and causal effects do not imply each other (Theorem 10). The matrices $\boldsymbol\Psi_h$ follow from $\mathbf{A}_1, \ldots, \mathbf{A}_p$ (when $p = 1$, $\boldsymbol\Psi_h = \mathbf{A}_1^h$), and the impulse responses to the structural shocks $\mathbf{e}_{it}$ are $\boldsymbol\Psi_h\mathbf{B}$; SV.1 makes $\mathbf{B}$ lower triangular, that is, the shock of a later variable does not affect an earlier variable in the same period. When the errors of the equations are correlated, another ordering gives other responses, and the second moments of the errors cannot test the ordering (Theorem 11), so the case for an ordering has to rest on institutions.
+:::
+
 ::: {.theorem data-label="APE and interaction terms · Chapter 14 §3.3"}
 $$\widehat{\mathrm{APE}}_j = \frac{1}{n}\sum_{i=1}^n F'(X_i'\hat\beta)\,\hat\beta_j, \qquad \frac{\partial^2 P(x)}{\partial x_j\,\partial x_{j'}} = \beta_{jj'}F'(x'\beta) + (\beta_j + \beta_{jj'}x_{j'})(\beta_{j'} + \beta_{jj'}x_j)\,F''(x'\beta)$$
 
@@ -333,13 +347,13 @@ In words: a distance-decaying weighted local average, or local weighted least sq
 ::: {.theorem data-label="Bias-variance and the optimal bandwidth · Chapter 16 §3.2"}
 $$\text{Bias} \approx \frac{h^2}{2}\, m''(x_0)\!\int\! u^2 K(u)\, du, \quad \text{Var} \approx \frac{1}{nh}\, \frac{\sigma^2}{f(x_0)}\!\int\! K(u)^2 du, \quad h^\ast \propto n^{-1/5}$$
 
-In words: the bias grows with $h^2$ and the variance is of order $1/(nh)$, so the MSE is U-shaped, and the optimal one-dimensional rate $n^{-4/5}$ is slower than the parametric $n^{-1}$; at the optimal bandwidth, the bias and the standard deviation are of the same order, so you must undersmooth or correct the bias explicitly for the confidence interval to cover correctly (Chapter 16 §4.1 to §4.2).
+In words: the two formulas hold at an interior point for the local linear fit (for Nadaraya-Watson the bias formula holds only where the density of $x$ is flat), with $\sigma^2 = \mathrm{Var}(y \mid x)$ constant and $f$ the density of $x$; the bias grows with $h^2$ and the variance is of order $1/(nh)$, so the MSE is U-shaped, and the optimal one-dimensional rate $n^{-4/5}$ is slower than the parametric $n^{-1}$; at the optimal bandwidth, the bias and the standard deviation are of the same order, so you must undersmooth or correct the bias explicitly for the confidence interval to cover correctly (Chapter 16 §4.1 to §4.2).
 :::
 
 ::: {.theorem data-label="Robinson partially linear (double residual) · Chapter 16 §4.3"}
 $$y_i - \mathbb{E}[y_i \mid x_i] = \beta\,\big(z_i - \mathbb{E}[z_i \mid x_i]\big) + \varepsilon_i, \qquad \sqrt{n}\,(\hat\beta - \beta) \xrightarrow{d} \mathcal{N}(0, V)$$
 
-In words: partial out the nuisance function $g(x)$ nonparametrically, then regress one set of residuals on the other to estimate the $\beta$ of interest, so that the slow convergence of $g$ does not drag down $\beta$'s $\sqrt{n}$ rate. Here $V = \mathbb{E}[\varepsilon^2 e_z^2]/(\mathbb{E}[e_z^2])^2$ and $e_z = z - \mathbb{E}[z \mid x]$. This double-residual regression is precisely the forerunner of DML in Chapter 26.
+In words: partial out the nuisance function $g(x)$ nonparametrically, then regress one set of residuals on the other to estimate the $\beta$ of interest, so that the slow convergence of $g$ does not drag down $\beta$'s $\sqrt{n}$ rate. Here $V = \mathbb{E}[\varepsilon^2 e_z^2]/(\mathbb{E}[e_z^2])^2$ and $e_z = z - \mathbb{E}[z \mid x]$; the result assumes $\mathbb{E}[\varepsilon \mid x, z] = 0$, $\mathbb{E}[e_z^2] > 0$, and first-step estimates of $\mathbb{E}[y \mid x]$ and $\mathbb{E}[z \mid x]$ whose errors vanish faster than $n^{-1/4}$. This double-residual regression is precisely the forerunner of DML in Chapter 26.
 :::
 
 ### Part III Causal Identification Toolbox
@@ -376,6 +390,20 @@ In words: solve directly for weights $w_i$ on the control units so that each wei
 $$\mathcal D=\{\text{unit},\text{treatment},\text{version},\text{timing},\text{exposure},\text{outcome},\text{population},\text{assignment}\}$$
 
 In words: before running a regression, fix the eight design objects, and in particular distinguish assignment, actual adoption, and algorithmic exposure; when adding a control, recheck whether the estimand has changed and whether the variable is realized after treatment.
+:::
+
+::: {.theorem data-label="The marginal effect in the linear interaction model · Chapter 18 §3.10, §4.9"}
+$$Y_i = \beta_0 + \beta_1 D_i + \beta_2 X_i + \beta_3 D_iX_i + \varepsilon_i$$
+
+$$\widehat{\mathrm{Var}}(\hat\beta_1 + \hat\beta_3 x) = \hat V_{11} + x^2\,\hat V_{33} + 2x\,\hat V_{13}$$
+
+In words: the effect of the treatment at $x$ (the marginal effect) is $\beta_1 + \beta_3 x$, and $\beta_1$ is only the effect at $x = 0$; the separate terms $D_i$ and $X_i$ must both stay in the model (see Brambor, Clark and Golder 2006), and the variance must not leave out the covariance $\hat V_{13}$. When $X_i$ is a pre-treatment characteristic and the treatment is randomly assigned with a probability that does not vary with $X_i$, the line is the best linear approximation to the conditional effect $\tau(x)$; when the distribution of $X_i$ differs between the two groups and $\mu_0(x) = \mathbb{E}[Y_i(0) \mid X_i = x]$ is not linear, then even if the effect is the same at every $x$, $\beta_3$ is generally not zero (Theorem 5). Randomizing the treatment identifies how the effect differs across types of units, not what changing $X_i$ would do (Theorem 4).
+:::
+
+::: {.theorem data-label="Missing data: the combining rules of multiple imputation · Chapter 18 §3.11, §4.10"}
+$$\bar\beta_1 = \frac{1}{L}\sum_{l=1}^{L}\hat\beta_1^{(l)}, \qquad V_{\mathrm{tot}} = \bar V_{\mathrm{w}} + (1 + 1/L)\,V_{\mathrm{b}}$$
+
+In words: complete the missing covariate $L$ times, analyze each completed dataset as usual, and average the estimates; the total variance is the average of the variance estimates, $\bar V_{\mathrm{w}}$, plus the sample variance of the estimates across the completed datasets, $V_{\mathrm{b}}$, multiplied by $1 + 1/L$ (Theorem 8, see Rubin 1987). Multiple imputation rests on A6 (given the recorded variables, whether a value is recorded is unrelated to the missing value, and the recording probability is positive) and on a correctly specified imputation model that includes the outcome; A6 cannot be tested. The condition for complete-case regression is different: with a correctly specified conditional mean, complete-case regression is consistent when, given the regressors, whether a value is recorded is unrelated to the outcome, even if missingness depends on the values that were not recorded (Theorem 6 (i)).
 :::
 
 ::: {.theorem data-label="Prediction-powered rectification · Chapter 19 §3.3"}
@@ -415,7 +443,7 @@ In words: $f_{dz}(y)$ is the sub-density of $Y_i$ in the cell $D_i = d$, $Z_i = 
 :::
 
 ::: {.theorem data-label="2×2 DiD · Chapter 21 §3.1"}
-$$\Delta_{DD} = \big(\mathbb{E}[Y_{i2} \mid D=1] - \mathbb{E}[Y_{i1} \mid D=1]\big) - \big(\mathbb{E}[Y_{i2} \mid D=0] - \mathbb{E}[Y_{i1} \mid D=0]\big) = ATT$$
+$$\Delta_{DD} = \big(\mathbb{E}[Y_{i2} \mid D_i = 1] - \mathbb{E}[Y_{i1} \mid D_i = 1]\big) - \big(\mathbb{E}[Y_{i2} \mid D_i = 0] - \mathbb{E}[Y_{i1} \mid D_i = 0]\big) = ATT$$
 
 In words: the before-after change in the treated group minus the contemporaneous change in the control group identifies the ATT under parallel trends (A1), no anticipation (A2), and SUTVA (A3) (Theorem 1), and each of the three assumptions blocks one source of bias.
 :::
@@ -537,7 +565,7 @@ In words: when the pre-period fit is imperfect or the treated unit lies outside 
 ::: {.theorem data-label="IFE and matrix completion · Chapter 24 §3.5, §7"}
 $$\hat{\mathbf{L}} = \arg\min_{\mathbf{L}}\ \frac{1}{|\mathcal{O}|}\sum_{(i,t) \in \mathcal{O}}\big(Y_{it} - L_{it}\big)^2 + \zeta_{\mathrm{nn}}\|\mathbf{L}\|_*$$
 
-In words: with many treated units, estimate the factor structure on untreated cells only and fill in $\hat Y_{it}(0)$: IFE is consistent under A8 as $N$ and $\mathcal{T}$ grow (Theorem 5); MC replaces the choice of the number of factors with a nuclear-norm penalty, and its error bound requires that each unit's probability of still being untreated in the last period not be too small (Theorem 6, A9). For IFE, report the selected $r$ and re-estimate at neighboring values of $r$.
+In words: with many treated units, estimate the factor structure on untreated cells only and fill in $\hat Y_{it}(0)$: IFE is consistent under A8 as $N$ and $\mathcal{T}$ grow (Theorem 5); MC replaces the choice of the number of factors with a nuclear-norm penalty, and its error bound, stated for the problem with the added constraint $\|\mathbf{L}\|_{\max} \leq L_{\max}$, requires that each unit's probability of still being untreated in the last period not be too small (Theorem 6, A9). For IFE, report the selected $r$ and re-estimate at neighboring values of $r$.
 :::
 
 ::: {.theorem data-label="Synthetic control under staggered adoption · Chapter 24 §3.6, §7"}
@@ -619,6 +647,14 @@ $$\begin{aligned}
 \end{aligned}$$
 
 In words: $\hat\theta_{D=d}$ is the OLS slope of the outcome on the covariates within group $d$, and $\hat\tau_{\mathrm{Lin}}$ is what an OLS regression of $Y_i$ on $D_i$, $X_i - \bar X$, and their interaction gives as the coefficient on $D_i$. When only the assignment is treated as random, its asymptotic variance is no larger than that of the difference in means or of regression adjustment without interactions, and the sandwich standard error is consistent or asymptotically conservative (Theorem 2, Lin 2013). With equal group sizes, or when individual effects are uncorrelated with the covariates, CUPED is asymptotically as precise; designs with unequal groups, such as a holdout, call for the interactions.
+:::
+
+::: {.theorem data-label="Off-policy evaluation: inverse probability and doubly robust · Chapter 27 §3.10"}
+$$\hat V_{\mathrm{IPW}} = \frac{1}{N}\sum_{i} w_i Y_i, \qquad \hat V_{\mathrm{DR}} = \frac{1}{N}\sum_i \hat\Gamma_i(\pi), \qquad w_i = \frac{\mathbf{1}\{D_i = \pi(X_i)\}}{e(D_i \mid X_i)}$$
+
+$$\hat\Gamma_i(\pi) = \hat\mu_{\pi(X_i)}(X_i) + w_i\big(Y_i - \hat\mu_{D_i}(X_i)\big)$$
+
+In words: the data left by a logging policy are used to estimate the value of a target policy $\pi$, $V(\pi) = \mathbb{E}\big[Y_i(\pi(X_i))\big]$, where $e(d \mid x)$ is the probability with which the logging policy assigns arm $d$. Under A3, when the logging policy does not depend on the history, the arm that the target policy wants always has positive probability, and the probabilities are recorded correctly, both estimators are unbiased (with $\hat\mu_d$ fitted on a separate sample); when the outcome model roughly follows the level of the outcome, the doubly robust estimator has the smaller variance. The doubly robust estimator is consistent when either the probabilities or the outcome model is right (Theorem 4, see Dudík et al. 2014). In an adaptive experiment, the assignment probabilities change with the data, the sample means of the arms are biased, and the usual $t$ statistic need not be asymptotically normal (Theorem 3).
 :::
 
 ::: {.theorem data-label="Direct and indirect effects under interference · Chapter 28 §2.2, §3.2 to §3.5, §4.3"}
@@ -765,11 +801,14 @@ First decide whether the goal is description and prediction, a causal effect, or
 
 - **First settle the estimation machinery** (Part II, used by every design)
     - The mean is a nonlinear function of the parameters → NLS (Chapter 7 §3.5); non-negative outcomes with many zeros → Poisson PML rather than log(1+y) (Chapter 7 §3.7 to §3.8)
+    - The outcome is a count, with a variance above the mean or many zeros → when the average outcome is of interest, still PPML with robust standard errors, with a negative binomial regression beside it; when the question itself is about the two margins, whether there is any and how much → a zero-inflated or hurdle model, reported together with the combined effect on the mean (Chapter 7 §3.9, §4.4)
     - Censored, truncated, or duration data → MLE that writes the observation mechanism into the likelihood, with QMLE and the sandwich when the specification is in doubt (Chapter 8 §3.2, §3.6)
     - The outcome is recorded only for some units, and the unit's own choice determines whether it is recorded → with an excluded variable, the selection model, reporting the two-step method and MLE side by side (Chapter 8 §3.10, §4.3); treatment randomly assigned but some outcomes missing → Lee bounds (Chapter 25 §3.5)
+    - A covariate or the outcome has missing values → first argue what determines whether a value is recorded: unrelated to the outcome given the regressors → the complete cases; for a covariate, related to the outcome but unrelated to the missing value given the recorded variables → weighting by the recording probability or multiple imputation (Chapter 18 §3.11, §4.10)
     - Several moment conditions restricting a few parameters → GMM and the J test (Chapter 9 §3.3 to §3.4); reduced-form estimates already in hand → minimum distance (Chapter 9 §3.7)
     - Simultaneous equations, or several equations with correlated errors → 2SLS, SUR, 3SLS, and system GMM (Chapter 11 §3.3, §3.6 to §3.7)
     - Panel data with time-invariant individual heterogeneity → FE, RE, FD, or Mundlak (CRE) with a robust Hausman test (Chapter 12 §3.2 to §3.6); a lagged dependent variable on the right-hand side → Arellano-Bond or Blundell-Bond (Chapter 13 §3.3, §3.5)
+    - Several variables in a panel affect one another, or the question is whether one variable leads another → a panel VAR, with GMM equation by equation rather than FE in a short panel (Chapter 13 §3.9, §4.4)
     - A binary, ordered, or multinomial outcome → probit and logit with APEs, a control function for an endogenous regressor, FE logit or CRE probit for panels (Chapter 14 §3.3, §3.5, §3.7 to §3.9)
     - You care about the whole distribution rather than the mean → conditional QR, QTE, RIF regression (Chapter 15 §3.3, §3.5, §3.6); IV-QR for an endogenous treatment (Chapter 15 §3.7), and, with a control group, CIC to compare the treated group's distributions before and after a policy (Chapter 15 §3.9)
     - Standard errors: clustering, HAC, the bootstrap, and fixes for few clusters (Chapter 10 §3.3 to §3.5, §4.2)
@@ -782,6 +821,7 @@ First decide whether the goal is description and prediction, a causal effect, or
     - Treatment is randomly assigned (RCT / online A/B test) → difference in means and randomization inference (Chapter 17 §4.1); power, MDE, CUPED, sequential testing (Chapter 27 §3.1 to §3.3)
         - Random assignment but incomplete take-up → the difference in means estimates the ITT; for the effect of take-up itself, use assignment as the instrument to estimate the LATE of compliers (Chapter 20 §3.4)
         - You want to rule out unbalanced assignments before launch → stratification or rerandomization, with inference that follows the assignment (Chapter 27 §3.7); covariates for precision → the Lin estimator (Chapter 27 §3.8)
+        - You want to lose less while the experiment is running, and the outcome is visible before the next assignment → adaptive assignment (a multi-armed bandit), with a probability floor fixed in advance, every assignment probability recorded, and inference weighted by the recorded probabilities (Chapter 27 §3.10, §4.5)
     - Observational data with non-random treatment; next, look for the source of identification:
         - You believe the confounders are all observed (selection on observables) → matching / IPW / AIPW (Chapter 17 §4.3 to §4.5); high-dimensional covariates or complex nuisance → DML (Chapter 26 §3.2)
             - You want the weighted covariate means to balance exactly → entropy balancing or just-identified CBPS (Chapter 17 §4.7)
@@ -804,7 +844,9 @@ First decide whether the goal is description and prediction, a causal effect, or
             - Not yet launched and choosing pilot units → synthetic design (Chapter 24 §3.8)
         - Several treated units or staggered adoption, with the counterfactual built from donor weights or a factor structure → multisynth (Chapter 24 §3.6) or synthetic DiD (Chapter 24 §3.3); trends driven by a factor structure → IFE or matrix completion (Chapter 24 §3.5)
         - The outcome is the reaction of a stock price to news with a known date → the event study with stock returns, whose counterfactual comes from the market model and needs no untreated comparison units (Chapter 24 §3.9); many firms announce on the same day → the portfolio test or a test adjusted for the correlation (Chapter 24 §4.4)
+    - You want to know whether the effect varies with a pre-treatment characteristic named in advance → the linear interaction model, reporting the whole marginal-effect curve and checking linearity and common support with bins (Chapter 18 §3.10, §4.9)
     - You care about heterogeneous effects (who benefits most) or the optimal assignment policy (whom to treat) → causal forest / GATES / policy tree (Chapter 26 §3.4 to §3.6)
+    - A policy has never been deployed, and only the log left by another policy is at hand → off-policy evaluation: check the mean of the weights and overlap first, then report the inverse probability and the doubly robust estimates side by side (Chapter 27 §3.10, §4.5)
     - The core identifying assumption holds only approximately and you want to quantify how large a departure would overturn the conclusion → sensitivity, negative controls, bounds, and the breakdown frontier (Chapter 25 §2.2 to §2.5, §3.1 to §3.2)
     - One unit's treatment changes the outcomes of other units, or the goal is a market-wide rollout → cluster / two-stage / switchback marketplace experiments (Chapter 28 §3.2 to §3.5)
 - **You want counterfactuals, substitution patterns, market power, or welfare** (structural modeling). First look at what data you have:
@@ -828,11 +870,15 @@ For a quick lookup by data shape, use the table below:
 | Data / situation | First-choice method | Chapter |
 |---|---|---|
 | Non-negative outcomes with many zeros; censoring or durations | PPML; MLE, QMLE | Chapters 7, 8 |
+| Count outcome, variance above the mean or many zeros | PPML with robust standard errors, negative binomial beside it; zero-inflated, hurdle for the two margins | Chapter 7 |
 | Outcome recorded only for a self-selected part of the units | selection model (needs an excluded variable); Lee bounds | Chapters 8, 25 |
+| Missing values in a covariate or the outcome | complete cases, weighting, or multiple imputation, depending on what determines missingness | Chapter 18 |
 | Several moment conditions; simultaneous equations | GMM, MD; 2SLS, 3SLS | Chapters 9, 11 |
 | Panel + individual effects; lagged dependent variable | FE, RE, FD, CRE; AB, BB | Chapters 12, 13 |
+| Several variables in a panel that affect one another, which one leads | panel VAR, Granger test, impulse responses | Chapter 13 |
 | Binary or multinomial outcomes; distributional effects | APE, control function; QR, QTE, RIF | Chapters 14, 15 |
 | Randomized experiment, online A/B test | difference in means + randomization inference; power, CUPED, sequential testing | Chapters 17, 27 |
+| Experiment whose assignment probabilities adapt; a new policy evaluated on logs | probability floor, weighting by the recorded probabilities; inverse probability and doubly robust | Chapter 27 |
 | Platform logs / machine labels | measurement audit, random validation sample, PPI | Chapter 19 |
 | Proxies from archival databases on firms | check source and definition, redo with another proxy | Chapter 19 |
 | Observational data, confounders observed | matching / IPW / AIPW; DML in high dimensions | Chapters 17, 26 |
@@ -845,6 +891,7 @@ For a quick lookup by data shape, use the table below:
 | Many treated units + factor structure | multisynth, IFE, matrix completion | Chapter 24 |
 | Stock-price reaction to news | event study with stock returns: market model, CAR | Chapter 24 |
 | Assumptions hold only approximately / hidden bias | sensitivity, negative controls, partial ID | Chapter 25 |
+| Does the effect vary with a characteristic named in advance | linear interaction model: marginal-effect curve, bins | Chapter 18 |
 | Want heterogeneous effects / policy | causal forest / policy learning | Chapter 26 |
 | Spillover / marketplace rollout | cluster, two-stage, switchback | Chapter 28 |
 | Individual choice data, want substitution elasticities | logit / nested / mixed logit | Chapter 29 |
@@ -863,6 +910,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | OLS and high-dimensional fixed effects (12) | `fixest::feols`, `plm::plm` | `linearmodels` PanelOLS, `pyfixest` | `reghdfe`, `xtreg` |
 | NLS and the sandwich (7) | `nls`, `sandwich::sandwich` | `scipy.optimize.least_squares` | `nl` |
 | Poisson PML (7) | `fixest::fepois`, `glm` | `pyfixest`, `statsmodels` Poisson | `ppmlhdfe`, `poisson` |
+| Negative binomial, zero-inflated, and hurdle models (7) | `MASS::glm.nb`, `pscl::zeroinfl`, `pscl::hurdle` | `statsmodels` NegativeBinomial, ZeroInflatedPoisson, ZeroInflatedNegativeBinomialP | `nbreg`, `zip`, `zinb` |
 | Two-step M-estimation, bootstrap both steps together (7) | `boot::boot` | `scipy.stats.bootstrap` | `bootstrap` |
 | MLE, Tobit, and durations (8) | `maxLik::maxLik`, `censReg::censReg`, `survival::survreg` | `statsmodels` GenericLikelihoodModel, `lifelines` | `ml`, `tobit`, `streg` |
 | Sample selection model (8) | `sampleSelection::selection`, `sampleSelection::heckit` |  | `heckman` |
@@ -877,6 +925,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | SUR, 3SLS (11) | `systemfit::systemfit` | `linearmodels` SUR, IV3SLS | `sureg`, `reg3` |
 | FE, RE, FD, CRE, and Hausman (12) | `plm::plm`, `plm::phtest` | `linearmodels` PanelOLS, RandomEffects, FirstDifferenceOLS | `xtreg`, `hausman`, `xthtaylor` |
 | Dynamic panel GMM (13) | `plm::pgmm`, `plm::mtest` (difference GMM; system GMM: Chapter 13 §4.3) | `pydynpd` | `xtabond2`, `xtabond`, `xtdpdsys` |
+| Panel VAR and Granger tests (13) | `plm::pgmm` (equation by equation), `plm::pgrangertest` (Dumitrescu-Hurlin test, unit by unit, needs a long $T$; not the Wald test on GMM estimates of Chapter 13 §3.9) |  | `xtvar` (Stata 19), `pvar`, `pvargranger`, `pvarirf` |
 | Binary response and APEs (14) | `glm`, `marginaleffects::avg_slopes` | `statsmodels` Probit, get_margeff | `probit`, `logit`, `margins` |
 | Control function and IV probit (14) |  |  | `ivprobit` |
 | FE logit, bias correction, and CRE (14) | `survival::clogit`, `alpaca::feglm`, `alpaca::biasCorr`, `bife::bife` | `statsmodels` ConditionalLogit | `clogit`, `xtlogit, fe`, `xtprobit, re` |
@@ -887,6 +936,8 @@ Each row of the table below is one method, giving the main commands in R, Python
 | Matching (17) | `MatchIt::matchit`, `Matching::Match` |  | `teffects psmatch`, `teffects nnmatch` |
 | IPW / AIPW (17) | `WeightIt::weightit`, `AIPW::AIPW` | `doubleml` | `teffects ipw`, `teffects aipw` |
 | Entropy balancing (17) | `ebal::ebalance`, `WeightIt::weightit` |  | `ebalance` |
+| Marginal effects and checks of an interaction (18) | `marginaleffects::slopes`, `marginaleffects::plot_slopes` |  | `margins`, `marginsplot`, `interflex` |
+| Multiple imputation and combining (18) | `Hmisc::aregImpute`, `Hmisc::fit.mult.impute` | `statsmodels` MICE | `mi impute`, `mi estimate` |
 | Validation / PPI (19, 36) |  | `ppi_py` |  |
 | IV / LATE and MTE (20) | `ivreg::ivreg`, `fixest::feols` | `linearmodels` IV2SLS | `ivregress 2sls`, `mtefe` |
 | IV with covariates, κ weighting, and LATE inequality tests (20) |  |  |  |
@@ -913,6 +964,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | Power / MDE (27) | `power.t.test` | `statsmodels` TTestIndPower | `power twomeans` |
 | Sequential testing boundaries (27) | `gsDesign::gsDesign` |  | `gsdesign` |
 | Rerandomization and the Lin estimator (27) | `estimatr::lm_lin` |  |  |
+| Adaptive assignment and off-policy evaluation (27) | `grf::multi_arm_causal_forest`, `policytree::double_robust_scores` | `obp`, `vowpalwabbit` |  |
 | Marketplace / switchback (28) | `DeclareDesign::declare_model`, `DeclareDesign::diagnose_design` |  |  |
 | Logit / conditional logit (29) | `mlogit::mlogit`, `survival::clogit` | `xlogit`, `biogeme` | `clogit`, `cmclogit` |
 | Nested logit (29) | `mlogit::mlogit` | `biogeme` | `nlogit` |
@@ -925,7 +977,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | Consumer search (35) | `survival::clogit` |  |  |
 | Measurement error and generated regressors (36) | `simex::simex` | `ppi_py` |  |
 
-The R cell for corrections without an instrument is blank: the R package REndo (Gui et al. 2023) implements the methods of Chapter 25 §3.10, but its functions were not checked in R 4.6.1, and the table lists only functions that were.
+The R cell for corrections without an instrument is blank: the R package REndo (Gui et al. 2023) implements the methods of Chapter 25 §3.10, but its functions were not checked in R 4.6.1, and the table lists only functions that were. The functions of three more R packages were not checked in R 4.6.1 either and are therefore not in the table: panelvar (panel VAR), interflex (binning and kernel estimates of the marginal effect; Hainmueller, Mummolo and Xu 2019), and mice (multiple imputation by chained equations; van Buuren and Groothuis-Oudshoorn 2011).
 
 ## 4 Common Pitfalls Checklist
 
@@ -941,7 +993,7 @@ Below we gather the most common errors from each chapter's "failure modes" secti
 
 ### Part II Econometric Core
 
-- A misspecified mean (Chapter 7): the point estimate does not "blow up"; it targets the best approximation picked by the loss. Make the mean more flexible, run a RESET-type test, and put NLS and PPML side by side (a large gap between them is an alarm); base inference on the fully robust variance with the sample Hessian as bread. Report the units behind any log(1+y) coefficient, and do not read it as a percentage.
+- A misspecified mean (Chapter 7): the point estimate does not "blow up"; it targets the best approximation picked by the loss. Make the mean more flexible, run a RESET-type test, and put NLS and PPML side by side (a large gap between them is an alarm); base inference on the fully robust variance with the sample Hessian as bread. Report the units behind any log(1+y) coefficient, and do not read it as a percentage. With count outcomes, neither overdispersion nor a large share of zeros is a reason to give up PPML: the former only calls for robust standard errors, and the latter calls for a second process only when the question itself is about the two margins; the coefficients of a zero-inflated or hurdle model each describe one part, so report the coefficients together with the combined effect on the mean; reading the coefficient of the count part as a causal effect of the treatment also needs an argument that the two processes are independent given the covariates (Chapter 7 §3.9); the Vuong test cannot be used to decide whether there is zero inflation.
 - Wrong standard errors (Chapters 7 and 8): the model's default standard errors are right only when $B_0 = \sigma^2 A_0$ or the whole likelihood is correctly specified, so report the sandwich by default; OPG often performs badly in finite samples; LR relies on the information matrix equality, so when the specification is in doubt use the robust Wald or LM test instead. A suspiciously narrow standard error often signals a wrong formula.
 - Two-step estimation and the observation mechanism (Chapters 7 and 8): treating the first step as known generally makes the naive standard errors wrong, in a direction that depends on the case, so correct them with Chapter 7 Theorem 6 or bootstrap the two steps together; censoring must be independent of duration given the covariates (CENS.1), and sampling only the people still subscribed on a given date creates length-biased sampling. When the outcome is recorded only for some units, a selection correction without an excluded variable is identified only by the curvature of the inverse Mills ratio $\lambda$; name the excluded variable, argue why it affects only who is recorded, and report the two-step method and MLE side by side.
 - Moment conditions (Chapter 9): randomization does not guarantee the exclusion restrictions; J only detects contradictions among moments, so when it rejects, first ask whether the cause is misspecification or effect heterogeneity (under the latter, the estimate targets a precision-weighted average); with many moments and a small sample, report Windmeijer standard errors under linear moment conditions with CUE as a cross-check, use the S confidence set for weak moments, and look first to the design for a remedy.
@@ -949,7 +1001,7 @@ Below we gather the most common errors from each chapter's "failure modes" secti
 - Delta method and bootstrap (Chapter 10): when the denominator is near zero, the symmetric interval breaks down, so switch to a Fieller interval (percentile-t is unreliable there too); on correlated data, a naive bootstrap amounts to assuming iid, so use the block or wild cluster bootstrap; correct for multiple testing.
 - IV and system estimation (Chapter 11): with exact identification, the exclusion restriction is completely untestable; with weak instruments, 2SLS is pulled toward OLS, so report the effective F and the AR set, and do not pick specifications by whether F clears 10; use the robust J for overidentification; a misspecified equation contaminates 3SLS, so report each equation's $J$ alongside equation-by-equation 2SLS; with heterogeneous effects, 2SLS estimates a weighted average under the two conditions of Chapter 11 §3.2; with several instruments, the condition that they push in the same direction must hold over their joint values.
 - Panels (Chapter 12): default to FE, and use the robust Mundlak regression instead of the classical Hausman test; when covariates respond to past shocks, strict exogeneity fails, so run a lead test and compare FE with FD; when slopes are correlated with the regressor's within-unit variation, FE weights units by their within variance and quietly changes the estimand; attrition correlated with idiosyncratic shocks, and measurement error amplified by demeaning, both hurt FE.
-- Dynamic panels (Chapter 13): in a short panel, a lagged dependent variable plus fixed effects produces the Nickell bias, and the regression runs without any warning; the power of $m_2$ is limited; on platforms where new merchants or new cities are still ramping up, BB.1 fails and system GMM can be worse, so report it alongside difference GMM; the number of instruments grows with the square of $T$, and with more instruments than units, the $J$ of a one-step fit equals the number of units and the two-step $J$ cannot exceed it, so a $p$-value near 1 is an alarm: collapse, limit the lag depth, and report the instrument count.
+- Dynamic panels (Chapter 13): in a short panel, a lagged dependent variable plus fixed effects produces the Nickell bias, and the regression runs without any warning; the power of $m_2$ is limited; on platforms where new merchants or new cities are still ramping up, BB.1 fails and system GMM can be worse, so report it alongside difference GMM; the number of instruments grows with the square of $T$, and with more instruments than units, the $J$ of a one-step fit equals the number of units and the two-step $J$ cannot exceed it, so a $p$-value near 1 is an alarm: collapse, limit the lag depth, and report the instrument count. In a panel VAR, a Granger test based on FE in a short panel carries the bias into the cross coefficients, so even a variable that does nothing appears to help prediction; Granger causality is a statement about prediction, not about a causal effect; results that do not change with the ordering do not prove that a response is causal, and the ordering has to be argued from institutional detail.
 - Binary and multinomial response (Chapter 14): complete separation makes the MLE diverge, and the software may not warn you; the scale of the coefficients is set by the latent variance, so comparing coefficients across groups compares scales, and the sign of an interaction coefficient is not the sign of the cross-partial effect, so report APEs; a control function requires a continuous $D_i$, and plugging fitted probabilities of a binary endogenous regressor into a probit is inconsistent; FE logit gives no APE; the classical Hausman-McFadden test is distorted in finite samples, so use the version with stacked scores or estimate a nested logit directly.
 - Quantiles (Chapter 15): a QTE is a shift of the distribution, not any person's gain or loss, and the latter requires rank invariance; a conditional QR coefficient is not a shift of the platform-wide distribution, for which you need RIF or distribution regression; intervals at tail quantiles are wide, and pointwise intervals do not license "the whole curve is significant"; QR curves fitted at different levels can cross, so rearrange them back into monotone order.
 - Nonparametric smoothing and inference (Chapter 16): too large a bandwidth smooths away real bends, and too small a bandwidth chases noise; the boundary and sparse regions are the least trustworthy (kernel regression has boundary bias, so use local linear); at the optimal bandwidth, the bias and the standard deviation are of the same order, so you must undersmooth or correct the bias explicitly for the confidence interval to cover; beyond three or four continuous regressors the curse of dimensionality bites, so move to semiparametric methods.
@@ -957,7 +1009,7 @@ Below we gather the most common errors from each chapter's "failure modes" secti
 ### Part III Causal Identification Toolbox
 
 - Selection on observables / matching (Chapter 17): the CIA is untestable, and balance and placebo checks are only indirect evidence; when overlap is poor, the IPW weights explode, and trimming changes the estimand; the bootstrap is invalid for NN matching with a fixed number of matches, so use the Abadie-Imbens variance; do not control for downstream variables that respond to treatment (bad controls).
-- Research design (Chapter 18): first fix the unit, treatment, version, timing, exposure, outcome, population, and assignment; post-treatment controls can both change the estimand and open a collider path; the arrows in a DAG come from institutional assumptions, not from facts that a correlation matrix verifies automatically.
+- Research design (Chapter 18): first fix the unit, treatment, version, timing, exposure, outcome, population, and assignment; post-treatment controls can both change the estimand and open a collider path; the arrows in a DAG come from institutional assumptions, not from facts that a correlation matrix verifies automatically. The coefficient on a product term is not the whole answer about effect modification: when the effect first rises and then falls, or when a stretch has no treated units, the line still delivers coefficients and a confidence band; when only the treatment was randomized, the conclusion cannot be that the moderator changes the effect. Every way of handling missing values corresponds to an assumption about the missing-data mechanism, and the assumption has to be written down and argued; when the covariate is a confounder, mean imputation and the missing-data indicator are biased even if values are missing completely at random (Chapter 18 §3.11).
 - Measurement (Chapter 19): high predictive accuracy does not guarantee downstream inference; the gold sample must represent the target population and carry reliable labels; the bias of a machine variable differs depending on whether it is on the left-hand or the right-hand side; PPI fixes measurement, not treatment endogeneity. The main trap with archival data is to treat a proxy as the construct and a database as the population: check the conclusion with another proxy for the same construct, and remember that a sample that contains only surviving firms, includes backfilled years, or uses numbers not yet published at the time changes the estimand before any regression is run.
 - IV / LATE (Chapter 20): of the four assumptions only relevance is testable, and exclusion is the one most in need of argument and the hardest to see; weak instruments are the number-one threat, so report the first-stage F (the effective F under heteroskedasticity or clustering) and base the main inference on Anderson-Rubin; using the fitted values of a nonlinear first stage such as a probit directly as a regressor is consistent only if that first stage is correctly specified, and plugging in a nonlinear transform of them is the forbidden regression, which is in general inconsistent; the LATE is only the effect for compliers, so do not extrapolate it as the ATE.
 - DiD (Chapter 21): under staggered timing, the weights of static TWFE are contaminated by forbidden comparisons, which bias the estimate downward or even flip its sign when effects grow, and what the Goodman-Bacon decomposition offers is an explanation: it shows which comparisons the bias comes from and how much weight each carries, and it is not a robustness check in itself; the action to take is to fix the target parameter first and then choose an estimator that can estimate this parameter (Section 6.3 of Chapter 21); flat pre-trends are low-power supporting evidence rather than proof, and proceeding only after a pre-test passes distorts the subsequent estimates, so use HonestDiD to report the departure needed to overturn the result; throwing in a lagged dependent variable to "absorb the trend" brings the Nickell bias; cluster at the level of treatment assignment; few treated clusters are the most dangerous case.
@@ -966,7 +1018,7 @@ Below we gather the most common errors from each chapter's "failure modes" secti
 - Synthetic control (Chapter 24): when the pre-period fit is poor, do not force an interpretation of the gap; switch to augmented SC and report it alongside SDID and SC. A convex-hull violation is an extrapolation problem: when the treated unit lies outside the donors' convex hull, no convex combination can reproduce it. Interpolation bias is a different matter: even when the treated unit is inside the hull, donors far from it interpolate a possibly nonlinear response surface over a wide range and create bias, and the remedy is to keep only similar donors or to use penalized SC (Chapter 24 §3.4). "Non-unique weights" covers different cases: when the predictors lie outside the hull, the solution sits on a face of the hull's boundary and the weights are sparse, while inside the hull the weights that fit exactly form a whole set and the optimizer returns just one point of it (Chapter 24 §4.1); the dense weights of `tidysynth` come from the solver not reaching the exact optimum, not from non-uniqueness (Chapter 24 §4.3); either way, the weights need not recover the donors that generated the data and must not be read as "the true control group". Keep the donor pool clean and remove donors touched by spillover. With a single treated unit, the resolution of permutation inference is capped by the number of donors, but the conformal test and the `scpi` prediction intervals are also available (Chapter 24 §3.7); the conformal p-value depends on what you assume about the time structure of the shocks, so report several versions. In an event study with stock returns, when many firms announce on the same day, tests that assume independence declare effects significant that do not exist, so report the distribution of event days and use the portfolio test or a test adjusted for the correlation; when the market expects the news or the news leaks, the effect falls outside the window and the estimate is biased toward zero.
 - Sensitivity / partial ID (Chapter 25): coefficient stability puts no constraint on unobserved confounding; the robustness value has no universal size threshold and must be compared against observed benchmarks; a negative-control failure must not be buried in the appendix; the identified set and the confidence interval express assumption uncertainty and sampling uncertainty respectively. For corrections without an instrument, if the feature that identifies (the heteroskedasticity, the skewness, or the groups of the treatment) comes entirely from the confounder, the bias is larger than that of OLS while every diagnostic that looks only at the treatment passes, so argue where the feature comes from before using such a method.
 - DML / causal forest (Chapter 26): DML is not a master key: all its guarantees rest on the product-rate condition, and when the sample is too small or the nuisance too complex, the point estimate is biased and the interval undercovers; when unconfoundedness and overlap fail, ML cannot save you either; ML will fit heterogeneity that does not exist, so validate through calibration, GATES, and RATE; the regret guarantee of policy learning is only relative to a restricted policy class.
-- Digital experiments (Chapter 27): peeking (monitoring continuously and stopping the moment the result is significant) poisons everything downstream, so use always-valid or group-sequential boundaries; interference is subtle (it does not violate randomization and the p-value looks fine, yet the experiment precisely estimates a quantity you did not want), and the fix is to change the design (cluster, switchback) rather than to test; use an SRM chi-square test as the first guardrail; handle multiple comparisons with Bonferroni or FDR and pre-register; ex-post observed power carries no information.
+- Digital experiments (Chapter 27): peeking (monitoring continuously and stopping the moment the result is significant) poisons everything downstream, so use always-valid or group-sequential boundaries; interference is subtle (it does not violate randomization and the p-value looks fine, yet the experiment precisely estimates a quantity you did not want), and the fix is to change the design (cluster, switchback) rather than to test; use an SRM chi-square test as the first guardrail; handle multiple comparisons with Bonferroni or FDR and pre-register; ex-post observed power carries no information. An adaptive experiment must not be analyzed as if it had a fixed split: the sample means of the arms are too low and the intervals cover too little, so fix the probability floor, the batch size, and the held-out users before the experiment starts, and weight by the recorded probabilities in the analysis; when the probabilities in the log are wrong, the doubly robust estimator is consistent only if the outcome model is right, so an off-policy evaluation starts by checking the mean of the weights.
 - Interference / marketplace experiments (Chapter 28): an individual A/B test may correctly estimate the direct effect yet cannot recover the rollout effect; cluster leakage, carryover, and the wrong level of inference are the three big threats; the short-run experimental effect does not automatically equal the long-run equilibrium effect.
 
 ### Part IV Structural Methods
@@ -1051,6 +1103,7 @@ The first four sections are organized by method; this section is organized by de
 - Adjust for covariates with the Lin estimator, with interactions above all when the groups are unequal, as in a holdout (Section 3.8 of Chapter 27); report the difference in means first and flag any adjustment outside the plan (Section 7 of Chapter 27).
 - Under incomplete compliance, randomization identifies the ITT; the CACE also needs exclusion and monotonicity, and neither per-protocol nor as-treated comparisons give the CACE (Section 3.9 of Chapter 27).
 - No peeking: continuous monitoring needs a sequential test such as an always-valid one (Section 3.3 of Chapter 27); correct for multiple testing across metrics and subgroups (Section 3.4 of Chapter 27).
+- With adaptive assignment, fix in advance the primary outcome, the probability floor, the batch size, and the share of users held out with a fixed split; write the assignment probabilities of every batch into the log, and weight by the recorded probabilities in the analysis (Sections 3.10 and 4.5 of Chapter 27).
 - Run the experiment over at least one full weekly cycle and watch for novelty and primacy effects (Section 7 of Chapter 27).
 - When you suspect interference through shared capacity or inventory, switch to a cluster or switchback design; see Section 5.7 (Sections 3.5 and 3.6 of Chapter 27).
 
@@ -1083,6 +1136,8 @@ When variables come from platform logs, machine labels, archival databases, or a
 - for a proxy from archival data, the database and file name, the item codes, the extraction date, the version of the link table, and the order of the filters, with the number of observations left after each step (Section 2.6 of Chapter 19);
 - when the same construct has a measure from an independent source, its use as an instrument to undo the attenuation from classical error, which requires the two measures to err independently (Section 2.3 of Chapter 19).
 
+An interaction and missing values can come up in any design. For an interaction, report the whole marginal-effect curve with its confidence band over the range where the moderator has data, the distribution of the moderator in the two groups, the scale on which the effect is measured, and the estimates by bin (Sections 3.10 and 4.9 of Chapter 18). For missing values, report how many values of each variable are missing in the treated and the control group, which missing-data mechanism is claimed and why, the complete-case estimate side by side with the estimate of the chosen approach, and the imputation model and the number of imputations (Section 4.10 of Chapter 18).
+
 ## 6 References
 
 ::: {.apa-refs}
@@ -1096,16 +1151,22 @@ When variables come from platform logs, machine labels, archival databases, or a
 - Bergstrom, T., Blume, L., & Varian, H. (1986). On the private provision of public goods. *Journal of Public Economics, 29*(1), 25-49. https://doi.org/10.1016/0047-2727(86)90024-1
 - Berry, S. T. (1994). Estimating discrete-choice models of product differentiation. *The RAND Journal of Economics, 25*(2), 242-262. https://doi.org/10.2307/2555829
 - Blandhol, C., Bonney, J., Mogstad, M., & Torgovitsky, A. (2026). When is TSLS actually LATE? *The Review of Economic Studies*. Advance online publication. https://doi.org/10.1093/restud/rdag029
+- Brambor, T., Clark, W. R., & Golder, M. (2006). Understanding interaction models: Improving empirical analyses. *Political Analysis, 14*(1), 63-82. https://doi.org/10.1093/pan/mpi014
 - Chouldechova, A. (2017). Fair prediction with disparate impact: A study of bias in recidivism prediction instruments. *Big Data, 5*(2), 153-163. https://doi.org/10.1089/big.2016.0047
 - Dessein, W. (2002). Authority and communication in organizations. *The Review of Economic Studies, 69*(4), 811-838. https://doi.org/10.1111/1467-937x.00227
 - Dube, A., Jacobs, J., Naidu, S., & Suri, S. (2020). Monopsony in online labor markets. *American Economic Review: Insights, 2*(1), 33-46. https://doi.org/10.1257/aeri.20180150
+- Dudík, M., Erhan, D., Langford, J., & Li, L. (2014). Doubly robust policy evaluation and optimization. *Statistical Science, 29*(4), 485-511. https://doi.org/10.1214/14-STS500
+- Granger, C. W. J. (1969). Investigating causal relations by econometric models and cross-spectral methods. *Econometrica, 37*(3), 424-438. https://doi.org/10.2307/1912791
 - Grembi, V., Nannicini, T., & Troiano, U. (2016). Do fiscal rules matter? *American Economic Journal: Applied Economics, 8*(3), 1-30. https://doi.org/10.1257/app.20150076
 - Gui, R., Meierer, M., Schilter, P., & Algesheimer, R. (2023). REndo: Internal instrumental variables to address endogeneity. *Journal of Statistical Software, 107*(3), 1-43. https://doi.org/10.18637/jss.v107.i03
 - Hainmueller, J. (2012). Entropy balancing for causal effects: A multivariate reweighting method to produce balanced samples in observational studies. *Political Analysis, 20*(1), 25-46. https://doi.org/10.1093/pan/mpr025
+- Hainmueller, J., Mummolo, J., & Xu, Y. (2019). How much should we trust estimates from multiplicative interaction models? Simple tools to improve empirical practice. *Political Analysis, 27*(2), 163-192. https://doi.org/10.1017/pan.2018.46
 - Heckman, J. J. (1979). Sample selection bias as a specification error. *Econometrica, 47*(1), 153-161. https://doi.org/10.2307/1912352
 - Holmström, B., & Milgrom, P. (1991). Multitask principal-agent analyses: Incentive contracts, asset ownership, and job design. *The Journal of Law, Economics, and Organization, 7*(special issue), 24-52. https://doi.org/10.1093/jleo/7.special_issue.24
+- Holtz-Eakin, D., Newey, W., & Rosen, H. S. (1988). Estimating vector autoregressions with panel data. *Econometrica, 56*(6), 1371-1395. https://doi.org/10.2307/1913103
 - Kitagawa, T. (2015). A test for instrument validity. *Econometrica, 83*(5), 2043-2063. https://doi.org/10.3982/ECTA11974
 - Kleinberg, J., Mullainathan, S., & Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. In C. H. Papadimitriou (Ed.), *8th Innovations in Theoretical Computer Science Conference (ITCS 2017)* (LIPIcs, Vol. 67, Article 43, pp. 43:1-43:23). Schloss Dagstuhl - Leibniz-Zentrum für Informatik. https://doi.org/10.4230/lipics.itcs.2017.43
+- Lambert, D. (1992). Zero-inflated Poisson regression, with an application to defects in manufacturing. *Technometrics, 34*(1), 1-14. https://doi.org/10.2307/1269547
 - Lewbel, A. (2012). Using heteroscedasticity to identify and estimate mismeasured and endogenous regressor models. *Journal of Business & Economic Statistics, 30*(1), 67-80. https://doi.org/10.1080/07350015.2012.643126
 - Lin, W. (2013). Agnostic notes on regression adjustments to experimental data: Reexamining Freedman's critique. *The Annals of Applied Statistics, 7*(1), 295-318. https://doi.org/10.1214/12-aoas583
 - Mas-Colell, A., Whinston, M. D., & Green, J. R. (1995). *Microeconomic theory*. Oxford University Press.
@@ -1114,5 +1175,7 @@ When variables come from platform logs, machine labels, archival databases, or a
 - Morris, S. (2000). Contagion. *Review of Economic Studies, 67*(1), 57-78. https://doi.org/10.1111/1467-937x.00121
 - Park, S., & Gupta, S. (2012). Handling endogenous regressors by joint estimation using copulas. *Marketing Science, 31*(4), 567-586. https://doi.org/10.1287/mksc.1120.0718
 - Phelps, E. S. (1972). The statistical theory of racism and sexism. *American Economic Review, 62*(4), 659-661.
+- Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*. Wiley. https://doi.org/10.1002/9780470316696
 - Sant'Anna, P. H. C., & Zhao, J. (2020). Doubly robust difference-in-differences estimators. *Journal of Econometrics, 219*(1), 101-122. https://doi.org/10.1016/j.jeconom.2020.06.003
+- van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate imputation by chained equations in R. *Journal of Statistical Software, 45*(3), 1-67. https://doi.org/10.18637/jss.v045.i03
 :::
