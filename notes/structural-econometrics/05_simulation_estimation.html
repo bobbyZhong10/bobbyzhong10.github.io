@@ -651,6 +651,216 @@
       MSL is biased at small $R$ because of the Jensen bias of $\ln\hat P$: $R\to\infty$ for consistency, $R/\sqrt{N}\to\infty$ to match MLE's efficiency and asymptotic normality; at small $R$ the estimate is both biased and hard to detect on its own, revealed only by a draw-robustness check. MSM keeps unbiasedness inside the moments, consistent at fixed $R$, at the cost of efficiency. MSS is theoretically optimal, but an unbiased score simulator is hard to construct.
     </div>
 
+    <h3 id="hierarchical-bayes">Hierarchical Bayes: Drawing from the Posterior Instead of Searching for a Maximum</h3>
+
+    <p>MSL, MSM, and MSS all hand the simulated probability to an optimizer and let the optimizer look for a point. Papers in marketing and IS often take another road to the same mixed logit: draw many times from the posterior distribution of the parameters, use the average of the draws as the estimate and the standard deviation of the draws as the standard error, and report each person's own coefficients along the way. This road is called <strong>hierarchical Bayes (HB)</strong>; for its use in marketing research see Allenby and Rossi (1998), Rossi and Allenby (2003), and the textbook of Rossi, Allenby, and McCulloch (2005). One point has to be clear from the start: hierarchical Bayes is an estimation method, not another behavioral model (Train 2009, Section 12.1, pp. 283-284). How utility is written, how the coefficients are distributed in the population, and what the likelihood is are all the same as in the panel mixed logit of Section 4.4 in Chapter 04, and the only thing replaced is the way from the likelihood to the estimates.</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The Three Layers of Hierarchical Bayes</div>
+      <div class="formula-math">$$\begin{aligned}
+\text{(choices)}\quad & \Pr(y_n\mid\beta_n)=L_n(\beta_n)=\prod_{t=1}^{T_n}L_{ni_t}(\beta_n)\\
+\text{(population)}\quad & \beta_n\mid\mu,\Sigma\;\sim\;N(\mu,\Sigma)\\
+\text{(prior)}\quad & (\mu,\Sigma)\;\sim\;\pi(\mu,\Sigma)
+\end{aligned}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-observed">$y_n$</td><td>The $T_n$ choices $(i_1,\dots,i_{T_n})$ of individual $n$; given $\beta_n$, the probability $L_{ni_t}(\beta_n)$ of each choice is an ordinary logit</td></tr>
+          <tr><td class="var-estimated">$\beta_n$</td><td>The $K$ random coefficients of individual $n$, constant over the choices of $n$</td></tr>
+          <tr><td class="var-estimated">$\mu,\Sigma$</td><td>The mean and covariance of the random coefficients in the population, which together are $\theta$</td></tr>
+          <tr><td class="var-researcher">$\pi(\mu,\Sigma)$</td><td>The prior. Here the prior on $\mu$ is flat, and the prior on $\Sigma$ is the inverse Wishart distribution $\mathrm{IW}(\nu_0,S_0)$ with $\nu_0$ degrees of freedom and scale $S_0$, whose density is proportional to $|\Sigma|^{-(\nu_0+K+1)/2}\exp\{-\tfrac12\operatorname{tr}(\nu_0S_0\Sigma^{-1})\}$</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>Write $Y$ for the choices of everyone and $\phi(\cdot\mid\mu,\Sigma)$ for the density of $N(\mu,\Sigma)$. By Bayes' rule, once the data have been seen, the joint posterior of all the unknowns is proportional to the product of the three layers:</p>
+
+    <p style="overflow-x:auto;padding:4px 0">$$h(\mu,\Sigma,\beta_1,\dots,\beta_N\mid Y)\;\propto\;\pi(\mu,\Sigma)\prod_{n=1}^{N}L_n(\beta_n)\,\phi(\beta_n\mid\mu,\Sigma).$$</p>
+
+    <p>Integrate out every $\beta_n$: $\int L_n(\beta)\,\phi(\beta\mid\mu,\Sigma)\,d\beta$ is exactly the joint panel probability $P_n$ of Chapter 04, and what remains is $\pi(\mu,\Sigma)\prod_n P_n$, the prior times the likelihood of the mixed logit. The two roads use the same likelihood and differ in how they treat $\beta_n$: MSL integrates $\beta_n$ out every time it evaluates the likelihood, while hierarchical Bayes keeps $\beta_n$, treats $\beta_n$ as unknown parameters, and draws them together with $\mu$ and $\Sigma$.</p>
+
+    <p>There is no ready formula for drawing from the joint posterior, but once the unknowns are split into three groups, the conditional distribution of each group given the other two is easy to deal with. Draw from these conditional distributions in turn, and after enough rounds the distribution of the draws converges to the joint posterior; this procedure is called <strong>Gibbs sampling</strong> (Gelfand and Smith 1990). The three conditional distributions are derived one by one:</p>
+
+    <ol>
+      <li><strong>Draw $\mu$ given $\Sigma$ and all the $\beta_n$.</strong> In the joint posterior only the normal densities contain $\mu$, with exponent $-\tfrac12\sum_n(\beta_n-\mu)'\Sigma^{-1}(\beta_n-\mu)$. Write $m=\tfrac1N\sum_n\beta_n$; after completing the square, the part that contains $\mu$ is $-\tfrac N2(\mu-m)'\Sigma^{-1}(\mu-m)$, which is exactly a normal with mean $m$ and covariance $\Sigma/N$.</li>
+      <li><strong>Draw $\Sigma$ given $\mu$ and all the $\beta_n$.</strong> Write $S=\tfrac1N\sum_n(\beta_n-\mu)(\beta_n-\mu)'$; the product of the $N$ normal densities gives $|\Sigma|^{-N/2}\exp\{-\tfrac12\operatorname{tr}(NS\,\Sigma^{-1})\}$. Multiply by the prior: the two powers add, the two traces add, and the result is again an inverse Wishart, with $\nu_0+N$ degrees of freedom and a scale that is the weighted average of $S_0$ and $S$.</li>
+      <li><strong>Draw $\beta_n$ given $\mu$, $\Sigma$, and the choices of individual $n$.</strong> The conditional density is proportional to $L_n(\beta_n)\,\phi(\beta_n\mid\mu,\Sigma)$, which belongs to no named family, so this step uses one <strong>Metropolis-Hastings</strong> move instead (Chib and Greenberg 1995): propose a new value starting from the current one, then use the ratio of the densities at the two values to decide whether to move or to stay.</li>
+    </ol>
+
+    <div class="formula-box">
+      <div class="formula-title">The Three Steps of One Sweep</div>
+      <div class="formula-math">$$\begin{aligned}
+1.\quad & \mu\mid\Sigma,\{\beta_n\}\;\sim\;N\big(m,\;\Sigma/N\big)\\
+2.\quad & \Sigma\mid\mu,\{\beta_n\}\;\sim\;\mathrm{IW}\Big(\nu_0+N,\;\frac{\nu_0S_0+NS}{\nu_0+N}\Big)\\
+3.\quad & \tilde\beta_n=\beta_n+\rho\,C\eta_n,\quad \Pr(\text{accept }\tilde\beta_n)=\min\Big\{1,\;\frac{L_n(\tilde\beta_n)\,\phi(\tilde\beta_n\mid\mu,\Sigma)}{L_n(\beta_n)\,\phi(\beta_n\mid\mu,\Sigma)}\Big\}
+\end{aligned}$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td>$m,\;S$</td><td>The average of the current $\beta_n$, and their dispersion around $\mu$</td></tr>
+          <tr><td>$C,\;\eta_n$</td><td>$C$ is the Cholesky factor of $\Sigma$ ($CC'=\Sigma$), and $\eta_n$ holds $K$ independent standard normal draws</td></tr>
+          <tr><td class="var-researcher">$\rho$</td><td>The step size of the proposal, tuned by the researcher</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>None of the three steps simulates a choice probability, and none maximizes anything. The conditional density in step 3 integrates to 1 only after division by a constant, and that constant is exactly $P_n$; the acceptance probability uses only the ratio of the densities at two values, so $P_n$ cancels between the numerator and the denominator. Steps 1 and 2 do not even need the choice data, only the average and the dispersion of the $\beta_n$. From beginning to end, the only thing to compute is the closed-form logit at given $\beta_n$ (Train 2009, Section 12.6, pp. 300-304). Since no logarithm of a simulated probability is taken, the Jensen bias from the start of this section has nowhere to arise; since there is no objective function to climb, the step-size backtracking and the gradient criterion of Section 5.2 are not needed. The cost is that "convergence" changes its meaning: an optimizer converges to a point, a sampler converges to a distribution, and the second kind of convergence is harder to judge (Train 2009, Section 12.1, p. 283); the end of this section checks for it.</p>
+
+    <p>Three things have to be set before starting. <strong>The step size $\rho$</strong>: with steps that are too small, almost every proposal is accepted but each move is tiny; with steps that are too large, most proposals are rejected and the chain hardly moves. Here the acceptance rate is tuned to about 0.3; according to the research cited in Train (2009), Section 12.6 (p. 303), the optimal acceptance rate is about 0.44 with a single coefficient and falls toward 0.23 as the number of coefficients grows. $\rho$ is tuned only during the burn-in and fixed once the burn-in is over; otherwise the transition rule would change with past draws, and the convergence result above could not be applied directly. <strong>Burn-in</strong>: the stretch in which the chain travels from its starting value to the posterior, all of which is discarded. <strong>Thinning</strong>: only one draw in every so many sweeps is kept. The draws of adjacent sweeps are highly correlated, so thinning saves a great deal of storage but does not make the estimate more accurate. In addition, the sampler needs new random numbers in every sweep; Section 5.5 requires the same set of draws to be reused throughout, and that rule governs optimization, not sampling.</p>
+
+    <p>The function below carries out one sweep. Its three steps correspond one to one to the formula box above, and <code>log_likelihood</code> returns $\ln L_n(\beta_n)$ for every individual, while <code>loglik</code> holds its values at the current $\beta_n$.</p>
+
+    <pre><code>def sweep(beta, loglik, Sigma, rho, log_likelihood, nu0, S0, rng):
+    """One sweep: mu, then Sigma, then one Metropolis-Hastings step for every beta_n."""
+    N, K = beta.shape
+    # 1) mu given Sigma and the beta_n: normal around the average of the beta_n
+    mu = beta.mean(axis=0) + np.linalg.cholesky(Sigma / N) @ rng.standard_normal(K)
+    # 2) Sigma given mu and the beta_n: inverse Wishart with nu0 + N degrees of freedom
+    total = nu0 * S0 + (beta - mu).T @ (beta - mu)
+    e = rng.standard_normal((nu0 + N, K)) @ np.linalg.cholesky(np.linalg.inv(total)).T
+    precision = e.T @ e
+    Sigma = np.linalg.inv(precision)
+    # 3) each beta_n given mu, Sigma and the choices of n: propose, then accept or stay
+    trial = beta + rho * rng.standard_normal((N, K)) @ np.linalg.cholesky(Sigma).T
+    loglik_trial = log_likelihood(trial)
+    log_prior = lambda b: -0.5 * (((b - mu) @ precision) * (b - mu)).sum(axis=1)
+    log_ratio = loglik_trial + log_prior(trial) - loglik - log_prior(beta)
+    accept = np.log(rng.random(N)) &lt;= log_ratio
+    beta = np.where(accept[:, None], trial, beta)
+    loglik = np.where(accept, loglik_trial, loglik)
+    return beta, loglik, mu, Sigma, accept.mean()
+</code></pre>
+
+    <p>Now walk through it on simulated data. Turn the streaming example into a panel: 500 users, each making one choice in each of 10 consecutive months, with the monthly fee and the weekly ads varying around the values in the table of Section 5.1 with standard deviations of 6 yuan and 10 minutes. The fee coefficient and the ad coefficient are random and follow a bivariate normal; the content-rating coefficient and the ASC of platform C are pinned at their true values, as in Section 5.8. The fee is measured in units of 10 yuan and the ads in units of 10 minutes, so the mean $-1$ and the standard deviation $0.5$ of the fee coefficient here are the $-0.1$ and $0.05$ of Section 5.1. The prior takes $\nu_0=2$ and two values of $S_0$: $0.1I$ amounts to a prior guess that the standard deviation of the coefficients is around $0.3$, of the same order as the true $0.5$ and $0.3$ of these simulated data, a reference that real data do not offer; $I$ is the textbook choice (Train 2009, Section 12.6, p. 300) and amounts to a guess of around $1$. Four chains start from dispersed points, each with 10,000 sweeps of burn-in followed by 400,000 sweeps, of which every 10th draw is kept; the chains are this long so that the printed numbers do not change with the seed. For comparison, MSL uses 1,000 Halton draws of their own for each user.<span class="demo-badge">illustrative data</span></p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th>True value</th><th>MSL (standard error)</th><th>Posterior mean (posterior standard deviation), $S_0=0.1I$</th><th>Posterior mean (posterior standard deviation), $S_0=I$</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mean of the fee coefficient $\mu_{\text{price}}$</td><td>-1.00</td><td>-1.03 (0.04)</td><td>-1.03 (0.04)</td><td>-1.03 (0.04)</td></tr>
+        <tr><td>Mean of the ad coefficient $\mu_{\text{ad}}$</td><td>-0.50</td><td>-0.49 (0.03)</td><td>-0.49 (0.03)</td><td>-0.50 (0.03)</td></tr>
+        <tr><td>Standard deviation of the fee coefficient $\sigma_{\text{price}}$</td><td>0.50</td><td>0.50 (0.04)</td><td>0.50 (0.04)</td><td>0.53 (0.03)</td></tr>
+        <tr><td>Standard deviation of the ad coefficient $\sigma_{\text{ad}}$</td><td>0.30</td><td>0.31 (0.03)</td><td>0.32 (0.03)</td><td>0.37 (0.03)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Look first at the column for $S_0=0.1I$. The posterior means of the two means and the two standard deviations all differ from the MSL estimates by less than $0.01$, and the posterior standard deviations and the standard errors are almost the same too. The two procedures agree because of the Bernstein-von Mises theorem: as the sample grows, the posterior distribution of the parameters approaches a normal, its variance approaches $(-H)^{-1}/N$, and the posterior mean is asymptotically equivalent to the maximum likelihood estimate. A researcher who does not take the Bayesian view can therefore still use the posterior mean as an estimate and the posterior standard deviation as a standard error (Train 2009, Section 12.2.2, pp. 288-291). The error that sampling brings in is also easier to deal with: once the chains have converged, even with a fixed number of draws, the posterior mean computed as an average of draws is still consistent and still asymptotically normal, only with a somewhat larger variance, whereas MSL requires $R$ to grow faster than $\sqrt N$ (Train 2009, Section 12.3, pp. 291-293). The table leaves out the correlation of the two coefficients because the correlation is what the data know least about: the true value is $0.4$, MSL gives 0.46 with a standard error of 0.14, and the posterior means under the two priors are about 0.4 and 0.2. Replace the simulation in MSL by numerical integration and the $0.46$ becomes 0.42, so even 1,000 draws per person leave a little simulation error.</p>
+
+    <p>Now look at the column for $S_0=I$. Only the scale of the prior has changed, yet the posterior mean of $\sigma_{\text{ad}}$ rises from 0.32 to 0.37, about one and a half standard errors above the maximum likelihood estimate computed by numerical integration, 0.32. The prior $\mathrm{IW}(\nu_0,S_0)$ amounts to having already seen $\nu_0$ people whose coefficients have a covariance of exactly $S_0$ (Train 2009, Section 12.5.2, p. 298). Two people against 500 ought to count for next to nothing, but nobody has seen a single $\beta_n$, and the 10 choices of each person reveal only part of $\beta_n$. The prior pushes $\Sigma$ up a little, step 3 then draws the $\beta_n$ with a $\Sigma$ that is too large, and the more dispersed $\beta_n$ push the $\Sigma$ of the next sweep up again. The less the data know about a parameter, the more this back-and-forth magnifies the push. Nor is the shift caused by the prior an accident of one sample: over 600 further simulated panels of the same size, under $S_0=I$ the posterior mean of $\sigma_{\text{ad}}$ is on average 1.7 standard errors above the maximum likelihood estimate, and the 95% posterior interval covers the true value in only about 40% of the panels; under $S_0=0.1I$, the posterior interval of each of the five parameters covers the true value in more than 90% of the panels. $S_0=0.1I$ agrees with the likelihood estimates and covers the true values because its guess of $0.3$ lies near the true values to begin with, so the prior hardly pulls the estimates; with other data, the number $0.1$ cannot simply be copied.</p>
+
+    <p>With a smaller sample, or with the units wrong, the prior weighs far more. The table below shows only $\sigma_{\text{ad}}$, the standard deviation on which the prior has the larger effect; the true value is $0.30$, and the last three columns are the posterior means under different priors.<span class="demo-badge">illustrative data</span></p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Sample</th><th>Maximum likelihood (numerical integration)</th><th>$S_0=0.1I$</th><th>$S_0=I$</th><th>$S_0=100I$</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>First 50 users</td><td>0.43</td><td>0.43</td><td>0.58</td><td>2.43</td></tr>
+        <tr><td>All 500 users</td><td>0.32</td><td>0.32</td><td>0.37</td><td>0.95</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The last column is not a contrived case. Suppose the fee were measured in yuan and the ads in minutes: the coefficients would shrink to a tenth of their present size, and copying $S_0=I$ would be exactly $S_0=100I$ in the present units. That prior says that the standard deviation over the population of the coefficient on one yuan of fee is about $1$, while the true value is $0.05$. Even the data of 500 users cannot pull the estimates back: $\sigma_{\text{ad}}$ stays at 0.95 and $\sigma_{\text{price}}$ at 1.03, the true value of the latter being $0.50$. A very small $S_0$ is not safe either: with $S_0=0.01I$, the posterior mean of $\sigma_{\text{ad}}$ for the first 50 users is more than 10% below the maximum likelihood estimate. The safe order is to rescale the variables first so that the coefficients have similar magnitudes (the seventh trap of Section 5.7), then to set $S_0$ by how dispersed the coefficients are likely to be, and finally to re-estimate with one or two other values of $S_0$ and report $\nu_0$, $S_0$, and the results of the re-estimation together.</p>
+
+    <p>Hierarchical Bayes also comes with a set of coefficients for every person: average the draws of $\beta_n$ and you have the posterior mean $\bar\beta_n$ of individual $n$. $\bar\beta_n$ is a compromise between two kinds of information. Suppose the likelihood $L_n(\beta)$ of individual $n$ is approximately a normal density, centered at the maximum likelihood estimate $\hat\beta_n$ that uses only the choices of $n$, with curvature $J_n$ (the negative Hessian of $\ln L_n$). Multiply $L_n(\beta)$ by $\phi(\beta\mid\mu,\Sigma)$, complete the square, and the result is</p>
+
+    <p style="overflow-x:auto;padding:4px 0">$$\bar\beta_n\;\approx\;\big(J_n+\Sigma^{-1}\big)^{-1}\big(J_n\hat\beta_n+\Sigma^{-1}\mu\big).$$</p>
+
+    <p>The fewer choices a person has made, the smaller $J_n$ is, and the more $\bar\beta_n$ shrinks toward the population mean $\mu$ (shrinkage). The extreme example is the 54 users in the sample who did not subscribe in any of the 10 months: the more negative the fee coefficient, the more likely such a record of choices becomes, so from their own data alone the maximum likelihood estimate does not exist, while the posterior mean is still a finite number. Shrinkage also has a consequence that is easy to misread. Given $\mu$ and $\Sigma$, the law of total variance splits the dispersion of the population into two parts:</p>
+
+    <p style="overflow-x:auto;padding:4px 0">$$\Sigma=\operatorname{Var}\big(\mathbb{E}[\beta_n\mid y_n]\big)+\mathbb{E}\big[\operatorname{Var}(\beta_n\mid y_n)\big].$$</p>
+
+    <p>The first part is the variation across people in the individual posterior means, and the second is the uncertainty that remains about each person after the choices have been seen. As long as the second part is not zero, the dispersion of the individual posterior means must be smaller than the dispersion of the population. The table below uses the first 5, 10, 20, and 40 months of the same users, takes $S_0=0.1I$, and reports the results for the fee coefficient; in each row the squares of the third and fourth columns add up to approximately the square of the second.<span class="demo-badge">illustrative data</span></p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Months $T$</th><th>Posterior mean of $\sigma_{\text{price}}$</th><th>Standard deviation of $\bar\beta_n$ across users</th><th>Square root of the average individual posterior variance</th><th>Mean absolute difference between $\bar\beta_n$ and the true $\beta_n$</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>5</td><td>0.47</td><td>0.37</td><td>0.29</td><td>0.24</td></tr>
+        <tr><td>10</td><td>0.50</td><td>0.43</td><td>0.26</td><td>0.20</td></tr>
+        <tr><td>20</td><td>0.49</td><td>0.44</td><td>0.22</td><td>0.17</td></tr>
+        <tr><td>40</td><td>0.49</td><td>0.45</td><td>0.18</td><td>0.14</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>With only 5 months, the standard deviation of $\bar\beta_n$ is 0.37; with 40 months it rises to 0.45, still below the 0.49 of the population. Nor does a dispersion close to that of the population mean that each person is estimated accurately: after 40 months, $\bar\beta_n$ still differs from the true coefficient by 0.14 on average, while using the population mean for everyone gives an average difference of 0.38 (another simulation in Train 2009, Section 11.4, pp. 267-269, makes the same point). With a fixed number of choices per person, no number of users makes $\bar\beta_n$ converge to $\beta_n$; the number of choices has to grow (Train 2009, Section 11.3, p. 266). So do not treat $\bar\beta_n$ as observed data. Suppose the question is how many users have a fee coefficient above $-0.5$, that is, do not care much about price: in the 10-month data, counting the $\bar\beta_n$ gives 11%, counting all the draws gives 14%, and the true proportion is 15%. Questions about the population are to be answered with $\mu$, $\Sigma$, or all the draws. Nor are individual coefficients a Bayesian monopoly: plug the maximum likelihood estimates into the conditional-mean formula of Section 6.12 in Chapter 06 and everyone gets a set of coefficients as well, whose correlation with $\bar\beta_n$ exceeds $0.999$ for both the fee and the ads. Huber and Train (2001) compare these two kinds of individual estimates and also find them similar.</p>
+
+    <p>Last comes convergence. An optimizer has a gradient to inspect and a sampler does not; the usual check is to run one chain from each of several starting points that are far apart and see whether the chains have forgotten where they started (Gelman and Rubin 1992).</p>
+
+    <div class="formula-box">
+      <div class="formula-title">Potential Scale Reduction Factor</div>
+      <div class="formula-math">$$\hat R=\sqrt{\frac{\frac{G-1}{G}\,v+u}{v}},\qquad v=\frac1M\sum_{c=1}^{M}v_c,\qquad u=\frac{1}{M-1}\sum_{c=1}^{M}\big(\bar\psi_c-\bar\psi\big)^2$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td>$\psi$</td><td>The parameter being checked, for example $\sigma_{\text{price}}$; $\hat R$ is computed parameter by parameter and has nothing to do with the number of draws $R$</td></tr>
+          <tr><td class="var-researcher">$M,\;G$</td><td>The number of chains, and the number of draws each chain keeps after the burn-in</td></tr>
+          <tr><td>$\bar\psi_c,\;v_c$</td><td>The mean and variance of $\psi$ in chain $c$; $\bar\psi$ is the average of the chain means</td></tr>
+          <tr><td>$v,\;u$</td><td>The average within-chain variance, and the variance between the chain means</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>When all the chains have reached the same distribution, the chain means differ only by a little sampling noise, $u$ is far smaller than $v$, and $\hat R$ is close to 1; when some chain is still sitting near its starting point, $u$ is large. A common threshold is $1.1$, and a stricter one is $1.01$. In the table of estimates above, $\hat R$ is below 1.001 for every parameter. Figure 5.3 draws the paths of the four chains over the first 500 sweeps.</p>
+
+    <div class="figure">
+    <svg viewBox="0 0 700 312" role="img" aria-label="The first 500 sweeps of four chains: the mean of the fee coefficient on the left and the standard deviation of the fee coefficient on the right; the four chains start from dispersed points and end in the same region">
+      <text x="197" y="30" text-anchor="middle" class="ink lbl" style="font-weight:700">Mean of the fee coefficient, μ</text>
+      <line class="gr dash" x1="62" y1="229.8" x2="332" y2="229.8"></line><text x="54" y="233.8" text-anchor="end" class="mut lbl-s">−3</text>
+      <line class="gr dash" x1="62" y1="177.2" x2="332" y2="177.2"></line><text x="54" y="181.2" text-anchor="end" class="mut lbl-s">−2</text>
+      <line class="gr dash" x1="62" y1="124.8" x2="332" y2="124.8"></line><text x="54" y="128.8" text-anchor="end" class="mut lbl-s">−1</text>
+      <line class="gr dash" x1="62" y1="72.2" x2="332" y2="72.2"></line><text x="54" y="76.2" text-anchor="end" class="mut lbl-s">0</text>
+      <line class="ax" x1="62" y1="256" x2="332" y2="256"></line>
+      <line class="ax" x1="62" y1="46" x2="62" y2="256"></line>
+      <polyline points="62.0,72.1 64.7,81.7 67.4,96.3 70.1,107.8 72.8,111.4 75.5,114.3 78.2,116.4 80.9,115.8 83.6,117.2 86.3,118.0 89.0,117.1 91.7,118.6 94.4,119.1 97.1,121.3 99.8,120.7 102.5,123.9 105.2,124.6 107.9,122.4 110.6,124.0 113.3,126.1 116.0,122.5 118.7,124.5 121.4,122.3 124.1,123.1 126.8,122.3 129.5,122.8 132.2,123.4 134.9,121.9 137.6,123.7 140.3,124.3 143.0,125.8 145.7,124.7 148.4,128.4 151.1,126.5 153.8,126.4 156.5,127.4 159.2,126.1 161.9,126.0 164.6,127.4 167.3,125.5 170.0,125.0 172.7,126.1 175.4,128.2 178.1,126.6 180.8,128.7 183.5,128.6 186.2,124.4 188.9,127.2 191.6,125.9 194.3,126.7 197.0,129.1 199.7,130.1 202.4,127.7 205.1,126.9 207.8,125.4 210.5,123.9 213.2,123.6 215.9,123.9 218.6,124.5 221.3,123.2 224.0,124.8 226.7,125.2 229.4,125.9 232.1,125.9 234.8,124.9 237.5,125.6 240.2,125.0 242.9,125.3 245.6,124.1 248.3,126.4 251.0,126.0 253.7,125.6 256.4,126.3 259.1,123.3 261.8,127.0 264.5,125.6 267.2,125.3 269.9,124.0 272.6,123.8 275.3,125.4 278.0,126.0 280.7,126.9 283.4,124.5 286.1,125.9 288.8,125.2 291.5,125.2 294.2,126.4 296.9,128.2 299.6,127.3 302.3,126.4 305.0,126.6 307.7,126.0 310.4,122.6 313.1,125.5 315.8,126.8 318.5,126.4 321.2,124.4 323.9,123.6 326.6,124.4 329.3,126.7" style="fill:none;stroke:var(--fig-1);stroke-width:1.4"></polyline>
+      <polyline points="62.0,229.9 64.7,222.5 67.4,209.2 70.1,181.8 72.8,162.5 75.5,145.8 78.2,140.3 80.9,133.6 83.6,134.2 86.3,127.4 89.0,127.9 91.7,126.7 94.4,127.5 97.1,129.6 99.8,125.6 102.5,128.3 105.2,127.5 107.9,134.1 110.6,127.3 113.3,127.5 116.0,128.2 118.7,130.6 121.4,131.7 124.1,130.0 126.8,128.3 129.5,126.3 132.2,125.8 134.9,123.7 137.6,125.6 140.3,127.1 143.0,125.7 145.7,125.2 148.4,125.9 151.1,124.9 153.8,125.4 156.5,123.5 159.2,124.7 161.9,127.7 164.6,128.9 167.3,127.0 170.0,127.3 172.7,125.1 175.4,127.3 178.1,125.7 180.8,125.4 183.5,126.5 186.2,125.2 188.9,124.7 191.6,126.3 194.3,126.8 197.0,126.7 199.7,127.3 202.4,126.2 205.1,127.6 207.8,127.6 210.5,127.6 213.2,131.1 215.9,126.9 218.6,127.8 221.3,127.0 224.0,126.3 226.7,129.2 229.4,124.9 232.1,126.5 234.8,129.4 237.5,127.4 240.2,123.9 242.9,127.3 245.6,124.1 248.3,125.6 251.0,124.0 253.7,123.8 256.4,126.1 259.1,127.0 261.8,129.9 264.5,127.2 267.2,122.7 269.9,126.8 272.6,124.6 275.3,127.3 278.0,127.5 280.7,124.1 283.4,126.9 286.1,124.1 288.8,127.2 291.5,124.5 294.2,126.0 296.9,125.6 299.6,125.2 302.3,126.9 305.0,125.1 307.7,124.2 310.4,124.6 313.1,127.1 315.8,128.4 318.5,125.4 321.2,126.0 323.9,126.9 326.6,128.5 329.3,124.2" style="fill:none;stroke:var(--fig-2);stroke-width:1.4"></polyline>
+      <polyline points="62.0,67.5 64.7,106.1 67.4,120.3 70.1,127.8 72.8,122.9 75.5,125.9 78.2,129.9 80.9,132.4 83.6,130.0 86.3,126.5 89.0,129.0 91.7,126.4 94.4,125.3 97.1,123.6 99.8,126.7 102.5,128.1 105.2,128.1 107.9,128.6 110.6,126.6 113.3,127.6 116.0,127.9 118.7,126.2 121.4,125.9 124.1,128.3 126.8,125.9 129.5,123.8 132.2,126.2 134.9,123.8 137.6,123.1 140.3,125.7 143.0,125.7 145.7,125.8 148.4,125.8 151.1,126.9 153.8,126.6 156.5,124.0 159.2,126.0 161.9,127.6 164.6,127.5 167.3,125.7 170.0,127.9 172.7,126.9 175.4,126.5 178.1,129.0 180.8,128.9 183.5,127.1 186.2,126.4 188.9,126.2 191.6,125.1 194.3,127.7 197.0,124.7 199.7,127.1 202.4,126.1 205.1,125.8 207.8,124.4 210.5,127.0 213.2,125.6 215.9,128.7 218.6,125.5 221.3,124.7 224.0,125.5 226.7,125.7 229.4,124.0 232.1,127.7 234.8,128.6 237.5,126.3 240.2,126.5 242.9,124.4 245.6,126.4 248.3,127.5 251.0,125.6 253.7,125.4 256.4,125.3 259.1,126.9 261.8,129.5 264.5,129.0 267.2,128.9 269.9,127.4 272.6,127.9 275.3,128.8 278.0,127.3 280.7,126.4 283.4,126.5 286.1,122.9 288.8,125.9 291.5,128.6 294.2,125.2 296.9,126.8 299.6,125.7 302.3,126.2 305.0,125.1 307.7,126.0 310.4,126.2 313.1,126.5 315.8,126.9 318.5,126.6 321.2,126.3 323.9,124.6 326.6,126.1 329.3,126.4" style="fill:none;stroke:var(--fig-3);stroke-width:1.4"></polyline>
+      <polyline points="62.0,217.0 64.7,177.4 67.4,160.3 70.1,146.8 72.8,139.2 75.5,135.7 78.2,136.4 80.9,127.9 83.6,128.1 86.3,130.9 89.0,125.6 91.7,127.3 94.4,125.1 97.1,125.9 99.8,125.2 102.5,124.0 105.2,128.2 107.9,127.7 110.6,128.5 113.3,126.7 116.0,126.2 118.7,125.2 121.4,126.0 124.1,127.3 126.8,128.9 129.5,128.3 132.2,128.0 134.9,129.5 137.6,127.5 140.3,126.5 143.0,123.9 145.7,124.9 148.4,125.3 151.1,125.3 153.8,126.2 156.5,126.7 159.2,125.6 161.9,126.8 164.6,125.1 167.3,124.9 170.0,128.2 172.7,125.4 175.4,128.1 178.1,125.8 180.8,127.4 183.5,128.0 186.2,122.9 188.9,126.9 191.6,126.9 194.3,129.5 197.0,129.3 199.7,129.8 202.4,129.9 205.1,127.7 207.8,129.7 210.5,126.4 213.2,127.8 215.9,128.8 218.6,128.7 221.3,128.4 224.0,126.5 226.7,127.0 229.4,129.5 232.1,127.6 234.8,127.9 237.5,131.0 240.2,127.3 242.9,130.1 245.6,130.1 248.3,127.2 251.0,127.2 253.7,128.7 256.4,127.1 259.1,129.7 261.8,129.3 264.5,129.4 267.2,129.7 269.9,127.9 272.6,127.6 275.3,130.4 278.0,127.0 280.7,126.8 283.4,125.2 286.1,125.5 288.8,127.0 291.5,126.1 294.2,124.2 296.9,125.9 299.6,127.5 302.3,125.8 305.0,126.3 307.7,125.7 310.4,128.5 313.1,128.6 315.8,128.1 318.5,126.7 321.2,129.4 323.9,127.4 326.6,127.3 329.3,126.0" style="fill:none;stroke:var(--fig-4);stroke-width:1.4"></polyline>
+      <text x="62.0" y="272" text-anchor="middle" class="mut lbl-s">0</text>
+      <text x="116.0" y="272" text-anchor="middle" class="mut lbl-s">100</text>
+      <text x="170.0" y="272" text-anchor="middle" class="mut lbl-s">200</text>
+      <text x="224.0" y="272" text-anchor="middle" class="mut lbl-s">300</text>
+      <text x="278.0" y="272" text-anchor="middle" class="mut lbl-s">400</text>
+      <text x="332.0" y="272" text-anchor="middle" class="mut lbl-s">500</text>
+      <text x="197" y="294" text-anchor="middle" class="mut lbl-s">Sweep</text>
+      <text x="537" y="30" text-anchor="middle" class="ink lbl" style="font-weight:700">Standard deviation of the fee coefficient, σ</text>
+      <line class="gr dash" x1="402" y1="256.0" x2="672" y2="256.0"></line><text x="394" y="260.0" text-anchor="end" class="mut lbl-s">0</text>
+      <line class="gr dash" x1="402" y1="214.0" x2="672" y2="214.0"></line><text x="394" y="218.0" text-anchor="end" class="mut lbl-s">0.5</text>
+      <line class="gr dash" x1="402" y1="172.0" x2="672" y2="172.0"></line><text x="394" y="176.0" text-anchor="end" class="mut lbl-s">1</text>
+      <line class="gr dash" x1="402" y1="130.0" x2="672" y2="130.0"></line><text x="394" y="134.0" text-anchor="end" class="mut lbl-s">1.5</text>
+      <line class="gr dash" x1="402" y1="88.0" x2="672" y2="88.0"></line><text x="394" y="92.0" text-anchor="end" class="mut lbl-s">2</text>
+      <line class="gr dash" x1="402" y1="46.0" x2="672" y2="46.0"></line><text x="394" y="50.0" text-anchor="end" class="mut lbl-s">2.5</text>
+      <line class="ax" x1="402" y1="256" x2="672" y2="256"></line>
+      <line class="ax" x1="402" y1="46" x2="402" y2="256"></line>
+      <polyline points="402.0,247.6 404.7,239.5 407.4,230.0 410.1,226.1 412.8,221.7 415.5,219.7 418.2,221.7 420.9,220.7 423.6,220.3 426.3,220.5 429.0,221.1 431.7,219.3 434.4,218.2 437.1,215.3 439.8,213.7 442.5,213.9 445.2,214.3 447.9,212.3 450.6,215.6 453.3,213.5 456.0,218.7 458.7,215.6 461.4,215.5 464.1,215.7 466.8,218.1 469.5,217.8 472.2,218.6 474.9,215.8 477.6,214.2 480.3,216.0 483.0,215.5 485.7,219.1 488.4,218.8 491.1,218.7 493.8,217.1 496.5,218.1 499.2,218.7 501.9,215.7 504.6,215.4 507.3,214.7 510.0,211.6 512.7,211.2 515.4,209.4 518.1,215.3 520.8,213.0 523.5,213.5 526.2,214.8 528.9,215.2 531.6,212.8 534.3,213.7 537.0,212.0 539.7,209.7 542.4,210.4 545.1,210.4 547.8,210.6 550.5,209.3 553.2,208.3 555.9,210.3 558.6,211.4 561.3,213.8 564.0,212.0 566.7,209.8 569.4,209.2 572.1,211.7 574.8,212.6 577.5,212.1 580.2,209.0 582.9,208.6 585.6,209.4 588.3,210.5 591.0,212.6 593.7,215.0 596.4,211.0 599.1,210.4 601.8,211.2 604.5,213.8 607.2,213.2 609.9,213.2 612.6,217.1 615.3,216.5 618.0,216.0 620.7,215.1 623.4,214.8 626.1,218.1 628.8,216.5 631.5,221.1 634.2,218.6 636.9,219.2 639.6,217.1 642.3,215.6 645.0,218.3 647.7,217.2 650.4,214.0 653.1,216.8 655.8,214.9 658.5,211.9 661.2,213.2 663.9,216.3 666.6,216.1 669.3,215.1" style="fill:none;stroke:var(--fig-1);stroke-width:1.4"></polyline>
+      <polyline points="402.0,247.6 404.7,242.5 407.4,231.1 410.1,199.8 412.8,180.4 415.5,181.3 418.2,184.4 420.9,189.7 423.6,194.8 426.3,190.9 429.0,199.5 431.7,200.7 434.4,204.1 437.1,206.5 439.8,203.0 442.5,204.5 445.2,203.8 447.9,203.1 450.6,206.0 453.3,206.2 456.0,203.6 458.7,209.0 461.4,207.4 464.1,207.6 466.8,210.2 469.5,206.9 472.2,209.5 474.9,212.2 477.6,211.0 480.3,211.3 483.0,211.8 485.7,209.8 488.4,214.1 491.1,211.8 493.8,211.1 496.5,210.6 499.2,209.1 501.9,209.0 504.6,205.3 507.3,206.3 510.0,208.7 512.7,206.4 515.4,210.3 518.1,210.7 520.8,211.0 523.5,211.9 526.2,211.2 528.9,213.3 531.6,214.5 534.3,211.0 537.0,208.3 539.7,209.4 542.4,206.4 545.1,208.9 547.8,212.3 550.5,210.9 553.2,208.5 555.9,214.6 558.6,212.1 561.3,212.8 564.0,214.0 566.7,215.3 569.4,213.9 572.1,211.3 574.8,214.0 577.5,212.0 580.2,215.3 582.9,214.3 585.6,215.0 588.3,211.2 591.0,214.8 593.7,215.7 596.4,214.3 599.1,214.5 601.8,212.4 604.5,214.3 607.2,214.0 609.9,217.3 612.6,213.3 615.3,213.7 618.0,213.7 620.7,213.3 623.4,212.7 626.1,211.4 628.8,213.5 631.5,213.2 634.2,213.5 636.9,214.7 639.6,218.3 642.3,216.8 645.0,216.3 647.7,215.4 650.4,216.7 653.1,212.2 655.8,213.3 658.5,214.5 661.2,213.4 663.9,210.9 666.6,206.8 669.3,211.3" style="fill:none;stroke:var(--fig-2);stroke-width:1.4"></polyline>
+      <polyline points="402.0,83.6 404.7,94.4 407.4,125.5 410.1,133.7 412.8,158.2 415.5,162.0 418.2,173.8 420.9,186.0 423.6,191.9 426.3,195.1 429.0,197.6 431.7,198.4 434.4,203.2 437.1,203.6 439.8,201.2 442.5,204.2 445.2,204.5 447.9,205.1 450.6,207.5 453.3,206.3 456.0,205.8 458.7,205.4 461.4,205.7 464.1,212.1 466.8,210.3 469.5,212.4 472.2,212.9 474.9,215.0 477.6,211.6 480.3,211.6 483.0,210.1 485.7,210.9 488.4,211.8 491.1,214.5 493.8,213.5 496.5,211.2 499.2,209.0 501.9,212.4 504.6,209.1 507.3,210.8 510.0,209.6 512.7,208.1 515.4,209.0 518.1,210.7 520.8,208.0 523.5,212.3 526.2,211.8 528.9,213.4 531.6,210.9 534.3,208.7 537.0,214.0 539.7,212.4 542.4,210.6 545.1,214.0 547.8,217.3 550.5,214.5 553.2,215.0 555.9,216.7 558.6,214.8 561.3,214.4 564.0,212.5 566.7,213.4 569.4,212.2 572.1,213.5 574.8,214.6 577.5,211.5 580.2,218.7 582.9,214.2 585.6,212.8 588.3,212.7 591.0,211.9 593.7,211.9 596.4,215.6 599.1,212.1 601.8,212.2 604.5,209.4 607.2,212.4 609.9,210.0 612.6,211.3 615.3,210.1 618.0,211.7 620.7,209.6 623.4,212.7 626.1,212.9 628.8,213.1 631.5,214.9 634.2,215.8 636.9,213.7 639.6,211.7 642.3,212.6 645.0,212.3 647.7,212.3 650.4,210.3 653.1,215.0 655.8,214.7 658.5,214.9 661.2,214.8 663.9,213.6 666.6,212.6 669.3,212.7" style="fill:none;stroke:var(--fig-3);stroke-width:1.4"></polyline>
+      <polyline points="402.0,91.3 404.7,51.7 407.4,63.7 410.1,101.7 412.8,131.0 415.5,145.9 418.2,161.6 420.9,178.6 423.6,185.7 426.3,190.8 429.0,194.3 431.7,195.5 434.4,202.3 437.1,203.3 439.8,207.6 442.5,209.2 445.2,207.7 447.9,206.1 450.6,207.8 453.3,207.7 456.0,209.7 458.7,208.8 461.4,206.7 464.1,208.3 466.8,205.0 469.5,208.6 472.2,208.7 474.9,209.0 477.6,209.3 480.3,215.0 483.0,213.2 485.7,212.1 488.4,207.7 491.1,211.8 493.8,207.8 496.5,209.7 499.2,210.1 501.9,207.8 504.6,208.8 507.3,209.2 510.0,211.2 512.7,209.3 515.4,207.3 518.1,208.0 520.8,211.7 523.5,210.9 526.2,209.3 528.9,211.0 531.6,212.4 534.3,209.3 537.0,210.0 539.7,211.4 542.4,212.7 545.1,209.2 547.8,211.6 550.5,215.9 553.2,214.8 555.9,210.1 558.6,211.9 561.3,212.0 564.0,211.3 566.7,212.5 569.4,213.6 572.1,213.2 574.8,211.7 577.5,212.7 580.2,213.1 582.9,212.0 585.6,214.6 588.3,213.8 591.0,213.7 593.7,211.6 596.4,210.0 599.1,210.1 601.8,209.8 604.5,211.4 607.2,212.8 609.9,215.0 612.6,214.5 615.3,213.4 618.0,213.7 620.7,213.7 623.4,215.4 626.1,212.1 628.8,212.7 631.5,212.8 634.2,209.8 636.9,210.6 639.6,214.6 642.3,210.5 645.0,211.6 647.7,214.5 650.4,211.4 653.1,208.6 655.8,209.3 658.5,209.2 661.2,208.3 663.9,209.8 666.6,208.8 669.3,209.6" style="fill:none;stroke:var(--fig-4);stroke-width:1.4"></polyline>
+      <text x="402.0" y="272" text-anchor="middle" class="mut lbl-s">0</text>
+      <text x="456.0" y="272" text-anchor="middle" class="mut lbl-s">100</text>
+      <text x="510.0" y="272" text-anchor="middle" class="mut lbl-s">200</text>
+      <text x="564.0" y="272" text-anchor="middle" class="mut lbl-s">300</text>
+      <text x="618.0" y="272" text-anchor="middle" class="mut lbl-s">400</text>
+      <text x="672.0" y="272" text-anchor="middle" class="mut lbl-s">500</text>
+      <text x="537" y="294" text-anchor="middle" class="mut lbl-s">Sweep</text>
+    </svg>
+    <div class="figcaption"><span class="fig-label">Figure 5.3</span>Paths of the four chains over the first 500 sweeps (<span class="demo-badge">illustrative data</span>, $S_0=0.1I$, one point every 5 sweeps). The starting points take the mean of the fee coefficient to be 0 or −3, with a dispersion that is very small (standard deviation 0.1) or very large (standard deviation 2). After about two hundred sweeps the four chains can no longer be told apart by where they came from, and the standard deviation forgets its starting point more slowly than the mean.</div>
+    </div>
+
+    <p>Once past the burn-in, how fast the chain moves through the posterior also differs across parameters. In the chains with $S_0=0.1I$, 100 to 150 sweeps are worth one independent draw for the two means, 150 to 250 sweeps for the two standard deviations, and 300 to 400 sweeps for the correlation. The parameters in the covariance matrix mix the slowest, so check the paths and $\hat R$ for $\Sigma$ first; looking only at $\mu$ is too optimistic. The less information the data hold, the more slowly the chain moves. Apply the sampler to the cross-sectional data of Section 5.8, where each of 3,000 users chooses only once, with the fee in units of 10 yuan and the prior $\nu_0=1$, $S_0=0.1$: converted back to one yuan, the posterior means are $\mu=-0.097$ and $\sigma=0.043$, the same as the maximum likelihood estimates by numerical integration given earlier in this section, $-0.097$ and $0.043$, but the chain for $\sigma$ needs about 400 sweeps to be worth one independent draw. A weakly identified parameter does not become stronger because maximization has been replaced by sampling; its weakness only shows up as a chain that moves slowly and a posterior that swings with the prior.</p>
+
+    <p>Each road has settings that suit it. With many random coefficients and a full covariance matrix to estimate, the number of MSL parameters grows with $K(K+1)/2$, while the sampler takes hardly any more time; and to give a coefficient a lognormal distribution, it is enough to replace the drawn $\beta_{nk}$ by $e^{\beta_{nk}}$ when computing utility in step 3 (with the sign of a cost variable reversed first), leaving the rest as it was. In the other direction, a fixed coefficient that is the same for everyone cannot go into step 3, or some people would accept and others reject, and one coefficient would end up with several values; a fixed coefficient needs an extra step, one Metropolis-Hastings move on the data of everyone. And when a distribution has bounds, the chain moves very slowly. For models with many fixed coefficients or with bounded distributions, MSL is less trouble (Train 2009, Sections 12.7.2 to 12.7.6, pp. 307-313).</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      Hierarchical Bayes estimates the same mixed logit. The $\beta_n$ stay in the model and are drawn as unknown parameters; every step uses only the closed-form logit, without simulating a choice probability and without maximizing. As the sample grows, the posterior mean and the posterior standard deviation approach the maximum likelihood estimate and its standard error; when information is short, the prior on $\Sigma$ steers the conclusion, and the units of the variables are part of the prior. Individual posterior means shrink toward the population mean and are less dispersed than the population, so they cannot be used as true coefficients. Check convergence with several chains from dispersed starting points, and check $\Sigma$ first.
+    </div>
+
     <!-- ============================================ -->
     <h2 id="inference">5.5 Simulation Error and Inference</h2>
 
@@ -878,6 +1088,16 @@ for R in [5, 100, 1000]:
           <td>Without reporting them the work cannot be reproduced, and others have no way to judge whether the simulation is adequate</td>
           <td>Report the draw type, number, seed, and optimizer tolerance (Sections 5.5, 5.8)</td>
         </tr>
+        <tr>
+          <td>"Hierarchical Bayes delivers each person's true coefficients, which can be used as data"</td>
+          <td>Individual posterior means shrink toward the population mean and are less dispersed than the population; with a fixed number of choices per person, no number of users makes them converge to the true coefficients. In the panel of Section 5.4, a count of the individual posterior means puts 11% of users above a fee coefficient of $-0.5$, against a true proportion of 15%</td>
+          <td>Answer questions about the population with the posterior of $\mu$ and $\Sigma$ or with all the draws; when reporting individual coefficients, report the individual posterior standard deviations with them (Section 5.4)</td>
+        </tr>
+        <tr>
+          <td>"Setting the prior to $S_0=I$ amounts to having no prior"</td>
+          <td>What $S_0=I$ means changes with the units of the variables; the panel of Section 5.4 has 500 users with 10 choices each, and the prior still pushes one standard deviation up by about one and a half standard errors</td>
+          <td>Rescale the variables first, set $S_0$ by the likely dispersion of the coefficients, re-estimate with one or two other values of $S_0$, and report $\nu_0$ and $S_0$ (Section 5.4)</td>
+        </tr>
       </tbody>
     </table>
     </div>
@@ -885,7 +1105,7 @@ for R in [5, 100, 1000]:
     <!-- ============================================ -->
     <h2 id="summary">5.10 Chapter Summary</h2>
 
-    <p>Random coefficients turned the choice probability into an integral with no closed form, and what this chapter set out to do is make it computable again. The core of the method is to approximate the integral with the average of $R$ draws: unbiased for the probability, with standard deviation converging as $1/\sqrt{R}$, while the Halton sequence, by filling the space systematically, reaches the same accuracy with an order of magnitude fewer points. On the estimation side, climbing step by step up a likelihood surface with no analytic solution, BFGS is the default choice, convergence is judged primarily by the gradient norm, multiple starts test whether they all reach the same point, and standard errors use sandwich whenever the model may be misspecified or clustering is present. A more subtle layer is that simulation quietly changes the estimator's statistical properties: MSL, because of the Jensen bias of $\ln\hat P$, is biased at small $R$ and requires $R/\sqrt{N}\to\infty$, and at small $R$ it is both biased and unwilling to reveal itself, drawn out only by a draw-robustness check; MSM, by contrast, locks unbiasedness firmly into the moments, consistent at fixed $R$ at the cost of efficiency. And the premise that lets all of this turn is that fixing the draws buys a smooth objective function and dodges chattering. Diagnostics should look at predicted shares by group and an out-of-sample holdout, and not be led astray by the hit rate. The common cure for the seven approximation traps is a single sentence: tighten the approximation one notch and see whether the result moves.</p>
+    <p>Random coefficients turned the choice probability into an integral with no closed form, and what this chapter set out to do is make it computable again. The core of the method is to approximate the integral with the average of $R$ draws: unbiased for the probability, with standard deviation converging as $1/\sqrt{R}$, while the Halton sequence, by filling the space systematically, reaches the same accuracy with an order of magnitude fewer points. On the estimation side, climbing step by step up a likelihood surface with no analytic solution, BFGS is the default choice, convergence is judged primarily by the gradient norm, multiple starts test whether they all reach the same point, and standard errors use sandwich whenever the model may be misspecified or clustering is present. A more subtle layer is that simulation quietly changes the estimator's statistical properties: MSL, because of the Jensen bias of $\ln\hat P$, is biased at small $R$ and requires $R/\sqrt{N}\to\infty$, and at small $R$ it is both biased and unwilling to reveal itself, drawn out only by a draw-robustness check; MSM, by contrast, locks unbiasedness firmly into the moments, consistent at fixed $R$ at the cost of efficiency. And the premise that lets all of this turn is that fixing the draws buys a smooth objective function and dodges chattering. Hierarchical Bayes uses the same likelihood but draws the coefficients of every person as unknown parameters, so no choice probability has to be simulated, and the concerns shift from the number of draws to whether the chains have converged and whether the prior steers the conclusion. Diagnostics should look at predicted shares by group and an out-of-sample holdout, and not be led astray by the hit rate. The common cure for the seven approximation traps is a single sentence: tighten the approximation one notch and see whether the result moves.</p>
 
     <p>This craft of simulation plus optimization is no monopoly of mixed logit. The BLP of Chapter 06 runs into the same closed-form-free share integral on the demand side, and must further pack it, together with supply-side pricing and the instrumental variables that handle endogeneity, into a single GMM, using exactly this chapter's simulated probabilities, fixed draws, and sandwich standard errors, only wrapping one more layer of moment matching around the outside. The dynamic discrete choice of Chapter 07 extends the integral from "over unobserved heterogeneity" all the way to "over the future," and the Jensen inequality $\mathbb{E}[\max]$ returns in the costume of option value. In other words, from this chapter onward, "when the analytics cannot be had, hand it to simulation, and simulation must pin down the bias and the variance" will be a theme that echoes again and again.</p>
 
@@ -894,7 +1114,7 @@ for R in [5, 100, 1000]:
 
     <h4>Standard treatments of simulation and numerical estimation</h4>
     <ul>
-      <li>Train, K. E. (2009). <em>Discrete choice methods with simulation</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511805271">https://doi.org/10.1017/CBO9780511805271</a> (Chapter 8 on numerical maximization, Chapter 9 on drawing from densities, Chapter 10 on simulation-assisted estimation, and Chapter 5 on probit involving the GHK simulator)</li>
+      <li>Train, K. E. (2009). <em>Discrete choice methods with simulation</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511805271">https://doi.org/10.1017/CBO9780511805271</a> (Chapter 8 on numerical maximization, Chapter 9 on drawing from densities, Chapter 10 on simulation-assisted estimation, Chapter 11 on individual-level parameters, Chapter 12 on Bayesian procedures, and Chapter 5 on probit involving the GHK simulator)</li>
       <li>Train, K. E. (2000). <em>Halton sequences for mixed logit</em> [Working paper]. Department of Economics, University of California, Berkeley. https://escholarship.org/uc/item/6zs694tp (the practical foundation for using Halton draws in mixed logit)</li>
       <li>Dubé, J.-P., Fox, J. T., &amp; Su, C.-L. (2012). Improving the numerical performance of static and dynamic aggregate discrete choice random coefficients demand estimation. <em>Econometrica</em>, <em>80</em>(5), 2231–2267. <a href="https://doi.org/10.3982/ECTA8585">https://doi.org/10.3982/ECTA8585</a> (the simulated example of a loose tolerance in Section 5.9)</li>
     </ul>
@@ -911,6 +1131,17 @@ for R in [5, 100, 1000]:
     <ul>
       <li>Bhat, C. R. (2001). Quasi-random maximum simulated likelihood estimation of the mixed multinomial logit model. <em>Transportation Research Part B: Methodological</em>, <em>35</em>(7), 677–693. <a href="https://doi.org/10.1016/S0191-2615(00)00014-X">https://doi.org/10.1016/S0191-2615(00)00014-X</a> (Halton for mixed logit)</li>
       <li>Bhat, C. R. (2003). Simulation estimation of mixed discrete choice models using randomized and scrambled Halton sequences. <em>Transportation Research Part B: Methodological</em>, <em>37</em>(9), 837–855. <a href="https://doi.org/10.1016/S0191-2615(02)00090-5">https://doi.org/10.1016/S0191-2615(02)00090-5</a> (scrambled Halton to resolve high-dimensional correlation)</li>
+    </ul>
+
+    <h4>Hierarchical Bayes and MCMC</h4>
+    <ul>
+      <li>Allenby, G. M., &amp; Rossi, P. E. (1998). Marketing models of consumer heterogeneity. <em>Journal of Econometrics</em>, <em>89</em>(1–2), 57–78. <a href="https://doi.org/10.1016/S0304-4076(98)00055-4">https://doi.org/10.1016/S0304-4076(98)00055-4</a> (models of consumer heterogeneity in marketing)</li>
+      <li>Chib, S., &amp; Greenberg, E. (1995). Understanding the Metropolis-Hastings algorithm. <em>The American Statistician</em>, <em>49</em>(4), 327–335. <a href="https://doi.org/10.1080/00031305.1995.10476177">https://doi.org/10.1080/00031305.1995.10476177</a> (step 3 in Section 5.4)</li>
+      <li>Gelfand, A. E., &amp; Smith, A. F. M. (1990). Sampling-based approaches to calculating marginal densities. <em>Journal of the American Statistical Association</em>, <em>85</em>(410), 398–409. <a href="https://doi.org/10.1080/01621459.1990.10476213">https://doi.org/10.1080/01621459.1990.10476213</a> (Gibbs sampling)</li>
+      <li>Gelman, A., &amp; Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. <em>Statistical Science</em>, <em>7</em>(4), 457–472. <a href="https://doi.org/10.1214/ss/1177011136">https://doi.org/10.1214/ss/1177011136</a> (diagnosing convergence with several chains)</li>
+      <li>Huber, J., &amp; Train, K. (2001). On the similarity of classical and Bayesian estimates of individual mean partworths. <em>Marketing Letters</em>, <em>12</em>(3), 259–269. <a href="https://doi.org/10.1023/A:1011120928698">https://doi.org/10.1023/A:1011120928698</a> (a comparison of individual-level estimates)</li>
+      <li>Rossi, P. E., &amp; Allenby, G. M. (2003). Bayesian statistics and marketing. <em>Marketing Science</em>, <em>22</em>(3), 304–328. <a href="https://doi.org/10.1287/mksc.22.3.304.17739">https://doi.org/10.1287/mksc.22.3.304.17739</a></li>
+      <li>Rossi, P. E., Allenby, G. M., &amp; McCulloch, R. (2005). <em>Bayesian statistics and marketing</em>. Wiley. <a href="https://doi.org/10.1002/0470863692">https://doi.org/10.1002/0470863692</a> (the textbook on hierarchical Bayes in marketing)</li>
     </ul>
 
     <footer class="page-footer">

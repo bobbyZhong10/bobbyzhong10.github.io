@@ -62,7 +62,7 @@
       <span><span class="dot dot-researcher"></span>Set by the researcher</span>
     </div>
 
-    <p>The previous two chapters estimated the same model. <a href="07_dynamic_choice.html">Chapter 07</a> used NFXP and MPEC to estimate the replacement cost and the maintenance cost on Rust's bus-engine data (the model is in <a href="07_dynamic_choice.html#rust-setup">Section 7.2</a>), and <a href="08_ccp_heterogeneity.html">Chapter 08</a> estimated it again with the conditional choice probability approach. Both chapters treated the discount factor $\beta$ as known, fixing it, as Rust did, at a value very close to one, and estimated only the remaining parameters. This chapter takes up $\beta$ itself and asks two questions. The first is whether choice data can identify $\beta$: <a href="#beta-identification">Section 9.2</a> explains why in general they cannot, and <a href="#beta-exclusion">Section 9.3</a> pins $\beta$ down in a stockpiling model by using inventory as an exclusion restriction. The second is what happens to measured price responses when consumers plan for the future: <a href="#durable-goods">Section 9.4</a> covers the timing of durable-goods adoption, and <a href="#storable-goods">Section 9.5</a> covers storable goods, showing why a statically estimated price elasticity overstates the long-run response. <a href="#promo-puzzle">Section 9.1</a> first sets out the second question with a promotion-week example, <a href="#platform-applications">Section 9.6</a> carries these ideas over to platform settings, and the chapter closes with common pitfalls and a summary.</p>
+    <p>The previous two chapters estimated the same model. <a href="07_dynamic_choice.html">Chapter 07</a> used NFXP and MPEC to estimate the replacement cost and the maintenance cost on Rust's bus-engine data (the model is in <a href="07_dynamic_choice.html#rust-setup">Section 7.2</a>), and <a href="08_ccp_heterogeneity.html">Chapter 08</a> estimated it again with the conditional choice probability approach. Both chapters treated the discount factor $\beta$ as known, fixing it, as Rust did, at a value very close to one, and estimated only the remaining parameters. This chapter takes up $\beta$ itself and asks two questions. The first is whether choice data can identify $\beta$: <a href="#beta-identification">Section 9.2</a> explains why in general they cannot, and <a href="#beta-exclusion">Section 9.3</a> pins $\beta$ down in a stockpiling model by using inventory as an exclusion restriction. The second is what happens to measured price responses when consumers plan for the future: <a href="#durable-goods">Section 9.4</a> covers the timing of durable-goods adoption, and <a href="#storable-goods">Section 9.5</a> covers storable goods, showing why a statically estimated price elasticity overstates the long-run response. The last subsection of <a href="#learning-experience">Section 9.5</a> covers buyers who learn from use. <a href="#promo-puzzle">Section 9.1</a> first sets out the second question with a promotion-week example, <a href="#platform-applications">Section 9.6</a> carries these ideas over to platform settings, and the chapter closes with common pitfalls and a summary.</p>
 
 
     <!-- ============================================ -->
@@ -324,6 +324,132 @@ return u</code></pre>
       A static model measures the elasticity from the jump in promotion-week purchases, and what it picks up is mostly a shift in the timing of purchases. In this chapter's simulation the static elasticity is more than three times the long-run elasticity, a multiple that comes from this chapter's design; Hendel and Nevo (2006) report a bias in the same direction in liquid laundry detergent data. Answering questions about permanent price changes calls for a dynamic model that can separate purchases from consumption, and for stating whether the counterfactual price lies within the observed range.
     </div>
 
+    <h3 id="learning-experience">Experience goods and learning: beliefs as a state</h3>
+
+    <p>Besides stockpiling and waiting, repeat purchase has one more source of dynamics: information. Whether a shampoo suits you or a takeaway restaurant is to your taste becomes clear only after use; such products are called experience goods. Buyers choose with a belief about quality and update the belief with every use, so past purchases affect today's purchase; a demand model with these beliefs written into it is a learning model. The dynamic brand-choice model of Erdem and Keane (1996) treats both use and advertising as signals about quality, and buyers update their beliefs by Bayes' rule; for an earlier model of belief updating, see Roberts and Urban (1988). Here is the simplest case: each household buys one package a week, choosing between an established brand of known quality and a newly launched brand, and only use brings signals.</p>
+
+    <div class="formula-box">
+      <div class="formula-title">The learning model: belief updating and purchase probability</div>
+      <div class="formula-math">$$\mu_n = \frac{\sigma_y^2\,\mu_0 + n\,\sigma_0^2\,\bar y_n}{n\,\sigma_0^2 + \sigma_y^2}, \qquad \sigma_n^2 = \frac{\sigma_0^2\,\sigma_y^2}{n\,\sigma_0^2 + \sigma_y^2}$$</div>
+      <div class="formula-math">$$w_n = \mu_n - \lambda\,\sigma_n^2, \qquad P(\text{new}\mid n, \bar y_n, \Delta p) = \Lambda\big(w_n - \alpha\,\Delta p\big)$$</div>
+      <div class="formula-explain">
+        <table>
+          <tr><td class="var-estimated">$Q$</td><td>True quality of the new brand, in units of utility, with the quality of the established brand as the zero point; buyers do not know it</td></tr>
+          <tr><td class="var-estimated">$\mu_0$, $\sigma_0^2$</td><td>The prior: before the first use, buyers believe that $Q$ is normally distributed with mean $\mu_0$ and variance $\sigma_0^2$</td></tr>
+          <tr><td class="var-observed">$n$, $\Delta p$</td><td>Number of past purchases of the new brand; this week's price of the new brand minus that of the established brand, in dollars</td></tr>
+          <tr><td>$\bar y_n$</td><td>Average of the signals from the first $n$ uses. Each use gives one signal, equal to $Q$ plus normal noise with variance $\sigma_y^2$, independent across uses; buyers see it, the researcher does not</td></tr>
+          <tr><td>$\mu_n$, $\sigma_n^2$</td><td>The posterior: mean and variance of the belief after $n$ uses</td></tr>
+          <tr><td>$w_n$</td><td>Value of the new brand relative to the established brand after $n$ uses, before prices</td></tr>
+          <tr><td class="var-estimated">$\sigma_y^2$, $\lambda$, $\alpha$</td><td>Variance of the signal noise; the cost of uncertainty, with $\lambda$ larger the more risk averse the buyer; the price coefficient</td></tr>
+          <tr><td>$\Lambda$</td><td>The logistic distribution function, from the Type I extreme value shocks to the two brands</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p>The first line of the box follows from Bayes' rule: multiply the prior density by the densities of the $n$ signals, and the exponent is still quadratic in $Q$, so the posterior is again normal; precisions (reciprocals of variances) add up, and the means are averaged with the precisions as weights. Write the weight on the signal average as $k_n = n\sigma_0^2/(n\sigma_0^2+\sigma_y^2)$; the posterior variance is then $(1-k_n)\,\sigma_0^2$. The second line comes from risk aversion: let the utility of a use be an exponential function of the quality obtained, with constant absolute risk aversion; when that quality is normally distributed, the certainty equivalent is the mean minus $\lambda$ times the variance, with $\lambda$ equal to half the coefficient of risk aversion, and the model takes the certainty equivalent as the deterministic utility of the logit. The noise of a single use is the same for both brands and cancels in the difference, leaving only the variance of the belief. So even if its prior mean is as high as the quality of the established brand, a new brand that has never been used is marked down by $\lambda\sigma_0^2$.</p>
+
+    <p>Substituting $k_n$ into the second line gives</p>
+
+    <div class="table-scroll">$$w_n = (1-k_n)\,w_0 + k_n\,\bar y_n, \qquad w_0 = \mu_0 - \lambda\,\sigma_0^2$$</div>
+
+    <p>The signals equal $Q$ on average, so as long as $Q$ is above $w_0$, $w_n$ rises on average with the number of uses, moving from $w_0$ toward $Q$. Each further increment of $k_n$ is smaller as $n$ grows, so the first few uses matter most. The content of the signals matters too: good experiences raise $w_n$ and bad experiences lower $w_n$; the weight of each signal is $k_n/n$, which also shrinks with $n$.</p>
+
+    <p><span class="demo-badge">illustrative data</span>The design below starts in the week the new brand is launched and covers 52 weeks. Both brands have a regular price of 4.00 dollars and a promotional price of 2.50 dollars, each is on promotion each week with probability 0.25, independently across brands, weeks and households, and $\alpha = 0.5$. The new brand is in fact better, $Q = 0.8$; the prior mean is $\mu_0 = 0$, the prior standard deviation $\sigma_0 = 1$, the standard deviation of the signal noise $\sigma_y = 1.5$, and $\lambda = 1$, so a new brand that has never been used is worth only $w_0 = -1$ to the buyer. The table below is computed exactly from the model by numerical integration, not by simulation; the repeat rate is the share, among households that bought the new brand last week, that buys it again this week. The two models called forward-looking learning and state dependence are explained further on.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Week since launch</th><th>Learning: share of the new brand</th><th>Learning: repeat rate</th><th>Forward-looking learning: share of the new brand</th><th>State dependence: share of the new brand</th><th>State dependence: repeat rate</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>0.278</td><td>—</td><td>0.450</td><td>0.510</td><td>—</td></tr>
+        <tr><td>2</td><td>0.312</td><td>0.400</td><td>0.478</td><td>0.561</td><td>0.610</td></tr>
+        <tr><td>3</td><td>0.343</td><td>0.430</td><td>0.499</td><td>0.566</td><td>0.610</td></tr>
+        <tr><td>5</td><td>0.397</td><td>0.477</td><td>0.531</td><td>0.566</td><td>0.610</td></tr>
+        <tr><td>10</td><td>0.490</td><td>0.547</td><td>0.576</td><td>0.566</td><td>0.610</td></tr>
+        <tr><td>20</td><td>0.578</td><td>0.605</td><td>0.616</td><td>0.566</td><td>0.610</td></tr>
+        <tr><td>52</td><td>0.646</td><td>0.652</td><td>0.653</td><td>0.566</td><td>0.610</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The share of the new brand rises from 0.278 in the first week to 0.646 in week 52, and the repeat rate rises from 0.400 to 0.652; both move toward 0.682, the share when quality is fully known, and the share covers more than half of the whole distance in the first ten weeks. Tastes and the price process do not change; only beliefs do. The probability of buying the new brand the next week is 0.504 for households whose first signal is one standard deviation above $Q$ and 0.296 for households whose first signal is one standard deviation below, still slightly above that of households that have never used the new brand (0.278): a bad experience lowers the mean but also removes part of the uncertainty.</p>
+
+    <p>The buyers above are myopic: they do not think about the fact that trying today means knowing more later; forward-looking buyers do. Following the Bellman equation of <a href="07_dynamic_choice.html#bellman">Section 7.3</a>, the state is the belief $(\mu_n, n)$, and the difference between the values of the two choices has one more term:</p>
+
+    <div class="table-scroll">$$v_{\text{new}} - v_{\text{old}} = w_n - \alpha\,\Delta p + \beta\,\Big\{\mathbb{E}\big[\bar V(\mu', n')\mid \mu_n, n\big] - \bar V(\mu_n, n)\Big\}$$</div>
+
+    <p>Here $\mu'$ and $n'$ are the posterior mean and the number of uses after one more use, $\bar V$ is the value function after taking expectations over the shocks and prices, and $\beta$ times the braces is the value of information from one more use. The value of information is never negative: buyers can always ignore the new signal and act as they had planned, and after one more use the discount for uncertainty can only be smaller. Solving the model with $\beta = 0.95$, for a buyer who has never used the new brand, the information from the first trial is worth 1.57 dollars, and the first-week share rises as a result from 0.278 to 0.450; for a buyer who has used the new brand 20 times and whose belief also has mean zero, the information from one more use is worth only 0.06 dollars, so the difference between forward-looking and myopic buyers is concentrated in the early weeks after launch. If a myopic model is fitted to data from forward-looking buyers, the value of information in the first purchase is read as a higher $w_0$. From here on, only the myopic model is used.</p>
+
+    <p>A repeat rate that rises week after week is easily taken for loyalty or inertia. Take the choices of the learners and fit a logit with state dependence only: the relative utility of the new brand is $a + \psi\,d_{t-1} - \alpha\,\Delta p$, where $d_{t-1}$ is one if the household bought the new brand last week and zero otherwise. In a very large sample the estimate of $\psi$ tends to 0.423, which looks like sizable inertia, yet in the learning model, once the belief is given, which brand was bought last week has no effect on this week. What the state dependence model gets right is the averages: over all 52 weeks, the share buying the new brand again among households that bought it last week is 0.610, and the share switching to the new brand among households that bought the established brand last week is 0.510, and by the first-order conditions of the logit the model and the data agree exactly. What the state dependence model gets wrong is the path: in the model the repeat rate is the same every week, the share stops changing after a few weeks, and the first-week share is overstated at 0.510. The difference is clearer by number of uses.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Past uses of the new brand, $n$</th><th>Weight on the signal average, $k_n$</th><th>Bought the new brand last week, buys it again</th><th>Bought the established brand last week, switches to the new brand</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td>0.000</td><td>—</td><td>0.278</td></tr>
+        <tr><td>1</td><td>0.308</td><td>0.400</td><td>0.356</td></tr>
+        <tr><td>2</td><td>0.471</td><td>0.465</td><td>0.412</td></tr>
+        <tr><td>3</td><td>0.571</td><td>0.506</td><td>0.454</td></tr>
+        <tr><td>5</td><td>0.690</td><td>0.555</td><td>0.509</td></tr>
+        <tr><td>10</td><td>0.816</td><td>0.607</td><td>0.575</td></tr>
+        <tr><td>20</td><td>0.899</td><td>0.644</td><td>0.628</td></tr>
+        <tr><td>State dependence model, any number</td><td>—</td><td>0.610</td><td>0.510</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>In the learning model, with the same choice last week, the probability still rises with the number of uses; with the same number of uses, which brand was bought last week makes a difference of at most 0.053, and that difference comes from selection: among households with equally many uses, those that nevertheless bought the established brand last week had poorer signals on average. The state dependence model is the exact opposite: the number of uses plays no role, and only last week's choice plays one. Adding to the state dependence model a normal random intercept that is constant over time, to represent persistent taste differences, still gives $\psi$ of about 0.3 and a first-week share as high as 0.52, and after a few weeks the path is just as flat. The average log-likelihood of a household's 52 choices is lower than under the learning model by more than 1 for both models.</p>
+
+    <p>Three mechanisms can each make the same household buy the same brand again and again, but what does the work differs:</p>
+
+    <ul>
+      <li><strong>State dependence</strong>: what matters is the last choice, regardless of how many uses there have been and whether the experiences were good or bad.</li>
+      <li><strong>Persistent taste differences</strong> (<a href="08_ccp_heterogeneity.html#unobserved-heterogeneity">Section 8.5</a>): buyers differ from the start, and use changes nobody's probability; the repeat rate is high because households that favor the new brand make up a larger part of those that bought it last week.</li>
+      <li><strong>Learning</strong>: what matters is the number and the content of past signals. Differences between buyers start at zero, open up as each buyer receives different signals, and fade again as beliefs converge: after the $n$-th use, the standard deviation of $w_n$ across households is $k_n\sigma_y/\sqrt{n}$, which in the design above is 0.499 after two uses and falls to 0.301 after 20 uses.</li>
+    </ul>
+
+    <p>To tell the three apart, the data must contain the launch of a new brand or the entry of new buyers: everyone starts from $n=0$, so the change in beliefs can be seen; in a mature market $k_n$ is already close to one, and learning leaves no trace. New buyers who enter long after the launch are especially useful: the learning model predicts that they still start from $w_0$, whereas if the rising share were only a time trend, new buyers would be the same as existing buyers. The history of each household has to be long to show how the effect of use fades. If the data contain ratings, complaints or returns, the content of the experience can be examined directly: the learning model predicts a lower probability of buying again after a bad experience than after a good one, and the state dependence model predicts no difference between the two. Empirical studies include Erdem and Keane (1996) on brand choice, Ackerberg (2003) on experience goods and advertising, and Crawford and Shum (2005) on pharmaceutical demand; for a survey, see Ching, Erdem, and Keane (2013).</p>
+
+    <p>The difficulty in estimation is that the researcher does not see the signals, so the likelihood has to take an expectation over each household's history of signals, using the maximum simulated likelihood of <a href="05_simulation_estimation.html#simulation-estimators">Section 5.4</a>. Given one string of signals, $w_n$ is fixed in every week, and the probability of the whole sequence of choices is the product of the weekly logit probabilities; draw many strings of signals for each household, average the products, and then take the log. Averaging first and multiplying afterwards is not allowed, because all of a household's choices share the same string of signals. The lines below are taken from the script's <code>learning_loglik</code>: <code>ratio</code> is $\sigma_0^2/\sigma_y^2$, <code>n</code> is the number of uses before each week, and <code>zbar</code> is, for each simulated string, the average of the first <code>n</code> standardized noise terms, drawn once and then kept fixed.</p>
+
+    <pre><code>ratio, sigma_y = np.exp(log_ratio), np.exp(log_sigma_y)
+k = n * ratio / (n * ratio + 1)              # weight on experience after n uses
+mean = (1 - k) * w0 + k * quality - alpha * dp
+v = mean[:, None, :] + sigma_y * k[:, None, :] * zbar        # household, draw, week
+sign = (2 * y - 1)[:, None, :]               # +1 if the new brand was bought, else -1
+log_p = -np.logaddexp(0, -sign * v)          # logit probability of the observed choice
+ll_draw = log_p.sum(axis=2)                  # whole sequence, given one signal history
+ll = logsumexp(ll_draw, axis=1) - np.log(zbar.shape[1])      # average over the draws</code></pre>
+
+    <p>Identification starts with normalizations: the quality of the established brand is set to zero, which fixes the location; the variance of the logit shocks fixes the scale, so quality is in units of utility and is converted to dollars by dividing by $\alpha$. Each of the remaining parameters rests on one kind of variation: $\alpha$ on prices; $w_0$ on the choices of buyers who have never used the new brand; $Q$ on the choices of buyers who have used it many times; $\sigma_0^2/\sigma_y^2$ on the speed of the move from $w_0$ to $Q$, because $k_n$ depends only on this ratio and $n$; and $\sigma_y$ on the differences between buyers with equally many uses. One pair of parameters cannot be told apart in this myopic model: $\mu_0$ and $\lambda$ enter choices only through $w_0$, so a buyer with low expectations who does not mind risk and a buyer with high expectations who does mind risk make exactly the same choices. On a sample of 1,000 households the script fixes $\lambda$ at 0, 0.5, 1, and 2 in turn and adjusts $\mu_0$ accordingly; the log-likelihood of every household stays the same, just as with $\beta$ in <a href="#beta-identification">Section 9.2</a>. Separating $\mu_0$ from $\lambda$ takes outside assumptions or data: fix $\lambda$, or assume that the prior mean equals the average quality of products of the same kind, or survey buyers about their expectations. That the two cannot be told apart presupposes that the model puts the certainty equivalent into the logit; if expected exponential utility itself entered the logit, then, once the unit of quality is fixed, the curvature of the utility function would separate $\mu_0$ from $\lambda$, and the separation would rest on functional form. In a forward-looking model the two are no longer equivalent: buyers who mind risk know that the discount shrinks with use, whereas buyers with low expectations do not count on quality turning out better; but a separation of this kind rests on the assumptions about discounting and expectations.</p>
+
+    <p><span class="demo-badge">illustrative data</span>How precisely are the five parameters that can be told apart estimated? The two designs have the same number of purchases, 52,000: 1,000 households for 52 weeks each, or 4,000 households for 13 weeks each. The table gives large-sample standard deviations; the information matrix is computed at the true values from the exact scores of the simulated choices of 400,000 households.</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th>True value</th><th>Standard deviation: 1,000 households × 52 weeks</th><th>Standard deviation: 4,000 households × 13 weeks</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>$w_0$</td><td>−1</td><td>0.04</td><td>0.02</td></tr>
+        <tr><td>$Q$</td><td>0.8</td><td>0.03</td><td>0.07</td></tr>
+        <tr><td>$\sigma_0$</td><td>1</td><td>0.05</td><td>0.05</td></tr>
+        <tr><td>$\sigma_y$</td><td>1.5</td><td>0.07</td><td>0.08</td></tr>
+        <tr><td>$\alpha$</td><td>0.5</td><td>0.01</td><td>0.01</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>For each design, another 500 data sets are simulated and each is estimated by maximum simulated likelihood, with 200 strings of signals per household and starting values away from the truth: to one decimal, the means of the five estimates all equal the true values, and their standard deviations differ from the values in the table before rounding by less than a tenth. With long histories the standard deviations are 2% to 5% of the true values, with $\hat\sigma_0$ the least precise. With short histories and just as many purchases, the standard deviation of $\hat Q$ rises from 0.03 to 0.07: within only 13 weeks beliefs have not converged, and $Q$ has to be extrapolated; $\hat w_0$ is more precise instead, because there are more choices by buyers who have never used the new brand. The simulated likelihood also brings a bias, for the same reason as in <a href="05_simulation_estimation.html#simulation-estimators">Section 5.4</a>: on the same data sets, compared with the exact likelihood computed by numerical integration, $\hat\sigma_0$ differs on average by −0.01 with 200 strings of signals per household and by about four times as much with 50. Several starting points should be tried: some random starts send $\hat\sigma_0/\hat\sigma_y$ off without bound and stop where the likelihood is far lower. If persistent taste differences are added too, the precision of the learning parameters can only be lower: taste differences compete with $\sigma_y$ for the same variation.</p>
+
+    <div class="takeaway-box">
+      <div class="box-title">Bottom Line</div>
+      Learning lets past use affect today's purchase through beliefs: the first few uses matter most, and nothing changes any more once beliefs have converged. Fitting a state dependence model to the choices of learners yields inertia that does not exist; the averages come out right, the path in the early weeks after launch does not. The signals are unobserved, so the likelihood has to be simulated; in the myopic model of this subsection the prior mean and risk aversion can be estimated only as one combination, and separating the two takes outside assumptions.
+    </div>
+
     <!-- ============================================ -->
     <h2 id="platform-applications">9.6 Platform Applications</h2>
 
@@ -384,6 +510,11 @@ return u</code></pre>
           <td>Responses outside the observed range come entirely from functional form and parameter extrapolation, and the data have never tested them. The simulated data in this chapter have only two price levels, and the static elasticity at the regular price already changes with the functional form; once the demand curve recomputed in Chapter 07 leaves the support of the data, it too rests on the functional form and the cap on the bins (<a href="07_dynamic_choice.html#counterfactuals">Section 7.8</a>)</td>
           <td>Report whether the counterfactual price lies between observed prices and how often the state reaches the cap of the grid, then raise the cap and solve again: the two counterfactual prices of <a href="#storable-goods">Section 9.5</a> lie between 2.50 and 4.00 dollars, and raising the inventory cap from 4 to 6 packages changes the long-run elasticities by less than 0.001</td>
         </tr>
+        <tr>
+          <td>"A high repeat rate means inertia"</td>
+          <td>Buyers who learn from use also buy again and again. In this chapter's simulation, last week's choice has no effect once the belief is given, yet the state dependence model still estimates $\psi = 0.423$</td>
+          <td>Check whether the purchase probability changes with the number of uses and whether new buyers start learning from the beginning; when estimating a learning model, state which assumption separates the prior mean from risk aversion (<a href="#learning-experience">Section 9.5</a>)</td>
+        </tr>
       </tbody>
     </table>
     </div>
@@ -392,6 +523,8 @@ return u</code></pre>
     <h2 id="summary">9.8 Chapter Summary</h2>
 
     <p>This chapter took up the discount factor $\beta$ that the previous two chapters held fixed and answered two questions. The first is whether $\beta$ can be identified from choice data. Proposition 2 of Magnac and Thesmar (2002) shows that without restrictions any $\beta$ can be paired with a set of utilities that fits the same data; with the exclusion restriction written on primitive utility, Abbring and Daljord (2020) prove that the solutions for $\beta$ form a discrete set, not necessarily a single value. The stockpiling model of <a href="#beta-exclusion">Section 9.3</a> estimated $\beta$ by using inventory as the exclusion restriction, and showed where its unique solution comes from. The second question is what happens to price responses when consumers plan for the future. Consumers of durable goods wait, and <a href="#durable-goods">Section 9.4</a> used the inclusive value sufficiency of Gowrisankaran and Rysman (2012) to compress the high-dimensional industry state into a single number; consumers of storable goods stockpile, and in the simulation of <a href="#storable-goods">Section 9.5</a> the static elasticity is more than three times the long-run elasticity, a bias in the same direction as Hendel and Nevo (2006) report, with the size of the multiple coming from this chapter's design.</p>
+
+    <p>The last subsection of <a href="#learning-experience">Section 9.5</a> adds information as a source of dynamics: buyers learn from use, and a state dependence model misreads their repeat purchases as inertia.</p>
 
     <p>Two requirements run through the whole chapter. Reporting an estimated $\beta$ means stating which quantity the exclusion restriction is written on and how many solutions the moment condition has; reporting a price elasticity means stating which price step it corresponds to, and whether it measures purchases in a promotion week or consumption after a permanent price change. The decision-makers of Chapters 07 to 09 all face environments that other people's choices do not affect: the mileage transitions Zurcher faces and the price process consumers face are both given Markov processes. When firms on platforms set prices, enter and exit, however, their payoffs depend on what rivals do, and the price process itself is determined by everyone's strategies. <a href="10_games.html">Chapter 10</a> discusses strategic interaction: when one participant's payoffs depend on the choices of other participants, the model has to be written as a game, and estimation has to change with it.</p>
 
@@ -411,6 +544,15 @@ return u</code></pre>
     <ul>
       <li>Hendel, I., &amp; Nevo, A. (2006). Measuring the implications of sales and consumer inventory behavior. <em>Econometrica</em>, <em>74</em>(6), 1637–1673. <a href="https://doi.org/10.1111/j.1468-0262.2006.00721.x">https://doi.org/10.1111/j.1468-0262.2006.00721.x</a> (inventory behavior in liquid laundry detergent data, and a comparison of static short-run and dynamic long-run elasticities; cited in Section 9.5)</li>
       <li>Gowrisankaran, G., &amp; Rysman, M. (2012). Dynamics of consumer demand for new durable goods. <em>Journal of Political Economy</em>, <em>120</em>(6), 1173–1219. <a href="https://doi.org/10.1086/669540">https://doi.org/10.1086/669540</a> (the waiting decision for durable goods and inclusive value sufficiency; cited in Section 9.4)</li>
+    </ul>
+
+    <h4>Experience goods and learning</h4>
+    <ul>
+      <li>Erdem, T., &amp; Keane, M. P. (1996). Decision-making under uncertainty: Capturing dynamic brand choice processes in turbulent consumer goods markets. <em>Marketing Science</em>, <em>15</em>(1), 1–20. <a href="https://doi.org/10.1287/mksc.15.1.1">https://doi.org/10.1287/mksc.15.1.1</a> (a brand-choice model with use and advertising as signals of quality; cited in Section 9.5)</li>
+      <li>Roberts, J. H., &amp; Urban, G. L. (1988). Modeling multiattribute utility, risk, and belief dynamics for new consumer durable brand choice. <em>Management Science</em>, <em>34</em>(2), 167–185. <a href="https://doi.org/10.1287/mnsc.34.2.167">https://doi.org/10.1287/mnsc.34.2.167</a> (an early model of belief updating; cited in Section 9.5)</li>
+      <li>Ackerberg, D. A. (2003). Advertising, learning, and consumer choice in experience good markets: An empirical examination. <em>International Economic Review</em>, <em>44</em>(3), 1007–1040. <a href="https://doi.org/10.1111/1468-2354.t01-2-00098">https://doi.org/10.1111/1468-2354.t01-2-00098</a> (experience goods, advertising, and learning; cited in Section 9.5)</li>
+      <li>Crawford, G. S., &amp; Shum, M. (2005). Uncertainty and learning in pharmaceutical demand. <em>Econometrica</em>, <em>73</em>(4), 1137–1173. <a href="https://doi.org/10.1111/j.1468-0262.2005.00612.x">https://doi.org/10.1111/j.1468-0262.2005.00612.x</a> (learning in pharmaceutical demand; cited in Section 9.5)</li>
+      <li>Ching, A. T., Erdem, T., &amp; Keane, M. P. (2013). Learning models: An assessment of progress, challenges, and new developments. <em>Marketing Science</em>, <em>32</em>(6), 913–938. <a href="https://doi.org/10.1287/mksc.2013.0805">https://doi.org/10.1287/mksc.2013.0805</a> (a survey of learning models; cited in Section 9.5)</li>
     </ul>
 
     <footer class="page-footer">
