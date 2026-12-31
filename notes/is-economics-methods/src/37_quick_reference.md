@@ -816,7 +816,7 @@ $$Y=F(K,L,A,O),\qquad F_{AO}>0,\qquad \tau_{AO}=(\bar Y_{11}-\bar Y_{01})-(\bar 
 In words: the cross-marginal product of AI capital $A$ with organizational capital $O$ (workflow, skills, data readiness, and the like) is positive; the cleanest empirical design is a factorial experiment that randomizes AI access and the organizational intervention separately, and the factorial contrast $\tau_{AO}$ identifies the policy-relevant complementarity.
 :::
 
-::: {.theorem data-label="Generated regressors: attenuation and correction / PPI · Chapter 36 §3.1, §4.3 to §4.4"}
+::: {.theorem data-label="Machine-generated regressors: attenuation and correction / PPI · Chapter 36 §3.1, §4.3 to §4.4"}
 $$\mathrm{plim}\; \hat\beta_{\text{OLS}} = \beta \cdot \frac{\sigma_{x^\ast}^2}{\sigma_{x^\ast}^2 + \sigma_u^2} = \beta \cdot \lambda, \qquad \hat\beta_{\text{corrected}} = \frac{\hat\beta_{\text{OLS}}}{\hat\lambda}$$
 
 In words: when a machine-predicted variable (a noisy measure, unlike the first-step fitted value of Chapter 7 §3.6) is put on the right-hand side as if it were the truth, classical measurement error attenuates the coefficient toward zero by the factor $\lambda$ (the reliability), and the attenuation does not vanish as the sample grows; a small, randomly drawn set of gold labels makes $\lambda$ or the systematic bias estimable and hence correctable (PPI uses a rectifier to subtract the bias), and the standard errors of the corrected estimate must incorporate the sampling error of the correction, which is estimated on the gold sample.
@@ -1008,7 +1008,7 @@ Each row of the table below is one method, giving the main commands in R, Python
 | Dynamic structural Rust / CCP (33) |  | `ruspy` |  |
 | RE and CRE logit (34) | `lme4::glmer` |  | `xtlogit, re` |
 | Consumer search (35) | `survival::clogit` |  |  |
-| Measurement error and generated regressors (36) | `simex::simex` | `ppi_py` |  |
+| Measurement error and machine-generated regressors (36) | `simex::simex` | `ppi_py` |  |
 
 The R cell for corrections without an instrument is blank: the R package REndo (Gui et al. 2023) implements the methods of Chapter 25 §3.10, but its functions were not checked in R 4.6.1, and the table lists only functions that were. The functions of three more R packages were not checked in R 4.6.1 either and are therefore not in the table: panelvar (panel VAR), interflex (binning and kernel estimates of the marginal effect; Hainmueller, Mummolo and Xu 2019), and mice (multiple imputation by chained equations; van Buuren and Groothuis-Oudshoorn 2011).
 
@@ -1137,6 +1137,7 @@ The first four sections are organized by method; this section is organized by de
 - Under incomplete compliance, randomization identifies the ITT; the CACE also needs exclusion and monotonicity, and neither per-protocol nor as-treated comparisons give the CACE (Section 3.9 of Chapter 27).
 - No peeking: continuous monitoring needs a sequential test such as an always-valid one (Section 3.3 of Chapter 27); correct for multiple testing across metrics and subgroups (Section 3.4 of Chapter 27).
 - With adaptive assignment, fix in advance the primary outcome, the probability floor, the batch size, and the share of users held out with a fixed split; write the assignment probabilities of every batch into the log, and weight by the recorded probabilities in the analysis (Sections 3.10 and 4.5 of Chapter 27).
+- Before a choice experiment goes live, fix the attributes, their levels, and the number of tasks, include an opt-out when the level of demand matters, and write down how the attention check will be used. Report the distribution of the levels together with the AMCE, cluster by respondent, and report the ratio of the means, the mean of the individual ratios, and the median of the willingness-to-pay separately (Sections 3.6 and 4.6 of Chapter 29). Give the choices consequences, or pool them with market choices and test proportionality (Section 7 of Chapter 29).
 - Run the experiment over at least one full weekly cycle and watch for novelty and primacy effects (Section 7 of Chapter 27).
 - When you suspect interference through shared capacity or inventory, switch to a cluster or switchback design; see Section 5.7 (Sections 3.5 and 3.6 of Chapter 27).
 

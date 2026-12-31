@@ -377,7 +377,7 @@ Taken together, the four papers make the meaning of anchoring more complete: Cal
 
 Now we run three of these threads (machine-generated variables, algorithmic collusion, and AI adoption) in full, each on its own simulated data set. The following code uses R 4.6.1 and fixes the random seeds to ensure reproducibility (Section 6.1 uses set.seed(22), and set.seed(2201) for its bootstrap; the sessions of Section 6.2 use seeds 1 to 6; Section 6.3 uses set.seed(2604)), and every number cited in the text comes from the actual run output of this code.
 
-### 6.1 Generated regressor: from 0.998 to 2.07
+### 6.1 Machine-generated regressor: from 0.998 to 2.07
 
 The design parameters are as follows: 4,000 products, the true model $y = 1 + 2\,x^\ast + \varepsilon$, the LLM measure $\hat{x} = x^\ast + u$, with measurement error that makes the reliability 0.5; 400 of the products are human-verified, which yields the gold standard $x^\ast$.
 
